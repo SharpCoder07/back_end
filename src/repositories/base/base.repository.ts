@@ -1,0 +1,22 @@
+import { IReadRepository } from '../interface/read.interface';
+import { IWriteRepository } from '../interface/write.interface';
+export class BaseRepository<T> implements IReadRepository<T>, IWriteRepository<T> {
+    async index(): Promise<T[]> {
+        throw new Error('Method not implemented.');
+    }
+    async show(id: number): Promise<T> {
+        throw new Error('Method not implemented.');
+    }
+    async find(id: number): Promise<T> {
+        throw new Error('Method not implemented.');
+    }
+    async create(data: T): Promise<T> {
+        throw new Error('Method not implemented.');
+    }
+    async update(id: number, data: T): Promise<T> {
+        throw new Error('Method not implemented.');
+    }
+    async delete(id: number): Promise<T> {
+        throw new Error('Method not implemented.');
+    }
+}
