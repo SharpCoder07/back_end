@@ -23,14 +23,18 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         try {
             return await Profiling.findAll();
         } catch (error: Error | any) {
-            throw new Error(`Error fetching profiling data: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
     async show(id: number): Promise<Profiling> {
         try {
-            return await Profiling.findByPk(id);
+            const result =  await Profiling.findByPk(id);
+            if(!result){
+                throw new Error('Profiling not found');
+            }
+            return result;
         } catch (error: Error | any) {
-            throw new Error(`Error fetching profiling data: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
 
@@ -38,7 +42,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         try {
             return await Profiling.create({ ...data });
         } catch (error: Error | any) {
-            throw new Error(`Error creating profiling data: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
 
@@ -50,7 +54,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             }
             return await profiling.update(data);
         } catch (error: Error | any) {
-            throw new Error(`Error updating profiling data: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
 
@@ -63,7 +67,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             await profiling.destroy();
             return profiling;
         } catch (error: Error | any) {
-            throw new Error(`Error deleting profiling data: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
     async uploadFile(filePath: string): Promise<any> {
