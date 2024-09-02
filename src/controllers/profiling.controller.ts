@@ -39,7 +39,7 @@ export class ProfilingController {
 
    async update(req: Request, res: Response) {
       try {
-         const dto: UpdateProfilingDto = req.body.data; // Ensure dto matches the expected type
+         const dto: UpdateProfilingDto = req.body.data;
          const result = await this.profilingService.update(Number(req.params.id), dto);
          return res.status(200).json({ status: true, message: 'Profiling updated successfully', data: result });
       } catch (error: Error | any) {

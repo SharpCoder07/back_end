@@ -18,8 +18,8 @@ class Profiling extends Model {
   public designation?: string;
   public source?: string;
 
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
+  public readonly created_at!: Date;
+  public readonly updated_at!: Date;
     status: string;
 }
 
@@ -69,12 +69,12 @@ Profiling.init(
     source: {
       type: DataTypes.STRING(100)
     },
-    createdAt: {
+    created_at: {
       allowNull: false,
       type: DataTypes.DATE
     },
-    updatedAt: {
-      allowNull: false,
+    updated_at: {
+      allowNull: true,
       type: DataTypes.DATE
     }
   },
@@ -82,6 +82,8 @@ Profiling.init(
     sequelize,
     tableName: 'profilings',
     timestamps: true,
+    createdAt: 'created_at',
+    updatedAt: 'updated_at'
   },
 );
 
