@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
+import { CreateProfilingDto, UpdateProfilingDto } from "../dtos/profiling.dto";
 export class ProfilingController {
 
    constructor(protected profilingService: ProfilingService) { }
@@ -26,7 +27,8 @@ export class ProfilingController {
    }
    async create(req: Request, res: Response) {
       try {
-         const result = await this.profilingService.create(req.body.data);
+         const dto:CreateProfilingDto= req.body.data;
+         const result = await this.profilingService.create(dto);
          return res.status(200).json({ status: true, data: result });
       } catch (error: Error | any) {
          // Catch and return the error response
@@ -37,7 +39,8 @@ export class ProfilingController {
 
    async update(req: Request, res: Response) {
       try {
-         const result = await this.profilingService.update(Number(req.params.id), req.body);
+         const dto: UpdateProfilingDto = req.body.data; // Ensure dto matches the expected type
+         const result = await this.profilingService.update(Number(req.params.id), dto);
          return res.status(200).json({ status: true, data: result });
       } catch (error: Error | any) {
          // Catch and return the error response
