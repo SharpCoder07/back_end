@@ -60,6 +60,10 @@ module.exports = {
         type: Sequelize.STRING(30),
         allowNull: true
       },
+      source: {
+        type: Sequelize.STRING(30),
+        allowNull: true
+      },
       created_at: {
         type: Sequelize.DATE,
         allowNull: true

@@ -1,4 +1,4 @@
-import  { Profiling }  from "../models/profiling";
+import   Profiling   from "../models/profiling";
 import { BaseRepository } from "./base/base.repository";
 export class ProfilingRepository extends BaseRepository<Profiling> {
     async index(): Promise<Profiling[]> {
@@ -18,7 +18,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
 
     async create(data: Profiling): Promise<Profiling> {
         try {
-            return await Profiling.create(data);
+            return await Profiling.create({...data});
         } catch (error: Error | any) {
             throw new Error(`Error creating profiling data: ${error.message}`);
         }
@@ -42,7 +42,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             if (!profiling) {
                 throw new Error('Profiling not found');
             }
-            return await profiling.destroy();
+            await profiling.destroy();
+            return profiling;
         } catch (error: Error | any) {
             throw new Error(`Error deleting profiling data: ${error.message}`);
         }
