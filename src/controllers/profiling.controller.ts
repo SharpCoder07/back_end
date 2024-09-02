@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
 import { CreateProfilingDto, UpdateProfilingDto } from "../dtos/profiling.dto";
+import { HttpStatusCode } from "../shared/httpStatusCode";
 export class ProfilingController {
 
    constructor(protected profilingService: ProfilingService) { }
@@ -57,6 +58,18 @@ export class ProfilingController {
          // Catch and return the error response
          return res.status(500).json({ status: false, message: error.message });
       }
+
+   }
+   async uploadFile(req: Request, res: Response) {
+      try {
+         if (!req.file) {
+             return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, message: 'The file field is required' });
+         }
+         const response = await this.profilingService.uploadFile(req.file.path);
+         res.status(HttpStatusCode.CREATED).send({ status: true, message: "File uploaded successfully", data: response });
+     } catch (error) {
+         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
+     }
 
    }
 

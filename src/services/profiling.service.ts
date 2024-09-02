@@ -45,4 +45,11 @@ export class ProfilingService {
 
         }
     }
+    async uploadFile(filePath: string) {
+        try {
+            return await this.repository.uploadFile(filePath);
+        } catch (error) {
+            throw new Error(`Error uploading profiling data: ${error.message}`);
+        }
+    }
 }
