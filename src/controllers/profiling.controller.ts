@@ -94,4 +94,20 @@ export class ProfilingController {
          res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
      }
    }
+   async getProfilingTable(req: Request, res: Response) {
+      try {
+         const { search, limit, offset, sortBy, sortOrder } = req.body;
+        const result = await this.profilingService.getProfilingTable(
+            search,
+            limit ? parseInt(limit) : 10,
+            offset ? parseInt(offset) : 0,
+            sortBy,
+            sortOrder
+        );
+         return res.status(HttpStatusCode.OK).json({ status: true, data: result });
+      } catch (error: Error | any) {
+         // Catch and return the error response
+         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
+      }
+   }
 }

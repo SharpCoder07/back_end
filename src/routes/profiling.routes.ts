@@ -29,5 +29,6 @@ profilingRouter.post('/profiling', profilingController.create.bind(profilingCont
 profilingRouter.put('/profiling/:id', profilingController.update.bind(profilingController));
 profilingRouter.delete('/profiling/:id', profilingController.delete.bind(profilingController));
 profilingRouter.post('/profiling/upload', upload.single('file'), profilingController.uploadFile.bind(profilingController));
+profilingRouter.post('/profiling-table', profilingController.getProfilingTable.bind(profilingController));
 
 export default profilingRouter;
