@@ -2,14 +2,59 @@ import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
 export class ProfilingController {
 
-    constructor(protected profilingService: ProfilingService) {}
-    async index(req: Request, res: Response) {
-     try {
-        const result = await this.profilingService.index(res);
-        res.status(200).json({status: true, data: result});
-        return res.json(result);
-     } catch (error: Error | any) {
-        return res.status(500).json({status: false, message: error.message});
-     }
-    }
+   constructor(protected profilingService: ProfilingService) { }
+   async index(req: Request, res: Response) {
+      try {
+         const result = await this.profilingService.index();
+
+         return res.status(200).json({ status: true, data: result });
+      } catch (error: Error | any) {
+         // Catch and return the error response
+         return res.status(500).json({ status: false, message: error.message });
+      }
+   }
+
+   async show(req: Request, res: Response) {
+      try {
+         const result = await this.profilingService.show(Number(req.params.id));
+         return res.status(200).json({ status: true, data: result });
+      } catch (error: Error | any) {
+         // Catch and return the error response
+         return res.status(500).json({ status: false, message: error.message });
+      }
+
+   }
+   async create(req: Request, res: Response) {
+      try {
+         const result = await this.profilingService.create(req.body.data);
+         return res.status(200).json({ status: true, data: result });
+      } catch (error: Error | any) {
+         // Catch and return the error response
+         return res.status(500).json({ status: false, message: error.message });
+      }
+
+   }
+
+   async update(req: Request, res: Response) {
+      try {
+         const result = await this.profilingService.update(Number(req.params.id), req.body);
+         return res.status(200).json({ status: true, data: result });
+      } catch (error: Error | any) {
+         // Catch and return the error response
+         return res.status(500).json({ status: false, message: error.message });
+      }
+
+   }
+
+   async delete(req: Request, res: Response) {
+      try {
+         const result = await this.profilingService.delete(Number(req.params.id));
+         return res.status(200).json({ status: true, data: result });
+      } catch (error: Error | any) {
+         // Catch and return the error response
+         return res.status(500).json({ status: false, message: error.message });
+      }
+
+   }
+
 }

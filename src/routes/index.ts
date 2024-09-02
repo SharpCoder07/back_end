@@ -1,7 +1,10 @@
 import  proflingRouter  from "./profiling.routes";
-import router from "express";
+import express, { Application, Router } from 'express';
 
-const routes = router();
+const app: Application = express();
+app.use(express.json());
+const routes = Router();
+
 routes.use('/api', proflingRouter)
 
 export default routes
