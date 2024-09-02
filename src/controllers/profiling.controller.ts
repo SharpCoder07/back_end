@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
 import { CreateProfilingDto, UpdateProfilingDto } from "../dtos/profiling.dto";
 import { HttpStatusCode } from "../shared/httpStatusCode";
+import { plainToClass } from "class-transformer";
+import { validate } from "class-validator";
 export class ProfilingController {
 
    constructor(protected profilingService: ProfilingService) { }
@@ -28,7 +30,18 @@ export class ProfilingController {
    }
    async create(req: Request, res: Response) {
       try {
-         const dto:CreateProfilingDto= req.body.data;
+         const dto = plainToClass(CreateProfilingDto, req.body.data);
+        const errors = await validate(dto);
+
+        if (errors.length > 0) {
+            return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).send({
+                status: false,
+                errors: errors.map(err => ({
+                    field: err.property,
+                    error: err.constraints
+                }))
+            });
+        }
          const result = await this.profilingService.create(dto);
          return res.status(201).json({ status: true, message: 'Profiling created successfully', data: result });
       } catch (error: Error | any) {
@@ -40,7 +53,17 @@ export class ProfilingController {
 
    async update(req: Request, res: Response) {
       try {
-         const dto: UpdateProfilingDto = req.body.data;
+         const dto = plainToClass(UpdateProfilingDto, req.body.data);
+        const errors = await validate(dto);
+
+        if (errors.length > 0) {
+            return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
+                errors: errors.map(err => ({
+                    field: err.property,
+                    error: err.constraints
+                }))
+            });
+        }
          const result = await this.profilingService.update(Number(req.params.id), dto);
          return res.status(200).json({ status: true, message: 'Profiling updated successfully', data: result });
       } catch (error: Error | any) {
