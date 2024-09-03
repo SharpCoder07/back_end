@@ -23,5 +23,8 @@ export class LeadService {
     async delete(id: number) {
         return await this.leadRepository.delete(id);
     }
+    async uploadFile(filePath: string) {
+        return await this.leadRepository.uploadFile(filePath);
+    }
 
 }

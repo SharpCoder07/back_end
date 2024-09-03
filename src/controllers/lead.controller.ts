@@ -76,5 +76,16 @@ export class LeadController {
         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message} });
        }
     }
+    async uploadFile(req: Request, res: Response) {
+        try {
+           if (!req.file) {
+               return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, message: 'The file field is required' });
+           }
+           const response = await this.leadService.uploadFile(req.file.path);
+           res.status(HttpStatusCode.CREATED).send({ status: true, message: "File uploaded successfully", data: response });
+        } catch (error:Error | any) {
+           res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
+        }
+   }
 
 }

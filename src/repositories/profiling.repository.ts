@@ -3,7 +3,6 @@ import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
 import * as path from 'path';
-import { Op } from 'sequelize';
 export interface RowData {
     name?: string;
     email?: string;
