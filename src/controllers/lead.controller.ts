@@ -30,16 +30,19 @@ export class LeadController {
 
     async create( req: Request, res: Response) {
         try {
+            req.body.data.status = "1";
             const data = plainToClass(CreateLeadDto, req.body.data);
             const errors = await validate(data);
 
             if (errors.length > 0) {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).send({
                     status: false,
-                    errors: errors.map(err => ({
-                        field: err.property,
-                        error: err.constraints
-                    }))
+                    data: {
+                        errors: errors.map(err => ({
+                            field: err.property,
+                            error: err.constraints
+                        }))
+                    }
                 });
             }
             const result = await this.leadService.create(data);
@@ -52,7 +55,7 @@ export class LeadController {
     async update(req: Request, res: Response) {
        try {
         const id = parseInt(req.params.id);
-        const data: UpdateLeadDto = req.body;
+        const data: UpdateLeadDto = req.body.data;
         const result = await this.leadService.update(id, data);
         res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Lead updated successfully', lead: result} });
        } catch (error:Error | any) {
@@ -64,7 +67,11 @@ export class LeadController {
        try {
         const id = parseInt(req.params.id);
         const result = await this.leadService.delete(id);
-        res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Lead deleted successfully', lead: result} });
+        if(!result)
+        {
+            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: 'Lead not found'} });
+        }
+        res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Lead deleted successfully'} });
        } catch (error:Error | any) {
         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message} });
        }
