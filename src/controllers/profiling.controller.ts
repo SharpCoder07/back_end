@@ -110,4 +110,13 @@ export class ProfilingController {
          return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
       }
    }
+   async changeStatus(req: Request, res: Response) {
+      try {
+         const result = await this.profilingService.changeStatus(Number(req.params.id), req.body.status);
+         return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling status changed successfully', data: result });
+      } catch (error: Error | any) {
+         // Catch and return the error response
+         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
+      }
+   }
 }

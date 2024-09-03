@@ -77,13 +77,10 @@ export class ProfilingService {
                 }
                 : {};
     
-            // Fetch total number of records without any limit or offset
             const totalRecords = await Profiling.count();
 
-            // Fetch number of records that match the search criteria
             const filteredRecords = await Profiling.count({ where: whereClause });
     
-            // Fetch the actual data with pagination
             const data = await Profiling.findAll({
                 where: whereClause,
                 order,
@@ -92,7 +89,6 @@ export class ProfilingService {
                 attributes: { exclude: ['created_at', 'updated_at', 'deleted_at'] },
             });
     
-            // Return the data along with the count information
             return {
                 totalRecords,
                 filteredRecords,
@@ -100,6 +96,14 @@ export class ProfilingService {
             };
         } catch (error) {
             throw new Error(`Error fetching profiling data: ${error.message}`);
+        }
+    }
+    async changeStatus(id: number, status: boolean) {
+        try {
+           const result  = Profiling.update({ status }, { where: { id } });
+           return result;
+        } catch (error) {
+            throw new Error(`Error updating profiling data: ${error.message}`);
         }
     }
     

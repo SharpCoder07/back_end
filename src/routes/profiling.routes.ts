@@ -30,5 +30,6 @@ profilingRouter.put('/profiling/:id', profilingController.update.bind(profilingC
 profilingRouter.delete('/profiling/:id', profilingController.delete.bind(profilingController));
 profilingRouter.post('/profiling/upload', upload.single('file'), profilingController.uploadFile.bind(profilingController));
 profilingRouter.post('/profiling-table', profilingController.getProfilingTable.bind(profilingController));
+profilingRouter.get('/profilng-change-status/:id', profilingController.changeStatus.bind(profilingController));
 
 export default profilingRouter;
