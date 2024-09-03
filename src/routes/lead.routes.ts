@@ -28,6 +28,6 @@ leadRoutes.post('/lead', leadController.create.bind(leadController));
 leadRoutes.put('/lead/:id', leadController.update.bind(leadController));
 leadRoutes.delete('/lead/:id', leadController.delete.bind(leadController));
 leadRoutes.post('/lead/upload', upload.single('file'), leadController.uploadFile.bind(leadController));
-// leadRoutes.post('/lead-table', leadController.getLeadTable);
+leadRoutes.post('/lead-table', leadController.getLeadTable.bind(leadController));
 
 export default leadRoutes

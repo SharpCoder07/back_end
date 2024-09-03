@@ -87,5 +87,14 @@ export class LeadController {
            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
         }
    }
+   async getLeadTable(req: Request, res: Response) {
+       try {
+           const { search, limit, offset, sortBy, sortOrder } = req.body;
+           const result = await this.leadService.getLeadTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
+           return res.status(HttpStatusCode.OK).json({ status: true, data: result });
+       } catch (error: Error | any) {
+           return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
+       }
+   }
 
 }
