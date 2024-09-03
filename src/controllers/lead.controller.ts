@@ -17,8 +17,9 @@ export class LeadController {
        }
     }
 
-    async show(id: number, req: Request, res: Response) {
+    async show(req: Request, res: Response) {
        try {
+        const id = parseInt(req.params.id);
        const result = await this.leadService.show(id);
        res.status(HttpStatusCode.OK).json({ status: true, data: result, message: 'Lead retrieved successfully' });
        } catch (error:Error | any) {
@@ -37,7 +38,7 @@ export class LeadController {
 
     async update(req: Request, res: Response) {
        try {
-        const id: number = parseInt(req.params.id);
+        const id = parseInt(req.params.id);
         const data = req.body;
         const result = await this.leadService.update(id, data);
         res.status(HttpStatusCode.OK).json({ status: true, data: result, message: 'Lead updated successfully' });
