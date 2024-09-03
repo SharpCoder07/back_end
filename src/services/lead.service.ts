@@ -37,15 +37,10 @@ export class LeadService {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
                         { email: { [Op.like]: `%${search}%` } },
-                        { phone_no: { [Op.like]: `%${search}%` } },
-                        { mobile_no: { [Op.like]: `%${search}%` } },
-                        { address: { [Op.like]: `%${search}%` } },
-                        { city: { [Op.like]: `%${search}%` } },
-                        { state: { [Op.like]: `%${search}%` } },
-                        { country: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
                         { company: { [Op.like]: `%${search}%` } },
-                        { department: { [Op.like]: `%${search}%` } },
-                        { designation: { [Op.like]: `%{search}%` } },
+                        { tags: { [Op.like]: `%${search}%` } },
+                        { status: { [Op.like]: `%${search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
                     ],
                 }
@@ -55,18 +50,18 @@ export class LeadService {
 
             const filteredRecords = await Lead.count({ where: whereClause });
 
-            const data = await Lead.findAll({
+            const leads = await Lead.findAll({
                 where: whereClause,
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['created_at', 'updated_at', 'deleted_at'] },
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
             });
 
             return {
                 totalRecords,
                 filteredRecords,
-                data,
+                leads,
             };
         } catch (error) {
             throw new Error(`Error fetching profiling data: ${error.message}`);
