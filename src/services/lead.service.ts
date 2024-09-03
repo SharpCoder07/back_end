@@ -1,10 +1,8 @@
 import { LeadRepository } from "../repositories/lead.repository";
 
 export class LeadService {
-    private leadRepository: LeadRepository;
-    constructor() {
-        this.leadRepository = new LeadRepository();
-    }
+
+    constructor( private leadRepository: LeadRepository) {}
 
     async index() {
         return await this.leadRepository.index();

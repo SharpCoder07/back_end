@@ -1,9 +1,11 @@
 'use strict';
 
+const { DataTypes } = require('sequelize');
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('Leads', {
+    await queryInterface.createTable('leads', {
       id: {
         allowNull: false,
         autoIncrement: true,
@@ -28,7 +30,7 @@ module.exports = {
         allowNull: true
       },
       value: {
-        type: DataTypes.FLOAT,
+        type: DataTypes.STRING,
         allowNull: true
       },
       tags: {
@@ -37,7 +39,8 @@ module.exports = {
       },
       status: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
+        defaultValue: 1
       },
       source: {
         type: DataTypes.STRING,
@@ -50,20 +53,18 @@ module.exports = {
       createdAt: {
         allowNull: false,
         type: DataTypes.DATE,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
       },
       updatedAt: {
         allowNull: false,
         type: DataTypes.DATE,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
       }
     });
   },
 
   async down (queryInterface, Sequelize) {
-    /**
-     * Add reverting commands here.
-     *
-     * Example:
-     * await queryInterface.dropTable('users');
-     */
+
+    await queryInterface.dropTable('leads');
   }
 };
