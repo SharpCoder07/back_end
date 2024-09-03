@@ -1,0 +1,81 @@
+import { Model, DataTypes, Optional } from 'sequelize';
+import sequelize from '../config/db';  // Adjust the path as necessary
+
+interface LeadAttributes {
+  id: number;
+  name: string;
+  company?: string;
+  email: string;
+  phone?: string;
+  value?: number;
+  tags?: string;
+  status: string;
+  source?: string;
+  lastContact?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+interface LeadCreationAttributes extends Optional<LeadAttributes, 'id' | 'company' | 'phone' | 'value' | 'tags' | 'source' | 'lastContact' | 'createdAt' | 'updatedAt'> {}
+
+class Lead extends Model<LeadAttributes, LeadCreationAttributes> implements LeadAttributes {
+  public id!: number;
+  public name!: string;
+  public company!: string;
+  public email!: string;
+  public phone!: string;
+  public value!: number;
+  public tags!: string;
+  public status!: string;
+  public source!: string;
+  public lastContact!: Date;
+  public readonly createdAt!: Date;
+  public readonly updatedAt!: Date;
+}
+
+Lead.init(
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    company: {
+      type: DataTypes.STRING,
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
+    phone: {
+      type: DataTypes.STRING,
+    },
+    value: {
+      type: DataTypes.FLOAT,
+    },
+    tags: {
+      type: DataTypes.STRING,
+    },
+    status: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    source: {
+      type: DataTypes.STRING,
+    },
+    lastContact: {
+      type: DataTypes.DATE,
+    },
+  },
+  {
+    sequelize,
+    tableName: 'Leads',
+  }
+);
+
+export default Lead;

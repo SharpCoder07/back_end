@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min } from "class-validator";
 
 export class CreateProfilingDto {
     @IsNotEmpty({ message: 'The name field is required.' })
@@ -55,6 +55,7 @@ export class CreateProfilingDto {
 
 export class UpdateProfilingDto {
     @IsNumber()
+    @Min(1, { message: 'ID must be a positive number' })
     @IsNotEmpty({ message: 'The id field is required.' })
     id: number;
     @IsNotEmpty({ message: 'The name field is required.' })
