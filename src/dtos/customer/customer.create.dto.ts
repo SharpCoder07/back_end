@@ -1,14 +1,13 @@
 import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min,  } from "class-validator";
 
 export class CreateCustomerDto {
-    @IsNotEmpty({ message: 'The name field is required.' })
-    @MinLength(3)
-    name?: string;
+    @IsString()
+    @IsNotEmpty({ message: 'The company name field is required.' })
+    company: string;
 
-    @IsEmail()
     @IsNotEmpty({ message: 'The email field is required.' })
     @IsString()
-    email?: string;
+    vatNumber?: string;
 
     @IsOptional()
     @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
@@ -17,11 +16,24 @@ export class CreateCustomerDto {
 
     @IsString()
     @IsOptional()
-    company: string;
+    website: string;
+
 
     @IsString()
     @IsOptional()
-    source: string;
+    group: string;
+
+    @IsString()
+    @IsOptional()
+    currency: string;
+
+    @IsString()
+    @IsOptional()
+    address: string;
+
+    @IsNumber()
+    @IsOptional()
+    zipcode: number;
 
     @IsString()
     @IsOptional()
@@ -29,13 +41,13 @@ export class CreateCustomerDto {
 
     @IsString()
     @IsOptional()
-    tags: string;
+    city: string;
 
     @IsString()
     @IsOptional()
-    value: string;
+    state: string;
 
     @IsString()
     @IsOptional()
-    lastContact: string;
+    country: string;
 }

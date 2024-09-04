@@ -1,34 +1,37 @@
 import { Model, Table, Column, DataType } from "sequelize-typescript";
-import sequelize from '../config/db';  // Adjust the path as necessary
+import sequelize from '../config/db';
 
 @Table({
     tableName: "customers",
+    timestamps: false,
 })
 
-export default class Customer extends Model {
+export default class Customer extends Model<Customer> {
   @Column({
     type: DataType.INTEGER,
     primaryKey: true,
     autoIncrement: true,
-    field: "id"
+    allowNull: false,
   })
-  id?: number;
+  id!: number;
 
   @Column({
     type: DataType.STRING(255),
-    field: "title"
+    allowNull: false,
   })
-  title?: string;
+  title!: string;
 
   @Column({
     type: DataType.STRING(255),
-    field: "description"
+    allowNull: true,
   })
   description?: string;
 
   @Column({
     type: DataType.BOOLEAN,
-    field: "published"
+    allowNull: false,
+    defaultValue: false,
   })
-  published?: boolean;
+  status!: boolean;
 }
+

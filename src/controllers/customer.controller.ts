@@ -29,7 +29,6 @@ export class CustomerController {
 
     public async create(req: Request, res: Response) {
        try {
-        req.body.data.status = "1";
             const data = plainToClass(CreateCustomerDto, req.body.data);
             const errors = await validate(data);
 
