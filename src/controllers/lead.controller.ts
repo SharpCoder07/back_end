@@ -32,7 +32,7 @@ export class LeadController {
     public async create( req: Request, res: Response) {
         try {
             req.body.data.status = "1";
-            const data = plainToClass(CreateLeadDto, req.body.data);
+            const data = plainToClass(CreateLeadDto, (req.body.data || {}));
             const errors = await validate(data);
 
             if (errors.length > 0) {
@@ -56,7 +56,7 @@ export class LeadController {
     public async update(req: Request, res: Response) {
        try {
         const id = parseInt(req.params.id);
-        const data: UpdateLeadDto = req.body.data;
+        const data: UpdateLeadDto = req.body.data || {};
         const result = await this.leadService.update(id, data);
         res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Lead updated successfully', lead: result} });
        } catch (error:Error | any) {

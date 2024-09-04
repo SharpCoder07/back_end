@@ -29,7 +29,7 @@ export class CustomerController {
 
     public async create(req: Request, res: Response) {
        try {
-            const data = plainToClass(CreateCustomerDto, req.body.data);
+            const data = plainToClass(CreateCustomerDto, (req.body.data || {}));
             const errors = await validate(data);
 
             if (errors.length > 0) {
@@ -54,7 +54,7 @@ export class CustomerController {
     public async update(req: Request, res: Response) {
        try {
         const id = parseInt(req.params.id);
-        const data: UpdateCustomerDto = req.body.data;
+        const data: UpdateCustomerDto = req.body.data || {};
         const errors = await validate(data);
 
         if (errors.length > 0) {
