@@ -25,7 +25,7 @@ export class CreateLeadDto {
 
     @IsString()
     @IsOptional()
-    status: 1;
+    status: string;
 
     @IsString()
     @IsOptional()

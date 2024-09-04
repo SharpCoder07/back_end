@@ -3,13 +3,14 @@ import { Request, Response } from "express";
 import { HttpStatusCode } from '../shared/httpStatusCode';
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
-import { CreateLeadDto, UpdateLeadDto } from "../dtos/lead.dto";
+import { CreateLeadDto } from "../dtos/lead/lead.create.dto";
+import { UpdateLeadDto } from "../dtos/lead/lead.update.dto";
 export class LeadController {
 
 
     constructor( protected leadService: LeadService) {}
 
-    async index(req: Request, res: Response) {
+    public async index(req: Request, res: Response) {
        try {
        const result = await this.leadService.index();
        res.status(HttpStatusCode.OK).json({ status: true, data:{message:'Leads retrieved successfully', lead: result} });
@@ -18,7 +19,7 @@ export class LeadController {
        }
     }
 
-    async show(req: Request, res: Response) {
+    public async show(req: Request, res: Response) {
        try {
         const id = parseInt(req.params.id);
        const result = await this.leadService.show(id);
@@ -28,7 +29,7 @@ export class LeadController {
        }
     }
 
-    async create( req: Request, res: Response) {
+    public async create( req: Request, res: Response) {
         try {
             req.body.data.status = "1";
             const data = plainToClass(CreateLeadDto, req.body.data);
@@ -52,7 +53,7 @@ export class LeadController {
         }
     }
 
-    async update(req: Request, res: Response) {
+    public async update(req: Request, res: Response) {
        try {
         const id = parseInt(req.params.id);
         const data: UpdateLeadDto = req.body.data;
@@ -63,7 +64,7 @@ export class LeadController {
        }
     }
 
-    async delete(req: Request, res: Response) {
+    public async delete(req: Request, res: Response) {
        try {
         const id = parseInt(req.params.id);
         const result = await this.leadService.delete(id);
@@ -76,7 +77,7 @@ export class LeadController {
         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message} });
        }
     }
-    async uploadFile(req: Request, res: Response) {
+    public async uploadFile(req: Request, res: Response) {
         try {
            if (!req.file) {
                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, message: 'The file field is required' });
@@ -87,7 +88,7 @@ export class LeadController {
            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
         }
    }
-   async getLeadTable(req: Request, res: Response) {
+   public async getLeadTable(req: Request, res: Response) {
        try {
            const { search, limit, offset, sortBy, sortOrder } = req.body;
            const result = await this.leadService.getLeadTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
