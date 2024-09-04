@@ -13,19 +13,39 @@ module.exports = {
         type: DataTypes.INTEGER
       },
       name: {
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(50),
         allowNull: false
       },
-      company: {
-        type: DataTypes.STRING,
-        allowNull: true
-      },
       email: {
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(255),
         allowNull: false,
       },
       phone: {
+        type: DataTypes.STRING(14),
+        allowNull: false
+      },
+      company: {
+        type: DataTypes.STRING(255),
+        allowNull: true
+      },
+      address: {
+        type: DataTypes.STRING(255),
+        allowNull: true
+      },
+      city: {
         type: DataTypes.STRING,
+        allowNull: true
+      },
+      state: {
+        type: DataTypes.STRING,
+        allowNull: true
+      },
+      country: {
+        type: DataTypes.STRING,
+        allowNull: true
+      },
+      zipcode: {
+        type: DataTypes.STRING(10),
         allowNull: true
       },
       value: {
@@ -43,6 +63,10 @@ module.exports = {
       },
       source: {
         type: DataTypes.STRING,
+        allowNull: true
+      },
+      description: {
+        type: DataTypes.STRING(255),
         allowNull: true
       },
       lastContact: {

@@ -10,7 +10,7 @@ export class CreateLeadDto {
     @IsString()
     email?: string;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
     phone: string;
@@ -38,4 +38,24 @@ export class CreateLeadDto {
     @IsString()
     @IsOptional()
     lastContact: string;
+
+    @IsString()
+    @IsOptional()
+    address: string;
+
+    @IsString()
+    @IsOptional()
+    zipcode: string;
+
+    @IsString()
+    @IsOptional()
+    city: string;
+
+    @IsString()
+    @IsOptional()
+    state: string;
+
+    @IsString()
+    @IsOptional()
+    country: string;
 }
