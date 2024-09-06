@@ -1,45 +1,54 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, IsNumber, Min  } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, } from "class-validator";
 
 export class UpdateCustomerDto {
-    @IsNumber()
-    @Min(1, { message: 'ID must be a positive number' })
-    @IsNotEmpty({ message: 'The id field is required.' })
-    id: number;
-    @IsNotEmpty({ message: 'The name field is required.' })
-    @MinLength(3)
-    name?: string;
-
-    @IsEmail()
-    @IsNotEmpty({ message: 'The email field is required.' })
     @IsString()
-    email?: string;
+    @IsNotEmpty({ message: 'The company name field is required.' })
+    company: string;
 
     @IsOptional()
-    @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
-    @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
+    @IsString()
+    vatNumber?: string;
+
+    @IsOptional()
+    @IsNotEmpty({ message: 'The phone number field is required.' })
+    @IsNumberString({}, { message: 'Phone number must contain only digits.' })
+    @Length(10, 10, { message: 'The phone number must be a 10-digit number.' })
     phone: string;
 
     @IsString()
     @IsOptional()
-    company: string;
+    website: string;
+
 
     @IsString()
     @IsOptional()
-    source: string;
+    group: string;
 
     @IsString()
     @IsOptional()
-    status: 1;
+    currency: string;
 
     @IsString()
     @IsOptional()
-    tags: string;
+    address: string;
+
+    @IsNumber()
+    @IsOptional()
+    zipcode: number;
 
     @IsString()
     @IsOptional()
-    value: string;
+    status: string;
 
     @IsString()
     @IsOptional()
-    lastContact: string;
+    city: string;
+
+    @IsString()
+    @IsOptional()
+    state: string;
+
+    @IsString()
+    @IsOptional()
+    country: string;
 }

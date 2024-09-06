@@ -34,15 +34,8 @@ export class LocationController {
             res.status(500).send('Error fetching countries');
         }
     }
-    public async getCountryById(countryId: number) {
-        return countries.find(country => country.id === countryId);
-    }
     public async states(req: Request, res: Response) {
         const countryId = parseInt(req.params.id);
-        const country = this.getCountryById(countryId);
-        if (!country) {
-            return res.status(404).send('Country not found');
-        }
         const stateList = states
             .filter(state => state.country_id === countryId)
             .map(state => ({
@@ -50,6 +43,6 @@ export class LocationController {
                 name: state.name,
             }));
 
-        res.send(stateList);
+        res.status(200).send({  status: true,  data: {states: stateList}});
     }
 }

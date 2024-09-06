@@ -5,13 +5,14 @@ export class CreateCustomerDto {
     @IsNotEmpty({ message: 'The company name field is required.' })
     company: string;
 
-    @IsNotEmpty({ message: 'The email field is required.' })
+    @IsOptional()
     @IsString()
     vatNumber?: string;
 
     @IsOptional()
-    @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
-    @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
+    @IsNotEmpty({ message: 'The phone number field is required.' })
+    @IsNumberString({}, { message: 'Phone number must contain only digits.' })
+    @Length(10, 10, { message: 'The phone number must be a 10-digit number.' })
     phone: string;
 
     @IsString()
