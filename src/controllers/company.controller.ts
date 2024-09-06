@@ -83,7 +83,7 @@ export class CompanyController {
             const { search, limit, offset, sortBy, sortOrder } = req.body;
             return await this.companyService.companyTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+           res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data : { error: error.message}, message: "Something went wrong" });
         }
     }
 }
