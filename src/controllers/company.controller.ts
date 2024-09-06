@@ -82,7 +82,7 @@ export class CompanyController {
         try {
             const { search, limit, offset, sortBy, sortOrder } = req.body || {};
             const result = await this.companyService.companyTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
-            res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Company table retrieved successfully", data: result } });
+            res.status(HttpStatusCode.OK).json({ status: true, data: result });
         } catch (error: Error | any) {
            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data : { error: error.message}, message: "Something went wrong" });
         }
