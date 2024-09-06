@@ -45,7 +45,7 @@ export class CustomerController {
             }
 
        const result = await this.customerService.create(data);
-       res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: 'Customer created successfully', customer: result } });
+       res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: 'Customer created successfully'} });
        } catch (error) {
         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message } });
        }
@@ -69,7 +69,7 @@ export class CustomerController {
             });
         }
         const result = await this.customerService.update(id,data as any);
-        res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Customer updated successfully', customer: result } });
+        res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Customer updated successfully'} });
        } catch (error) {
         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message } });
        }
@@ -77,9 +77,9 @@ export class CustomerController {
 
     public async delete(req: Request, res: Response) {
        try {
-        const id = parseInt(req.params.id);
-        const result = await this.customerService.delete(id);
-        res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Customer deleted successfully', customer: result } });
+        const id = req.params.id;
+        const result = await this.customerService.delete(Number(id));
+        res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Customer deleted successfully'} });
        } catch (error) {
         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message } });
        }

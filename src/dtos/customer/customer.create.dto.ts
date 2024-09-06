@@ -34,6 +34,7 @@ export class CreateCustomerDto {
 
     @IsNumber()
     @IsOptional()
+    @Min(6, { message: 'The zipcode must be a 6-digit number.' })
     zipcode: number;
 
     @IsString()
