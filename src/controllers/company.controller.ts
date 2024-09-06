@@ -31,12 +31,12 @@ export class CompanyController {
     }
     public async create(req: Request, res: Response) {
         try {
-            const data: CreateCompanyDto = req.body.data || {};
+            const data = plainToClass(CreateCompanyDto, (req.body.data || {}));
             const errors = await validate(data);
             if (errors.length > 0) {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: errors.map(err => ({ field: err.property, error: err.constraints })) });
             }
-            const result = await this.companyService.create(req.body);
+            const result = await this.companyService.create(data as any);
             res.status(HttpStatusCode.OK).json({ status: true, data:{ message: "Company created successfully"} });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message }, message: "Something went wrong" });

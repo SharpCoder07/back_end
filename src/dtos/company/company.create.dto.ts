@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min,  } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, Min,  } from "class-validator";
 
 export class CreateCompanyDto {
     @IsString()
