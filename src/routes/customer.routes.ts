@@ -21,6 +21,6 @@ customerRoutes.get("/customer", customerController.index.bind(customerController
 customerRoutes.get("/customer/:id", customerController.show.bind(customerController));
 customerRoutes.post("/customer", customerController.create.bind(customerController));
 customerRoutes.put("/customer/:id", customerController.update.bind(customerController));
-customerRoutes.delete("customer/:id", customerController.delete.bind(customerController));
+customerRoutes.delete("/customer/:id", customerController.delete.bind(customerController));
 
 export default customerRoutes
