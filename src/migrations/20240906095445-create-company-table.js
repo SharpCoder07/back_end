@@ -11,48 +11,57 @@ module.exports = {
         allowNull: false,
       },
       company: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(255),
         allowNull: false,
       },
       vatNumber: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(40),
         allowNull: true,
       },
       phone: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(14),
         allowNull: false,
       },
       website: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(255),
         allowNull: true,
       },
       groups: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(50),
         allowNull: true,
       },
       currency: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(10),
         allowNull: false,
       },
       address: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(255),
         allowNull: false,
       },
       city: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(20),
         allowNull: false,
       },
       state: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(20),
         allowNull: false,
       },
-      zipCode: {
-        type: Sequelize.STRING,
+      zipcode: {
+        type: Sequelize.STRING(10),
         allowNull: false,
       },
       country: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(20),
         allowNull: false,
+      },
+      source: {
+        type: Sequelize.STRING(40),
+        allowNull: true,
+      },
+      status: {
+        type: Sequelize.TINYINT(1),
+        allowNull: false,
+        defaultValue: 1
       },
       createdAt: {
         type: Sequelize.DATE,

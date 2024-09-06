@@ -4,6 +4,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
+import { group } from "console";
 
 export interface RowData {
     company: string,
@@ -67,13 +68,6 @@ export default class CompanyRepository extends BaseRepository<Company> {
             throw new Error(`${error.message}`);
         }
     }
-    public async companyTableData(): Promise<Company[]> {
-        try {
-            return await Company.findAll();
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
-    }
     public async uploadFile(filePath: string) {
         try {
             const absolutePath = path.resolve(filePath);
@@ -111,12 +105,16 @@ export default class CompanyRepository extends BaseRepository<Company> {
             const whereClause = search
                 ? {
                     [Op.or]: [
-                        { name: { [Op.like]: `%${search}%` } },
-                        { email: { [Op.like]: `%${search}%` } },
-                        { phone: { [Op.like]: `%${search}%` } },
                         { company: { [Op.like]: `%${search}%` } },
-                        { tags: { [Op.like]: `%${search}%` } },
-                        { status: { [Op.like]: `%${search}%` } },
+                        { vatNumber: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
+                        { website: { [Op.like]: `%${search}%` } },
+                        { groups: { [Op.like]: `%${search}%` } },
+                        { currency: { [Op.like]: `%${search}%` } },
+                        { address: { [Op.like]: `%${search}%` } },
+                        { city: { [Op.like]: `%${search}%` } },
+                        { state: { [Op.like]: `%${search}%` } },
+                        { country: { [Op.like]: `%${search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
                     ],
                 }

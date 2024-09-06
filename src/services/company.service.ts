@@ -43,18 +43,11 @@ export default class CompanyService {
             throw new Error(`${error.message}`);
         }
     }
-    public async companyTableData(): Promise<Company[]> {
-        try {
-            return await this.companyRepository.companyTableData();
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
-    }
     public async uploadFile(filePath: string) {
         try {
             return await this.companyRepository.uploadFile(filePath);
         } catch (error) {
-            throw new Error(`Error uploading company data: ${error.message}`);
+            throw new Error(` ${error.message}`);
         }
     }
     public async companyTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Company[]> {

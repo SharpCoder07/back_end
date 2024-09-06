@@ -95,7 +95,7 @@ Company.init(
   },
   {
     sequelize,
-    tableName: 'Company',
+    tableName: 'companies',
     paranoid: true,
   }
 );

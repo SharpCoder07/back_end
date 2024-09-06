@@ -51,4 +51,8 @@ export class UpdateCompanyDto {
     @IsString()
     @IsOptional()
     country: string;
+
+    @IsString()
+    @IsOptional()
+    source: string;
 }
