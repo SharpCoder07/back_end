@@ -4,23 +4,35 @@ import  CompanyService  from "../services/company.service";
 import  CompanyRepository  from "../repositories/company.repository";
 import multer from 'multer';
 import path from "path";
+import fs from 'fs';
 
 const companyRoutes = Router();
 const companyRepository = new CompanyRepository();
 const companyService = new CompanyService(companyRepository);
 const companyController = new CompanyController(companyService);
 const storage = multer.diskStorage({
-
     destination: (req, file, cb) => {
-        cb(null, path.join(__dirname, '..', 'public', 'uploads'))
+        const uploadPath = path.join(__dirname, '..', 'public', 'uploads/company');
+
+        // Check if the directory exists, if not, create it
+        if (!fs.existsSync(uploadPath)) {
+            fs.mkdirSync(uploadPath, { recursive: true });
+        }
+
+        cb(null, uploadPath);
     },
 
     filename: (req, file, cb) => {
-        cb(null, file.originalname)
+        // Use the current timestamp + original file extension for uniqueness
+        const timestamp = Date.now();
+        const ext = path.extname(file.originalname);  // Get the file extension (e.g., .xlsx)
+        const baseName = path.basename(file.originalname, ext);  // Get the file name without extension
+        cb(null, `${baseName}-${timestamp}${ext}`);  // Final file name: original name + timestamp + extension
     }
-
 });
+
 const upload = multer({ storage: storage });
+
 
 companyRoutes.get('/company', companyController.index.bind(companyController));
 companyRoutes.get('/company/:id', companyController.show.bind(companyController));
