@@ -19,4 +19,7 @@ export class BaseRepository<T> implements IReadRepository<T>, IWriteRepository<T
     async delete(id: number): Promise<T> {
         throw new Error('Method not implemented.');
     }
+    async bulkCreate(data: T[]): Promise<T[]> {
+        throw new Error('Method not implemented.');
+    }
 }

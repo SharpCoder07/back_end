@@ -14,7 +14,6 @@ const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         const uploadPath = path.join(__dirname, '..', 'public', 'uploads/company');
 
-        // Check if the directory exists, if not, create it
         if (!fs.existsSync(uploadPath)) {
             fs.mkdirSync(uploadPath, { recursive: true });
         }
@@ -23,11 +22,10 @@ const storage = multer.diskStorage({
     },
 
     filename: (req, file, cb) => {
-        // Use the current timestamp + original file extension for uniqueness
         const timestamp = Date.now();
-        const ext = path.extname(file.originalname);  // Get the file extension (e.g., .xlsx)
-        const baseName = path.basename(file.originalname, ext);  // Get the file name without extension
-        cb(null, `${baseName}-${timestamp}${ext}`);  // Final file name: original name + timestamp + extension
+        const ext = path.extname(file.originalname);
+        const baseName = path.basename(file.originalname, ext);
+        cb(null, `${baseName}-${timestamp}${ext}`);
     }
 });
 

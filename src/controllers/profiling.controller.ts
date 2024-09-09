@@ -45,7 +45,6 @@ export class ProfilingController {
          const result = await this.profilingService.create(dto);
          return res.status(HttpStatusCode.CREATED).json({ status: true, message: 'Profiling created successfully', data: result });
       } catch (error: Error | any) {
-         // Catch and return the error response
          return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
       }
 
@@ -113,10 +112,12 @@ export class ProfilingController {
    async changeStatus(req: Request, res: Response) {
       try {
          const result = await this.profilingService.changeStatus(Number(req.params.id), req.body.status);
+         if (result[0] === 0) {
+            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: 'Profiling not found' } });
+         }
          return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling status changed successfully', data: result });
       } catch (error: Error | any) {
-         // Catch and return the error response
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
+         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
       }
    }
 }
