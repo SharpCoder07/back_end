@@ -5,8 +5,6 @@ import { UpdateCompanyDto } from "../dtos/company/company.update.dto";
 import { HttpStatusCode } from "../shared/httpStatusCode";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
-import Company from '../models/company';
-
 
 export class CompanyController {
     constructor(private companyService: CompanyService) {}
@@ -60,22 +58,36 @@ export class CompanyController {
 
     public async delete(req: Request, res: Response) {
         try {
-            const id = Number(req.params.id);
-            const result = await this.companyService.delete(id);
+          const id = Number(req.params.id);
+          const result = await this.companyService.delete(id);
+          if (!result) {
+            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Company not found" } });
+          } else {
             res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Company deleted successfully" } });
+          }
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message, message: "Something went wrong"} });
+          res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message, message: "Something went wrong"} });
         }
-    }
+      }
     public async uploadFile(req: Request, res: Response) {
         try {
             if (!req.file) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: 'The file field is required' } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
+                    status: false,
+                    data: { message: 'The file field is required' }
+                });
             }
             const response = await this.companyService.uploadFile(req.file.path);
-            res.status(HttpStatusCode.CREATED).send({ status: true, data: { message: "File uploaded successfully", data: response} });
-        } catch (error:Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, data: { message: "Something went wrong", error: error.message} });
+            return res.status(HttpStatusCode.CREATED).send({
+                status: true,
+                data: { message: "File uploaded successfully", data: response }
+            });
+        } catch (error) {
+            console.error('Error during file upload:', error); // For logging
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({
+                status: false,
+                data: { message: "Something went wrong", error: error instanceof Error ? error.message : 'Unknown error' }
+            });
         }
     }
     public async companyTable(req: Request, res: Response) {

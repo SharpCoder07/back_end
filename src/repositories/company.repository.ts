@@ -60,7 +60,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
         try {
             const company = await Company.findByPk(id);
             if (!company) {
-                throw new Error("Company not found");
+              return company;
             }
             await company.destroy();
             return company;

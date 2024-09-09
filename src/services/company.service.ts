@@ -36,9 +36,9 @@ export default class CompanyService {
         }
     }
 
-    public async delete(id: number): Promise<void> {    
+    public async delete(id: number): Promise<Company> {
         try {
-            await this.companyRepository.delete(id);
+           return await this.companyRepository.delete(id);
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }
