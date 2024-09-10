@@ -2,7 +2,6 @@ import { IsNotEmpty, IsOptional, IsString, MaxLength, IsNumber, isNotEmpty  } fr
 
 export class CreateBillingDto {
     @IsNumber()
-    @IsOptional()
     @IsNotEmpty()
     company_id: number;
 

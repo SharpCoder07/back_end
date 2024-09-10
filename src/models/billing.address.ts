@@ -77,6 +77,7 @@ BillingAddress.init({
   modelName: 'BillingAddress',
   tableName: 'billing_addresses',
   timestamps: true,
+  paranoid: true,
 });
 
 BillingAddress.belongsTo(Company, { foreignKey: 'company_id', targetKey: 'id', as: 'company' });

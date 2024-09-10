@@ -77,6 +77,7 @@ ShippingAddress.init({
   modelName: 'ShippingAddress',
   tableName: 'shipping_addresses',
   timestamps: true,
+  paranoid: true,
 });
 
 ShippingAddress.belongsTo(Company, { foreignKey: 'company_id', targetKey: 'id', as: 'company'});
