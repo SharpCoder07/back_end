@@ -1,5 +1,6 @@
 import { BaseRepository } from "./base/base.repository";
 import { Model, ModelStatic, WhereOptions, Op } from 'sequelize';
+import Company from "../models/company";
 
 export class AddressRepository<T extends Model> extends BaseRepository<T> {
     constructor(private readonly model: ModelStatic<T>) {
@@ -8,11 +9,25 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
 
     public async showByCompanyId(companyId: number): Promise<T[] | null> {
         try {
-            const where: WhereOptions = { company_id: { [Op.eq]: companyId } };
-            const result = await this.model.findAll({ where });
+            const whereOptions: WhereOptions = {
+                company_id: companyId
+            };
+            const result = await this.model.findAll({
+                where: whereOptions,
+                include: [
+                    {
+                        model: Company,
+                        as: 'company',
+                        attributes: ['id', 'company'],
+                    },
+                ],
+                attributes: {
+                    exclude: ['company_id', 'createdAt', 'updatedAt', 'status']
+                }
+            });
             return result as T[];
-        } catch (error) {
-            throw new Error(`Error fetching record with companyId ${companyId}: ${error.message}`);
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
         }
     }
 
@@ -24,13 +39,12 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             throw new Error(`${error.message}`);
         }
     }
-    
 
     public async create(data: T): Promise<T> {
         try {
             return await this.model.create(data as any) as T;
         } catch (error) {
-            throw new Error(`Error creating record: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
     public async update(id: number, data: Partial<T>): Promise<T | null> {
@@ -41,7 +55,7 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             }
             return await address.update(data) as T | null;
         } catch (error) {
-            throw new Error(`Error updating record with id ${id}: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
 
@@ -54,7 +68,7 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             await address.destroy();
             return address as T | null;
         } catch (error) {
-            throw new Error(`Error deleting record with id ${id}: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
 }

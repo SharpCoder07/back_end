@@ -1,38 +1,84 @@
-import { Model, DataTypes, Sequelize } from 'sequelize';
+import { Model, DataTypes, Optional } from 'sequelize';
+import sequelize from '../config/db';
+import Company from '../models/company';
 
-export class ShippingAddress extends Model {
-  name!: string;
-    id: any;
-
-  static associate(models: any) {
-    // define association here
-  }
+interface ShippingAddressAttributes {
+  id: number;
+  company_id: number;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  zipcode: string;
+  status: number;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
-export default (sequelize: Sequelize) => {
-  ShippingAddress.init({
-    company_id: {
-      type: DataTypes.INTEGER
-    },
-    address: {
-      type: DataTypes.STRING
-    },
-    city: {
-      type: DataTypes.STRING
-    },
-    state: {
-      type: DataTypes.STRING
-    },
-    country: {
-      type: DataTypes.STRING
-    },
-    zipcode: {
-      type: DataTypes.STRING
-    }
-  }, {
-    sequelize,
-    modelName: 'ShippingAddress'
-  });
+interface ShippingAddressCreationAttributes extends Optional<ShippingAddressAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
 
-  return ShippingAddress;
-};
+export class ShippingAddress extends Model<ShippingAddressAttributes, ShippingAddressCreationAttributes> implements ShippingAddressAttributes {
+  public id!: number;
+  public company_id!: number;
+  public address!: string;
+  public city!: string;
+  public state!: string;
+  public country!: string;
+  public zipcode!: string;
+  public status!: number;
+  public readonly createdAt!: Date;
+  public readonly updatedAt!: Date;
+}
+
+ShippingAddress.init({
+  id: {
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true,
+  },
+  company_id: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+  address: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  city: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  state: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  country: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  zipcode: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  status: {
+    type: DataTypes.TINYINT,
+    allowNull: false,
+  },
+  createdAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+  },
+  updatedAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+  },
+}, {
+  sequelize,
+  modelName: 'ShippingAddress',
+  tableName: 'shipping_addresses',
+  timestamps: true,
+});
+
+ShippingAddress.belongsTo(Company, { foreignKey: 'company_id', targetKey: 'id', as: 'company'});
+
+export default ShippingAddress;

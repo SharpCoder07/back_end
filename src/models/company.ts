@@ -1,14 +1,13 @@
 import { Model, DataTypes, Optional } from 'sequelize';
-import sequelize from '../config/db';  // Adjust the path as necessary
+import sequelize from '../config/db';
 
-// Define the attributes of the Company model
 interface CompanyAttributes {
   id: number;
   company: string;
-  vatNumber?: string;
+  vatNumber: string | null;
   phone: string;
-  website?: string;
-  groups?: string;
+  website: string | null;
+  groups: string | null;
   currency: string;
   address: string;
   city: string;
@@ -19,20 +18,15 @@ interface CompanyAttributes {
   updatedAt?: Date;
 }
 
-// Define attributes for creating a new Company, excluding some optional ones
-interface CompanyCreationAttributes extends Optional<
-  CompanyAttributes,
-  'id' | 'vatNumber' | 'website' | 'groups' | 'createdAt' | 'updatedAt'
-> {}
+interface CompanyCreationAttributes extends Optional<CompanyAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
 
-// Define the Company model, implementing the defined attributes
-class Company extends Model<CompanyAttributes, CompanyCreationAttributes> implements CompanyAttributes {
+export class Company extends Model<CompanyAttributes, CompanyCreationAttributes> implements CompanyAttributes {
   public id!: number;
   public company!: string;
-  public vatNumber!: string;
+  public vatNumber!: string | null;
   public phone!: string;
-  public website!: string;
-  public groups!: string;
+  public website!: string | null;
+  public groups!: string | null;
   public currency!: string;
   public address!: string;
   public city!: string;
@@ -43,61 +37,69 @@ class Company extends Model<CompanyAttributes, CompanyCreationAttributes> implem
   public readonly updatedAt!: Date;
 }
 
-// Initialize the model with the columns and options
-Company.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
-    },
-    company: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    vatNumber: {
-      type: DataTypes.STRING,
-    },
-    phone: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    website: {
-      type: DataTypes.STRING,
-    },
-    groups: {
-      type: DataTypes.STRING,
-    },
-    currency: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    address: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    city: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    state: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    zipCode: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    country: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
+Company.init({
+  id: {
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true,
   },
-  {
-    sequelize,
-    tableName: 'companies',
-    paranoid: true,
-  }
-);
+  company: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  vatNumber: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  phone: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  website: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  groups: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  currency: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  address: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  city: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  state: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  zipCode: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  country: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  createdAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+  },
+  updatedAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+  },
+}, {
+  sequelize,
+  modelName: 'Company',
+  tableName: 'companies',
+  timestamps: true,
+});
 
 export default Company;
