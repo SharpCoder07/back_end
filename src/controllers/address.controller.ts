@@ -46,7 +46,6 @@ export class AddressController {
                 status: true,
                 data: {
                     message: 'Address created successfully',
-                    address: result
                 }
             });
         } catch (error) {
@@ -71,7 +70,6 @@ export class AddressController {
                 status: true,
                 data: {
                     message: 'Address updated successfully',
-                    address: result
                 }
             });
         } catch (error) {

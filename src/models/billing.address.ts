@@ -1,4 +1,6 @@
-import { Model, DataTypes, Sequelize } from 'sequelize';
+import { Model, DataTypes } from 'sequelize';
+import sequelize from '../config/db';  // Adjust the path as necessary
+
 
 export class BillingAddress extends Model {
   public id!: number;
@@ -8,15 +10,15 @@ export class BillingAddress extends Model {
   public state!: string;
   public country!: string;
   public zipcode!: string;
-  public createdAt!: Date;
-  public updatedAt!: Date;
+  public readonly createdAt!: Date;
+  public readonly updatedAt!: Date;
 
   static associate(models: any) {
     // Define associations here if needed
   }
 }
 
-export default (sequelize: Sequelize) => {
+
   BillingAddress.init({
     id: {
       type: DataTypes.INTEGER,
@@ -46,13 +48,24 @@ export default (sequelize: Sequelize) => {
     zipcode: {
       type: DataTypes.STRING,
       allowNull: false,
-    }
+    },
+    status: {
+      type: DataTypes.TINYINT(),
+      allowNull: false,
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+    },
   }, {
     sequelize,
     modelName: 'BillingAddress',
-    tableName: 'billing_addresses', // Ensure this matches your table name in the database
+    tableName: 'billing_addresses',
     timestamps: true,
   });
 
-  return BillingAddress;
-};
+  export default BillingAddress;

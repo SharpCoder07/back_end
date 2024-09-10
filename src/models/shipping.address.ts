@@ -2,6 +2,7 @@ import { Model, DataTypes, Sequelize } from 'sequelize';
 
 export class ShippingAddress extends Model {
   name!: string;
+    id: any;
 
   static associate(models: any) {
     // define association here
