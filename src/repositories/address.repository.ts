@@ -1,18 +1,21 @@
 import { BaseRepository } from "./base/base.repository";
-import { Model, ModelStatic } from 'sequelize';
+import { Model, ModelStatic, WhereOptions, Op } from 'sequelize';
 
 export class AddressRepository<T extends Model> extends BaseRepository<T> {
     constructor(private readonly model: ModelStatic<T>) {
         super();
     }
 
-    public async show(id: number): Promise<T | null> {
+    public async showByCompanyId(companyId: number): Promise<T[] | null> {
         try {
-            return await this.model.findByPk(id) as T | null;
+            const where: WhereOptions = { company_id: { [Op.eq]: companyId } };
+            const result = await this.model.findAll({ where });
+            return result as T[];
         } catch (error) {
-            throw new Error(`Error fetching record with id ${id}: ${error.message}`);
+            throw new Error(`Error fetching record with companyId ${companyId}: ${error.message}`);
         }
     }
+
     public async bulkCreate(data: T[]): Promise<T[]> {
         try {
             const result = await this.model.bulkCreate(data as any);

@@ -9,9 +9,9 @@ export class AddressService {
     public async show(type: 'billing' | 'shipping', id: number) {
         try {
             if (type === 'billing') {
-                return await this.billingRepository.show(id);
+                return await this.billingRepository.showByCompanyId(id);
             } else if (type === 'shipping') {
-                return await this.shippingRepository.show(id);
+                return await this.shippingRepository.showByCompanyId(id);
             }
         } catch (error: Error | any) {
             throw new Error(`Error fetching ${type} address: ${error.message}`);
