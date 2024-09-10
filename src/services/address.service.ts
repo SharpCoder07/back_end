@@ -30,12 +30,12 @@ export class AddressService {
         }
     }
 
-    public async update(type: 'billing' | 'shipping', id: number, data: any) {
+    public async update(type: 'billing' | 'shipping', data: any) {
         try {
             if (type === 'billing') {
-                return await this.billingRepository.update(id, data);
+                return await this.billingRepository.updateAddress(data);
             } else if (type === 'shipping') {
-                return await this.shippingRepository.update(id, data);
+                return await this.shippingRepository.updateAddress(data);
             }
         } catch (error: Error | any) {
             throw new Error(`Error updating ${type} address: ${error.message}`);

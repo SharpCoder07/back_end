@@ -47,18 +47,31 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             throw new Error(`${error.message}`);
         }
     }
-    public async update(id: number, data: Partial<T>): Promise<T | null> {
+    public async updateAddress(data: any): Promise<T[] | null> {
+        const updatedRecords: T[] = [];
         try {
-            const address = await this.model.findByPk(id);
-            if (!address) {
-                throw new Error("Record not found");
+            for (const record of data) {
+                if (!record.id) {
+                    throw new Error("Record ID is required for update");
+                }
+                const address = await this.model.findByPk(record.id);
+                if (!address) {
+                    console.warn(`Record with id ${record.id} not found`);
+                    continue; // Skip to the next record
+                }
+                // Perform the update
+                await address.update(record);
+                // Re-fetch the updated record
+                const updatedAddress = await this.model.findByPk(record.id);
+                if (updatedAddress) {
+                    updatedRecords.push(updatedAddress);
+                }
             }
-            return await address.update(data) as T | null;
+            return updatedRecords.length > 0 ? updatedRecords : null;
         } catch (error) {
-            throw new Error(`${error.message}`);
+            throw new Error(`Update failed: ${error.message}`);
         }
     }
-
     public async delete(id: number): Promise<T | null> {
         try {
             const address = await this.model.findByPk(id);

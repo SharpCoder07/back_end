@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, MaxLength, IsNumber } from "class-validator";
 
-export class UpdateBillingDto {
+export class UpdateShippingDto {
     @IsNumber()
     @IsNotEmpty()
     id: number;

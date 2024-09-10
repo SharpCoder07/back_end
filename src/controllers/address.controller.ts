@@ -1,6 +1,10 @@
 import { Request, Response } from "express";
 import { AddressService } from "../services/address.service";
 import { HttpStatusCode } from "../shared/httpStatusCode";
+import { CreateBillingDto } from "../dtos/address/create.billing.dto";
+import { CreateShippingDto } from "../dtos/address/create.shipping.dto";
+import { UpdateBillingDto } from "../dtos/address/update.billing.dto";
+import { UpdateShippingDto } from "../dtos/address/update.shipping.dto";
 
 export class AddressController {
     public constructor(private addressService: AddressService) {}
@@ -39,9 +43,15 @@ export class AddressController {
     public async create(req: Request, res: Response) {
         try {
             const type = req.params.type as 'billing' | 'shipping';
-            const data = req.body.data;
+            const data: CreateBillingDto | CreateShippingDto = req.body.data || {};
 
             const result = await this.addressService.create(type, data);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({
+                    status: false,
+                    data: { message: `${type} address not found` }
+                });
+            }
             return res.status(HttpStatusCode.CREATED).json({
                 status: true,
                 data: {
@@ -61,11 +71,15 @@ export class AddressController {
 
     public async update(req: Request, res: Response) {
         try {
-            const id = parseInt(req.params.id, 10);
             const type = req.params.type as 'billing' | 'shipping';
-            const data = req.body.data;
-
-            const result = await this.addressService.update(type, id, data);
+            const data: UpdateBillingDto | UpdateShippingDto = req.body.data || {};
+            const result = await this.addressService.update(type, data);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({
+                    status: false,
+                    data: { message: `${type} address not found` }
+                });
+            }
             return res.status(HttpStatusCode.OK).json({
                 status: true,
                 data: {
@@ -89,6 +103,12 @@ export class AddressController {
             const id = Number(req.params.id);
 
             const result = await this.addressService.delete(type, id);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({
+                    status: false,
+                    data: { message: `${type} address not found` }
+                });
+            }
             return res.status(HttpStatusCode.OK).json({
                 status: true,
                 data: {
