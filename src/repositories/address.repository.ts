@@ -39,14 +39,6 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             throw new Error(`${error.message}`);
         }
     }
-
-    public async create(data: T): Promise<T> {
-        try {
-            return await this.model.create(data as any) as T;
-        } catch (error) {
-            throw new Error(`${error.message}`);
-        }
-    }
     public async updateAddress(data: any): Promise<T[] | null> {
         const updatedRecords: T[] = [];
         try {
@@ -57,11 +49,9 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
                 const address = await this.model.findByPk(record.id);
                 if (!address) {
                     console.warn(`Record with id ${record.id} not found`);
-                    continue; // Skip to the next record
+                    continue;
                 }
-                // Perform the update
                 await address.update(record);
-                // Re-fetch the updated record
                 const updatedAddress = await this.model.findByPk(record.id);
                 if (updatedAddress) {
                     updatedRecords.push(updatedAddress);
