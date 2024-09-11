@@ -6,7 +6,6 @@ import { CreateShippingDto } from "../dtos/address/create.shipping.dto";
 import { UpdateBillingDto } from "../dtos/address/update.billing.dto";
 import { UpdateShippingDto } from "../dtos/address/update.shipping.dto";
 import { validate } from "class-validator";
-import { plainToClass } from "class-transformer";
 
 export class AddressController {
     public constructor(private addressService: AddressService) { }

@@ -1,0 +1,73 @@
+import { ConfigurationService } from "../services/configurations.service";
+import { Request, Response } from "express";
+import { HttpStatusCode } from "../shared/httpStatusCode";
+import { CreateConfigurationsDto as CreateDto } from "../dtos/configurations/configurations.create.dto";
+import { UpdateConfigurationsDto as UpdateDto } from "../dtos/configurations/configurations.update.dto";
+import { validate } from "class-validator";
+
+export class ConfigurationController {
+    constructor(private configurationService: ConfigurationService) {
+    }
+    public async index(req: Request, res: Response) {
+        try {
+            const result = await this.configurationService.index();
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
+            }
+        } catch (error: Error | any) {
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+        }
+    }
+
+    public async show(req: Request, res: Response) {
+        try {
+            const result = await this.configurationService.show(Number(req.params.id));
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
+            }
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration retrieved successfully", configuration: result } });
+        } catch (error: Error | any) {
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+        }
+    }
+
+    public async create(req: Request, res: Response) {
+        try {
+            const data: CreateDto = req.body.data || {};
+            const errors = await validate(data);
+            if (errors.length > 0) {
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "Invalid data", errors: errors } });
+            }
+            const result = await this.configurationService.create(data);
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration created successfully", configuration: result } });
+        } catch (error: Error | any) {
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+        }
+    }
+
+    public async update(req: Request, res: Response) {
+        try {
+            const data: UpdateDto = req.body.data || {};
+            const errors = await validate(data);
+            if (errors.length > 0) {
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "Invalid data", errors: errors } });
+            }
+            const result = await this.configurationService.update(Number(req.params.id), req.body.data);
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration updated successfully", configuration: result } });
+        } catch (error: Error | any) {
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+        }
+    }
+
+    public async delete(req: Request, res: Response) {
+        try {
+            const result = await this.configurationService.delete(Number(req.params.id));
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
+            }
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration deleted successfully" } });
+        } catch (error: Error | any) {
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+        }
+    }
+}
