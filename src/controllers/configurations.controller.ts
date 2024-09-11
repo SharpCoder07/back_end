@@ -4,6 +4,8 @@ import { HttpStatusCode } from "../shared/httpStatusCode";
 import { CreateConfigurationsDto as CreateDto } from "../dtos/configurations/configurations.create.dto";
 import { UpdateConfigurationsDto as UpdateDto } from "../dtos/configurations/configurations.update.dto";
 import { validate } from "class-validator";
+import { plainToClass } from "class-transformer";
+import { formatValidationErrors } from "../shared/errorFormatter";
 
 export class ConfigurationController {
     constructor(private configurationService: ConfigurationService) {
@@ -33,13 +35,15 @@ export class ConfigurationController {
 
     public async create(req: Request, res: Response) {
         try {
-            const data: CreateDto = req.body.data || {};
-            const errors = await validate(data);
+            const data  = req.body.data || {};
+            const errors = await validate(plainToClass(CreateDto, data));
             if (errors.length > 0) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "Invalid data", errors: errors } });
+                const formattedErrors = formatValidationErrors(errors);
+
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: {errors: formattedErrors } });
             }
             const result = await this.configurationService.create(data);
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration created successfully", configuration: result } });
+            return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Configuration created successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
         }

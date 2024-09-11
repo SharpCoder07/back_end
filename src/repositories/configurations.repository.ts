@@ -21,7 +21,11 @@ export class ConfigurationRepository {
 
     public async create(data: any): Promise<Configurations> {
         try {
-            const result = await Configurations.create(data);
+            const result = await Configurations.create({
+                name: data.name,
+                type: data.type,
+                value: data.value
+            });
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
