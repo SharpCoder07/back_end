@@ -93,11 +93,7 @@ export class AddressController {
         try {
             const type = req.params.type as 'billing' | 'shipping';
             const data: any[] = req.body.data || [];
-
-            // Choose the appropriate DTO based on the type
             const dtoClass = type === 'billing' ? UpdateBillingDto : UpdateShippingDto;
-
-            // Validate all records in parallel
             const validationErrors: any[] = await Promise.all(
                 data.map(async (record) => {
                     const dtoInstance = Object.assign(new dtoClass(), record);
@@ -111,8 +107,6 @@ export class AddressController {
                     return null;
                 })
             );
-
-            // Filter out null results and flatten the errors
             const filteredErrors = validationErrors.filter((error) => error !== null).flat();
             if (filteredErrors.length > 0) {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
@@ -122,8 +116,6 @@ export class AddressController {
                     },
                 });
             }
-
-            // Proceed with the update operation if validation passes
             const result = await this.addressService.update(type, data);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({
@@ -131,7 +123,6 @@ export class AddressController {
                     data: { message: `${type} address not found` },
                 });
             }
-
             return res.status(HttpStatusCode.OK).json({
                 status: true,
                 data: {
