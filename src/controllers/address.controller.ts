@@ -93,29 +93,37 @@ export class AddressController {
         try {
             const type = req.params.type as 'billing' | 'shipping';
             const data: any[] = req.body.data || [];
+
+            // Choose the appropriate DTO based on the type
             const dtoClass = type === 'billing' ? UpdateBillingDto : UpdateShippingDto;
-            const validationErrors: any[] = [];
-            for (const record of data) {
-                const dtoInstance = Object.assign(new dtoClass(), record);
-                const errors = await validate(dtoInstance);
-                if (errors.length > 0) {
-                    validationErrors.push({
-                        id: record.id,
-                        errors: errors.map(err => ({
+
+            // Validate all records in parallel
+            const validationErrors: any[] = await Promise.all(
+                data.map(async (record) => {
+                    const dtoInstance = Object.assign(new dtoClass(), record);
+                    const errors = await validate(dtoInstance);
+                    if (errors.length > 0) {
+                        return errors.map(err => ({
                             field: err.property,
-                            message: err.constraints,
-                        })),
-                    });
-                }
-            }
-            if (validationErrors.length > 0) {
+                            message: Object.values(err.constraints || {}).join(', '),
+                        }));
+                    }
+                    return null;
+                })
+            );
+
+            // Filter out null results and flatten the errors
+            const filteredErrors = validationErrors.filter((error) => error !== null).flat();
+            if (filteredErrors.length > 0) {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
                     status: false,
                     data: {
-                        errors: validationErrors,
+                        errors: filteredErrors,
                     },
                 });
             }
+
+            // Proceed with the update operation if validation passes
             const result = await this.addressService.update(type, data);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({
