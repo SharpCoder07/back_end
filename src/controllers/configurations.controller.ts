@@ -27,6 +27,8 @@ export class ConfigurationController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
             }
+            let parsedValue = JSON.parse(result.value);
+            result.value = parsedValue;
             return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration retrieved successfully", configuration: result } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
@@ -47,6 +49,9 @@ export class ConfigurationController {
                 });
             }
             const result = await this.configurationService.create(dto);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Unable to create configuration" } });
+            }
             return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Configuration created successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
@@ -55,13 +60,19 @@ export class ConfigurationController {
 
     public async update(req: Request, res: Response) {
         try {
-            const data: UpdateDto = req.body.data || {};
-            const errors = await validate(data);
+            const data = req.body.data || {};
+            const id = Number(req.params.id);
+            const dto = plainToClass(UpdateDto, { ...data, id});
+            const errors = await validate(dto);
             if (errors.length > 0) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "Invalid data", errors: errors } });
+                const formattedErrors = formatValidationErrors(errors);
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: {errors: formattedErrors } });
             }
-            const result = await this.configurationService.update(Number(req.params.id), req.body.data);
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration updated successfully", configuration: result } });
+            const result = await this.configurationService.update(id, dto);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
+            }
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration updated successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
         }

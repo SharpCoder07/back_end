@@ -12,7 +12,7 @@ export class ConfigurationRepository {
 
     public async show(id: number): Promise<Configurations> {
         try {
-            const result = await Configurations.findByPk(id);
+            const result = await Configurations.findByPk(id, { attributes: ["id", "name", "type", "value"] });
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
@@ -32,10 +32,10 @@ export class ConfigurationRepository {
         }
     }
 
-    public async update(id: number, data: any): Promise<Configurations> {
+    public async update(id: number, data: any): Promise<Number> {
         try {
             const result = await Configurations.update(data, { where: { id: id } });
-            return;
+            return result[0];
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }
