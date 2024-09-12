@@ -25,7 +25,11 @@ export class DepartmentController {
 
     public async show(req: Request, res: Response) {
         try {
-            const result = await this.departmentService.show(Number(req.params.id));
+            const id = Number(req.params.id)
+            if (!id) {
+                return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: "Department id is required" } });
+            }
+            const result = await this.departmentService.show(id);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
             }
@@ -41,10 +45,10 @@ export class DepartmentController {
             const errors = await validate(departmentCreateDto);
             if (errors.length > 0) {
                 const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: {errors: formattedErrors } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
             const result = await this.departmentService.create(departmentCreateDto);
-            return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Department created successfully"} });
+            return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Department created successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
         }
@@ -58,10 +62,10 @@ export class DepartmentController {
             const errors = await validate(departmentUpdateDto);
             if (errors.length > 0) {
                 const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: {errors: formattedErrors } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
             const result = await this.departmentService.update(departmentUpdateDto);
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department updated successfully"} });
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department updated successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
         }
@@ -87,12 +91,16 @@ export class DepartmentController {
     }
     public async departmentList(req: Request, res: Response) {
         try {
-            const company_id  = Number(req.params.company_id);
+            const company_id = Number(req.params.company_id);
+            if (!company_id) {
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "Company id is required" } });
+            }
+
             const result = await this.departmentService.departmentList(company_id);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: result });
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { list: result} });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
         }

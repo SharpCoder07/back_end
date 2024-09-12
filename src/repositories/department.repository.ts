@@ -90,7 +90,10 @@ export class DepartmentRepository extends BaseRepository<Department> {
 
     public async departmentList(company_id: number): Promise<Department[]> {
         try {
-            const result = await Department.findAll({ where: { company_id: company_id }, attributes: { include: ['id', 'name'] } });
+            const result = await Department.findAll({
+                where: { company_id: company_id },
+                attributes: ['id', 'name']
+            });
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
