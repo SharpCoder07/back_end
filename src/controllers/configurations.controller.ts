@@ -35,14 +35,18 @@ export class ConfigurationController {
 
     public async create(req: Request, res: Response) {
         try {
-            const data  = req.body.data || {};
-            const errors = await validate(plainToClass(CreateDto, data));
+            const data = req.body.data || {};
+            const dto = plainToClass(CreateDto, data);
+            const errors = await validate(dto);
+
             if (errors.length > 0) {
                 const formattedErrors = formatValidationErrors(errors);
-
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: {errors: formattedErrors } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
+                    status: false,
+                    data: { errors: formattedErrors }
+                });
             }
-            const result = await this.configurationService.create(data);
+            const result = await this.configurationService.create(dto);
             return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Configuration created successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });

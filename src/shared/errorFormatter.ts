@@ -1,5 +1,3 @@
-// utils/errorFormatter.ts
-
 interface FormattedError {
     field: string;
     message: string;
