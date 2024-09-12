@@ -1,3 +1,4 @@
+import { MinLength, isNotEmpty, IsArray } from 'class-validator';
 interface FormattedError {
     field: string;
     message: string;
@@ -6,11 +7,22 @@ interface FormattedError {
 export function formatValidationErrors(errors: any[]): FormattedError[] {
     return errors.map((error: any) => {
         const { property, constraints } = error;
-
         let message = '';
         if (constraints) {
             if (constraints.isLength) {
                 message = constraints.isLength;
+            }
+            else if(constraints.MinLength) {
+                message = constraints.MinLength;
+            }
+            else if(constraints.MaxLength) {
+                message = constraints.MaxLength;
+            }
+            else if(constraints.isNotEmpty) {
+                message = constraints.isNotEmpty;
+            }
+            else if(constraints.IsArray) {
+                message = constraints.IsArray;
             }
             if (constraints.IsUniqueConstraint) {
                 message = constraints.IsUniqueConstraint;
