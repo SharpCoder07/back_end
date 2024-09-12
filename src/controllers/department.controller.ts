@@ -26,9 +26,6 @@ export class DepartmentController {
     public async show(req: Request, res: Response) {
         try {
             const id = Number(req.params.id)
-            if (!id) {
-                return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: "Department id is required" } });
-            }
             const result = await this.departmentService.show(id);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
@@ -41,9 +38,11 @@ export class DepartmentController {
 
     public async create(req: Request, res: Response) {
         try {
-            const departmentCreateDto = plainToClass(DepartmentCreateDto, req.body.data);
+            const data = req.body.data || {};
+            const departmentCreateDto = plainToClass(DepartmentCreateDto, data);
             const errors = await validate(departmentCreateDto);
             if (errors.length > 0) {
+                console.log(errors);
                 const formattedErrors = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
