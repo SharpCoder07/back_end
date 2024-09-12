@@ -94,7 +94,7 @@ export class ConfigurationRepository {
                 configuration: parsedConfigurations
             };
         } catch (error) {
-            throw new Error(`Failed to retrieve configurations: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
 }
