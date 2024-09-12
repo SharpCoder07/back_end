@@ -40,7 +40,8 @@ export class DepartmentController {
             const departmentCreateDto = plainToClass(DepartmentCreateDto, req.body.data);
             const errors = await validate(departmentCreateDto);
             if (errors.length > 0) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: errors.map(err => ({ field: err.property, error: err.constraints })) });
+                const formattedErrors = formatValidationErrors(errors);
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: {errors: formattedErrors } });
             }
             const result = await this.departmentService.create(departmentCreateDto);
             return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Department created successfully"} });
@@ -56,7 +57,8 @@ export class DepartmentController {
             const departmentUpdateDto = plainToClass(DepartmentUpdateDto, { ...data, id: id });
             const errors = await validate(departmentUpdateDto);
             if (errors.length > 0) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: errors.map(err => ({ field: err.property, error: err.constraints })) });
+                const formattedErrors = formatValidationErrors(errors);
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: {errors: formattedErrors } });
             }
             const result = await this.departmentService.update(departmentUpdateDto);
             return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department updated successfully"} });
