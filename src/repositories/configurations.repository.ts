@@ -1,7 +1,8 @@
 import { Configurations } from "../models/configurations";
 import { Op } from "sequelize";
+import { BaseRepository } from "./base/base.repository";
 
-export class ConfigurationRepository {
+export class ConfigurationRepository extends BaseRepository<Configurations> {
     public async index(): Promise<Configurations[]> {
         try {
             const result = await Configurations.findAll();
@@ -33,7 +34,7 @@ export class ConfigurationRepository {
         }
     }
 
-    public async update(id: number, data: any): Promise<Number> {
+    public async update(id: number, data: any): Promise<Configurations | any> {
         try {
             const result = await Configurations.update(data, { where: { id: id } });
             return result[0];
@@ -42,7 +43,7 @@ export class ConfigurationRepository {
         }
     }
 
-    public async delete(id: number): Promise<number> {
+    public async delete(id: number): Promise<number | any> {
         try {
             const result = await Configurations.destroy({ where: { id: id } });
             return result;
