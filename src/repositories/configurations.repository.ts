@@ -1,4 +1,5 @@
 import { Configurations } from "../models/configurations";
+import { Op } from "sequelize";
 
 export class ConfigurationRepository {
     public async index(): Promise<Configurations[]> {
@@ -47,6 +48,53 @@ export class ConfigurationRepository {
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
+        }
+    }
+
+    public async configurationTable( search: string, sortBy: string, sortOrder: string, limit: number, offset: number ): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
+        try {
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { name: { [Op.like]: `%${search}%` } },
+                        { type: { [Op.like]: `%${search}%` } },
+                        { value: { [Op.like]: `%${search}%` } }
+                    ]
+                }
+                : {};
+            const totalRecords = await Configurations.count();
+            const filteredRecords = await Configurations.count({ where: whereClause });
+
+            const configurations = await Configurations.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
+            });
+
+            const parsedConfigurations = configurations.map((config: any) => {
+                const { dataValues } = config;
+                let parsedValue;
+                try {
+                    parsedValue = JSON.parse(dataValues.value);
+                } catch {
+                    parsedValue = dataValues.value;
+                }
+                return {
+                    ...dataValues,
+                    value: parsedValue
+                };
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                configuration: parsedConfigurations
+            };
+        } catch (error) {
+            throw new Error(`Failed to retrieve configurations: ${error.message}`);
         }
     }
 }

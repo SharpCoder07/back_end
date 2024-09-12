@@ -47,4 +47,12 @@ export class ConfigurationService {
             throw new Error(`${error.message}`);
         }
     }
+    public async configurationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+        try {
+            const result = await this.configurationRepository.configurationTable(search, sortBy, sortOrder, limit, offset);
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
 }

@@ -40,13 +40,10 @@ export class IsUniqueConstraint implements ValidatorConstraintInterface {
 
         return true;
     }
-
     defaultMessage(args: ValidationArguments) {
         return `The ${args.property} already has been taken.`;
     }
 }
-
-
 export function IsUnique(field: string, validationOptions?: ValidationOptions) {
     return function (object: Object, propertyName: string) {
         registerDecorator({
