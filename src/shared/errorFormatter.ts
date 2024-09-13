@@ -27,6 +27,9 @@ export function formatValidationErrors(errors: any[]): FormattedError[] {
             else if(constraints.minLength) {
                 message = constraints.minLength;
             }
+            else if(constraints.IsCompanyExistsConstraint) {
+                message = constraints.IsCompanyExistsConstraint;
+            }
             if (constraints.IsUniqueConstraint) {
                 message = constraints.IsUniqueConstraint;
             }

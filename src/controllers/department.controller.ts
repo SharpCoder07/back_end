@@ -42,7 +42,6 @@ export class DepartmentController {
             const departmentCreateDto = plainToClass(DepartmentCreateDto, data);
             const errors = await validate(departmentCreateDto);
             if (errors.length > 0) {
-                console.log(errors);
                 const formattedErrors = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
