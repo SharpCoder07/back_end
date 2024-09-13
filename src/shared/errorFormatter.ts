@@ -1,4 +1,3 @@
-import { MinLength, isNotEmpty, IsArray } from 'class-validator';
 interface FormattedError {
     field: string;
     message: string;

@@ -72,6 +72,9 @@ export class DepartmentController {
     public async delete(req: Request, res: Response) {
         try {
             const result = await this.departmentService.delete(Number(req.params.id));
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
+            }
             return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department deleted successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });

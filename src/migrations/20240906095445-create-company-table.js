@@ -34,6 +34,11 @@ module.exports = {
         type: Sequelize.STRING(10),
         allowNull: false,
       },
+      is_admin_company: {
+        type: Sequelize.TINYINT(1),
+        allowNull: false,
+        defaultValue: false
+      },
       address: {
         type: Sequelize.STRING(255),
         allowNull: false,

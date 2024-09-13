@@ -76,6 +76,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
                 limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [{ model: Company, as: 'company', attributes: ['id', 'company'] }],
             });
 
             return {
