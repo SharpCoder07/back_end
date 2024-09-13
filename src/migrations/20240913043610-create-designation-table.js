@@ -22,6 +22,12 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       },
+      department_id: {
+        type: Sequelize.INTEGER,
+        unique: true,
+        allowNull: true,
+
+      },
       name: {
         type: Sequelize.STRING(50),
         allowNull: false,

@@ -35,9 +35,9 @@ module.exports = {
         allowNull: false,
       },
       is_admin_company: {
-        type: Sequelize.TINYINT(1),
+        type: Sequelize.ENUM('yes', 'no'),
         allowNull: false,
-        defaultValue: false
+        defaultValue: 'no',
       },
       address: {
         type: Sequelize.STRING(255),
@@ -64,9 +64,9 @@ module.exports = {
         allowNull: true,
       },
       status: {
-        type: Sequelize.TINYINT(1),
+        type: Sequelize.ENUM('active', 'inactive'),
         allowNull: false,
-        defaultValue: 1
+        defaultValue: 'active',
       },
       createdAt: {
         type: Sequelize.DATE,

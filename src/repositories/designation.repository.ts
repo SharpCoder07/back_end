@@ -2,6 +2,7 @@ import { Designation } from "../models/designation";
 import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
 import { Company } from "../models/company";
+import { Exclude } from "class-transformer";
 
 export class DesignationRepository extends BaseRepository<Designation> {
     public async index(): Promise<Designation[]> {
@@ -15,7 +16,10 @@ export class DesignationRepository extends BaseRepository<Designation> {
 
     public async show(id: number): Promise<Designation> {
         try {
-            const result = await Designation.findByPk(id);
+            const result = await Designation.findByPk(id, {
+                include: [{ model: Company, as: 'company', attributes: ['id', 'company'] }],
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
+            });
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);

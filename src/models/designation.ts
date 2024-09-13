@@ -8,6 +8,7 @@ interface DesignationAttributes {
     name: string;
     status: string;
     description: string;
+    department_id: number;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -18,6 +19,7 @@ export class Designation extends Model<DesignationAttributes, DesignationCreatio
     public id!: number;
     public name!: string;
     public company_id!: number;
+    public department_id!: number;
     public description!: string;
     public status!: string;
     public readonly createdAt!: Date;
@@ -42,9 +44,14 @@ Designation.init({
         type: DataTypes.INTEGER,
         allowNull: false,
     },
+    department_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+    },
     status: {
         type: DataTypes.ENUM('active', 'inactive'),
         allowNull: false,
+        defaultValue: 'active'
     }
 }, {
     sequelize,

@@ -39,6 +39,10 @@ BillingAddress.init({
   company_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
+    references: {
+      model: Company,
+      key: 'id',
+    }
   },
   address: {
     type: DataTypes.STRING,
