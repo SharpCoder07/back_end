@@ -95,8 +95,7 @@ export class DesignationController {
     }
     public async designationList(req: Request, res: Response) {
         try {
-            const company_id = Number(req.params.company_id);
-            const result = await this.designationService.designationList(company_id);
+            const result = await this.designationService.designationList();
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Designation not found" } });
             }

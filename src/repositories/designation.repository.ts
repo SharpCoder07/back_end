@@ -85,10 +85,9 @@ export class DesignationRepository extends BaseRepository<Designation> {
         }
     }
 
-    public async designationList(company_id: number): Promise<Designation[]> {
+    public async designationList(): Promise<Designation[]> {
         try {
             const result = await Designation.findAll({
-                where: { company_id: company_id },
                 attributes: ['id', 'name']
             });
             return result;

@@ -49,9 +49,9 @@ export class DesignationService {
             throw Error(`${error.message}`);
         }
     }
-    public async designationList(company_id: number) {
+    public async designationList() {
         try {
-            return await this.designationRepository.designationList(company_id);
+            return await this.designationRepository.designationList();
         } catch (error: Error | any) {
             throw Error(`${error.message}`);
         }
