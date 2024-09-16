@@ -13,7 +13,7 @@ export class DesignationCreateDto {
     name: string;
 
     @IsNumber()
-    @IsNotEmpty()
+    @IsNotEmpty({ message: 'The company ID is required' })
     @IsCompanyExists({ message: 'Invalid company ID, the company does not exist.' })
     company_id: number;
 
