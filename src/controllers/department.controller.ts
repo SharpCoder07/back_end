@@ -94,7 +94,7 @@ export class DepartmentController {
         try {
             const company_id = Number(req.params.company_id);
             if (!company_id) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "Company id is required" } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "The company id field is required" } });
             }
 
             const result = await this.departmentService.departmentList(company_id);
