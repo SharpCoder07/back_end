@@ -1,3 +1,4 @@
+import { DesignationUpdateDto } from "../dtos/designation/designation.update.dto";
 import { DesignationRepository } from "../repositories/designation.repository";
 
 export class DesignationService {
@@ -27,9 +28,9 @@ export class DesignationService {
         }
     }
 
-    public async update(data: any) {
+    public async update(id: number, designationUpdateDto: DesignationUpdateDto) {
         try {
-            return await this.designationRepository.update(data);
+            return await this.designationRepository.update(id, designationUpdateDto);
         } catch (error: Error | any) {
             throw Error(`${error.message}`);
         }

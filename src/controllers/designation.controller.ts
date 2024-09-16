@@ -46,6 +46,9 @@ export class DesignationController {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
             const result = await this.designationService.create(designationCreateDto);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Designation not created" } });
+            }
             return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Designation created successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
@@ -62,7 +65,10 @@ export class DesignationController {
                 const formattedErrors = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
-            const result = await this.designationService.update(designationUpdateDto);
+            const result = await this.designationService.update(designationUpdateDto.id, designationUpdateDto);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Designation not found" } });
+            }
             return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Designation updated successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });

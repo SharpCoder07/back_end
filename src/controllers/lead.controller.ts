@@ -47,6 +47,9 @@ export class LeadController {
                 });
             }
             const result = await this.leadService.create(data);
+            if(!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: 'Lead not created'} });
+            }
             res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: 'Lead created successfully', lead: result} });
         } catch (error:Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message} });
@@ -58,6 +61,9 @@ export class LeadController {
         const id = parseInt(req.params.id);
         const data: UpdateLeadDto = req.body.data || {};
         const result = await this.leadService.update(id, data);
+        if(!result) {
+            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: 'Lead not found'} });
+        }
         res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Lead updated successfully', lead: result} });
        } catch (error:Error | any) {
         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message} });

@@ -1,3 +1,4 @@
+import { log } from "console";
 import { Designation } from "../models/designation";
 import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
@@ -32,11 +33,19 @@ export class DesignationRepository extends BaseRepository<Designation> {
         }
     }
 
-    public async update(data: any): Promise<Designation | any> {
+    public async update(id: number, data: Partial<Designation>): Promise<Designation | null> {
         try {
-            const result = await Designation.update(data, { where: { id: data.id } });
-            return result;
+            // Destructure to remove the `id` field from the data
+            const { id: _, ...updateData } = data;
+
+            // Perform the update operation without including the `id` in the update data
+            await Designation.update(updateData, { where: { id }, returning: false });
+
+            // Find and return the updated designation
+            const designation = await Designation.findByPk(id);
+            return designation;
         } catch (error: Error | any) {
+            console.error('Update Designation Error:', error);
             throw new Error(`${error.message}`);
         }
     }
@@ -56,6 +65,7 @@ export class DesignationRepository extends BaseRepository<Designation> {
                 ? {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
+                        { description: { [Op.like]: `%${search}%` } }
                     ],
                 }
                 : {};

@@ -46,6 +46,9 @@ export class DepartmentController {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
             const result = await this.departmentService.create(departmentCreateDto);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not created" } });
+            }
             return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Department created successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
@@ -63,6 +66,9 @@ export class DepartmentController {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
             const result = await this.departmentService.update(departmentUpdateDto);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
+            }
             return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department updated successfully" } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
