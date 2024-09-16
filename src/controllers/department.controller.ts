@@ -92,12 +92,7 @@ export class DepartmentController {
     }
     public async departmentList(req: Request, res: Response) {
         try {
-            const company_id = Number(req.params.company_id);
-            if (!company_id) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "The company id field is required" } });
-            }
-
-            const result = await this.departmentService.departmentList(company_id);
+            const result = await this.departmentService.departmentList();
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
             }

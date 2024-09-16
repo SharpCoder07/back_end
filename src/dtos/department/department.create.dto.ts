@@ -1,5 +1,4 @@
 import { IsNotEmpty, IsOptional, IsString, MinLength, MaxLength, IsNumber } from 'class-validator';
-import { IsCompanyExists } from '../../validators/company-exists.validators';
 import { IsUnique } from '../../validators/unique.validation.helper';
 import { Department } from '../../models/department';
 
@@ -10,11 +9,6 @@ export class DepartmentCreateDto {
     @MaxLength(50, { message: 'The name must be at most 50 characters long' })
     @IsUnique(Department, 'name', { message: 'The name has already been taken.' })
     name: string;
-
-    @IsNumber()
-    @IsNotEmpty()
-    @IsCompanyExists({ message: 'Invalid company ID, the company does not exist.' })
-    company_id: number;
 
     @IsOptional()
     @IsString()

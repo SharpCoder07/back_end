@@ -43,7 +43,6 @@ export class Company extends Model<CompanyAttributes, CompanyCreationAttributes>
   public readonly updatedAt!: Date;
 }
 
-// Initialize Company model
 Company.init(
   {
     id: {
@@ -104,7 +103,7 @@ Company.init(
     sequelize,
     modelName: 'Company',
     tableName: 'companies',
-    timestamps: true,  // Sequelize automatically manages `createdAt` and `updatedAt`
+    timestamps: true,
   }
 );
 
@@ -121,22 +120,6 @@ Company.hasMany(ShippingAddress, {
   as: 'shippingAddresses',
 });
 ShippingAddress.belongsTo(Company, {
-  foreignKey: 'company_id',
-  as: 'company',
-});
-Company.hasMany(Department, {
-  foreignKey: 'company_id',
-  as: 'departments',
-});
-Department.belongsTo(Company, {
-  foreignKey: 'company_id',
-  as: 'company',
-});
-Company.hasMany(Designation, {
-  foreignKey: 'company_id',
-  as: 'designations',
-});
-Designation.belongsTo(Company, {
   foreignKey: 'company_id',
   as: 'company',
 });

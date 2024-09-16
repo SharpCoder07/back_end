@@ -57,9 +57,9 @@ export class DepartmentService {
         }
     }
 
-    public async departmentList(company_id: number) {
+    public async departmentList() {
         try {
-            const result = await this.departmentRepository.departmentList(company_id);
+            const result = await this.departmentRepository.departmentList();
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
