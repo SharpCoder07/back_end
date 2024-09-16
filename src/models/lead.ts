@@ -62,8 +62,9 @@ Lead.init(
       type: DataTypes.STRING,
     },
     status: {
-      type: DataTypes.STRING,
+      type: DataTypes.ENUM('active', 'inactive'),
       allowNull: false,
+      defaultValue: 'active',
     },
     source: {
       type: DataTypes.STRING,

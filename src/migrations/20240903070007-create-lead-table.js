@@ -33,15 +33,15 @@ module.exports = {
         allowNull: true
       },
       city: {
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(50),
         allowNull: true
       },
       state: {
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(50),
         allowNull: true
       },
       country: {
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(50),
         allowNull: true
       },
       zipcode: {
@@ -49,20 +49,20 @@ module.exports = {
         allowNull: true
       },
       value: {
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(50),
         allowNull: true
       },
       tags: {
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(255),
         allowNull: true
       },
       status: {
-        type: DataTypes.STRING,
+        type: DataTypes.ENUM('active', 'inactive'),
         allowNull: false,
-        defaultValue: 1
+        defaultValue: 'active'
       },
       source: {
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(50),
         allowNull: true
       },
       description: {
