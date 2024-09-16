@@ -47,6 +47,4 @@ Department.init({
     paranoid: true
 })
 
-Department.belongsTo(Company, { foreignKey: 'company_id', targetKey: 'id', as: 'company' });
-
 export default Department

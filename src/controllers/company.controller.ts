@@ -22,9 +22,12 @@ export class CompanyController {
         try {
             const id = req.params.id;
             const result = await this.companyService.show(Number(id));
+            if(!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Company not found" } });
+            }
             res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Company retrieved successfully', company: result } });
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: error.message, message: "Something went wrong" });
+            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message, message: "Something went wrong" } });
         }
     }
     public async create(req: Request, res: Response) {

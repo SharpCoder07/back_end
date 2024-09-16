@@ -83,7 +83,4 @@ BillingAddress.init({
   timestamps: true,
   paranoid: true,
 });
-
-BillingAddress.belongsTo(Company, { foreignKey: 'company_id', targetKey: 'id', as: 'company' });
-
 export default BillingAddress;

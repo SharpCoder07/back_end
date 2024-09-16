@@ -4,7 +4,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
-import { group } from "console";
+import BillingAddress from '../models/billing.address';
+import ShippingAddress from '../models/shipping.address';
+import { Department } from '../models/department';
+import { Designation } from '../models/designation';
 
 export interface RowData {
     company: string,
@@ -30,12 +33,18 @@ export default class CompanyRepository extends BaseRepository<Company> {
 
     public async show(id: number): Promise<Company> {
         try {
-            return await Company.findByPk(id);
+            return await Company.findByPk(id, {
+                include: [
+                    { model: BillingAddress, as: 'billingAddresses' },
+                    { model: ShippingAddress, as: 'shippingAddresses' },
+                    { model: Department, as: 'departments' },
+                    { model: Designation, as: 'designations' },
+                ]
+            });
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }
     }
-
     public async create(data: Company): Promise<Company> {
         try {
             return await Company.create({ ...data });
@@ -79,17 +88,17 @@ export default class CompanyRepository extends BaseRepository<Company> {
             const sheet = workbook.Sheets[sheetName];
             const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
-                company: row[0] as string,
-                vatNumber: row[1] as string,
-                phone: row[3] as string,
-                currency: row[4] as string,
-                source: row[6] as string,
-                city: row[8] as string,
-                state: row[9] as string,
-                country: row[10] as string,
-                groups: row[11] as string,
-                address: row[12] as string,
-                zipcode: row[13] as string,
+                company     : row[0] as string,
+                vatNumber   : row[1] as string,
+                phone       : row[2] as string,
+                currency    : row[3] as string,
+                source      : row[4] as string,
+                city        : row[5] as string,
+                state       : row[6] as string,
+                country     : row[7] as string,
+                groups      : row[8] as string,
+                address     : row[9] as string,
+                zipcode     : row[10] as string,
             }));
 
             await Company.bulkCreate(data as any);
@@ -141,5 +150,4 @@ export default class CompanyRepository extends BaseRepository<Company> {
             throw new Error(`${error.message}`);
         }
     }
-
 }

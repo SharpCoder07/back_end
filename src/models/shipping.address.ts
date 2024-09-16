@@ -80,6 +80,4 @@ ShippingAddress.init({
   paranoid: true,
 });
 
-ShippingAddress.belongsTo(Company, { foreignKey: 'company_id', targetKey: 'id', as: 'company'});
-
 export default ShippingAddress;

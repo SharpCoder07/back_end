@@ -60,6 +60,4 @@ Designation.init({
     paranoid: true
 })
 
-Designation.belongsTo(Company, { foreignKey: 'company_id', targetKey: 'id', as: 'company' });
-
 export default Designation
