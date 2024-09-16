@@ -29,6 +29,12 @@ export function formatValidationErrors(errors: any[]): FormattedError[] {
             else if(constraints.IsCompanyExistsConstraint) {
                 message = constraints.IsCompanyExistsConstraint;
             }
+            else if(constraints.isNumber) {
+                message = constraints.isNumber;
+            }
+            else if(constraints.IsEntityExistsConstraint) {
+                message = constraints.IsEntityExistsConstraint;
+            }
             if (constraints.IsUniqueConstraint) {
                 message = constraints.IsUniqueConstraint;
             }

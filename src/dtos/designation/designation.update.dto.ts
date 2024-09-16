@@ -2,6 +2,7 @@ import { IsNotEmpty, IsOptional, IsString, IsNumber, MinLength, MaxLength } from
 import { IsCompanyExists } from '../../validators/company-exists.validators';
 import { IsUnique } from '../../validators/unique.validation.helper';
 import { Designation } from '../../models/designation';
+import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
 
 export class DesignationUpdateDto {
     @IsNumber()
@@ -19,6 +20,11 @@ export class DesignationUpdateDto {
     @IsNotEmpty()
     @IsCompanyExists({ message: 'Invalid company ID, the company does not exist.' })
     company_id: number;
+
+    @IsOptional()
+    @IsNumber()
+    @IsEntityExists(Designation, { message: 'Designation id is not valid.' })
+    department_id: number;
 
     @IsOptional()
     @IsString()
