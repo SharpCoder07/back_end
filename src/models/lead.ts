@@ -7,6 +7,12 @@ interface LeadAttributes {
   company?: string;
   email: string;
   phone?: string;
+  description?: string;
+  address?: string;
+  zipcode?: string;
+  city?: string;
+  state?: string;
+  country?: string;
   value?: number;
   tags?: string;
   status: string;
@@ -24,6 +30,12 @@ class Lead extends Model<LeadAttributes, LeadCreationAttributes> implements Lead
   public company!: string;
   public email!: string;
   public phone!: string;
+  public description!: string;
+  public address!: string;
+  public zipcode!: string;
+  public city!: string;
+  public state!: string;
+  public country!: string;
   public value!: number;
   public tags!: string;
   public status!: string;
@@ -55,8 +67,23 @@ Lead.init(
     phone: {
       type: DataTypes.STRING,
     },
+    address: {
+      type: DataTypes.STRING,
+    },
+    zipcode: {
+      type: DataTypes.STRING,
+    },
+    city: {
+      type: DataTypes.STRING,
+    },
+    state: {
+      type: DataTypes.STRING,
+    },
+    country: {
+      type: DataTypes.STRING,
+    },
     value: {
-      type: DataTypes.FLOAT,
+      type: DataTypes.STRING,
     },
     tags: {
       type: DataTypes.STRING,

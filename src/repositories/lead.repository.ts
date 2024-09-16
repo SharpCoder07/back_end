@@ -12,6 +12,12 @@ export interface RowData {
     tags?: string;
     status?: string;
     source?: string;
+    address?: string;
+    zipcode?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    description?: string;
     lastContact?: string;
 }
 
