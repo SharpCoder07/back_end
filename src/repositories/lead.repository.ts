@@ -3,6 +3,8 @@ import Lead from "../models/lead";
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
 import * as path from 'path';
+import { Op } from "sequelize";
+
 export interface RowData {
     name?: string;
     email?: string;
@@ -81,15 +83,66 @@ export class LeadRepository extends BaseRepository<Lead> {
                 email: row[2] as string,
                 phone: row[3] as string,
                 value: row[4] as string,
-                tags: row[5] as string,
-                source: row[6] as string,
-                lastContact: row[7] as string,
+                city: row[5] as string,
+                state: row[6] as string,
+                country: row[7] as string,
+                address: row[8] as string,
+                zipcode: row[9] as string,
+                description: row[10] as string,
+                tags: row[10] as string,
+                source: row[11] as string,
+                lastContact: row[12] as string,
             }));
 
             await Lead.bulkCreate(data as any);
             return data;
         } catch (error) {
             throw new Error(`Error uploading excel file: ${error.message}`);
+        }
+    }
+    public async leadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Lead[] | any> {
+        try {
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { name: { [Op.like]: `%${search}%` } },
+                        { email: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
+                        { company: { [Op.like]: `%${search}%` } },
+                        { value: { [Op.like]: `%${search}%` } },
+                        { description: { [Op.like]: `%${search}%` } },
+                        { address: { [Op.like]: `%${search}%` } },
+                        { zipcode: { [Op.like]: `%${search}%` } },
+                        { city: { [Op.like]: `%${search}%` } },
+                        { state: { [Op.like]: `%${search}%` } },
+                        { country: { [Op.like]: `%${search}%` } },
+                        { tags: { [Op.like]: `%${search}%` } },
+                        { source: { [Op.like]: `%${search}%` } },
+                    ],
+                }
+                : {};
+
+            const totalRecords = await Lead.count();
+
+            const filteredRecords = await Lead.count({ where: whereClause });
+
+            const leads = await Lead.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                leads,
+            };
+        } catch (error) {
+            throw new Error(`Error fetching profiling data: ${error.message}`);
         }
     }
 }

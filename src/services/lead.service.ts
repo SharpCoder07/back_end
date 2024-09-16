@@ -29,42 +29,6 @@ export class LeadService {
         return await this.leadRepository.uploadFile(filePath);
     }
     async getLeadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
-        try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
-
-            const whereClause = search
-                ? {
-                    [Op.or]: [
-                        { name: { [Op.like]: `%${search}%` } },
-                        { email: { [Op.like]: `%${search}%` } },
-                        { phone: { [Op.like]: `%${search}%` } },
-                        { company: { [Op.like]: `%${search}%` } },
-                        { tags: { [Op.like]: `%${search}%` } },
-                        { status: { [Op.like]: `%${search}%` } },
-                        { source: { [Op.like]: `%${search}%` } },
-                    ],
-                }
-                : {};
-
-            const totalRecords = await Lead.count();
-
-            const filteredRecords = await Lead.count({ where: whereClause });
-
-            const leads = await Lead.findAll({
-                where: whereClause,
-                order,
-                limit,
-                offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
-            });
-
-            return {
-                totalRecords,
-                filteredRecords,
-                leads,
-            };
-        } catch (error) {
-            throw new Error(`Error fetching profiling data: ${error.message}`);
-        }
+       return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder);
     }
 }
