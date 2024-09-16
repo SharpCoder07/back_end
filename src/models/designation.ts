@@ -7,7 +7,7 @@ interface DesignationAttributes {
     name: string;
     status: string;
     description: string;
-    department_id: number;
+    department_id: number | null;
     createdAt?: Date;
     updatedAt?: Date;
 }

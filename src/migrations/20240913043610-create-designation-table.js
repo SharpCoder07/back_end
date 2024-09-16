@@ -13,7 +13,6 @@ module.exports = {
       },
       department_id: {
         type: Sequelize.INTEGER,
-        unique: true,
         allowNull: true,
 
       },
