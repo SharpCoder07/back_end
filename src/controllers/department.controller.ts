@@ -65,7 +65,7 @@ export class DepartmentController {
                 const formattedErrors = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
             }
-            const result = await this.departmentService.update(departmentUpdateDto);
+            const result = await this.departmentService.update(departmentUpdateDto.id, departmentUpdateDto);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
             }

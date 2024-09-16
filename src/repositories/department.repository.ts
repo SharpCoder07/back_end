@@ -33,10 +33,17 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async update(departmentUpdateDto: any): Promise<Department | any> {
+    public async update(id : number, departmentUpdateDto: any): Promise<Department | any> {
         try {
-            const result = await Department.update(departmentUpdateDto, { where: { id: departmentUpdateDto.id } });
-            return result;
+             // Destructure to remove the `id` field from the data
+             const { id: _, ...updateData } = departmentUpdateDto;
+
+             // Perform the update operation without including the `id` in the update data
+             await Department.update(updateData, { where: { id }, returning: false });
+
+             // Find and return the updated department
+             const department = await Department.findByPk(id);
+             return department;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }

@@ -1,6 +1,10 @@
+import { DepartmentUpdateDto } from "../dtos/department/department.update.dto";
 import { DepartmentRepository } from "../repositories/department.repository";
 
 export class DepartmentService {
+    destroy(arg0: number) {
+        throw new Error("Method not implemented.");
+    }
     constructor(private readonly departmentRepository: DepartmentRepository) { }
 
     public async index() {
@@ -30,9 +34,9 @@ export class DepartmentService {
         }
     }
 
-    public async update(departmentUpdateDto: any) {
+    public async update(id: number, updateDto: DepartmentUpdateDto) {
         try {
-            const result = await this.departmentRepository.update(departmentUpdateDto);
+            const result = await this.departmentRepository.update(updateDto.id, updateDto);
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
