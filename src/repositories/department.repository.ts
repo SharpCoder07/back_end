@@ -14,12 +14,19 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async show(id: number): Promise<Department> {
+    public async show(id: number, companyId?: number): Promise<Department | null> {
         try {
-            const result = await Department.findByPk(id, {
+            const whereClause: any = {
+                id,
+                ...(companyId ? { company_id: companyId } : {})
+            };
+
+            const result = await Department.findOne({
+                where: whereClause,
                 attributes: ['id', 'name', 'description', 'company_id'],
                 include: [{ model: Company, as: 'company', attributes: ['id', 'company'] }],
             });
+
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
@@ -53,18 +60,23 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async departmentTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<{ totalRecords: number; filteredRecords: number; department: any[]; }> {
+    public async departmentTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, companyId?: number): Promise<{ totalRecords: number; filteredRecords: number; department: any[]; }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
-            const whereClause = search
-                ? {
-                    [Op.or]: [
-                        { name: { [Op.like]: `%${search}%` } },
-                        { description: { [Op.like]: `%${search}%` } },
-                    ],
-                }
-                : {};
+            const whereClause: any = {
+                ...(
+                    search
+                    ? {
+                        [Op.or]: [
+                            { name: { [Op.like]: `%${search}%` } },
+                            { description: { [Op.like]: `%${search}%` } },
+                        ]
+                    }
+                    : {}
+                ),
+                ...(companyId ? { company_id: companyId } : {}),
+            };
 
             const totalRecords = await Department.count();
 
