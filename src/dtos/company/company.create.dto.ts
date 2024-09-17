@@ -39,10 +39,6 @@ export class CreateCompanyDto {
 
     @IsString()
     @IsOptional()
-    status: string;
-
-    @IsString()
-    @IsOptional()
     city: string;
 
     @IsString()

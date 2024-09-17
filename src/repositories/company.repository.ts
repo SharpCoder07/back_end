@@ -1,4 +1,4 @@
-import Company from "../models/company";
+import Company from '../models/company';
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -45,7 +45,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             throw new Error(`${error.message}`);
         }
     }
-    public async create(data: Company): Promise<Company> {
+    public async create(data: any): Promise<Company> {
         try {
             return await Company.create({ ...data });
         } catch (error: Error | any) {
@@ -53,25 +53,21 @@ export default class CompanyRepository extends BaseRepository<Company> {
         }
     }
 
-    public async update(id: number, data: Company): Promise<Company> {
+    public async update(id: number, data: any): Promise<Company> {
         try {
-            const company = await Company.findByPk(id);
-            if (!company) {
-                throw new Error("Company not found");
-            }
-            return await company.update(data);
+            const updatedCompany = await Company.update({ ...data }, { where: { id } });
+            return await Company.findByPk(id);
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }
     }
 
-    public async delete(id: number): Promise<Company> {
+    async delete(id: number): Promise<number | any> {
         try {
-            const company = await Company.findByPk(id);
+            const company = await Company.destroy({ where: { id } });
             if (!company) {
-              return company;
+                throw new Error("Company not found");
             }
-            await company.destroy();
             return company;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);

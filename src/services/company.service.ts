@@ -1,5 +1,7 @@
 import CompanyRepository from "../repositories/company.repository";
 import Company from "../models/company";
+import { UpdateCompanyDto } from "../dtos/company/company.update.dto";
+import { CreateCompanyDto } from "../dtos/company/company.create.dto";
 
 export default class CompanyService {
     constructor(private companyRepository: CompanyRepository) {}
@@ -20,7 +22,7 @@ export default class CompanyService {
         }
     }
 
-    public async create(data: Company): Promise<Company> {
+    public async create(data: CreateCompanyDto): Promise<Company> {
         try {
             return await this.companyRepository.create(data);
         } catch (error: Error | any) {
@@ -28,7 +30,7 @@ export default class CompanyService {
         }
     }
 
-    public async update(id: number, data: Company): Promise<Company> { 
+    public async update(id: number, data: UpdateCompanyDto): Promise<Company > {
         try {
             return await this.companyRepository.update(id, data);
         } catch (error: Error | any) {
@@ -36,7 +38,7 @@ export default class CompanyService {
         }
     }
 
-    public async delete(id: number): Promise<Company> {
+    public async delete(id: number): Promise<number | any> {
         try {
            return await this.companyRepository.delete(id);
         } catch (error: Error | any) {

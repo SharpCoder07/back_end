@@ -1,6 +1,9 @@
-import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length } from "class-validator";
 
 export class UpdateCompanyDto {
+    @IsNumber()
+    id?: number;
+
     @IsString()
     @IsNotEmpty({ message: 'The company name field is required.' })
     company: string;
@@ -35,10 +38,6 @@ export class UpdateCompanyDto {
     @IsNumber()
     @IsOptional()
     zipcode: number;
-
-    @IsString()
-    @IsOptional()
-    status: string;
 
     @IsString()
     @IsOptional()
