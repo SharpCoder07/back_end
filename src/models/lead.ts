@@ -99,6 +99,9 @@ Lead.init(
     lastContact: {
       type: DataTypes.DATE,
     },
+    description: {
+      type: DataTypes.STRING(255),
+    },
   },
   {
     sequelize,

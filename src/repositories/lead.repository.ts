@@ -49,7 +49,7 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
-    async update(id: number, data: Lead) {
+    async update(id: number, data: any): Promise<Lead> {
         try {
             const updatedLead = await Lead.update({ ...data }, { where: { id } });
             return await Lead.findByPk(id);
@@ -57,11 +57,9 @@ export class LeadRepository extends BaseRepository<Lead> {
             throw new Error(`${error.message}`);
         }
     }
-
-    async delete(id: number): Promise<Lead> {
+    async delete(id: number): Promise<number | any> {
         try {
-            const deletedLead = await Lead.findByPk(id);
-            await Lead.destroy({ where: { id } });
+            const deletedLead = await Lead.destroy({ where: { id } });
             return deletedLead;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
@@ -97,7 +95,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             await Lead.bulkCreate(data as any);
             return data;
         } catch (error) {
-            throw new Error(`Error uploading excel file: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
     public async leadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Lead[] | any> {
@@ -142,7 +140,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 leads,
             };
         } catch (error) {
-            throw new Error(`Error fetching profiling data: ${error.message}`);
+            throw new Error(`${error.message}`);
         }
     }
 }
