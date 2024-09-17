@@ -38,9 +38,9 @@ module.exports = {
         type: Sequelize.STRING(8)
       },
       status: {
-        type: Sequelize.TINYINT(1),
+        type: Sequelize.ENUM('active', 'inactive'),
         allowNull: false,
-        defaultValue: 1
+        defaultValue: 'active'
       },
       createdAt: {
         allowNull: false,

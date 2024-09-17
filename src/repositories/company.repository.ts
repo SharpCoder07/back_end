@@ -55,7 +55,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
 
     public async update(id: number, data: any): Promise<Company> {
         try {
-            const updatedCompany = await Company.update({ ...data }, { where: { id } });
+            const company = await Company.update({ ...data }, { where: { id } });
             return await Company.findByPk(id);
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);

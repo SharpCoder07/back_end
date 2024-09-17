@@ -36,8 +36,8 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async update(id: number, data: any): Promise<Configurations | any> {
         try {
-            const result = await Configurations.update(data, { where: { id: id } });
-            return result[0];
+            const configuration = await Configurations.update({ ...data }, { where: { id } });
+            return await Configurations.findByPk(id);
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }
