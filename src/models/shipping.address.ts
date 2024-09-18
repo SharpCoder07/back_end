@@ -1,6 +1,5 @@
 import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/db';
-import Company from '../models/company';
 
 interface ShippingAddressAttributes {
   id: number;
@@ -10,7 +9,7 @@ interface ShippingAddressAttributes {
   state: string;
   country: string;
   zipcode: string;
-  status: number;
+  status: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -25,7 +24,7 @@ export class ShippingAddress extends Model<ShippingAddressAttributes, ShippingAd
   public state!: string;
   public country!: string;
   public zipcode!: string;
-  public status!: number;
+  public status!: string;
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
 }
@@ -61,8 +60,9 @@ ShippingAddress.init({
     allowNull: false,
   },
   status: {
-    type: DataTypes.TINYINT,
+    type: DataTypes.ENUM('active', 'inactive'),
     allowNull: false,
+    defaultValue: 'active',
   },
   createdAt: {
     type: DataTypes.DATE,

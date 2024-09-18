@@ -10,7 +10,7 @@ interface BillingAddressAttributes {
   state: string;
   country: string;
   zipcode: string;
-  status: number;
+  status: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -25,7 +25,7 @@ export class BillingAddress extends Model<BillingAddressAttributes, BillingAddre
   public state!: string;
   public country!: string;
   public zipcode!: string;
-  public status!: number;
+  public status!: string;
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
 }
@@ -65,8 +65,9 @@ BillingAddress.init({
     allowNull: false,
   },
   status: {
-    type: DataTypes.TINYINT,
+    type: DataTypes.ENUM('active', 'inactive'),
     allowNull: false,
+    defaultValue: 'active',
   },
   createdAt: {
     type: DataTypes.DATE,

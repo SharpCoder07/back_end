@@ -8,11 +8,14 @@ import { UpdateShippingDto } from "../dtos/address/update.shipping.dto";
 import { validate } from "class-validator";
 
 export class AddressController {
-    public constructor(private addressService: AddressService) { }
+    protected addressService: AddressService
+    public constructor() {
+        this.addressService = new AddressService();
+     }
 
     public async show(req: Request, res: Response) {
         try {
-            const id = parseInt(req.params.id, 10);
+            const id = Number(req.params.id);
             const type = req.params.type as 'billing' | 'shipping';
 
             const result = await this.addressService.show(type, id);

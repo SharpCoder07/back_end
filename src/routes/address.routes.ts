@@ -1,8 +1,7 @@
 import { Router } from "express";
 import { AddressController } from "../controllers/address.controller";
-import { AddressService } from "../services/address.service";
 
-const addressController = new AddressController(new AddressService());
+const addressController = new AddressController();
 
 const addressRoutes = Router();
 

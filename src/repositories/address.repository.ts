@@ -1,5 +1,5 @@
 import { BaseRepository } from "./base/base.repository";
-import { Model, ModelStatic, WhereOptions, Op } from 'sequelize';
+import { Model, ModelStatic, WhereOptions } from 'sequelize';
 import Company from "../models/company";
 
 export class AddressRepository<T extends Model> extends BaseRepository<T> {
@@ -25,7 +25,7 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
                     exclude: ['company_id', 'createdAt', 'updatedAt', 'status']
                 }
             });
-            return result as T[];
+            return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }
@@ -39,7 +39,7 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             throw new Error(`${error.message}`);
         }
     }
-    public async updateAddress(data: any): Promise<T[] | null> {
+    public async update(data: any): Promise<T[] | any> {
         const updatedRecords: T[] = [];
         try {
             for (const record of data) {
@@ -66,7 +66,7 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
         try {
             const address = await this.model.findByPk(id);
             if (!address) {
-                throw new Error("Record not found");
+                return null;
             }
             await address.destroy();
             return address as T | null;

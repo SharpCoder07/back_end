@@ -97,6 +97,7 @@ Company.init(
     is_admin_company: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
+      defaultValue: false,
     },
   },
   {

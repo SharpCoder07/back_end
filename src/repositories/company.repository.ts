@@ -37,8 +37,6 @@ export default class CompanyRepository extends BaseRepository<Company> {
                 include: [
                     { model: BillingAddress, as: 'billingAddresses' },
                     { model: ShippingAddress, as: 'shippingAddresses' },
-                    { model: Department, as: 'departments' },
-                    { model: Designation, as: 'designations' },
                 ]
             });
         } catch (error: Error | any) {
