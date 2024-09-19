@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { EmployeeController } from '../controllers/employee.controller';
-import configureMulter from '../middleware/file-upload.middleware';
+import configureMulter from '../shared/fileUpload.helper';
 
 const uploadEmployee = configureMulter('employee', 2 * 1024 * 1024, ['image/jpeg', 'image/png', 'image/jpg']); // 2 MB limit and allowed types
 
@@ -21,5 +21,6 @@ employeeRoutes
 
 // Handle file upload
 employeeRoutes.post('/employee/upload', uploadEmployee.single('avatar'), employeeController.uploadImage.bind(employeeController));
+employeeRoutes.post('/employee-table', employeeController.employeeTable.bind(employeeController));
 
 export default employeeRoutes;

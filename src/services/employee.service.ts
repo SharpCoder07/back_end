@@ -12,7 +12,12 @@ export class EmployeeService {
         return this.employeeRepository.show(id);
     }
     public async create(data:CreateEmployeeDto) {
+        try {
         return this.employeeRepository.create(data);
+
+        } catch (error:Error | any ) {
+            throw Error(error.message);
+        }
     }
     public async update(id: number, data:UpdateEmployeeDto) {
         return this.employeeRepository.update(id, data);
@@ -22,5 +27,8 @@ export class EmployeeService {
     }
     public async uploadImage(filePath:string) {
         return this.employeeRepository.uploadImage(filePath);
+    }
+    public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+        return this.employeeRepository.employeeTable(search, limit, offset, sortBy, sortOrder);
     }
 }

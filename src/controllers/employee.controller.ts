@@ -88,4 +88,16 @@ export class EmployeeController {
             return res.send(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data:{message: 'Something went wrong', error: error.message}})
         }
     }
+    public async employeeTable(req:Request, res:Response) {
+        try {
+            const { search, limit, offset, sortBy, sortOrder } = req.body || {};
+            const result = await this.employeeService.employeeTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Employee not found" } });
+            }
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Employee retrieved successfully", employee: result } });
+        } catch (error: Error | any) {
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+        }
+    }
 }

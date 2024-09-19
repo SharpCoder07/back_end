@@ -1,5 +1,9 @@
 import { BaseRepository } from "./base/base.repository";
 import { Employee } from '../models/employee';
+import { Op } from 'sequelize';
+import Designation from '../models/designation';
+import Department from '../models/department';
+import Company from '../models/company';
 
 export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id): Promise<Employee | any> {
@@ -53,5 +57,67 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             return error;
         }
     }
+    public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<{ totalRecords: number; filteredRecords: number; employees: any[]; }> {
+        try {
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { first_name: { [Op.like]: `%${search}%` } },
+                        { last_name: { [Op.like]: `%${search}%` } },
+                        { email: { [Op.like]: `%${search}%` } },
+                        { phone_no: { [Op.like]: `%${search}%` } },
+                        { gender: { [Op.like]: `%${search}%` } },
+                        // Search within related models
+                        {
+                            [Op.or]: [
+                                { '$department.name$': { [Op.like]: `%${search}%` } },
+                                { '$designation.name$': { [Op.like]: `%${search}%` } },
+                                { '$company.name$': { [Op.like]: `%${search}%` } }
+                            ]
+                        }
+                    ]
+                }
+                : {};
+
+            const totalRecords = await Employee.count({
+                include: [
+                    { model: Department, as: 'department' },
+                    { model: Designation, as: 'designation' },
+                    { model: Company, as: 'company' }
+                ]
+            });
+
+            const filteredRecords = await Employee.count({
+                where: whereClause,
+                include: [
+                    { model: Department, as: 'department' },
+                    { model: Designation, as: 'designation' },
+                    { model: Company, as: 'company' }
+                ]
+            });
     
+            const employees = await Employee.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [
+                    { model: Department, as: 'department' },
+                    { model: Designation, as: 'designation' },
+                    { model: Company, as: 'company' }
+                ]
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                employees
+            };
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
 }
