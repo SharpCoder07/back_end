@@ -7,6 +7,7 @@ import addressRoutes from './address.routes';
 import configurationRoutes from './configurations.routes';
 import departmentRoutes from './department.routes';
 import designationRoutes from './designation.routes';
+import employeeRoutes from './employee.routes';
 
 const app: Application = express();
 app.use(express.json());
@@ -20,5 +21,6 @@ routes.use('/api', addressRoutes)
 routes.use('/api', configurationRoutes)
 routes.use('/api', departmentRoutes)
 routes.use('/api', designationRoutes)
+routes.use('/api', employeeRoutes)
 
 export default routes

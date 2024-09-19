@@ -2,8 +2,6 @@ import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/db';
 import { BillingAddress } from './billing.address';
 import { ShippingAddress } from './shipping.address';
-import { Department } from './department';
-import { Designation } from './designation';
 
 interface CompanyAttributes {
   id: number;
@@ -105,6 +103,7 @@ Company.init(
     modelName: 'Company',
     tableName: 'companies',
     timestamps: true,
+    paranoid: true
   }
 );
 
