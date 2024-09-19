@@ -50,7 +50,6 @@ export class AddressService {
             if (type === 'billing') {
                 return await this.billingRepository.delete(id);
             } else if (type === 'shipping') {
-                console.log('type', type, id);
                 return await this.shippingRepository.delete(id);
             }
         } catch (error: Error | any) {
