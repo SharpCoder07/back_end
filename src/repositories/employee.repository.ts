@@ -1,6 +1,5 @@
 import { BaseRepository } from "./base/base.repository";
 import { Employee } from '../models/employee';
-import { error } from 'console';
 
 export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id): Promise<Employee | any> {
@@ -20,6 +19,9 @@ export class EmployeeRepository extends BaseRepository<Employee> {
         try {
             console.log('data: ', data);
             const result = await Employee.create(data);
+            if (!result) {
+                return null;
+            }
             return result;
         } catch (error:Error | any) {
             return error.message;

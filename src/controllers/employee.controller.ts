@@ -34,6 +34,7 @@ export class EmployeeController {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: errorFormat } });
             }
             const result = await this.employeeService.create(employeeCreateDto);
+            console.log('result: ', result);
             if (!result) {
                 return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: 'Employee not created.' } });
             }
@@ -61,8 +62,17 @@ export class EmployeeController {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message } })
         }
     }
-    public async destroy(id:number) {
-        this.employeeService.destroy(id);
+    public async destroy(req:Request, res:Response) {
+       try {
+        const id = Number(req.params.id);
+        const result = await this.employeeService.destroy(id);
+        if (!result) {
+            return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: 'Employee not deleted.' } });
+        }
+        return res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Employee deleted successfully.' } })
+       } catch (error:Error | any) {
+        return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message } })
+       }
     }
     public async uploadImage(req:Request, res:Response) {
         try {

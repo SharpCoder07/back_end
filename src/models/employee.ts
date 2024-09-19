@@ -73,7 +73,7 @@ Employee.init({
     },
     avatar: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
     },
 },
     {
