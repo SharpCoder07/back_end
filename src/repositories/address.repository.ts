@@ -1,5 +1,5 @@
 import { BaseRepository } from "./base/base.repository";
-import { Model, ModelStatic, WhereOptions } from 'sequelize';
+import { Model, ModelStatic, WhereOptions, where } from 'sequelize';
 import Company from "../models/company";
 
 export class AddressRepository<T extends Model> extends BaseRepository<T> {
@@ -40,36 +40,26 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
         }
     }
     public async update(data: any): Promise<T[] | any> {
-        const updatedRecords: T[] = [];
         try {
-            for (const record of data) {
-                if (!record.id) {
-                    throw new Error("Record ID is required for update");
-                }
-                const address = await this.model.findByPk(record.id);
-                if (!address) {
-                    console.warn(`Record with id ${record.id} not found`);
-                    continue;
-                }
-                await address.update(record);
-                const updatedAddress = await this.model.findByPk(record.id);
-                if (updatedAddress) {
-                    updatedRecords.push(updatedAddress);
-                }
+            const id = data.id
+            const address = await this.model.update(data, { where: { id } });
+            if (!address) {
+                return null;
             }
-            return updatedRecords.length > 0 ? updatedRecords : null;
+            return address;
+
         } catch (error) {
             throw new Error(`Update failed: ${error.message}`);
         }
     }
-    public async delete(id: number): Promise<T | null> {
+    public async delete(id: number): Promise<number | any> {
         try {
-            const address = await this.model.findByPk(id);
-            if (!address) {
-                return null;
-            }
-            await address.destroy();
-            return address as T | null;
+            const whereOptions: WhereOptions = {
+                id: id
+            };
+            const address = await this.model.destroy({ where: whereOptions });
+            return address ? address : false;
+
         } catch (error) {
             throw new Error(`${error.message}`);
         }

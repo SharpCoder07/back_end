@@ -6,6 +6,8 @@ import { CreateShippingDto } from "../dtos/address/create.shipping.dto";
 import { UpdateBillingDto } from "../dtos/address/update.billing.dto";
 import { UpdateShippingDto } from "../dtos/address/update.shipping.dto";
 import { validate } from "class-validator";
+import { plainToClass } from "class-transformer";
+import { formatValidationErrors } from "../shared/errorFormatter";
 
 export class AddressController {
     protected addressService: AddressService
@@ -93,51 +95,48 @@ export class AddressController {
 
     public async update(req: Request, res: Response) {
         try {
-            const type = req.params.type as 'billing' | 'shipping';
+            const { type } = req.params as { type: 'billing' | 'shipping' };
             const data: any[] = req.body.data || [];
-            const dtoClass = type === 'billing' ? UpdateBillingDto : UpdateShippingDto;
-            const validationErrors: any[] = await Promise.all(
-                data.map(async (record) => {
-                    const dtoInstance = Object.assign(new dtoClass(), record);
-                    const errors = await validate(dtoInstance);
-                    if (errors.length > 0) {
-                        return errors.map(err => ({
-                            field: err.property,
-                            message: Object.values(err.constraints || {}).join(', '),
-                        }));
-                    }
-                    return null;
-                })
-            );
-            const filteredErrors = validationErrors.filter((error) => error !== null).flat();
-            if (filteredErrors.length > 0) {
+
+            // Use correct DTO based on type
+            const DtoClass = type === 'billing' ? UpdateBillingDto : UpdateShippingDto;
+
+            // Transform data into DTO instances
+            const plainData = plainToClass(DtoClass, data);
+
+            // Validate the data
+            const errors = await validate(plainData);
+            if (errors.length > 0) {
+                const formattedErrors = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
                     status: false,
-                    data: {
-                        errors: filteredErrors,
-                    },
+                    data: { errors: formattedErrors }
                 });
             }
+
+            // Update addresses
             const result = await this.addressService.update(type, data);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({
                     status: false,
-                    data: { message: `${type} address not found` },
+                    data: { message: `${type} address not found` }
                 });
             }
+
+            // Success response
             return res.status(HttpStatusCode.OK).json({
                 status: true,
-                data: {
-                    message: 'Address updated successfully',
-                },
+                data: { message: `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully` }
             });
+
         } catch (error) {
+            // Centralized error response
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 status: false,
                 data: {
                     message: 'Something went wrong',
                     error: error.message,
-                },
+                }
             });
         }
     }
