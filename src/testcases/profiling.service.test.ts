@@ -79,6 +79,7 @@ describe('ProfilingService', () => {
                 department: 'Updated Department',
                 designation: 'Updated Designation',
                 source: 'Updated Source',
+                id: 0
             };
 
             profilingModel.mockResolvedValue(dto);

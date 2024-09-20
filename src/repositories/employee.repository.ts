@@ -61,7 +61,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             return employee;
             
         } catch (error:Error | any) {
-            return error;
+            return error.message;
         }
     }
     public async delete(id: number): Promise<number | any> {
@@ -72,7 +72,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             }
             return employee;
         } catch (error:Error | any) {
-            return error;
+            return error.message;
         }
     }
     public async employeeTable(
