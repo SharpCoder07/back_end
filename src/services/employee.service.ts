@@ -12,11 +12,7 @@ export class EmployeeService {
         return this.employeeRepository.show(id);
     }
     public async create(data: CreateEmployeeDto) {
-        try {
-            return this.employeeRepository.create(data);
-        } catch (error: Error | any) {
-            throw Error(error.message);
-        }
+        return this.employeeRepository.create(data);
     }
     public async update(id: number, data: UpdateEmployeeDto) {
         return this.employeeRepository.update(id, data);

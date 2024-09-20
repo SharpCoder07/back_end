@@ -50,10 +50,15 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             return error;
         }
     }
-    public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<{ totalRecords: number; filteredRecords: number; employees: any[]; }> {
+    public async employeeTable(
+        search: string,
+        limit: number,
+        offset: number,
+        sortBy: string,
+        sortOrder: string
+    ): Promise<{ totalRecords: number; filteredRecords: number; employees: any[] }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
-
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -67,7 +72,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                             [Op.or]: [
                                 { '$department.name$': { [Op.like]: `%${search}%` } },
                                 { '$designation.name$': { [Op.like]: `%${search}%` } },
-                                { '$company.name$': { [Op.like]: `%${search}%` } }
+                                { '$company.company$': { [Op.like]: `%${search}%` } }
                             ]
                         }
                     ]
@@ -76,18 +81,42 @@ export class EmployeeRepository extends BaseRepository<Employee> {
 
             const totalRecords = await Employee.count({
                 include: [
-                    { model: Department, as: 'department' },
-                    { model: Designation, as: 'designation' },
-                    { model: Company, as: 'company' }
+                    {
+                        model: Department,
+                        as: 'department',
+                        attributes: ['id', 'name'], // Select only id and name
+                    },
+                    {
+                        model: Designation,
+                        as: 'designation',
+                        attributes: ['id', 'name'], // Select only id and name
+                    },
+                    {
+                        model: Company,
+                        as: 'company',
+                        attributes: ['id', 'company'], // Select only id and name
+                    }
                 ]
             });
 
             const filteredRecords = await Employee.count({
                 where: whereClause,
                 include: [
-                    { model: Department, as: 'department' },
-                    { model: Designation, as: 'designation' },
-                    { model: Company, as: 'company' }
+                    {
+                        model: Department,
+                        as: 'department',
+                        attributes: ['id', 'name'], // Select only id and name
+                    },
+                    {
+                        model: Designation,
+                        as: 'designation',
+                        attributes: ['id', 'name'], // Select only id and name
+                    },
+                    {
+                        model: Company,
+                        as: 'company',
+                        attributes: ['id', 'company'], // Select only id and name
+                    }
                 ]
             });
     
@@ -98,9 +127,21 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
-                    { model: Department, as: 'department' },
-                    { model: Designation, as: 'designation' },
-                    { model: Company, as: 'company' }
+                    {
+                        model: Department,
+                        as: 'department',
+                        attributes: ['id', 'name'], // Select only id and name
+                    },
+                    {
+                        model: Designation,
+                        as: 'designation',
+                        attributes: ['id', 'name'], // Select only id and name
+                    },
+                    {
+                        model: Company,
+                        as: 'company',
+                        attributes: ['id', 'company'], // Select only id and name
+                    }
                 ]
             });
 
