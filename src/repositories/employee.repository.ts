@@ -48,8 +48,17 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             return error.message;
         }
     }
-    public async update(id: number, data: any): Promise<Employee> {
+    public async update(id: number, data: any): Promise<Employee | any> {
         try {
+            const employee = await Employee.findByPk(id);
+            if(!employee) {
+                return false;
+            }
+            const result = await Employee.update(data, { where: { id: id } });
+            if(!result) {
+                return false;
+            }
+            return employee;
             
         } catch (error:Error | any) {
             return error;
@@ -57,12 +66,11 @@ export class EmployeeRepository extends BaseRepository<Employee> {
     }
     public async delete(id: number): Promise<number | any> {
         try {
-            const employee = await Employee.findByPk(id);
+            const employee = await Employee.destroy({ where: { id: id } });
             if(!employee) {
                 return false;
             }
-
-            return await employee.destroy();
+            return employee;
         } catch (error:Error | any) {
             return error;
         }
@@ -104,17 +112,17 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                     {
                         model: Department,
                         as: 'department',
-                        attributes: ['id', 'name'], // Select only id and name
+                        attributes: ['id', 'name'],
                     },
                     {
                         model: Designation,
                         as: 'designation',
-                        attributes: ['id', 'name'], // Select only id and name
+                        attributes: ['id', 'name'],
                     },
                     {
                         model: Company,
                         as: 'company',
-                        attributes: ['id', 'company'], // Select only id and name
+                        attributes: ['id', 'company'],
                     }
                 ]
             });

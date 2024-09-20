@@ -7,6 +7,7 @@ export function formatValidationErrors(errors: any[]): FormattedError[] {
     return errors.map((error: any) => {
         const { property, constraints } = error;
         let message = '';
+        console.log(constraints);
         if (constraints) {
             if (constraints.isLength) {
                 message = constraints.isLength;
@@ -36,6 +37,8 @@ export function formatValidationErrors(errors: any[]): FormattedError[] {
                 message = constraints.IsEntityExistsConstraint;
             } else if (constraints.isInt) {
                 message = constraints.isInt;
+            } else if (constraints.maxLength) {
+                message = constraints.maxLength;
             }
             if (constraints.IsUniqueConstraint) {
                 message = constraints.IsUniqueConstraint;

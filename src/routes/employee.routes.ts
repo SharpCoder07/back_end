@@ -9,7 +9,7 @@ const employeeRoutes = Router();
 
 employeeRoutes.route('/employee/:id')
 .get(employeeController.show.bind(employeeController))
-.put(uploadEmployee.single('avatar'),employeeController.update)
+.put(uploadEmployee.single('avatar'),employeeController.update.bind(employeeController))
 .delete(employeeController.destroy.bind(employeeController));
 
 employeeRoutes.route('/employee') .post(uploadEmployee.single('avatar'), employeeController.create.bind(employeeController));

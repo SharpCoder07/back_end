@@ -33,9 +33,9 @@ export class EmployeeController {
                 const errorFormat = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: errorFormat } });
             }
-            if (req.file) {
-                employeeCreateDto.avatar = req.file.path;
-            }
+            // if (req.file) {
+            //     employeeCreateDto.avatar = req.file.path;
+            // }
             const result = await this.employeeService.create(employeeCreateDto);
             if (!result) {
                 return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: 'Employee not created.' } });
@@ -49,13 +49,13 @@ export class EmployeeController {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const employeeUpdateDto = plainToClass(UpdateEmployeeDto, data);
+            const employeeUpdateDto = plainToClass(UpdateEmployeeDto, { ...data, id: id });
             const errors = await validate(employeeUpdateDto);
             if (errors.length > 0) {
                 const errorFormat = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: errorFormat } });
             }
-            const result = await this.employeeService.update(id, employeeUpdateDto);
+            const result = await this.employeeService.update(employeeUpdateDto.id, employeeUpdateDto);
             if (!result) {
                 return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: 'Employee not updated.' } });
             }
@@ -69,7 +69,7 @@ export class EmployeeController {
         const id = Number(req.params.id);
         const result = await this.employeeService.destroy(id);
         if (!result) {
-            return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: 'Employee not deleted.' } });
+            return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: 'Employee not found.' } });
         }
         return res.status(HttpStatusCode.OK).json({ status: true, data: { message: 'Employee deleted successfully.' } })
        } catch (error:Error | any) {
