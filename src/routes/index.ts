@@ -9,8 +9,11 @@ import departmentRoutes from './department.routes';
 import designationRoutes from './designation.routes';
 import employeeRoutes from './employee.routes';
 
+
 const app: Application = express();
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 const routes = Router();
 
 routes.use('/api', proflingRouter)

@@ -34,6 +34,8 @@ export function formatValidationErrors(errors: any[]): FormattedError[] {
             }
             else if(constraints.IsEntityExistsConstraint) {
                 message = constraints.IsEntityExistsConstraint;
+            } else if (constraints.isInt) {
+                message = constraints.isInt;
             }
             if (constraints.IsUniqueConstraint) {
                 message = constraints.IsUniqueConstraint;

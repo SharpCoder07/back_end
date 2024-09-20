@@ -33,8 +33,10 @@ export class EmployeeController {
                 const errorFormat = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: errorFormat } });
             }
+            if (req.file) {
+                employeeCreateDto.avatar = req.file.path;
+            }
             const result = await this.employeeService.create(employeeCreateDto);
-            console.log('result: ', result);
             if (!result) {
                 return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: 'Employee not created.' } });
             }
@@ -73,20 +75,6 @@ export class EmployeeController {
        } catch (error:Error | any) {
         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: 'Something went wrong', error: error.message } })
        }
-    }
-    public async uploadImage(req:Request, res:Response) {
-        try {
-            if(!req.file) {
-                return res.status(HttpStatusCode.BAD_REQUEST).json({status:false, data: { message: 'The image field is required.' }});
-            }
-            const image = this.employeeService.uploadImage(req.file.path);
-            if(!image) {
-                return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: 'Failed to upload image.' }});
-            }
-            return res.status(HttpStatusCode.OK).json({status:true, data:{ message: 'Image uploaded successfully.'}})
-        } catch (error: Error | any) {
-            return res.send(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data:{message: 'Something went wrong', error: error.message}})
-        }
     }
     public async employeeTable(req:Request, res:Response) {
         try {

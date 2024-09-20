@@ -50,13 +50,6 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             return error;
         }
     }
-    public async uploadImage(filePath:string): Promise<number| any> {
-        try {
-        
-        } catch (error:Error | any ) {
-            return error;
-        }
-    }
     public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<{ totalRecords: number; filteredRecords: number; employees: any[]; }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];

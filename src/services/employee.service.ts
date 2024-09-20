@@ -8,25 +8,21 @@ export class EmployeeService {
     constructor() {
         this.employeeRepository = new EmployeeRepository;
     }
-    public async show(id:number) {
+    public async show(id: number) {
         return this.employeeRepository.show(id);
     }
-    public async create(data:CreateEmployeeDto) {
+    public async create(data: CreateEmployeeDto) {
         try {
-        return this.employeeRepository.create(data);
-
-        } catch (error:Error | any ) {
+            return this.employeeRepository.create(data);
+        } catch (error: Error | any) {
             throw Error(error.message);
         }
     }
-    public async update(id: number, data:UpdateEmployeeDto) {
+    public async update(id: number, data: UpdateEmployeeDto) {
         return this.employeeRepository.update(id, data);
     }
-    public async destroy(id:number) {
+    public async destroy(id: number) {
         return this.employeeRepository.delete(id);
-    }
-    public async uploadImage(filePath:string) {
-        return this.employeeRepository.uploadImage(filePath);
     }
     public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
         return this.employeeRepository.employeeTable(search, limit, offset, sortBy, sortOrder);

@@ -7,7 +7,7 @@ const configureMulter = (folderName: string, maxSize: number, allowedTypes: stri
     const storage = multer.diskStorage({
         destination: function (req, file, cb) {
             // Create a dynamic path based on the folderName
-            const uploadPath = path.join('uploads', folderName);
+            const uploadPath = path.join(__dirname, '..', 'public', 'uploads/', folderName);
 
             // Ensure directory exists
             if (!fs.existsSync(uploadPath)) {
