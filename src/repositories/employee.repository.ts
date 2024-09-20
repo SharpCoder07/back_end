@@ -6,22 +6,39 @@ import Department from '../models/department';
 import Company from '../models/company';
 
 export class EmployeeRepository extends BaseRepository<Employee> {
-    public async show(id): Promise<Employee | any> {
+    public async show(id: number): Promise<Employee | any> {
         try {
             const result = await Employee.findByPk(id, {
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [
+                    {
+                        model: Designation,
+                        as: 'designation',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: Department,
+                        as: 'department',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: Company,
+                        as: 'company',
+                        attributes: ['id', 'company'],
+                    }
+                ]
             });
+
             if (!result) {
-                return false;
+                return false; // Consider throwing an error or returning a more informative response
             }
             return result;
         } catch (error: Error | any) {
-            return error.message;
+            return error.message; // Consider throwing an error or handling it in a more structured way
         }
     }
     public async create(data: any): Promise<Employee> {
         try {
-            console.log('data: ', data);
             const result = await Employee.create(data);
             if (!result) {
                 return null;
@@ -79,25 +96,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                 }
                 : {};
 
-            const totalRecords = await Employee.count({
-                include: [
-                    {
-                        model: Department,
-                        as: 'department',
-                        attributes: ['id', 'name'], // Select only id and name
-                    },
-                    {
-                        model: Designation,
-                        as: 'designation',
-                        attributes: ['id', 'name'], // Select only id and name
-                    },
-                    {
-                        model: Company,
-                        as: 'company',
-                        attributes: ['id', 'company'], // Select only id and name
-                    }
-                ]
-            });
+            const totalRecords = await Employee.count();
 
             const filteredRecords = await Employee.count({
                 where: whereClause,
@@ -130,17 +129,17 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                     {
                         model: Department,
                         as: 'department',
-                        attributes: ['id', 'name'], // Select only id and name
+                        attributes: ['id', 'name'],
                     },
                     {
                         model: Designation,
                         as: 'designation',
-                        attributes: ['id', 'name'], // Select only id and name
+                        attributes: ['id', 'name'],
                     },
                     {
                         model: Company,
                         as: 'company',
-                        attributes: ['id', 'company'], // Select only id and name
+                        attributes: ['id', 'company'],
                     }
                 ]
             });

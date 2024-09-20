@@ -21,7 +21,7 @@ export class EmployeeController {
             }
             return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Employee retrieved successfully", employee: result } });
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.OK).send({ status: false, data: { message: error } });
+            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, data: { message: error.message } });
         }
     }
     public async create(req: Request, res: Response) {
