@@ -8,65 +8,30 @@ export class DepartmentService {
     constructor(private readonly departmentRepository: DepartmentRepository) { }
 
     public async index() {
-        try {
-            const result = await this.departmentRepository.index();
-            return result;
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
+        return await this.departmentRepository.index();
     }
 
     public async show(id: number) {
-        try {
-            const result = await this.departmentRepository.show(id);
-            return result;
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
+        return await this.departmentRepository.show(id);
     }
 
     public async create(departmentCreateDto: any) {
-        try {
-            const result = await this.departmentRepository.create(departmentCreateDto);
-            return result;
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
+        return await this.departmentRepository.create(departmentCreateDto);
     }
 
     public async update(id: number, updateDto: DepartmentUpdateDto) {
-        try {
-            const result = await this.departmentRepository.update(updateDto.id, updateDto);
-            return result;
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
+        return await this.departmentRepository.update(updateDto.id, updateDto);
     }
 
     public async delete(id: number) {
-        try {
-            const result = await this.departmentRepository.delete(id);
-            return result;
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
+        return await this.departmentRepository.delete(id);
     }
 
     public async departmentTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
-        try {
-            const result = await this.departmentRepository.departmentTable(search, limit, offset, sortBy, sortOrder);
-            return result;
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
+        return await this.departmentRepository.departmentTable(search, limit, offset, sortBy, sortOrder);
     }
 
     public async departmentList() {
-        try {
-            const result = await this.departmentRepository.departmentList();
-            return result;
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
-    }  
+        return await this.departmentRepository.departmentList();
+    }
 }
