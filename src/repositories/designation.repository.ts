@@ -1,7 +1,7 @@
-import { log } from "console";
 import { Designation } from "../models/designation";
 import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
+import { applyFilters } from "../shared/applyFilters.helper";
 
 export class DesignationRepository extends BaseRepository<Designation> {
     public async index(): Promise<Designation[]> {
@@ -58,7 +58,7 @@ export class DesignationRepository extends BaseRepository<Designation> {
             throw new Error(`${error.message}`);
         }
     }
-    public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<{ totalRecords: number; filteredRecords: number; designation: any[]; }> {
+    public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; designation: any[]; }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
             const whereClause = search
@@ -69,6 +69,10 @@ export class DesignationRepository extends BaseRepository<Designation> {
                     ],
                 }
                 : {};
+                if(filters) {
+                    const allowedFilters = ['name', 'description', 'status'];
+                    applyFilters(filters, whereClause, allowedFilters);
+                }
                 const totalRecords = await Designation.count();
 
                 const filteredRecords = await Designation.count({ where: whereClause });

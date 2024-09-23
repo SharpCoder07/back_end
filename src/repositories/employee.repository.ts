@@ -4,7 +4,7 @@ import { Op } from 'sequelize';
 import Designation from '../models/designation';
 import Department from '../models/department';
 import Company from '../models/company';
-
+import { applyFilters } from "../shared/applyFilters.helper";
 export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id: number): Promise<Employee | any> {
         try {
@@ -105,11 +105,11 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                 }
                 : {};
 
-            if (filters) {
-                Object.keys(filters).forEach((key) => {
-                    whereClause[key] = filters[key];
-                });
-            }
+                if(filters) {
+                    // Apply filters
+                    const allowedFilters = ['first_name', 'last_name', 'gender', 'department', 'designation'];
+                    applyFilters(filters, whereClause, allowedFilters);
+                }
             const totalRecords = await Employee.count();
 
             const filteredRecords = await Employee.count({

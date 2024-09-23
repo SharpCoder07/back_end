@@ -13,6 +13,6 @@ employeeRoutes.route('/employee/:id')
 .delete(employeeController.destroy.bind(employeeController));
 
 employeeRoutes.route('/employee') .post(uploadEmployee.single('avatar'), employeeController.create.bind(employeeController));
-employeeRoutes.post('/employee-table', employeeController.employeeTable.bind(employeeController));
+employeeRoutes.post('/employee-table?:filters', employeeController.employeeTable.bind(employeeController));
 
 export default employeeRoutes;

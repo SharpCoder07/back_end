@@ -89,8 +89,9 @@ export class DesignationController {
     }
     public async getDesignationTable(req: Request, res: Response) {
         try {
-            const { search, limit, offset, sortBy, sortOrder } = req.body || {};
-            const result = await this.designationService.designationTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
+            const { search='', limit, offset, sortBy, sortOrder } = req.body || {};
+            const filters:any = req.query.filters || {};
+            const result = await this.designationService.designationTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Designation not found" } });
             }

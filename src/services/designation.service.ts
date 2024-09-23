@@ -27,8 +27,8 @@ export class DesignationService {
     public async delete(id: number) {
         return await this.designationRepository.delete(id);
     }
-    public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
-        return await this.designationRepository.designationTable(search, limit, offset, sortBy, sortOrder);
+    public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        return await this.designationRepository.designationTable(search, limit, offset, sortBy, sortOrder, filters);
     }
     public async designationList() {
         return await this.designationRepository.designationList();
