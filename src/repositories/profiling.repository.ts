@@ -3,6 +3,9 @@ import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
 import * as path from 'path';
+import { Op } from 'sequelize';
+import { applyFilters } from "../shared/applyFilters.helper";
+
 export interface RowData {
     name?: string;
     email?: string;
@@ -27,8 +30,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
     }
     async show(id: number): Promise<Profiling> {
         try {
-            const result =  await Profiling.findByPk(id);
-            if(!result){
+            const result = await Profiling.findByPk(id);
+            if (!result) {
                 throw new Error('Profiling not found');
             }
             return result;
@@ -101,5 +104,53 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(`Error uploading excel file: ${error.message}`);
         }
     }
+    public async profilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        try {
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { name: { [Op.like]: `%${search}%` } },
+                        { email: { [Op.like]: `%${search}%` } },
+                        { phone_no: { [Op.like]: `%${search}%` } },
+                        { mobile_no: { [Op.like]: `%${search}%` } },
+                        { address: { [Op.like]: `%${search}%` } },
+                        { city: { [Op.like]: `%${search}%` } },
+                        { state: { [Op.like]: `%${search}%` } },
+                        { country: { [Op.like]: `%${search}%` } },
+                        { company: { [Op.like]: `%${search}%` } },
+                        { department: { [Op.like]: `%${search}%` } },
+                        { designation: { [Op.like]: `%{search}%` } },
+                        { source: { [Op.like]: `%${search}%` } },
+                    ],
+                }
+                : {};
+            if (filters) {
+                const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
+            const totalRecords = await Profiling.count();
+
+            const filteredRecords = await Profiling.count({ where: whereClause });
+
+            const data = await Profiling.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['created_at', 'updated_at', 'deleted_at'] },
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                data,
+            };
+        } catch (error) {
+            throw new Error(`Error fetching profiling data: ${error.message}`);
+        }
+    }
+
 
 }

@@ -31,17 +31,17 @@ export class ProfilingController {
    async create(req: Request, res: Response) {
       try {
          const dto = plainToClass(CreateProfilingDto, req.body.data);
-        const errors = await validate(dto);
+         const errors = await validate(dto);
 
-        if (errors.length > 0) {
+         if (errors.length > 0) {
             return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).send({
-                status: false,
-                errors: errors.map(err => ({
-                    field: err.property,
-                    error: err.constraints
-                }))
+               status: false,
+               errors: errors.map(err => ({
+                  field: err.property,
+                  error: err.constraints
+               }))
             });
-        }
+         }
          const result = await this.profilingService.create(dto);
          return res.status(HttpStatusCode.CREATED).json({ status: true, message: 'Profiling created successfully', data: result });
       } catch (error: Error | any) {
@@ -53,16 +53,16 @@ export class ProfilingController {
    async update(req: Request, res: Response) {
       try {
          const dto = plainToClass(UpdateProfilingDto, req.body.data);
-        const errors = await validate(dto);
+         const errors = await validate(dto);
 
-        if (errors.length > 0) {
+         if (errors.length > 0) {
             return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
-                errors: errors.map(err => ({
-                    field: err.property,
-                    error: err.constraints
-                }))
+               errors: errors.map(err => ({
+                  field: err.property,
+                  error: err.constraints
+               }))
             });
-        }
+         }
          const result = await this.profilingService.update(Number(req.params.id), dto);
          return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling updated successfully', data: result });
       } catch (error: Error | any) {
@@ -75,7 +75,7 @@ export class ProfilingController {
    async delete(req: Request, res: Response) {
       try {
          const result = await this.profilingService.delete(Number(req.params.id));
-         return res.status(HttpStatusCode.OK).json({ status: true, message:'Profiling deleted successfully' });
+         return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling deleted successfully' });
       } catch (error: Error | any) {
          // Catch and return the error response
          return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
@@ -85,24 +85,26 @@ export class ProfilingController {
    async uploadFile(req: Request, res: Response) {
       try {
          if (!req.file) {
-             return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, message: 'The file field is required' });
+            return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, message: 'The file field is required' });
          }
          const response = await this.profilingService.uploadFile(req.file.path);
          res.status(HttpStatusCode.CREATED).send({ status: true, message: "File uploaded successfully", data: response });
-     } catch (error) {
+      } catch (error) {
          res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
-     }
+      }
    }
    async getProfilingTable(req: Request, res: Response) {
       try {
          const { search, limit, offset, sortBy, sortOrder } = req.body;
-        const result = await this.profilingService.getProfilingTable(
+         const filters: any = req.query.filters || {};
+         const result = await this.profilingService.getProfilingTable(
             search,
             limit ? parseInt(limit) : 10,
             offset ? parseInt(offset) : 0,
             sortBy,
-            sortOrder
-        );
+            sortOrder,
+            filters
+         );
          return res.status(HttpStatusCode.OK).json({ status: true, data: result });
       } catch (error: Error | any) {
          // Catch and return the error response
