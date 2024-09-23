@@ -80,7 +80,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
         limit: number,
         offset: number,
         sortBy: string,
-        sortOrder: string
+        sortOrder: string,
+        filters: any
     ): Promise<{ totalRecords: number; filteredRecords: number; employees: any[] }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
@@ -104,6 +105,11 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                 }
                 : {};
 
+            if (filters) {
+                Object.keys(filters).forEach((key) => {
+                    whereClause[key] = filters[key];
+                });
+            }
             const totalRecords = await Employee.count();
 
             const filteredRecords = await Employee.count({

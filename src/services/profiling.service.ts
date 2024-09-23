@@ -5,30 +5,30 @@ export class ProfilingService {
 
     constructor(protected repository: ProfilingRepository) { }
 
-    async index() {
+    public async index() {
         return await this.repository.index();
 
     }
-    async show(id: number) {
+    public async show(id: number) {
         return await this.repository.show(id);
 
     }
-    async create(data: any) {
+    public async create(data: any) {
         return await this.repository.create(data);
     }
-    async update(id: number, data: any) {
+    public async update(id: number, data: any) {
         return await this.repository.update(id, data);
 
     }
-    async delete(id: number) {
+    public async delete(id: number) {
         return await this.repository.delete(id);
 
     }
-    async uploadFile(filePath: string) {
+    public async uploadFile(filePath: string) {
         return await this.repository.uploadFile(filePath);
 
     }
-    async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+    public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
@@ -72,7 +72,7 @@ export class ProfilingService {
             throw new Error(`Error fetching profiling data: ${error.message}`);
         }
     }
-    async changeStatus(id: number, status: boolean) {
+    public async changeStatus(id: number, status: boolean) {
         try {
             const result = Profiling.update({ status }, { where: { id } });
             return result;

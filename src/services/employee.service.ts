@@ -20,7 +20,7 @@ export class EmployeeService {
     public async destroy(id: number) {
         return this.employeeRepository.delete(id);
     }
-    public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
-        return this.employeeRepository.employeeTable(search, limit, offset, sortBy, sortOrder);
+    public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        return this.employeeRepository.employeeTable(search, limit, offset, sortBy, sortOrder, filters);
     }
 }
