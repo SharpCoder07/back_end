@@ -4,6 +4,7 @@ import * as xlsx from 'xlsx';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Op } from "sequelize";
+import { applyFilters } from "../shared/applyFilters.helper";
 
 export interface RowData {
     name?: string;
@@ -98,7 +99,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             throw new Error(`${error.message}`);
         }
     }
-    public async leadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Lead[] | any> {
+    public async leadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Lead[] | any> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
@@ -121,7 +122,10 @@ export class LeadRepository extends BaseRepository<Lead> {
                     ],
                 }
                 : {};
-
+            if (filters) {
+                const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
             const totalRecords = await Lead.count();
 
             const filteredRecords = await Lead.count({ where: whereClause });

@@ -44,34 +44,34 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                 return null;
             }
             return result;
-        } catch (error:Error | any) {
+        } catch (error: Error | any) {
             return error.message;
         }
     }
     public async update(id: number, data: any): Promise<Employee | any> {
         try {
             const employee = await Employee.findByPk(id);
-            if(!employee) {
+            if (!employee) {
                 return false;
             }
             const result = await Employee.update(data, { where: { id: id } });
-            if(!result) {
+            if (!result) {
                 return false;
             }
             return employee;
-            
-        } catch (error:Error | any) {
+
+        } catch (error: Error | any) {
             return error.message;
         }
     }
     public async delete(id: number): Promise<number | any> {
         try {
             const employee = await Employee.destroy({ where: { id: id } });
-            if(!employee) {
+            if (!employee) {
                 return false;
             }
             return employee;
-        } catch (error:Error | any) {
+        } catch (error: Error | any) {
             return error.message;
         }
     }
@@ -105,11 +105,11 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                 }
                 : {};
 
-                if(filters) {
-                    // Apply filters
-                    const allowedFilters = ['first_name', 'last_name', 'gender', 'department', 'designation'];
-                    applyFilters(filters, whereClause, allowedFilters);
-                }
+            if (filters) {
+                // Apply filters
+                const allowedFilters = ['first_name', 'last_name', 'gender', 'department', 'designation'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
             const totalRecords = await Employee.count();
 
             const filteredRecords = await Employee.count({
@@ -132,7 +132,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                     }
                 ]
             });
-    
+
             const employees = await Employee.findAll({
                 where: whereClause,
                 order,

@@ -5,12 +5,12 @@ import { applyFilters } from "../shared/applyFilters.helper";
 
 export class DesignationRepository extends BaseRepository<Designation> {
     public async index(): Promise<Designation[]> {
-       try {
-        const result = await Designation.findAll();
-        return result;
-       } catch (error: Error | any) {
-        throw new Error(`${error.message}`);
-       }
+        try {
+            const result = await Designation.findAll();
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
     }
 
     public async show(id: number): Promise<Designation> {
@@ -69,27 +69,27 @@ export class DesignationRepository extends BaseRepository<Designation> {
                     ],
                 }
                 : {};
-                if(filters) {
-                    const allowedFilters = ['name', 'description', 'status'];
-                    applyFilters(filters, whereClause, allowedFilters);
-                }
-                const totalRecords = await Designation.count();
+            if (filters) {
+                const allowedFilters = ['name', 'description', 'status'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
+            const totalRecords = await Designation.count();
 
-                const filteredRecords = await Designation.count({ where: whereClause });
-    
-                const designation = await Designation.findAll({
-                    where: whereClause,
-                    order,
-                    limit,
-                    offset,
-                    attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
-                });
-    
-                return {
-                    totalRecords,
-                    filteredRecords,
-                    designation,
-                } as any;
+            const filteredRecords = await Designation.count({ where: whereClause });
+
+            const designation = await Designation.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                designation,
+            } as any;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }

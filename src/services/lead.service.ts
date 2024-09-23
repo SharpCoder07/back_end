@@ -28,7 +28,7 @@ export class LeadService {
     async uploadFile(filePath: string) {
         return await this.leadRepository.uploadFile(filePath);
     }
-    async getLeadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
-       return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder);
+    async getLeadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+       return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder,filters );
     }
 }

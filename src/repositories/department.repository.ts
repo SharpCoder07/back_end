@@ -34,17 +34,17 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async update(id : number, departmentUpdateDto: any): Promise<Department | any> {
+    public async update(id: number, departmentUpdateDto: any): Promise<Department | any> {
         try {
-             // Destructure to remove the `id` field from the data
-             const { id: _, ...updateData } = departmentUpdateDto;
+            // Destructure to remove the `id` field from the data
+            const { id: _, ...updateData } = departmentUpdateDto;
 
-             // Perform the update operation without including the `id` in the update data
-             await Department.update(updateData, { where: { id }, returning: false });
+            // Perform the update operation without including the `id` in the update data
+            await Department.update(updateData, { where: { id }, returning: false });
 
-             // Find and return the updated department
-             const department = await Department.findByPk(id);
-             return department;
+            // Find and return the updated department
+            const department = await Department.findByPk(id);
+            return department;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
         }
@@ -65,46 +65,46 @@ export class DepartmentRepository extends BaseRepository<Department> {
         offset: number,
         sortBy: string,
         sortOrder: string,
-        filters:any
-      ): Promise<{ totalRecords: number; filteredRecords: number; department: any[]; }> {
-          try {
-              const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
-      
-              const whereClause = search
-                  ? {
-                      [Op.or]: [
-                          { name: { [Op.like]: `%${search}%` } },
-                          { description: { [Op.like]: `%${search}%` } },
-                      ]
-                  }
-                  : {};
-                  if(filters) {
-                    const allowedFilters = ['name', 'description', 'status'];
-                    applyFilters(filters, whereClause, allowedFilters);
+        filters: any
+    ): Promise<{ totalRecords: number; filteredRecords: number; department: any[]; }> {
+        try {
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { name: { [Op.like]: `%${search}%` } },
+                        { description: { [Op.like]: `%${search}%` } },
+                    ]
                 }
-      
-              const totalRecords = await Department.count();
-      
-              const filteredRecords = await Department.count({ where: whereClause });
-      
-              const department = await Department.findAll({
-                  where: whereClause,
-                  order,
-                  limit,
-                  offset,
-                  attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
-              });
-      
-              return {
-                  totalRecords,
-                  filteredRecords,
-                  department,
-              };
-          } catch (error) {
-              throw new Error(`${error.message}`);
-          }
-      }
-      
+                : {};
+            if (filters) {
+                const allowedFilters = ['name', 'description', 'status'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
+
+            const totalRecords = await Department.count();
+
+            const filteredRecords = await Department.count({ where: whereClause });
+
+            const department = await Department.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                department,
+            };
+        } catch (error) {
+            throw new Error(`${error.message}`);
+        }
+    }
+
 
     public async departmentList(): Promise<Department[]> {
         try {
