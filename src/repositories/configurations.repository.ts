@@ -1,6 +1,7 @@
 import { Configurations } from "../models/configurations";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
+import { applyFilters } from "../shared/applyFilters.helper";
 
 export class ConfigurationRepository extends BaseRepository<Configurations> {
     public async index(): Promise<Configurations[]> {
@@ -52,7 +53,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
         }
     }
 
-    public async configurationTable( search: string, sortBy: string, sortOrder: string, limit: number, offset: number ): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
+    public async configurationTable( search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any ): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
             const whereClause = search
@@ -74,7 +75,10 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
             });
-
+            if(filters) {
+                const allowedFilters = ['name', 'type', 'value'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
             const parsedConfigurations = configurations.map((config: any) => {
                 const { dataValues } = config;
                 let parsedValue;

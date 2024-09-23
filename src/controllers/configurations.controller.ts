@@ -92,7 +92,9 @@ export class ConfigurationController {
     public async getConfigurationTable(req: Request, res: Response) {
         try {
             const { search, limit, offset, sortBy, sortOrder } = req.body || {};
-            const result = await this.configurationService.configurationTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
+            const filters = req.query.filters || {};
+            const result = await this.configurationService.configurationTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
+
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
             }
