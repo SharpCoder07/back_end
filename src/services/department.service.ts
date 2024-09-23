@@ -27,8 +27,8 @@ export class DepartmentService {
         return await this.departmentRepository.delete(id);
     }
 
-    public async departmentTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
-        return await this.departmentRepository.departmentTable(search, limit, offset, sortBy, sortOrder);
+    public async departmentTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        return await this.departmentRepository.departmentTable(search, limit, offset, sortBy, sortOrder, filters);
     }
 
     public async departmentList() {

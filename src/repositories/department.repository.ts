@@ -1,6 +1,7 @@
 import { Department } from "../models/department";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
+import { applyFilters } from "../shared/applyFilters.helper";
 
 export class DepartmentRepository extends BaseRepository<Department> {
     public async index(): Promise<Department[]> {
@@ -63,7 +64,8 @@ export class DepartmentRepository extends BaseRepository<Department> {
         limit: number,
         offset: number,
         sortBy: string,
-        sortOrder: string
+        sortOrder: string,
+        filters:any
       ): Promise<{ totalRecords: number; filteredRecords: number; department: any[]; }> {
           try {
               const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
@@ -76,6 +78,10 @@ export class DepartmentRepository extends BaseRepository<Department> {
                       ]
                   }
                   : {};
+                  if(filters) {
+                    const allowedFilters = ['name', 'description', 'status'];
+                    applyFilters(filters, whereClause, allowedFilters);
+                }
       
               const totalRecords = await Department.count();
       
