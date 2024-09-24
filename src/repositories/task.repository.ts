@@ -139,8 +139,10 @@ export class TaskRepository extends BaseRepository<Task> {
             if(!result){
                 return null;
             }
-            console.log(priority);
             const [affectedCount] = await Task.update({ priority: priority }, { where: { id: id } });
+            if(!affectedCount){
+                return null;
+            }
             return affectedCount;
         } catch (error) {
             return error.message;
