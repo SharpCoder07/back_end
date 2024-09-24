@@ -111,7 +111,6 @@ export class TaskController {
         try {
             const id = Number(req.params.id);
             const priority = req.body.priority;
-            console.log(priority);
             const result = await this.taskService.changePriority(id, priority);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Task not found" } });

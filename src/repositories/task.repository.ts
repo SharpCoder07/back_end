@@ -3,6 +3,7 @@ import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
 import { applyFilters } from "../shared/applyFilters.helper";
 import Company from "../models/company";
+import { start } from "repl";
 
 export class TaskRepository extends BaseRepository<Task> {
 
@@ -16,18 +17,20 @@ export class TaskRepository extends BaseRepository<Task> {
             return error.message;
         }
     }
-   
+
     public async show(id: number): Promise<Task | null> {
         try {
-           const result = await Task.findByPk(id, 
-            { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
-            include: [
-                { model: Company, as : 'company', attributes: ['id', 'company'] }
-            ]});
-           if(!result){
-           return null;
-           }
-           return result;
+            const result = await Task.findByPk(id,
+                {
+                    attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                    include: [
+                        { model: Company, as: 'company', attributes: ['id', 'company'] }
+                    ]
+                });
+            if (!result) {
+                return null;
+            }
+            return result;
         } catch (error) {
             return error.message;
         }
@@ -35,27 +38,27 @@ export class TaskRepository extends BaseRepository<Task> {
     public async create(data: any): Promise<Task> {
         console.log(data);
         try {
-           const result = await Task.create({
-               subject      : data.subject,
-               start_date   : new Date(data.start_date),
-               due_date     : data.due_date ? new Date(data.due_date) : null,
-               type         : data.type,
-               company_id   : data.company_id,
-               assignees    : data.assignees,
-               tags         : data.tags,
-               related_to   : data.related_to,
-               attachment   : data.attachment,
-               description  : data.description,
-               priority     : data.priority,
-               status       : data.status
-           });
-           if(!result){
-            console.error('Task creation failed:', result);
-           return null;
-           }
-           return result;
+            const result = await Task.create({
+                subject: data.subject,
+                start_date: new Date(data.start_date),
+                due_date: data.due_date ? new Date(data.due_date) : null,
+                type: data.type,
+                company_id: data.company_id,
+                assignees: data.assignees,
+                tags: data.tags,
+                related_to: data.related_to,
+                attachment: data.attachment,
+                description: data.description,
+                priority: data.priority,
+                status: data.status
+            });
+            if (!result) {
+                console.error('Task creation failed:', result);
+                return null;
+            }
+            return result;
         } catch (error) {
-            throw new Error (error.message);
+            throw new Error(error.message);
         }
     }
     public async update(id: number, data: any): Promise<Task> {
@@ -90,8 +93,14 @@ export class TaskRepository extends BaseRepository<Task> {
             const whereClause = search
                 ? {
                     [Op.or]: [
-                        { name: { [Op.like]: `%${search}%` } },
-                        { description: { [Op.like]: `%${search}%` } }
+                        { type: { [Op.like]: `%${search}%` } },
+                        { subject: { [Op.like]: `%${search}%` } },
+                        { start_date: { [Op.like]: `%${search}%` } },
+                        { due_date: { [Op.like]: `%${search}%` } },
+                        { priority: { [Op.like]: `%${search}%` } },
+                        { status: { [Op.like]: `%${search}%` } },
+                        { description: { [Op.like]: `%${search}%` } },
+                        { '$company.company$': { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
@@ -101,7 +110,11 @@ export class TaskRepository extends BaseRepository<Task> {
             }
             const totalRecords = await Task.count();
 
-            const filteredRecords = await Task.count({ where: whereClause });
+            const filteredRecords = await Task.count({ where: whereClause,
+                include: [
+                    { model: Company, as: 'company', attributes: ['id', 'company'] }
+                ]
+             });
 
             const task = await Task.findAll({
                 where: whereClause,
@@ -109,6 +122,9 @@ export class TaskRepository extends BaseRepository<Task> {
                 limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [
+                    { model: Company, as: 'company', attributes: ['id', 'company'] }
+                ]
             });
 
             return {
@@ -123,7 +139,7 @@ export class TaskRepository extends BaseRepository<Task> {
     public async changeStatus(id: number, status: string): Promise<number> {
         try {
             const result = await Task.findByPk(id);
-            if(!result){
+            if (!result) {
                 return null;
             }
             const [affectedCount] = await Task.update({ status: status }, { where: { id: id } });
@@ -132,15 +148,15 @@ export class TaskRepository extends BaseRepository<Task> {
             return error.message;
         }
     }
-      
+
     public async changePriority(id: number, priority: string): Promise<number> {
         try {
             const result = await Task.findByPk(id);
-            if(!result){
+            if (!result) {
                 return null;
             }
             const [affectedCount] = await Task.update({ priority: priority }, { where: { id: id } });
-            if(!affectedCount){
+            if (!affectedCount) {
                 return null;
             }
             return affectedCount;
