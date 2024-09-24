@@ -1,0 +1,149 @@
+import { Task } from "../models/task";
+import { BaseRepository } from "./base/base.repository";
+import { Op } from "sequelize";
+import { applyFilters } from "../shared/applyFilters.helper";
+import Company from "../models/company";
+
+export class TaskRepository extends BaseRepository<Task> {
+
+    constructor() {
+        super();
+    }
+    public async index(): Promise<Task[]> {
+        try {
+            return await Task.findAll();
+        } catch (error) {
+            return error.message;
+        }
+    }
+   
+    public async show(id: number): Promise<Task | null> {
+        try {
+           const result = await Task.findByPk(id, 
+            { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+            include: [
+                { model: Company, as : 'company', attributes: ['id', 'company'] }
+            ]});
+           if(!result){
+           return null;
+           }
+           return result;
+        } catch (error) {
+            return error.message;
+        }
+    }
+    public async create(data: any): Promise<Task> {
+        console.log(data);
+        try {
+           const result = await Task.create({
+               subject      : data.subject,
+               start_date   : new Date(data.start_date),
+               due_date     : data.due_date ? new Date(data.due_date) : null,
+               type         : data.type,
+               company_id   : data.company_id,
+               assignees    : data.assignees,
+               tags         : data.tags,
+               related_to   : data.related_to,
+               attachment   : data.attachment,
+               description  : data.description,
+               priority     : data.priority,
+               status       : data.status
+           });
+           if(!result){
+            console.error('Task creation failed:', result);
+           return null;
+           }
+           return result;
+        } catch (error) {
+            throw new Error (error.message);
+        }
+    }
+    public async update(id: number, data: any): Promise<Task> {
+        try {
+            const result = await Task.update(data, { where: { id: id } });
+            if (!result) {
+                return null;
+            } else {
+                const updatedTask = await Task.findByPk(id);
+                return updatedTask;
+            }
+        } catch (error) {
+            return error.message;
+        }
+    }
+    public async destroy(id: number): Promise<number> {
+        try {
+            const result = await Task.destroy({ where: { id: id } });
+            if (!result) {
+                return null;
+            } else {
+                return result
+            }
+        } catch (error) {
+            return error.message;
+        }
+    }
+    public async taskTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; task: any[]; }> {
+
+        try {
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { name: { [Op.like]: `%${search}%` } },
+                        { description: { [Op.like]: `%${search}%` } }
+                    ],
+                }
+                : {};
+            if (filters) {
+                const allowedFilters = ['type', 'subject', 'start_date', 'due_date', 'priority', 'related_to', 'description', 'status'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
+            const totalRecords = await Task.count();
+
+            const filteredRecords = await Task.count({ where: whereClause });
+
+            const task = await Task.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                task,
+            } as any;
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
+    public async changeStatus(id: number, status: string): Promise<number> {
+        try {
+            const result = await Task.findByPk(id);
+            if(!result){
+                return null;
+            }
+            const [affectedCount] = await Task.update({ status: status }, { where: { id: id } });
+            return affectedCount;
+        } catch (error) {
+            return error.message;
+        }
+    }
+      
+    public async changePriority(id: number, priority: string): Promise<number> {
+        try {
+            const result = await Task.findByPk(id);
+            if(!result){
+                return null;
+            }
+            console.log(priority);
+            const [affectedCount] = await Task.update({ priority: priority }, { where: { id: id } });
+            return affectedCount;
+        } catch (error) {
+            return error.message;
+        }
+    }
+}

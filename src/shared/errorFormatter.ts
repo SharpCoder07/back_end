@@ -39,6 +39,8 @@ export function formatValidationErrors(errors: any[]): FormattedError[] {
                 message = constraints.isInt;
             } else if (constraints.maxLength) {
                 message = constraints.maxLength;
+            } else if (constraints.isDate) {
+                message = constraints.isDate;
             }
             if (constraints.IsUniqueConstraint) {
                 message = constraints.IsUniqueConstraint;
