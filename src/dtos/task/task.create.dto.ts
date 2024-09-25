@@ -63,4 +63,9 @@ export class CreateTaskDto {
   @IsDate()
   @Type(() => Date)
   due_date: Date;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255, { message: 'The attachment must be less than 255 characters.' })
+  attachment: string;
 }

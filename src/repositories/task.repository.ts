@@ -36,7 +36,6 @@ export class TaskRepository extends BaseRepository<Task> {
         }
     }
     public async create(data: any): Promise<Task> {
-        console.log(data);
         try {
             const result = await Task.create({
                 subject: data.subject,
@@ -93,8 +92,8 @@ export class TaskRepository extends BaseRepository<Task> {
             const whereClause = search
                 ? {
                     [Op.or]: [
-                        { type: { [Op.like]: `%${search}%` } },
                         { subject: { [Op.like]: `%${search}%` } },
+                        { type: { [Op.like]: `%${search}%` } },
                         { start_date: { [Op.like]: `%${search}%` } },
                         { due_date: { [Op.like]: `%${search}%` } },
                         { priority: { [Op.like]: `%${search}%` } },
@@ -148,7 +147,6 @@ export class TaskRepository extends BaseRepository<Task> {
             return error.message;
         }
     }
-
     public async changePriority(id: number, priority: string): Promise<number> {
         try {
             const result = await Task.findByPk(id);
