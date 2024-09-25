@@ -35,60 +35,68 @@ export class TaskRepository extends BaseRepository<Task> {
             return error.message;
         }
     }
-    public async create(data: any): Promise<Task> {
+    public async create(data: any): Promise<Task | null> {
         try {
-          const result = await Task.create({
-            subject: data.subject,
-            start_date: new Date(data.start_date),
-            due_date: data.due_date ? new Date(data.due_date) : null,
-            type: data.type,
-            company_id: data.company_id,
-            tags: data.tags,
-            attachment: data.attachment,
-            description: data.description,
-            priority: data.priority,
-            status: data.status
-          });
-      
-          if (!result) {
-            console.error('Task creation failed:', result);
-            return null;
-          }
-      
-          if (data.assignees) {
-            await this.assignTaskToUser(result.id, data.assignees);
-          }
-      
-          return result;
-        } catch (error) {
-          throw new Error(error.message);
-        }
-      }
-      
-      public async assignTaskToUser(taskId: number, userIds: number[]): Promise<void> {
-        try {
-          await Promise.all(userIds.map((userId) => TaskAssignee.create({
-            task_id: taskId,
-            assignee_id: userId
-          })));
-        } catch (error) {
-          throw error.message;
-        }
-      }
+            const result = await Task.create({
+                subject: data.subject,
+                start_date: new Date(data.start_date),
+                due_date: data.due_date ? new Date(data.due_date) : null,
+                type: data.type,
+                company_id: data.company_id,
+                tags: data.tags,
+                attachment: data.attachment,
+                description: data.description,
+                priority: data.priority,
+                status: data.status
+            });
 
-    public async update(id: number, data: any): Promise<Task> {
-        try {
-            const result = await Task.update(data, { where: { id: id } });
-            if (!result) {
-                return null;
-            } else {
-                const updatedTask = await Task.findByPk(id);
-                return updatedTask;
+            if (data.assignees?.length) {
+                await this.assignTaskToUser(result.id, data.assignees);
             }
+
+            return result;
         } catch (error) {
-            return error.message;
+            console.error('Task creation error:', error.message);
+            throw new Error('Failed to create task');
         }
     }
+
+    public async update(id: number, data: any): Promise<Task | null> {
+        try {
+            const [rowsUpdated] = await Task.update(data, { where: { id } });
+
+            if (!rowsUpdated) return null;
+
+            const updatedTask = await Task.findByPk(id);
+
+            if (!updatedTask) return null;
+
+            if (data.assignees?.length) {
+                await this.assignTaskToUser(updatedTask.id, data.assignees);
+            }
+
+            return updatedTask;
+        } catch (error) {
+            console.error('Task update error:', error.message);
+            throw new Error('Failed to update task');
+        }
+    }
+
+    public async assignTaskToUser(taskId: number, userIds: number[]): Promise<void> {
+        try {
+            await TaskAssignee.bulkCreate(
+                userIds.map((userId) => ({
+                    task_id: taskId,
+                    assignee_id: userId
+                })),
+                { ignoreDuplicates: true }
+            );
+        } catch (error) {
+            console.error('Error assigning task to users:', error.message);
+            throw new Error('Failed to assign users to task');
+        }
+    }
+
     public async destroy(id: number): Promise<number> {
         try {
             const result = await Task.destroy({ where: { id: id } });
