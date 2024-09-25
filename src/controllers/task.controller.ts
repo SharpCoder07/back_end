@@ -44,7 +44,7 @@ export class TaskController {
     public async update(req: Request, res: Response) {
         try {
             const id = Number(req.params.id);
-            const data  = req.body.data || {};
+            const data = req.body.data || {};
             const updateTaskDto = plainToClass(UpdateTaskDto, { ...data, id });
             const errors = await validate(updateTaskDto);
             if (errors.length > 0) {
@@ -86,8 +86,8 @@ export class TaskController {
     }
     public async taskTable(req: Request, res: Response) {
         try {
-            const { search='', limit, offset, sortBy, sortOrder } = req.body || {};
-            const filters:any = req.query.filters || {};
+            const { search = '', limit, offset, sortBy, sortOrder } = req.body || {};
+            const filters: any = req.query.filters || {};
             const tasks = await this.taskService.taskTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
             return res.status(HttpStatusCode.OK).json({ status: true, data: { tasks: tasks } });
         } catch (error: Error | any) {
@@ -98,6 +98,9 @@ export class TaskController {
         try {
             const id = Number(req.params.id);
             const status = req.body.status;
+            if (!status) {
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { error: "The status field is required" } });
+            }
             const result = await this.taskService.changeStatus(id, status);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Task not found" } });
@@ -111,6 +114,9 @@ export class TaskController {
         try {
             const id = Number(req.params.id);
             const priority = req.body.priority;
+            if (!priority) {
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "The priority field is required" } });
+            }
             const result = await this.taskService.changePriority(id, priority);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Task not found" } });
