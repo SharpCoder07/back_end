@@ -72,7 +72,7 @@ export class TaskRepository extends BaseRepository<Task> {
             assignee_id: userId
           })));
         } catch (error) {
-          throw error;
+          throw error.message;
         }
       }
 
@@ -179,23 +179,4 @@ export class TaskRepository extends BaseRepository<Task> {
             return error.message;
         }
     }
-    // public async assignTaskToUser(taskId: number, userId: number): Promise<number> {
-    //     try {
-    //         const result = await Task.findByPk(taskId);
-    //         if (!result) {
-    //             return null;
-    //         }
-    //         const [affectedCount] = await TaskAssignee.createbulk({
-    //             task_id: taskId,
-    //             assignee_id: userId
-    //         });
-    //         if (!affectedCount) {
-    //             return null;
-    //         }
-    //         return affectedCount;
-    //     } catch (error) {
-    //         return error.message;
-    //     }
-    // }
-
 }
