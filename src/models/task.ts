@@ -5,14 +5,14 @@ import { Company } from './company';
 interface TaskAttributes {
   id: number;
   company_id: number | null;
-  type: 'public' | 'billable';
+  type:string;
+  is_public: boolean;
+  is_billable: boolean;
   attachment: string | null;
   subject: string;
   start_date: Date;
   due_date: Date | null;
   priority:string;
-  related_to: string | null;
-  assignees: string[] | null;
   tags: string[] | null;
   description: string | null;
   status:string;
@@ -21,19 +21,19 @@ interface TaskAttributes {
   deletedAt?: Date;
 }
 
-interface TaskCreationAttributes extends Optional<TaskAttributes, 'id' | 'company_id' | 'due_date' | 'attachment' | 'related_to' | 'assignees' | 'tags' | 'description' | 'deletedAt'> {}
+interface TaskCreationAttributes extends Optional<TaskAttributes, 'id' | 'company_id' | 'due_date' | 'attachment' | 'tags' | 'description' | 'deletedAt'> {}
 
 export class Task extends Model<TaskAttributes, TaskCreationAttributes> implements TaskAttributes {
   public id!: number;
   public company_id!: number | null;
-  public type!: 'public' | 'billable';
+  public type!: string;
+  public is_public!: boolean;
+  public is_billable!: boolean;
   public attachment!: string | null;
   public subject!: string;
   public start_date!: Date;
   public due_date!: Date | null;
   public priority!: string;
-  public related_to!: string | null;
-  public assignees!: string[] | null;
   public tags!: string[] | null;
   public description!: string | null;
   public status!: string;
@@ -59,6 +59,16 @@ Task.init(
       onDelete: 'CASCADE',
       onUpdate: 'CASCADE',
     },
+    is_public: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    is_billable: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     type: {
       type: DataTypes.ENUM('public', 'billable'),
       allowNull: false,
@@ -82,14 +92,6 @@ Task.init(
     priority: {
       type: DataTypes.ENUM('low', 'medium', 'high', 'urgent'),
       allowNull: false,
-    },
-    related_to: {
-      type: DataTypes.STRING(50),
-      allowNull: true,
-    },
-    assignees: {
-      type: DataTypes.JSON,
-      allowNull: true,
     },
     tags: {
       type: DataTypes.JSON,

@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, IsNumber, IsDate, Matches } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, IsNumber, IsDate } from 'class-validator';
 import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
 import { Company } from '../../models/company';
 import 'reflect-metadata';
@@ -11,10 +11,11 @@ export class CreateTaskDto {
   @MaxLength(150, { message: 'The subject must be less than 150 characters.' })
   subject: string;
 
-  @IsString()
   @IsOptional()
-  @MaxLength(255, { message: 'The description must be less than 255 characters.' })
-  description: string;
+  is_public: boolean;
+
+  @IsOptional()
+  is_billable: boolean;
 
   @IsOptional()
   @IsString()
@@ -33,7 +34,6 @@ export class CreateTaskDto {
   @IsOptional()
   @IsString()
   @MaxLength(50, { message: 'The type must be less than 50 characters.' })
-  @IsIn(['public', 'billable'], { message: 'The type must be public or billable.' })
   type: string;
 
   @IsOptional()
@@ -42,17 +42,8 @@ export class CreateTaskDto {
   company_id: number;
 
   @IsOptional()
-  @IsNumber({}, { each: true })
-  assignees: number[];
-
-  @IsOptional()
   @IsString({ each: true })
   tags: string[];
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(50, { message: 'The related to field must be less than 50 characters.' })
-  related_to: string;
 
   @IsNotEmpty({ message: 'The start date field is required.' })
   @IsDate()
@@ -68,4 +59,10 @@ export class CreateTaskDto {
   @IsString()
   @MaxLength(255, { message: 'The attachment must be less than 255 characters.' })
   attachment: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(255, { message: 'The description must be less than 255 characters.' })
+  description: string;
+
 }

@@ -3,7 +3,7 @@ import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
 import { applyFilters } from "../shared/applyFilters.helper";
 import Company from "../models/company";
-import { start } from "repl";
+import TaskAssignee from "../models/task-assignee";
 
 export class TaskRepository extends BaseRepository<Task> {
 
@@ -37,29 +37,45 @@ export class TaskRepository extends BaseRepository<Task> {
     }
     public async create(data: any): Promise<Task> {
         try {
-            const result = await Task.create({
-                subject: data.subject,
-                start_date: new Date(data.start_date),
-                due_date: data.due_date ? new Date(data.due_date) : null,
-                type: data.type,
-                company_id: data.company_id,
-                assignees: data.assignees,
-                tags: data.tags,
-                related_to: data.related_to,
-                attachment: data.attachment,
-                description: data.description,
-                priority: data.priority,
-                status: data.status
-            });
-            if (!result) {
-                console.error('Task creation failed:', result);
-                return null;
-            }
-            return result;
+          const result = await Task.create({
+            subject: data.subject,
+            start_date: new Date(data.start_date),
+            due_date: data.due_date ? new Date(data.due_date) : null,
+            type: data.type,
+            company_id: data.company_id,
+            tags: data.tags,
+            attachment: data.attachment,
+            description: data.description,
+            priority: data.priority,
+            status: data.status
+          });
+      
+          if (!result) {
+            console.error('Task creation failed:', result);
+            return null;
+          }
+      
+          if (data.assignees) {
+            await this.assignTaskToUser(result.id, data.assignees);
+          }
+      
+          return result;
         } catch (error) {
-            throw new Error(error.message);
+          throw new Error(error.message);
         }
-    }
+      }
+      
+      public async assignTaskToUser(taskId: number, userIds: number[]): Promise<void> {
+        try {
+          await Promise.all(userIds.map((userId) => TaskAssignee.create({
+            task_id: taskId,
+            assignee_id: userId
+          })));
+        } catch (error) {
+          throw error;
+        }
+      }
+
     public async update(id: number, data: any): Promise<Task> {
         try {
             const result = await Task.update(data, { where: { id: id } });
@@ -109,11 +125,12 @@ export class TaskRepository extends BaseRepository<Task> {
             }
             const totalRecords = await Task.count();
 
-            const filteredRecords = await Task.count({ where: whereClause,
+            const filteredRecords = await Task.count({
+                where: whereClause,
                 include: [
                     { model: Company, as: 'company', attributes: ['id', 'company'] }
                 ]
-             });
+            });
 
             const task = await Task.findAll({
                 where: whereClause,
@@ -162,4 +179,23 @@ export class TaskRepository extends BaseRepository<Task> {
             return error.message;
         }
     }
+    // public async assignTaskToUser(taskId: number, userId: number): Promise<number> {
+    //     try {
+    //         const result = await Task.findByPk(taskId);
+    //         if (!result) {
+    //             return null;
+    //         }
+    //         const [affectedCount] = await TaskAssignee.createbulk({
+    //             task_id: taskId,
+    //             assignee_id: userId
+    //         });
+    //         if (!affectedCount) {
+    //             return null;
+    //         }
+    //         return affectedCount;
+    //     } catch (error) {
+    //         return error.message;
+    //     }
+    // }
+
 }

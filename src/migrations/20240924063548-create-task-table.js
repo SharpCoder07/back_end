@@ -19,10 +19,19 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       },
+      is_public: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
+      },
+      is_billable: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
+      },
       type: {
         type: Sequelize.STRING(50),
         allowNull: true,
-        comment: 'public and billable task',
       },
       attachment: {
         type: Sequelize.STRING(255),
@@ -43,12 +52,6 @@ module.exports = {
       priority: {
         type: Sequelize.ENUM('low', 'medium', 'high', 'urgent'),
         allowNull: false,
-      },
-      related_to: {
-        type: Sequelize.STRING(50),
-      },
-      assignees: {
-        type: Sequelize.STRING(255),
       },
       tags: {
         type: Sequelize.TEXT,
