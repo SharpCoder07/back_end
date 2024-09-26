@@ -2,7 +2,6 @@ import { Configurations } from "../models/configurations";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
 import { applyFilters } from "../shared/applyFilters.helper";
-
 export class ConfigurationRepository extends BaseRepository<Configurations> {
     public async index(): Promise<Configurations[]> {
         try {
@@ -24,10 +23,15 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async create(data: any): Promise<Configurations> {
         try {
+            const existConfiguration = await Configurations.findOne({ where: { name: data.name, company_id: data.company_id, type: data.type } });
+            if (existConfiguration) {
+                throw new Error("Configuration already exists");
+            }
             const result = await Configurations.create({
                 name: data.name,
                 type: data.type,
-                value: data.value
+                value: data.value,
+                company_id: data.company_id
             });
             return result;
         } catch (error: Error | any) {
@@ -53,7 +57,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
         }
     }
 
-    public async configurationTable( search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any ): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
+    public async configurationTable(search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
             const whereClause = search
@@ -75,7 +79,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
             });
-            if(filters) {
+            if (filters) {
                 const allowedFilters = ['name', 'type', 'value'];
                 applyFilters(filters, whereClause, allowedFilters);
             }

@@ -11,10 +11,19 @@ module.exports = {
         primaryKey: true,
         allowNull: false,
       },
+      company_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'companies',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
       name: {
         type: Sequelize.STRING(50),
         allowNull: false,
-        unique: true,
       },
       type: {
         type: Sequelize.STRING(50),
