@@ -7,6 +7,7 @@ interface ConfigurationsAttributes {
     name: string;
     value: string;
     type: string;
+    status: string;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -19,6 +20,7 @@ export class Configurations extends Model<ConfigurationsAttributes, Configuratio
     public name!: string;
     public value!: string;
     public type!: string;
+    public status!: string;
     public readonly createdAt!: Date;
     public readonly updatedAt!: Date;
 }
@@ -44,6 +46,11 @@ Configurations.init({
     type: {
         type: DataTypes.STRING,
         allowNull: false,
+    },
+    status: {
+        type: DataTypes.ENUM('active', 'inactive'),
+        allowNull: false,
+        defaultValue: 'active'
     },
 }, {
     sequelize,

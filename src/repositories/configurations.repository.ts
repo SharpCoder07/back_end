@@ -23,7 +23,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async create(data: any): Promise<Configurations> {
         try {
-            const existConfiguration = await Configurations.findOne({ where: { name: data.name, company_id: data.company_id, type: data.type } });
+            const existConfiguration = await Configurations.findOne({ where: { name: data.name, company_id: data.company_id, type: data.type, status:'active' } });
             if (existConfiguration) {
                 throw new Error("Configuration already exists");
             }
