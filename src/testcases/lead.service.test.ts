@@ -109,7 +109,7 @@ describe('LeadService', () => {
             // Mock the findAll method to return a sample result
             mockLeadFindAll.mockResolvedValue([]);
     
-            const result = await leadService.getLeadTable('test', 10, 0, 'name', 'asc');
+            const result = await leadService.getLeadTable('test', 10, 0, 'name', 'asc', '');
     
             expect(mockLeadFindAll).toHaveBeenCalledWith({
                 where: {
