@@ -1,5 +1,5 @@
 import { Model, DataTypes, Optional } from 'sequelize';
-import sequelize from '../config/db';  // Adjust the path as necessary
+import sequelize from '../config/db';
 
 interface TaskAssigneeAttributes {
   id: number;

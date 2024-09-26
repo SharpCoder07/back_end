@@ -14,5 +14,6 @@ configurationRoutes.post("/configurations", configurationController.create.bind(
 configurationRoutes.put("/configurations/:id", configurationController.update.bind(configurationController));
 configurationRoutes.delete("/configurations/:id", configurationController.delete.bind(configurationController));
 configurationRoutes.post("/configurations-table", configurationController.getConfigurationTable.bind(configurationController));
+configurationRoutes.get("/modules-get", configurationController.getConfigurationByModules.bind(configurationController));
 
 export default configurationRoutes

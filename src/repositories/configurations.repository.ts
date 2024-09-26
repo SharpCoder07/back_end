@@ -102,4 +102,21 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             throw new Error(`${error.message}`);
         }
     }
+    public async getConfigurationByModules() {
+        const configurations = await Configurations.findAll({ where: { type: "module" }, attributes: ["id", "name", "type", "value"] });
+        const parsedConfigurations = configurations.map((config) => {
+            const { dataValues } = config;
+            let parsedValue;
+            try {
+                parsedValue = JSON.parse(dataValues.value);
+            } catch {
+                parsedValue = dataValues.value;
+            }
+            return {
+                ...dataValues,
+                value: parsedValue
+            };
+        });
+        return parsedConfigurations;
+    }
 }

@@ -26,4 +26,7 @@ export class ConfigurationService {
     public async configurationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.configurationRepository.configurationTable(search, sortBy, sortOrder, limit, offset, filters);
     }
+    public async getConfigurationByModules() {
+        return await this.configurationRepository.getConfigurationByModules();
+    }
 }
