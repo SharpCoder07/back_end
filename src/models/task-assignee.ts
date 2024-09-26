@@ -46,7 +46,6 @@ TaskAssignee.init(
   {
     sequelize,
     tableName: 'task_assignees',
-    paranoid: true,
   }
 );
 

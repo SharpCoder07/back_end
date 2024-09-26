@@ -16,14 +16,14 @@ interface TaskAttributes {
   tags: string[] | null;
   description: string | null;
   status:string;
+  created_by:number;
   createdAt?: Date;
   updatedAt?: Date;
   deletedAt?: Date;
 }
 
-interface TaskCreationAttributes extends Optional<TaskAttributes, 'id' | 'company_id' | 'due_date' | 'attachment' | 'tags' | 'description' | 'deletedAt'> {}
 
-export class Task extends Model<TaskAttributes, TaskCreationAttributes> implements TaskAttributes {
+export class Task extends Model<TaskAttributes> implements TaskAttributes {
   public id!: number;
   public company_id!: number | null;
   public type!: string;
@@ -37,6 +37,7 @@ export class Task extends Model<TaskAttributes, TaskCreationAttributes> implemen
   public tags!: string[] | null;
   public description!: string | null;
   public status!: string;
+  public created_by!: number;
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
   public readonly deletedAt!: Date;
@@ -105,6 +106,10 @@ Task.init(
       type: DataTypes.STRING(50),
       allowNull: false,
       defaultValue: 'not_started',
+    },
+    created_by: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
     },
     createdAt: {
       type: DataTypes.DATE,

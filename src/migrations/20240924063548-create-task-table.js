@@ -65,6 +65,10 @@ module.exports = {
         allowNull: false,
         defaultValue: 'not_started',
       },
+      created_by: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+      },
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,
