@@ -76,7 +76,7 @@ describe('ConfigurationsService', () => {
 
             mockConfigurationsFindAll.mockResolvedValue([]);
 
-            const result = await configurationsService.configurationTable('test', 10, 0, 'name', 'asc');
+            const result = await configurationsService.configurationTable('test', 10, 0, 'name', 'asc', '');
 
             expect(mockConfigurationsFindAll).toHaveBeenCalledWith({
                 where: {

@@ -14,27 +14,29 @@ const createDto: CreateTaskDto = {
     priority: 'low',
     start_date: new Date('2022-01-01'),
     due_date: new Date('2022-01-02'),
+    is_billable: true,
+    is_public: true,
     type: 'public',
-    assignees: [1, 2],
     tags: ['tag1', 'tag2'],
-    related_to: 'project1',
     attachment: 'attachment1',
+    created_by: 1,
     company_id: 1
 };
 
-const updateDto = {
+const updateDto : UpdateTaskDto = {
     id: 1,
     subject: 'Updated Task 1',
+    is_public: true,
+    is_billable: true,
     description: 'Updated Task 1 description',
     status: 'completed',
     priority: 'medium',
     start_date: new Date('2022-01-03'),
     due_date: new Date('2022-01-02'),
     type: 'billable',
-    assignees: [1, 2],
     tags: ['tag3', 'tag4'],
-    related_to: 'project2',
     attachment: 'attachment2',
+    created_by: 1,
     company_id: 2
 };
 

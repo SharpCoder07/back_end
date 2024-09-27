@@ -93,7 +93,7 @@ describe('DesignationService', () => {
             // Mock the findAll method to return a sample result
             mockDesignationFindAll.mockResolvedValue([]);
 
-            const result = await designationService.designationTable('test', 10, 0, 'name', 'asc');
+            const result = await designationService.designationTable('test', 10, 0, 'name', 'asc', '');
 
             expect(mockDesignationFindAll).toHaveBeenCalledWith({
                 where: {

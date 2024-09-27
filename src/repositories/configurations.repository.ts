@@ -103,7 +103,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
                 configuration: parsedConfigurations
             };
         } catch (error) {
-            throw new Error(`${error.message}`);
+            throw new Error(error.message);
         }
     }
     public async getConfigurationByModules() {

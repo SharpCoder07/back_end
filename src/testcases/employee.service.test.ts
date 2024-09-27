@@ -75,7 +75,7 @@ describe('EmployeeService', () => {
     describe('findAll', () => {
         it('should return an array of employees', async () => {
             mockEmployeeFindAll.mockResolvedValue([]);
-            const result = await employeeService.employeeTable('test', 10, 0, 'name', 'asc');
+            const result = await employeeService.employeeTable('test', 10, 0, 'name', 'asc', '');
             expect(mockEmployeeFindAll).toHaveBeenCalledWith({
                 where: {
                     [Op.or]: [

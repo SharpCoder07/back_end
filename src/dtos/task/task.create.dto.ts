@@ -65,4 +65,7 @@ export class CreateTaskDto {
   @MaxLength(255, { message: 'The description must be less than 255 characters.' })
   description: string;
 
+  @IsOptional()
+  created_by: number;
+
 }

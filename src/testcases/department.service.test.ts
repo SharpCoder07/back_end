@@ -98,7 +98,7 @@ describe('DepartmentService', () => {
             // Mock the findAll method to return a sample result
             mockDepartmentFindAll.mockResolvedValue([]);
 
-            const result = await departmentService.departmentTable('test', 10, 0, 'name', 'asc');
+            const result = await departmentService.departmentTable('test', 10, 0, 'name', 'asc', '');
 
             expect(mockDepartmentFindAll).toHaveBeenCalledWith({
                 where: {
