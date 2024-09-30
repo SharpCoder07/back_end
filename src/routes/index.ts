@@ -9,6 +9,7 @@ import departmentRoutes from './department.routes';
 import designationRoutes from './designation.routes';
 import employeeRoutes from './employee.routes';
 import taskRoutes from './task.routes';
+import moduleRoutes from './module.routes';
 
 
 const app: Application = express();
@@ -27,5 +28,6 @@ routes.use('/api', departmentRoutes)
 routes.use('/api', designationRoutes)
 routes.use('/api', employeeRoutes)
 routes.use('/api', taskRoutes)
+routes.use('/api', moduleRoutes)
 
 export default routes
