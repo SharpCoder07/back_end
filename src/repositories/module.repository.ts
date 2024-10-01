@@ -26,4 +26,32 @@ export class ModuleRepository extends BaseRepository<Module | any> {
         });
         return parsedModule;
     }
+    public async show(id:number): Promise<Module | null> {
+        try {
+            const result = await Module.findByPk(id, {
+                attributes: ['id', 'name', 'parent_id', 'status'],
+                include: [
+                    {
+                        model: Module,
+                        as: 'child',
+                        attributes: ['name'],
+                    }
+                ]
+            });
+            if (!result) {
+                return null;
+            }
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
+    public async create(data:any): Promise<Module> {
+        try {
+            const result = await Module.create(data);
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }

@@ -8,4 +8,10 @@ export class ModuleService {
     public async index() {
         return await  this.moduleRepository.index();
     }
+    public async show(id: number) {
+        return await this.moduleRepository.show(id);
+    }
+    public async create(data: any) {
+        return await this.moduleRepository.create(data);
+    }
 }
