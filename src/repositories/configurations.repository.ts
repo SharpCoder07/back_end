@@ -3,14 +3,6 @@ import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
 import { applyFilters } from "../shared/applyFilters.helper";
 export class ConfigurationRepository extends BaseRepository<Configurations> {
-    public async index(): Promise<Configurations[]> {
-        try {
-            const result = await Configurations.findAll();
-            return result;
-        } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
-        }
-    }
 
     public async show(id: number): Promise<Configurations> {
         try {
@@ -23,7 +15,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async create(data: any): Promise<Configurations> {
         try {
-            const existConfiguration = await Configurations.findOne({ where: { name: data.name, company_id: data.company_id, type: data.type, status:'active' } });
+            const existConfiguration = await Configurations.findOne({ where: { name: data.name, company_id: data.company_id, type: data.type, status: 'active' } });
             if (existConfiguration) {
                 throw new Error("Configuration already exists");
             }
@@ -106,8 +98,14 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             throw new Error(error.message);
         }
     }
-    public async getConfigurationByModules() {
-        const configurations = await Configurations.findAll({ where: { type: "module" }, attributes: ["id", "name", "type", "value"] });
+    public async getCompanyModules(data: { type: string; id: number }) {
+        const configurations = await Configurations.findAll({
+            attributes: ["id", "name", "type", "value"],
+            where: { type: data.type, company_id: data.id },
+        });
+    
+        console.log(configurations);
+    
         const parsedConfigurations = configurations.map((config) => {
             const { dataValues } = config;
             let parsedValue;
@@ -116,11 +114,14 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             } catch {
                 parsedValue = dataValues.value;
             }
+    
             return {
                 ...dataValues,
                 value: parsedValue
             };
         });
+    
         return parsedConfigurations;
     }
+    
 }

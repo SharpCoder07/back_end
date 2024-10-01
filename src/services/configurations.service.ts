@@ -3,8 +3,8 @@ import { ConfigurationRepository } from "../repositories/configurations.reposito
 export class ConfigurationService {
     constructor(private configurationRepository: ConfigurationRepository) {
     }
-    public async index() {
-        return await this.configurationRepository.index();
+    public async index(data: { type: string; id: number }) {
+        return await this.configurationRepository.getCompanyModules(data);
     }
 
     public async show(id: number) {
@@ -25,8 +25,5 @@ export class ConfigurationService {
     }
     public async configurationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.configurationRepository.configurationTable(search, sortBy, sortOrder, limit, offset, filters);
-    }
-    public async getConfigurationByModules() {
-        return await this.configurationRepository.getConfigurationByModules();
     }
 }

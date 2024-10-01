@@ -12,10 +12,16 @@ export class ConfigurationController {
     }
     public async index(req: Request, res: Response) {
         try {
-            const result = await this.configurationService.index();
+            let data = {
+                id: Number(req.params.id) || 0,
+                type: String(req.params.type)
+            }
+            const result = await this.configurationService.index(data);
+            console.log('result: ', result);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
             }
+            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration retrieved successfully", configuration: result } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
         }
@@ -99,17 +105,6 @@ export class ConfigurationController {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
             }
             return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Configuration retrieved successfully", response: result } });
-        } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
-        }
-    }
-    public async getConfigurationByModules(req: Request, res: Response) {
-        try {
-            const result = await this.configurationService.getConfigurationByModules();
-            if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Modules not found" } });
-            }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Modules retrieved successfully", response: result } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
         }
