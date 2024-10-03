@@ -98,13 +98,11 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             throw new Error(error.message);
         }
     }
-    public async getCompanyModules(data: { type: string; id: number }) {
+    public async getCompanyModules(data: { type: string; id: number, name: string }) {
         const configurations = await Configurations.findAll({
             attributes: ["id", "name", "type", "value"],
-            where: { type: data.type, company_id: data.id },
+            where: { name: data.name, type: data.type, company_id: data.id },
         });
-    
-        console.log(configurations);
     
         const parsedConfigurations = configurations.map((config) => {
             const { dataValues } = config;

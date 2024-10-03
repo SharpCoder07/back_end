@@ -3,7 +3,7 @@ import { ConfigurationRepository } from "../repositories/configurations.reposito
 export class ConfigurationService {
     constructor(private configurationRepository: ConfigurationRepository) {
     }
-    public async index(data: { type: string; id: number }) {
+    public async index(data: { type: string; id: number, name: string }) {
         return await this.configurationRepository.getCompanyModules(data);
     }
 

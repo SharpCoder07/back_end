@@ -14,10 +14,10 @@ export class ConfigurationController {
         try {
             let data = {
                 id: Number(req.params.id) || 0,
-                type: String(req.params.type)
+                type: req.params.type,
+                name: req.params.name,
             }
             const result = await this.configurationService.index(data);
-            console.log('result: ', result);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
             }

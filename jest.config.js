@@ -1,5 +1,5 @@
 module.exports = {
-    roots: ['<rootDir>/src/testcases'], // Adjust if necessary
+    roots: ['<rootDir>/src/test'], // Adjust if necessary
     transform: {
       '^.+\\.tsx?$': 'ts-jest',
     },
