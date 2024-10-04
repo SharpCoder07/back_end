@@ -6,7 +6,11 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async show(id: number): Promise<Configurations> {
         try {
+            console.log(id);
             const result = await Configurations.findByPk(id, { attributes: ["id", "name", "type", "value"] });
+            if (!result) {
+                return null;
+            }
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);

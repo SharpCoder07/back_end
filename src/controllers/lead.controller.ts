@@ -24,7 +24,7 @@ export class LeadController {
         try {
             const id = parseInt(req.params.id);
             const result = await this.leadService.show(id);
-            res.status(HttpStatusCode.OK).json({ status: true, message: 'Leads retrieved successfully', data: { lead: result } });
+            res.status(HttpStatusCode.OK).json({ status: true, message: 'Leads retrieved successfully', data: result });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: 'Something went wrong', error: error.message, data: { } });
         }
@@ -49,7 +49,7 @@ export class LeadController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: 'Lead not created', data: { } });
             }
-            res.status(HttpStatusCode.CREATED).json({ status: true, message: 'Lead created successfully', data: {lead: result } });
+            res.status(HttpStatusCode.CREATED).json({ status: true, message: 'Lead created successfully', data: result });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: 'Something went wrong', error: error.message, data: { } });
         }
@@ -72,7 +72,7 @@ export class LeadController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Lead not found', data: { } });
             }
-            res.status(HttpStatusCode.OK).json({ status: true, message: 'Lead updated successfully', data: { lead: result } });
+            res.status(HttpStatusCode.OK).json({ status: true, message: 'Lead updated successfully', data: result });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: 'Something went wrong', error: error.message, data: { } });
         }

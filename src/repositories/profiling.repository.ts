@@ -30,9 +30,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
     }
     async show(id: number): Promise<Profiling> {
         try {
+            console.log(id, 'id');
             const result = await Profiling.findByPk(id);
             if (!result) {
-                throw new Error('Profiling not found');
+                return null;
             }
             return result;
         } catch (error: Error | any) {
@@ -151,6 +152,15 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(`Error fetching profiling data: ${error.message}`);
         }
     }
-
-
+    public async changeStatus(id: number, status: string) {
+        try {
+            const result = await Profiling.findByPk(id);
+            if (!result) {
+                return null;
+            }
+            return await result.update({ status: status });
+        } catch (error) {
+            throw new Error(`Error updating profiling data: ${error.message}`);
+        }
+    }
 }

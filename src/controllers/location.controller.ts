@@ -43,6 +43,6 @@ export class LocationController {
                 name: state.name,
             }));
 
-        res.status(200).send({  status: true,  data: {states: stateList}});
+        res.status(200).send({  status: true,  data: stateList });
     }
 }

@@ -28,9 +28,9 @@ export class DepartmentController {
             const id = Number(req.params.id)
             const result = await this.departmentService.show(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Department not found" , data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Department retrieved successfully", data: { department: result } });
+            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Department retrieved successfully", data: result });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: error.message, data: {} });
         }
@@ -63,7 +63,7 @@ export class DepartmentController {
             const errors = await validate(departmentUpdateDto);
             if (errors.length > 0) {
                 const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: {  } });
             }
             const result = await this.departmentService.update(departmentUpdateDto.id, departmentUpdateDto);
             if (!result) {
@@ -103,7 +103,7 @@ export class DepartmentController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Department not found", data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { list: result} });
+            return res.status(HttpStatusCode.OK).json({ status: true, data: result, message: "Department list retrieved successfully" });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
         }

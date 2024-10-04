@@ -30,7 +30,7 @@ export class DesignationController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Designation not found" , data: {} });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation retrieved successfully", data: { designation: result } });
+            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation retrieved successfully", data: result });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: error.message, data: { } });
         }
@@ -95,7 +95,7 @@ export class DesignationController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Designation not found", data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation retrieved successfully", data: { data: {designation: result} } });
+            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation table retrieved successfully", data: result });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message , data: {} });
         }
@@ -106,7 +106,7 @@ export class DesignationController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Designation not found", data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation retrieved successfully", data: { designation: result } });
+            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation list retrieved successfully", data: result });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message , data: {} });
         }

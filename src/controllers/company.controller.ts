@@ -25,7 +25,7 @@ export class CompanyController {
             if(!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Company not found", data: { } });
             }
-            res.status(HttpStatusCode.OK).json({ status: true,  message: 'Company retrieved successfully', data: { company: result } });
+            res.status(HttpStatusCode.OK).json({ status: true,  message: 'Company retrieved successfully', data: result });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, message: "Something went wrong", data: {  } });
         }

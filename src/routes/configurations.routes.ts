@@ -8,7 +8,7 @@ const configurationRepository = new ConfigurationRepository();
 const configurationService = new ConfigurationService(configurationRepository);
 const configurationController = new ConfigurationController(configurationService);
 
-configurationRoutes.get("/configurations/:name?/:type?/:id?", configurationController.index.bind(configurationController));
+configurationRoutes.get("/configurations/:name/:type/:id", configurationController.index.bind(configurationController));
 configurationRoutes.get("/configurations/:id", configurationController.show.bind(configurationController));
 configurationRoutes.post("/configurations", configurationController.create.bind(configurationController));
 configurationRoutes.put("/configurations/:id", configurationController.update.bind(configurationController));

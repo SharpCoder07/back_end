@@ -30,18 +30,14 @@ export class AddressController {
 
             return res.status(HttpStatusCode.OK).json({
                 status: true,
-                data: {
-                    message: 'Address retrieved successfully',
-                    address: result
-                }
+                message: 'Address retrieved successfully',
+                    address: result,
             });
         } catch (error) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 status: false,
-                data: {
-                    message: 'Something went wrong',
-                    error: error.message
-                }
+                message: 'Something went wrong',
+                error: error.message,
             });
         }
     }
@@ -110,7 +106,8 @@ export class AddressController {
                 const formattedErrors = formatValidationErrors(errors);
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
                     status: false,
-                    data: { errors: formattedErrors }
+                    errors: formattedErrors, 
+                    data: { }
                 });
             }
 
@@ -119,14 +116,16 @@ export class AddressController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({
                     status: false,
-                    data: { message: `${type} address not found` }
+                    message: `${type} address not found`, 
+                    data: {  }
                 });
             }
 
             // Success response
             return res.status(HttpStatusCode.OK).json({
                 status: true,
-                data: { message: `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully` }
+                message: `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully`,
+                data: {  }
             });
 
         } catch (error) {
@@ -150,22 +149,20 @@ export class AddressController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({
                     status: false,
-                    data: { message: `${type} address not found` }
+                     message: `${type} address not found`,
+                    data: { }
                 });
             }
             return res.status(HttpStatusCode.OK).json({
                 status: true,
-                data: {
-                    message: 'Address deleted successfully'
-                }
+                 message: 'Address deleted successfully',
+                data: { }
             });
         } catch (error) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 status: false,
-                data: {
-                    message: 'Something went wrong',
-                    error: error.message
-                }
+                message: 'Something went wrong',
+                error: error.message,
             });
         }
     }

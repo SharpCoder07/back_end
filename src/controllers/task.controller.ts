@@ -29,15 +29,15 @@ export class TaskController {
             const errors = await validate(createTaskDto);
             if (errors.length > 0) {
                 const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors , data: { } });
             }
             const result = await this.taskService.create(createTaskDto);
             if (!result) {
-                return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, data: { message: "Task not created" } });
+                return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false,  message: "Task not created", data: { } });
             }
-            return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Task created successfully" } });
+            return res.status(HttpStatusCode.CREATED).json({ status: true, message: "Task created successfully" , data: { } });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
 
@@ -49,15 +49,15 @@ export class TaskController {
             const errors = await validate(updateTaskDto);
             if (errors.length > 0) {
                 const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: {  } });
             }
             const result = await this.taskService.update(updateTaskDto.id, updateTaskDto);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Task not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Task not found" , data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Task updated successfully" } });
+            return res.status(HttpStatusCode.OK).json({ status: true, message: "Task updated successfully", data: { } });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: {  } });
         }
     }
     public async destroy(req: Request, res: Response) {
@@ -65,11 +65,11 @@ export class TaskController {
             const id = Number(req.params.id);
             const result = await this.taskService.destroy(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Task not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Task not found", data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Task deleted successfully" } });
+            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Task deleted successfully" , data: {} });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
     public async show(req: Request, res: Response) {
@@ -77,11 +77,11 @@ export class TaskController {
             const id = Number(req.params.id);
             const result = await this.taskService.show(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Task not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Task not found", data: {  } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { task: result } });
+            return res.status(HttpStatusCode.OK).json({ status: true, data: result, message: "Task retrieved successfully"  });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, message: "Something went wrong", data: { } });
         }
     }
     public async taskTable(req: Request, res: Response) {
@@ -89,9 +89,9 @@ export class TaskController {
             const { search = '', limit, offset, sortBy, sortOrder } = req.body || {};
             const filters: any = req.query.filters || {};
             const tasks = await this.taskService.taskTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { tasks: tasks } });
+            return res.status(HttpStatusCode.OK).json({ status: true, data: tasks  });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
     public async changeStatus(req: Request, res: Response) {
@@ -99,15 +99,15 @@ export class TaskController {
             const id = Number(req.params.id);
             const status = req.body.status;
             if (!status) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { error: "The status field is required" } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, error: "The status field is required" });
             }
             const result = await this.taskService.changeStatus(id, status);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Task not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Task not found"  });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Task status changed successfully" } });
+            return res.status(HttpStatusCode.OK).json({ status: true, message: "Task status changed successfully", data: { } });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: {  } });
         }
     }
     public async changePriority(req: Request, res: Response) {
@@ -115,15 +115,15 @@ export class TaskController {
             const id = Number(req.params.id);
             const priority = req.body.priority;
             if (!priority) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { message: "The priority field is required" } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, message: "The priority field is required", data: { } });
             }
             const result = await this.taskService.changePriority(id, priority);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Task not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Task not found", data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Task priority changed successfully" } });
+            return res.status(HttpStatusCode.OK).json({ status: true, message: "Task priority changed successfully" , data: { } });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
 }

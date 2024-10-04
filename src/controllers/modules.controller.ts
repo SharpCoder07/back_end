@@ -15,9 +15,9 @@ export class ModuleController {
     public async index(req: Request, res: Response): Promise<Response> {
         try {
             const modules = await this.moduleService.index();
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { modules: modules } });
+            return res.status(HttpStatusCode.OK).json({ status: true, data: modules , message: "Modules retrieved successfully" });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
     public async show(req: Request, res: Response): Promise<Response> {
@@ -25,11 +25,11 @@ export class ModuleController {
             const id = Number(req.params.id);
             const module = await this.moduleService.show(id);
             if (!module) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Module not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Module not found", data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { module: module } });
+            return res.status(HttpStatusCode.OK).json({ status: true, data: module, message: "Module retrieved successfully" });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
     public async create(req: Request, res: Response): Promise<Response> {
@@ -39,15 +39,15 @@ export class ModuleController {
             const errors = await validate(module);
             if (errors.length > 0) {
                 const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: { } });
             }
             const createdModule = await this.moduleService.create(module);
             if (!createdModule) {
-                return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: "Failed to create module" } });
+                return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: "Failed to create module" , data: {} });
             }
-            return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Module created successfully" } });
+            return res.status(HttpStatusCode.CREATED).json({ status: true, message: "Module created successfully", data: { } });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
 }

@@ -30,13 +30,8 @@ export class ProfilingService {
     public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters);
     }
-    public async changeStatus(id: number, status: boolean) {
-        try {
-            const result = Profiling.update({ status }, { where: { id } });
-            return result;
-        } catch (error) {
-            throw new Error(`Error updating profiling data: ${error.message}`);
-        }
+    public async changeStatus(id: number, status: string) {
+       return await this.repository.changeStatus(id, status);
     }
 
 }

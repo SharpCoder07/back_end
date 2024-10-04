@@ -19,11 +19,11 @@ export class ConfigurationController {
             }
             const result = await this.configurationService.index(data);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Configuration not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Configuration not found" ,  data: {} });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data: { configuration: result } });
+            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data: result });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message , data: { } });
         }
     }
 
@@ -31,13 +31,13 @@ export class ConfigurationController {
         try {
             const result = await this.configurationService.show(Number(req.params.id));
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Configuration not found"  , data: {} });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Configuration not found", data: {} });
             }
             let parsedValue = JSON.parse(result.value);
             result.value = parsedValue;
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data: { configuration: result } });
+            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data:  result});
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {  } });
         }
     }
 
@@ -104,7 +104,7 @@ export class ConfigurationController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Configuration not found" , data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data: {  response: result } });
+            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data:result });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {  } });
         }
