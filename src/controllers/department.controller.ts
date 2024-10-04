@@ -15,11 +15,11 @@ export class DepartmentController {
         try {
             const result = await this.departmentService.index();
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Department not found", data: {  } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department retrieved successfully", department: result } })
+            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Department retrieved successfully", data: { department: result } })
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: error.message, data: {} });
         }
     }
 
@@ -30,9 +30,9 @@ export class DepartmentController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department retrieved successfully", department: result } });
+            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Department retrieved successfully", data: { department: result } });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: error.message, data: {} });
         }
     }
 
@@ -47,11 +47,11 @@ export class DepartmentController {
             }
             const result = await this.departmentService.create(departmentCreateDto);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not created" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Department not created" , data: { } });
             }
-            return res.status(HttpStatusCode.CREATED).json({ status: true, data: { message: "Department created successfully" } });
+            return res.status(HttpStatusCode.CREATED).json({ status: true,  message: "Department created successfully" , data: {} });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: error.message, data: { } });
         }
     }
 
@@ -67,11 +67,11 @@ export class DepartmentController {
             }
             const result = await this.departmentService.update(departmentUpdateDto.id, departmentUpdateDto);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Department not found", data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department updated successfully" } });
+            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Department updated successfully", data: { } });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
         }
     }
 
@@ -79,11 +79,11 @@ export class DepartmentController {
         try {
             const result = await this.departmentService.delete(Number(req.params.id));
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Department not found", data: { } });
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: { message: "Department deleted successfully" } });
+            return res.status(HttpStatusCode.OK).json({ status: true, message: "Department deleted successfully", data: {  } });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
         }
     }
 
@@ -94,18 +94,18 @@ export class DepartmentController {
             const result = await this.departmentService.departmentTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
             return res.status(HttpStatusCode.OK).json({ status: true, data: result });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
         }
     }
     public async departmentList(req: Request, res: Response) {
         try {
             const result = await this.departmentService.departmentList();
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: "Department not found" } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Department not found", data: { } });
             }
             return res.status(HttpStatusCode.OK).json({ status: true, data: { list: result} });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { message: error.message } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
         }
     }
 }
