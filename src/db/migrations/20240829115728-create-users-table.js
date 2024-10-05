@@ -1,0 +1,99 @@
+'use strict';
+
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up (queryInterface, Sequelize) {
+    /**
+     * Add altering commands here.
+     *
+     * Example:
+     * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
+     */
+
+     await queryInterface.createTable('users', {
+        id:{
+          allowNull: false,
+          autoIncrement: true,
+          primaryKey: true,
+          type: Sequelize.INTEGER
+        },
+        company_id:{
+          allowNull: false,
+          type: Sequelize.INTEGER,
+          // references: { model: 'companies', key: 'id' }
+        },
+        name: {
+          allowNull: false,
+          type: Sequelize.STRING(100)
+        },
+        email: {
+          allowNull: false,
+          type: Sequelize.STRING(100),
+          unique: true,
+        },
+        phone: {
+          allowNull: false,
+          type: Sequelize.STRING(16),
+          unique: true,
+        },
+        avatar: {
+          allowNull: true,
+          type: Sequelize.STRING(200),
+        },
+        password: {
+          allowNull: false,
+          type: Sequelize.STRING(100)
+        },
+        otp: {
+          allowNull: true,
+          type: Sequelize.STRING(8)
+        },
+        remember_token:{
+          allowNull:true,
+          type: Sequelize.STRING(100),
+        },
+        status:{
+          allowNull:false,
+          type: Sequelize.ENUM('active', 'inactive'),
+          defaultValue: 'inactive'
+        },   
+        verification_code:{
+          allowNull:true,
+          type: Sequelize.STRING(100),
+        },
+        is_verified:{
+          allowNull:true,
+          type: Sequelize.BOOLEAN(),
+          defaultValue: false
+        },
+        verifiedAt: {
+          allowNull: true,
+          type: Sequelize.DATE,
+        },
+        createdAt: {
+          allowNull: false,
+          type: Sequelize.DATE,
+          defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
+        },
+        updatedAt: {
+          allowNull: false,
+          type: Sequelize.DATE,
+          defaultValue: Sequelize.literal('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')
+        },
+        deletedAt: {
+          allowNull: true,
+          type: Sequelize.DATE,
+        },
+     });
+  },
+
+  async down (queryInterface, Sequelize) {
+    /**
+     * Add reverting commands here.
+     *
+     * Example:
+     * await queryInterface.dropTable('users');
+     */
+     await queryInterface.dropTable('users');
+  }
+};

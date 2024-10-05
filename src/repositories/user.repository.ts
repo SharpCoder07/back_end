@@ -1,0 +1,51 @@
+import { CreateUserDto } from "../dto/users/create.user.dto";
+import User from "../models/user";
+import { BaseRepository } from "./base.repository";
+
+export class UserRepository extends BaseRepository<User>{
+    public async get(attributes?: any[]): Promise<User[] | any>{
+        try{
+            return User.findAll();
+        }catch(error: any){
+            console.error("Error in fetching users:", [error]);
+            throw new Error(error.message); 
+        }
+    }
+
+    public async store(attributes: CreateUserDto): Promise<User | any>{
+        try{
+            const user: User = await User.create(
+                {... attributes}
+            );
+            if(!user){
+                throw new Error("Unable to store user");
+            }
+            return user;
+        }catch(error: any){
+            console.error("Error in store user:", [error]);
+            throw new Error(error.mssage); 
+        }
+    }
+
+    public async getById(id: number | string): Promise<User | any>{
+        try{
+            const user: User | any =  await User.findByPk(id);
+            if(!user){
+                throw new Error("Unable to fetch user by id");
+            }
+            return user;
+        }catch(error: any){
+            console.error("Error in fetch user by id:", [error]);
+            throw new Error(error.message); 
+        }
+    }
+
+    public async getByEmail(email: string): Promise<User | any>{
+        try{
+            return await User.findOne({where: { email: email}});
+        }catch(error: any){
+            console.error("Error in fetch user by email:", [error]);
+            throw new Error(error.message); 
+        }
+    }
+}

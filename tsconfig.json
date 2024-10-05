@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "target": "ES2020",
+        "module": "CommonJS",
+        "strict": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "moduleResolution": "node",
+        "forceConsistentCasingInFileNames": true,
+        "experimentalDecorators": true,
+        "emitDecoratorMetadata": true,
+        "isolatedModules": false,
+        "sourceMap": true,
+        "outDir": "./dist",
+    },
+    "exclude": ["node_modules", "dist"],
+    "include": ["src/**/*", ".sequelizerc"]
+}
