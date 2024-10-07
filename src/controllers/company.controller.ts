@@ -38,7 +38,7 @@ export class CompanyController {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: errors.map(err => ({ field: err.property, error: err.constraints })) });
             }
             const result = await this.companyService.create(data as any);
-            res.status(HttpStatusCode.OK).json({ status: true, message: "Company created successfully", data:{ } });
+            res.status(HttpStatusCode.CREATED).json({ status: true, message: "Company created successfully", data:{ } });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  error: error.message, message: "Something went wrong", data: { } });
         }

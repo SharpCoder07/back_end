@@ -43,7 +43,7 @@ export class DesignationController {
             const errors = await validate(designationCreateDto);
             if (errors.length > 0) {
                 const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
+                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: {  } });
             }
             const result = await this.designationService.create(designationCreateDto);
             if (!result) {
