@@ -33,7 +33,7 @@ export class AddressController {
                 message: 'Address retrieved successfully',
                     address: result,
             });
-        } catch (error) {
+        } catch (error: any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 status: false,
                 message: 'Something went wrong',
@@ -80,7 +80,7 @@ export class AddressController {
                 status: true,
                 message: 'Address created successfully',
             });
-        } catch (error) {
+        } catch (error: any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 status: false,
                 message: 'Something went wrong',
@@ -128,7 +128,7 @@ export class AddressController {
                 data: {  }
             });
 
-        } catch (error) {
+        } catch (error: any) {
             // Centralized error response
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 status: false,
@@ -158,7 +158,7 @@ export class AddressController {
                  message: 'Address deleted successfully',
                 data: { }
             });
-        } catch (error) {
+        } catch (error:any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 status: false,
                 message: 'Something went wrong',

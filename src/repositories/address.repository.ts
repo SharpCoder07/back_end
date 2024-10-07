@@ -35,8 +35,8 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
         try {
             const result = await this.model.bulkCreate(data as any);
             return result;
-        } catch (error) {
-            throw new Error(`${error.message}`);
+        } catch (error:any) {
+            throw new Error(error.message);
         }
     }
     public async update(data: any): Promise<T[] | any> {
@@ -48,8 +48,8 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             }
             return address;
 
-        } catch (error) {
-            throw new Error(`Update failed: ${error.message}`);
+        } catch (error:any) {
+            throw new Error(error.message);
         }
     }
     public async delete(id: number): Promise<number | any> {
@@ -60,8 +60,8 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             const address = await this.model.destroy({ where: whereOptions });
             return address ? address : false;
 
-        } catch (error) {
-            throw new Error(`${error.message}`);
+        } catch (error:any) {
+            throw new Error(error.message);
         }
     }
 }

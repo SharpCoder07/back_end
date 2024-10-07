@@ -4,12 +4,12 @@ import { BaseRepository } from "./base/base.repository";
 import { applyFilters } from "../shared/applyFilters.helper";
 export class ConfigurationRepository extends BaseRepository<Configurations> {
 
-    public async show(id: number): Promise<Configurations> {
+    public async show(id: number): Promise<Configurations | null | any> {
         try {
             console.log(id);
             const result = await Configurations.findByPk(id, { attributes: ["id", "name", "type", "value"] });
             if (!result) {
-                return null;
+                return false;
             }
             return result;
         } catch (error: Error | any) {
@@ -23,12 +23,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             if (existConfiguration) {
                 throw new Error("Configuration already exists");
             }
-            const result = await Configurations.create({
-                name: data.name,
-                type: data.type,
-                value: data.value,
-                company_id: data.company_id
-            });
+            const result = await Configurations.create(data);
             return result;
         } catch (error: Error | any) {
             throw new Error(`${error.message}`);
@@ -98,7 +93,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
                 filteredRecords,
                 configuration: parsedConfigurations
             };
-        } catch (error) {
+        } catch (error: any) {
             throw new Error(error.message);
         }
     }

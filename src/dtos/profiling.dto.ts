@@ -13,51 +13,51 @@ export class CreateProfilingDto {
     @IsOptional()
     @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
-    phone_no: string;
+    phone_no?: string;
 
     @IsNotEmpty({ message: 'The mobile number field is required.' })
     @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
-    mobile_no: string;
+    mobile_no?: string;
 
     @IsString()
     @IsOptional()
-    address: string;
+    address?: string;
 
     @IsString()
     @IsOptional()
-    city: string;
+    city?: string;
 
     @IsString()
     @IsOptional()
-    state: string;
+    state?: string;
 
     @IsString()
     @IsOptional()
-    country: string;
+    country?: string;
 
     @IsString()
     @IsOptional()
-    company: string;
+    company?: string;
 
     @IsString()
     @IsOptional()
-    department: string;
+    department?: string;
 
     @IsString()
     @IsOptional()
-    designation: string;
+    designation?: string;
 
     @IsString()
     @IsOptional()
-    source: string;
+    source?: string;
 }
 
 export class UpdateProfilingDto {
     @IsNumber()
     @Min(1, { message: 'ID must be a positive number' })
     @IsNotEmpty({ message: 'The id field is required.' })
-    id: number;
+    id?: number;
     @IsNotEmpty({ message: 'The name field is required.' })
     @MinLength(3)
     name?: string;
@@ -70,42 +70,42 @@ export class UpdateProfilingDto {
     @IsOptional()
     @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
-    phone_no: string;
+    phone_no?: string;
 
     @IsNotEmpty({ message: 'The mobile number field is required.' })
     @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
-    mobile_no: string;
+    mobile_no?: string;
 
     @IsString()
     @IsOptional()
-    address: string;
+    address?: string;
 
     @IsString()
     @IsOptional()
-    city: string;
+    city?: string;
 
     @IsString()
     @IsOptional()
-    state: string;
+    state?: string;
 
     @IsString()
     @IsOptional()
-    country: string;
+    country?: string;
 
     @IsString()
     @IsOptional()
-    company: string;
+    company?: string;
 
     @IsString()
     @IsOptional()
-    department: string;
+    department?: string;
 
     @IsString()
     @IsOptional()
-    designation: string;
+    designation?: string;
 
     @IsString()
     @IsOptional()
-    source: string;
+    source?: string;
 }

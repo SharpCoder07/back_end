@@ -34,7 +34,7 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
-    async show(id: number): Promise<Lead> {
+    async show(id: number): Promise<Lead | any> {
         try {
             const result = await Lead.findByPk(id);
             return result;
@@ -50,7 +50,7 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
-    async update(id: number, data: any): Promise<Lead> {
+    async update(id: number, data: any): Promise<Lead | any> {
         try {
             const updatedLead = await Lead.update({ ...data }, { where: { id } });
             return await Lead.findByPk(id);
@@ -95,8 +95,8 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             await Lead.bulkCreate(data as any);
             return data;
-        } catch (error) {
-            throw new Error(`${error.message}`);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
         }
     }
     public async leadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Lead[] | any> {
@@ -143,8 +143,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 filteredRecords,
                 leads,
             };
-        } catch (error) {
-            throw new Error(`${error.message}`);
+        } catch (error:any) {
+            throw new Error(error.message);
         }
     }
 }

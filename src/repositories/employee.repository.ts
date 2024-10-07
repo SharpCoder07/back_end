@@ -37,7 +37,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             return error.message; // Consider throwing an error or handling it in a more structured way
         }
     }
-    public async create(data: any): Promise<Employee> {
+    public async create(data: any): Promise<Employee | any> {
         try {
             const result = await Employee.create(data);
             if (!result) {
