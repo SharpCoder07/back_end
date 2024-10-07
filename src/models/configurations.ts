@@ -1,0 +1,63 @@
+import { Model, DataTypes, Optional } from 'sequelize';
+import sequelize from '../config/db';
+
+interface ConfigurationsAttributes {
+    id: number;
+    company_id?: number;
+    name: string;
+    value: string;
+    type: string;
+    status: string;
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+interface ConfigurationsCreationAttributes extends Optional<ConfigurationsAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
+
+export class Configurations extends Model<ConfigurationsAttributes, ConfigurationsCreationAttributes> implements ConfigurationsAttributes {
+    public id!: number;
+    public company_id?: number;
+    public name!: string;
+    public value!: string;
+    public type!: string;
+    public status!: string;
+    public readonly createdAt!: Date;
+    public readonly updatedAt!: Date;
+}
+
+Configurations.init({
+    id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true,
+    },
+    company_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+    },
+    name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+    },
+    value: {
+        type: DataTypes.JSON,
+        allowNull: false,
+    },
+    type: {
+        type: DataTypes.STRING,
+        allowNull: false,
+    },
+    status: {
+        type: DataTypes.ENUM('active', 'inactive'),
+        allowNull: false,
+        defaultValue: 'active'
+    },
+}, {
+    sequelize,
+    modelName: 'Configurations',
+    timestamps: true,
+    tableName: 'configurations',
+    paranoid: true
+})
+
+export default Configurations

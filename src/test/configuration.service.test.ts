@@ -1,0 +1,96 @@
+import Configurations from "../models/configurations";
+import { ConfigurationService } from "../services/configurations.service";
+import { ConfigurationRepository } from "../repositories/configurations.repository";
+import { UpdateConfigurationsDto } from "../dtos/configurations/configurations.update.dto";
+import { CreateConfigurationsDto } from "../dtos/configurations/configurations.create.dto";
+import { Op } from "sequelize";
+
+const configurationsRepository = new ConfigurationRepository();
+const configurationsService = new ConfigurationService(configurationsRepository);
+
+const dto: CreateConfigurationsDto = {
+    name: 'Test Name',
+    type: 'Test Type',
+    value: ['Test Value'],
+};
+
+const updateDto: UpdateConfigurationsDto = {
+    id: 1,
+    name: 'Test Name',
+    type: 'Test Type',
+    value: ['Test Value'],
+};
+
+describe('ConfigurationsService', () => {
+    let mockConfigurationsCreate: jest.SpyInstance;
+    let mockConfigurationsUpdate: jest.SpyInstance;
+    let mockConfigurationsFindAll: jest.SpyInstance;
+    let mockConfigurationsFindByPk: jest.SpyInstance;
+    let mockConfigurationsDestroy: jest.SpyInstance;
+
+    beforeEach(() => {
+        mockConfigurationsCreate = jest.spyOn(Configurations, 'create').mockResolvedValue(dto as any);
+        mockConfigurationsUpdate = jest.spyOn(Configurations, 'update').mockResolvedValue([1, [updateDto]] as any);
+        mockConfigurationsFindAll = jest.spyOn(Configurations, 'findAll').mockResolvedValue([]);
+        mockConfigurationsFindByPk = jest.spyOn(Configurations, 'findByPk').mockResolvedValue(updateDto as any);
+        mockConfigurationsDestroy = jest.spyOn(Configurations, 'destroy').mockResolvedValue(1);
+    });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    describe('create', () => {
+        it('should create a new configuration', async () => {
+            const result = await configurationsService.create(dto);
+            expect(result).toEqual(dto);
+            expect(mockConfigurationsCreate).toHaveBeenCalledWith(dto);
+        });
+    });
+
+    describe('update', () => {
+        it('should update a configuration', async () => {
+            // Call the update method
+            const result = await configurationsService.update(updateDto.id, updateDto);
+
+            // Expect the result to be the updatedDto
+            expect(result).toEqual(updateDto);
+
+            // Verify the update call was made correctly
+            expect(mockConfigurationsUpdate).toHaveBeenCalledWith(updateDto,
+                { where: { id: 1 } }
+            );
+        });
+    });
+
+    describe('destroy', () => {
+        it('should destroy a configuration', async () => {
+            const result = await configurationsService.delete(1);
+            expect(result).toEqual(1);
+            expect(mockConfigurationsDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
+        });
+    });
+
+    describe('getConfigurationsTable', () => {
+        it('should get configurations table', async () => {
+
+            mockConfigurationsFindAll.mockResolvedValue([]);
+
+            const result = await configurationsService.configurationTable('test', 10, 0, 'name', 'asc', '');
+
+            expect(mockConfigurationsFindAll).toHaveBeenCalledWith({
+                where: {
+                    [Op.or]: [
+                        { name: { [Op.like]: `%test%` } },
+                        { type: { [Op.like]: `%test%` } },
+                        { value: { [Op.like]: `%test%` } },
+                    ],
+                },
+                order: [['name', 'asc']],
+                limit: 10,
+                offset: 0,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
+            });
+        });
+    });
+});

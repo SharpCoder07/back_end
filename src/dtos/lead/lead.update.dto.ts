@@ -1,0 +1,79 @@
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, IsNumber, Min, MaxLength, Max, IsDate  } from "class-validator";
+
+export class UpdateLeadDto {
+    @IsNumber()
+    @Min(1, { message: 'ID must be a positive number' })
+    @IsNotEmpty({ message: 'The id field is required.' })
+    id: number;
+
+    @IsNotEmpty({ message: 'The name field is required.' })
+    @MinLength(3, { message: 'The name must be at least 3 characters.' })
+    @MaxLength(50, { message: 'The name must be less than 50 characters.' })
+    name?: string;
+
+    @IsEmail()
+    @MaxLength(255, { message: 'The email must be less than 255 characters.' })
+    @IsNotEmpty({ message: 'The email field is required.' })
+    @IsString()
+    email?: string;
+
+    @IsOptional()
+    @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
+    @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
+    phone: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(255, { message: 'The company name must be less than 255 characters.' })
+    company: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(50, { message: 'The source must be less than 50 characters.' })
+    source: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(255, { message: 'The status must be less than 50 characters.' })
+    tags: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(50, { message: 'The value must be less than 50 characters.' })
+    value: string;
+
+    @IsDate()
+    @IsOptional()
+    lastContact: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(255, { message: 'The address must be less than 255 characters.' })
+    address: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(6, { message: 'The zipcode must be less than 6 characters.' })
+    zipcode: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(50, { message: 'The city must be less than 50 characters.' })
+    city: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(50, { message: 'The state must be less than 50 characters.' })
+    state: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(50, { message: 'The country must be less than 50 characters.' })
+    country: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(255, { message: 'The description must be less than 255 characters.' })
+    description: string;
+    
+}

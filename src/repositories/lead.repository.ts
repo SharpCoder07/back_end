@@ -1,0 +1,150 @@
+import { BaseRepository } from "./base/base.repository";
+import Lead from "../models/lead";
+import * as xlsx from 'xlsx';
+import * as fs from 'fs';
+import * as path from 'path';
+import { Op } from "sequelize";
+import { applyFilters } from "../shared/applyFilters.helper";
+
+export interface RowData {
+    name?: string;
+    email?: string;
+    phone?: string;
+    company?: string;
+    value?: string;
+    tags?: string;
+    status?: string;
+    source?: string;
+    address?: string;
+    zipcode?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    description?: string;
+    lastContact?: string;
+}
+
+export class LeadRepository extends BaseRepository<Lead> {
+
+    async index(): Promise<Lead[]> {
+        try {
+            return await Lead.findAll();
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
+
+    async show(id: number): Promise<Lead> {
+        try {
+            const result = await Lead.findByPk(id);
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
+    async create(data: any): Promise<Lead> {
+        try {
+            return await Lead.create({ ...data });
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
+
+    async update(id: number, data: any): Promise<Lead> {
+        try {
+            const updatedLead = await Lead.update({ ...data }, { where: { id } });
+            return await Lead.findByPk(id);
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
+    async delete(id: number): Promise<number | any> {
+        try {
+            const deletedLead = await Lead.destroy({ where: { id } });
+            return deletedLead;
+        } catch (error: Error | any) {
+            throw new Error(`${error.message}`);
+        }
+    }
+    async uploadFile(filePath: string) {
+        try {
+            const absolutePath = path.resolve(filePath);
+            if (!fs.existsSync(absolutePath)) {
+                throw new Error(`File not found: ${absolutePath}`);
+            }
+            const workbook = xlsx.readFile(absolutePath);
+            const sheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[sheetName];
+            const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
+            const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
+                name: row[0] as string,
+                company: row[1] as string,
+                email: row[2] as string,
+                phone: row[3] as string,
+                value: row[4] as string,
+                city: row[5] as string,
+                state: row[6] as string,
+                country: row[7] as string,
+                address: row[8] as string,
+                zipcode: row[9] as string,
+                description: row[10] as string,
+                tags: row[10] as string,
+                source: row[11] as string,
+                lastContact: row[12] as string,
+            }));
+
+            await Lead.bulkCreate(data as any);
+            return data;
+        } catch (error) {
+            throw new Error(`${error.message}`);
+        }
+    }
+    public async leadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Lead[] | any> {
+        try {
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { name: { [Op.like]: `%${search}%` } },
+                        { email: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
+                        { company: { [Op.like]: `%${search}%` } },
+                        { value: { [Op.like]: `%${search}%` } },
+                        { description: { [Op.like]: `%${search}%` } },
+                        { address: { [Op.like]: `%${search}%` } },
+                        { zipcode: { [Op.like]: `%${search}%` } },
+                        { city: { [Op.like]: `%${search}%` } },
+                        { state: { [Op.like]: `%${search}%` } },
+                        { country: { [Op.like]: `%${search}%` } },
+                        { tags: { [Op.like]: `%${search}%` } },
+                        { source: { [Op.like]: `%${search}%` } },
+                    ],
+                }
+                : {};
+            if (filters) {
+                const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
+            const totalRecords = await Lead.count();
+
+            const filteredRecords = await Lead.count({ where: whereClause });
+
+            const leads = await Lead.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                leads,
+            };
+        } catch (error) {
+            throw new Error(`${error.message}`);
+        }
+    }
+}
