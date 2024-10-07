@@ -13,12 +13,12 @@ export class TaskRepository extends BaseRepository<Task> {
     public async index(): Promise<Task[]> {
         try {
             return await Task.findAll();
-        } catch (error) {
+        } catch (error:any) {
             return error.message;
         }
     }
 
-    public async show(id: number): Promise<Task | null> {
+    public async show(id: number): Promise<Task | any> {
         try {
             const result = await Task.findByPk(id,
                 {
@@ -31,13 +31,13 @@ export class TaskRepository extends BaseRepository<Task> {
                 return null;
             }
             return result;
-        } catch (error) {
+        } catch (error:any) {
             return error.message;
         }
     }
-    public async create(data: any): Promise<Task | null> {
+    public async create(data: any): Promise<Task | any> {
         try {
-          const taskData = {
+          const taskData: any = {
             subject: data.subject,
             start_date: new Date(data.start_date),
             due_date: data.due_date ? new Date(data.due_date) : null,
@@ -58,13 +58,13 @@ export class TaskRepository extends BaseRepository<Task> {
           }
 
           return result;
-        } catch (error) {
+        } catch (error:any) {
           console.error('Task creation error:', error.message);
           throw new Error('Failed to create task');
         }
       }
 
-      public async update(id: number, data: any): Promise<Task | null> {
+      public async update(id: number, data: any): Promise<Task | any> {
         try {
           const [rowsUpdated] = await Task.update(data, { where: { id } });
 
@@ -79,7 +79,7 @@ export class TaskRepository extends BaseRepository<Task> {
           }
 
           return updatedTask;
-        } catch (error) {
+        } catch (error:any) {
           console.error('Task update error:', error.message);
           throw new Error('Failed to update task');
         }
@@ -102,13 +102,13 @@ export class TaskRepository extends BaseRepository<Task> {
             // On create, just bulk insert new assignees
             await TaskAssignee.bulkCreate(assigneeData, { ignoreDuplicates: true });
           }
-        } catch (error) {
+        } catch (error:any) {
           console.error('Error assigning task to users:', error.message);
           throw new Error('Failed to assign users to task');
         }
       }
 
-    public async destroy(id: number): Promise<number> {
+    public async destroy(id: number): Promise<number | any> {
         try {
             const result = await Task.destroy({ where: { id: id } });
             if (!result) {
@@ -116,7 +116,7 @@ export class TaskRepository extends BaseRepository<Task> {
             } else {
                 return result
             }
-        } catch (error) {
+        } catch (error:any) {
             return error.message;
         }
     }
@@ -171,7 +171,7 @@ export class TaskRepository extends BaseRepository<Task> {
             throw new Error(`${error.message}`);
         }
     }
-    public async changeStatus(id: number, status: string): Promise<number> {
+    public async changeStatus(id: number, status: string): Promise<number | any> {
         try {
             const result = await Task.findByPk(id);
             if (!result) {
@@ -179,11 +179,11 @@ export class TaskRepository extends BaseRepository<Task> {
             }
             const [affectedCount] = await Task.update({ status: status }, { where: { id: id } });
             return affectedCount;
-        } catch (error) {
+        } catch (error:any) {
             return error.message;
         }
     }
-    public async changePriority(id: number, priority: string): Promise<number> {
+    public async changePriority(id: number, priority: string): Promise<number | any> {
         try {
             const result = await Task.findByPk(id);
             if (!result) {
@@ -194,7 +194,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 return null;
             }
             return affectedCount;
-        } catch (error) {
+        } catch (error:any) {
             return error.message;
         }
     }

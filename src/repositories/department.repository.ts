@@ -14,7 +14,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async show(id: number): Promise<Department | null> {
+    public async show(id: number): Promise<Department | any> {
         try {
             const result = await Department.findByPk(id, {
                 attributes: ['id', 'name', 'description'],
@@ -100,8 +100,8 @@ export class DepartmentRepository extends BaseRepository<Department> {
                 filteredRecords,
                 department,
             };
-        } catch (error) {
-            throw new Error(`${error.message}`);
+        } catch (error:any) {
+            throw new Error(error.message);
         }
     }
 

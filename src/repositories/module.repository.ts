@@ -1,12 +1,13 @@
 import { Module } from "../models/module";
 import { BaseRepository } from "./base/base.repository";
+import { Op } from "sequelize";
 
 export class ModuleRepository extends BaseRepository<Module | any> {
     public async index(): Promise<Module[]> {
         let modules = await Module.findAll({
             where: {
                 status: 'active',
-                parent_id: null
+                parent_id: { [Op.is]: null }
             },
             attributes: ['name'],
             include: [

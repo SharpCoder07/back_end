@@ -28,7 +28,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(`${error.message}`);
         }
     }
-    async show(id: number): Promise<Profiling> {
+    async show(id: number): Promise<Profiling | any> {
         try {
             console.log(id, 'id');
             const result = await Profiling.findByPk(id);
@@ -101,7 +101,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
 
             await Profiling.bulkCreate(data as any);
             return data;
-        } catch (error) {
+        } catch (error:any) {
             throw new Error(`Error uploading excel file: ${error.message}`);
         }
     }
@@ -148,7 +148,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 filteredRecords,
                 data,
             };
-        } catch (error) {
+        } catch (error:any) {
             throw new Error(`Error fetching profiling data: ${error.message}`);
         }
     }
@@ -159,7 +159,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 return null;
             }
             return await result.update({ status: status });
-        } catch (error) {
+        } catch (error:any) {
             throw new Error(`Error updating profiling data: ${error.message}`);
         }
     }

@@ -6,22 +6,22 @@ import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
 export class DesignationUpdateDto {
     @IsNumber()
     @IsNotEmpty({ message: 'The ID is required' })
-    id:number
+    id?:number
 
     @IsNotEmpty({ message: 'The name is required' })
     @IsString()
     @MinLength(2, { message: 'The name must be at least 2 characters long' })
     @MaxLength(50, { message: 'The name must be at most 50 characters long' })
     @IsUnique(Designation, 'name', { message: 'The name has already been taken.' })
-    name: string;
+    name?: string;
 
     @IsOptional()
     @IsNumber()
     @IsEntityExists(Designation, { message: 'Designation id is not valid.' })
-    department_id: number;
+    department_id?: number;
 
     @IsOptional()
     @IsString()
     @MaxLength(255, { message: 'The description must be at most 255 characters long' })
-    description: string;
+    description?: string;
 }

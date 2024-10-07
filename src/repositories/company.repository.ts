@@ -31,7 +31,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
         }
     }
 
-    public async show(id: number): Promise<Company> {
+    public async show(id: number): Promise<Company | any> {
         try {
             return await Company.findByPk(id, {
                 include: [
@@ -51,7 +51,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
         }
     }
 
-    public async update(id: number, data: any): Promise<Company> {
+    public async update(id: number, data: any): Promise<Company | any> {
         try {
             const company = await Company.update({ ...data }, { where: { id } });
             return await Company.findByPk(id);
@@ -97,11 +97,11 @@ export default class CompanyRepository extends BaseRepository<Company> {
 
             await Company.bulkCreate(data as any);
             return data;
-        } catch (error) {
-            throw new Error(`${error.message}`);
+        } catch (error:any) {
+            throw new Error(error.message);
         }
     }
-    public async companyTable( search, sortBy, sortOrder, limit, offset): Promise<Company[]> {
+    public async companyTable( search: string, sortBy: string, sortOrder: string, limit: number, offset: number): Promise<Company[]> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
@@ -140,8 +140,8 @@ export default class CompanyRepository extends BaseRepository<Company> {
                 filteredRecords,
                 company,
             } as any;
-        } catch (error) {
-            throw new Error(`${error.message}`);
+        } catch (error:any) {
+            throw new Error(error.message);
         }
     }
 }
