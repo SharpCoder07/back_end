@@ -4,7 +4,6 @@ import { LeadService } from '../services/lead.service';
 import { LeadRepository } from "../repositories/lead.repository";
 import multer from 'multer';
 import path from "path";
-import { CheckJwt } from "../middlewares/checkjwt";
 
 const leadRoutes = Router();
 const leadRepository = new LeadRepository();
@@ -23,12 +22,12 @@ const storage = multer.diskStorage({
 
   const upload = multer({ storage: storage });
 
-leadRoutes.get('/lead', CheckJwt.check, leadController.index.bind(leadController));
-leadRoutes.get('/lead/:id', CheckJwt.check, leadController.show.bind(leadController));
-leadRoutes.post('/lead', CheckJwt.check, leadController.create.bind(leadController));
-leadRoutes.put('/lead/:id', CheckJwt.check, leadController.update.bind(leadController));
-leadRoutes.delete('/lead/:id', CheckJwt.check, leadController.delete.bind(leadController));
-leadRoutes.post('/lead/upload', upload.single('file'), CheckJwt.check, leadController.uploadFile.bind(leadController));
-leadRoutes.post('/lead-table', CheckJwt.check, leadController.getLeadTable.bind(leadController));
+leadRoutes.get('/lead', leadController.index.bind(leadController));
+leadRoutes.get('/lead/:id', leadController.show.bind(leadController));
+leadRoutes.post('/lead', leadController.create.bind(leadController));
+leadRoutes.put('/lead/:id', leadController.update.bind(leadController));
+leadRoutes.delete('/lead/:id', leadController.delete.bind(leadController));
+leadRoutes.post('/lead/upload', upload.single('file'), leadController.uploadFile.bind(leadController));
+leadRoutes.post('/lead-table', leadController.getLeadTable.bind(leadController));
 
 export default leadRoutes
