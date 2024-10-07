@@ -2,7 +2,7 @@
   "name": "wroffycrm",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "scr/app.{js,ts}",
   "scripts": {
     "clean": "rm -rf dist",
     "test": "jest",

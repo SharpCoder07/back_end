@@ -7,7 +7,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
         let modules = await Module.findAll({
             where: {
                 status: 'active',
-                parent_id: { [Op.is]: null }
+                parent_id: { [Op.is]: null } as any
             },
             attributes: ['name'],
             include: [

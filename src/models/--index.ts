@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { Sequelize, DataTypes } from 'sequelize';
 import { env } from 'process';
-import config from '../config/database.json';
+import config from '../config/db';
 
 const basename = path.basename(__filename);
 const envName = env.NODE_ENV || 'development';

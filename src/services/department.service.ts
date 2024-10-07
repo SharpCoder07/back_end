@@ -19,11 +19,11 @@ export class DepartmentService {
         return await this.departmentRepository.create(departmentCreateDto);
     }
 
-    public async update(id: number, updateDto: DepartmentUpdateDto) {
+    public async update(id: number | any, updateDto: DepartmentUpdateDto) {
         return await this.departmentRepository.update(updateDto.id, updateDto);
     }
 
-    public async delete(id: number) {
+    public async delete(id: number | any) {
         return await this.departmentRepository.delete(id);
     }
 

@@ -33,7 +33,7 @@ export class DesignationRepository extends BaseRepository<Designation> {
         }
     }
 
-    public async update(id: number, data: Partial<Designation>): Promise<Designation | any> {
+    public async update(id: number | any, data: Partial<Designation>): Promise<Designation | any> {
         try {
             // Destructure to remove the `id` field from the data
             const { id: _, ...updateData } = data;

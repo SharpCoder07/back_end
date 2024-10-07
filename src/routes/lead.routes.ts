@@ -11,14 +11,14 @@ const leaveService = new LeadService(leadRepository);
 const leadController = new LeadController(leaveService);
 
 const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
+    destination: function (req: any, file: any, cb: (arg0: null, arg1: string) => void) {
       cb(null, path.join(__dirname, '..', 'public', 'uploads'))
     },
 
-    filename: function (req, file, cb) {
+    filename: function (req: any, file: { originalname: any; }, cb: (arg0: null, arg1: any) => void) {
       cb(null, file.originalname)
     }
-  });
+});
 
   const upload = multer({ storage: storage });
 

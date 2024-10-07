@@ -11,7 +11,7 @@ const companyRepository = new CompanyRepository();
 const companyService = new CompanyService(companyRepository);
 const companyController = new CompanyController(companyService);
 const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
+    destination: (req: any, file: any, cb: (arg0: null, arg1: string) => void) => {
         const uploadPath = path.join(__dirname, '..', 'public', 'uploads/company');
 
         if (!fs.existsSync(uploadPath)) {
@@ -21,7 +21,7 @@ const storage = multer.diskStorage({
         cb(null, uploadPath);
     },
 
-    filename: (req, file, cb) => {
+    filename: (req: any, file: { originalname: string; }, cb: (arg0: null, arg1: string) => void) => {
         const timestamp = Date.now();
         const ext = path.extname(file.originalname);
         const baseName = path.basename(file.originalname, ext);

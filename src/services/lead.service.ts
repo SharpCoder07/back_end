@@ -18,11 +18,11 @@ export class LeadService {
         return await this.leadRepository.create(data);
     }
 
-    async update(id: number, data: any) {
+    async update(id:  | any, data: any) {
         return await this.leadRepository.update(id, data);
     }
 
-    async delete(id: number) {
+    async delete(id: number | any) {
         return await this.leadRepository.delete(id);
     }
     async uploadFile(filePath: string) {

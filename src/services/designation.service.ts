@@ -9,7 +9,7 @@ export class DesignationService {
 
     }
 
-    public async show(id: number) {
+    public async show(id: number | any) {
         return await this.designationRepository.show(id);
 
     }
@@ -19,12 +19,12 @@ export class DesignationService {
 
     }
 
-    public async update(id: number, designationUpdateDto: DesignationUpdateDto) {
+    public async update(id: number | any, designationUpdateDto: DesignationUpdateDto) {
         return await this.designationRepository.update(id, designationUpdateDto);
 
     }
 
-    public async delete(id: number) {
+    public async delete(id: number | any) {
         return await this.designationRepository.delete(id);
     }
     public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {

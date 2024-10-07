@@ -43,7 +43,8 @@ export class AuthController {
             }
             const user = await this.authService.register(req.body.data);
             if(user){
-                const userDao = plainToClass(UserDao, user);
+                console.log(user.dataValues);
+                const userDao = plainToClass(UserDao, user.dataValues);
                 return new SuccessResponse(res, HttpStatusCode.CREATED, userDao, 'User registration successful.');
             }
             else{

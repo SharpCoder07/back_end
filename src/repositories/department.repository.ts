@@ -34,7 +34,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async update(id: number, departmentUpdateDto: any): Promise<Department | any> {
+    public async update(id: number | any, departmentUpdateDto: any): Promise<Department | any> {
         try {
             // Destructure to remove the `id` field from the data
             const { id: _, ...updateData } = departmentUpdateDto;

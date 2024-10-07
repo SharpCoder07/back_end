@@ -3,7 +3,7 @@ import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, Min
 export class CreateCompanyDto {
     @IsString()
     @IsNotEmpty({ message: 'The company name field is required.' })
-    company: string;
+    company!: string;
 
     @IsOptional()
     @IsString()
@@ -13,43 +13,43 @@ export class CreateCompanyDto {
     @IsNotEmpty({ message: 'The phone number field is required.' })
     @IsNumberString({}, { message: 'Phone number must contain only digits.' })
     @Length(10, 10, { message: 'The phone number must be a 10-digit number.' })
-    phone: string;
+    phone!: string;
 
     @IsString()
     @IsOptional()
-    website: string;
+    website!: string;
 
 
     @IsString()
     @IsOptional()
-    group: string;
+    group!: string;
 
     @IsString()
     @IsOptional()
-    currency: string;
+    currency!: string;
 
     @IsString()
     @IsOptional()
-    address: string;
+    address!: string;
 
     @IsNumber()
     @IsOptional()
     @Min(6, { message: 'The zipcode must be a 6-digit number.' })
-    zipcode: number;
+    zipcode!: number;
 
     @IsString()
     @IsOptional()
-    city: string;
+    city!: string;
 
     @IsString()
     @IsOptional()
-    state: string;
+    state!: string;
 
     @IsString()
     @IsOptional()
-    country: string;
+    country!: string;
 
     @IsString()
     @IsOptional()
-    source: string;
+    source!: string;
 }

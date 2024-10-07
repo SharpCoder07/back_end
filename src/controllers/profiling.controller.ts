@@ -98,7 +98,7 @@ export class ProfilingController {
          }
          const response = await this.profilingService.uploadFile(req.file.path);
          res.status(HttpStatusCode.CREATED).send({ status: true, message: "File uploaded successfully", data: response });
-      } catch (error) {
+      } catch (error: any) {
          res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
       }
    }
@@ -123,7 +123,7 @@ export class ProfilingController {
    async changeStatus(req: Request, res: Response) {
       try {
          const result = await this.profilingService.changeStatus(Number(req.params.id), req.body.status);
-         if (result[0] === 0) {
+         if (!result) {
             return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: 'Profiling not found' } });
          }
          return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling status changed successfully'});

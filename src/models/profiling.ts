@@ -1,7 +1,7 @@
 // src/models/Profiling.ts
 import {  DataTypes, Model } from 'sequelize';
 
-import sequelize from '../config/db'; // Make sure this import points to your configured Sequelize instance
+import sequelize from '../config/database'; // Make sure this import points to your configured Sequelize instance
 
 class Profiling extends Model {
   public id!: number;
@@ -20,7 +20,7 @@ class Profiling extends Model {
 
   public readonly created_at!: Date;
   public readonly updated_at!: Date;
-    status: string;
+  status!: string;
 }
 
 Profiling.init(
