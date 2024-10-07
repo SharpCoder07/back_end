@@ -1,0 +1,23 @@
+import { NextFunction, Request, Response } from 'express';
+import { ErrorResponse } from '../responses/error.response';
+import { HttpStatusCode } from '../utils/HttpStatusCode';
+import jwt from "jsonwebtoken";
+
+export class CheckJwt{
+    public static async check(req: Request, res: Response, next: NextFunction): Promise<any>{
+        try{
+            const token = req.cookies?.accessToken || req.headers['authorization']?.split(' ')?.[1];
+            if(!token || token == null) return new ErrorResponse(res, HttpStatusCode.UNAUTHORIZED, [], "Access Denied / Unauthorized request");
+
+
+            const secret: string | any = process.env.JWT_ACCESS_TOKEN_SECRET_KEY;
+            let verifiedUser = jwt.verify(token, secret);
+            if(!verifiedUser) return new ErrorResponse(res, HttpStatusCode.UNAUTHORIZED, [], "Unauthorized request");
+            next();
+
+        }catch(error){
+            console.log(error);
+            return new ErrorResponse(res, HttpStatusCode.UNAUTHORIZED, [], 'Invalid user');
+        }
+    }
+}
