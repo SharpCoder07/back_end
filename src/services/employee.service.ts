@@ -8,16 +8,16 @@ export class EmployeeService {
     constructor() {
         this.employeeRepository = new EmployeeRepository;
     }
-    public async show(id: number) {
+    public async show(id: number | any) {
         return this.employeeRepository.show(id);
     }
     public async create(data: CreateEmployeeDto) {
         return this.employeeRepository.create(data);
     }
-    public async update(id: number, data: UpdateEmployeeDto) {
+    public async update(id: number | any, data: UpdateEmployeeDto) {
         return this.employeeRepository.update(id, data);
     }
-    public async destroy(id: number) {
+    public async destroy(id: number | any) {
         return this.employeeRepository.delete(id);
     }
     public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {

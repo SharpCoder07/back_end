@@ -52,7 +52,3 @@ class App{
 const app = new App();
 
 export default app;
-
-function cookieParser(): any {
-    throw new Error('Function not implemented.');
-}

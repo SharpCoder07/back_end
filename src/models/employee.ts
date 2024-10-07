@@ -1,5 +1,5 @@
 import { Model, DataTypes, Optional } from 'sequelize';
-import sequelize from '../config/db';
+import sequelize from '../config/database';
 import Designation from './designation';
 import Department from './department';
 import Company from './company';

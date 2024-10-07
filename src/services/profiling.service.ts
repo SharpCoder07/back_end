@@ -30,7 +30,7 @@ export class ProfilingService {
     public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters);
     }
-    public async changeStatus(id: number, status: string) {
+    public async changeStatus(id: number | any, status: string) {
        return await this.repository.changeStatus(id, status);
     }
 

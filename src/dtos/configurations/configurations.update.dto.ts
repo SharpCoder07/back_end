@@ -5,7 +5,7 @@ import { Company } from "../../models/company";
 export class UpdateConfigurationsDto {
     @IsNotEmpty({ message: 'The id field is required.' })
     @IsInt()
-    id: number;
+    id!: number;
 
     @IsNotEmpty({ message: 'The name field is required.' })
     @MinLength(3, { message: 'The name must be at least 3 characters.' })

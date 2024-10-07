@@ -45,7 +45,7 @@ export class AddressService {
         }
     }
 
-    public async delete(type: 'billing' | 'shipping', id: number) {
+    public async delete(type: 'billing' | 'shipping', id: number | any) {
         try {
             if (type === 'billing') {
                 return await this.billingRepository.delete(id);
