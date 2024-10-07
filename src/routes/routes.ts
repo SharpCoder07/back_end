@@ -24,21 +24,19 @@ export default class Routes{
     }
 
     public init(): void{
-        console.log("start server")
         this.app.use('/api/v1/health', healthRoutes);
-        console.log("running server")
-        // this.app.use('/api/v1/auth', authRoutes);
-        // this.app.use('/api/v1/user', CheckJwt.check, userRoutes);
-        // this.app.use('/api', CheckJwt.check, proflingRoutes)
-        // this.app.use('/api', CheckJwt.check, leadRoutes)
-        // this.app.use('/api', CheckJwt.check, locationRoutes)
-        // this.app.use('/api', CheckJwt.check, companyRoutes)
-        // this.app.use('/api', CheckJwt.check, addressRoutes)
-        // this.app.use('/api', CheckJwt.check, configurationRoutes)
-        // this.app.use('/api', CheckJwt.check, departmentRoutes)
-        // this.app.use('/api', CheckJwt.check, designationRoutes)
-        // this.app.use('/api', CheckJwt.check, employeeRoutes)
-        // this.app.use('/api', CheckJwt.check, taskRoutes)
-        // this.app.use('/api', CheckJwt.check, moduleRoutes)    
+        this.app.use('/api/v1/auth', authRoutes);
+        this.app.use('/api/v1/user', CheckJwt.check, userRoutes);
+        this.app.use('/api', CheckJwt.check, proflingRoutes)
+        this.app.use('/api', CheckJwt.check, leadRoutes)
+        this.app.use('/api', CheckJwt.check, locationRoutes)
+        this.app.use('/api', CheckJwt.check, companyRoutes)
+        this.app.use('/api', CheckJwt.check, addressRoutes)
+        this.app.use('/api', CheckJwt.check, configurationRoutes)
+        this.app.use('/api', CheckJwt.check, departmentRoutes)
+        this.app.use('/api', CheckJwt.check, designationRoutes)
+        this.app.use('/api', CheckJwt.check, employeeRoutes)
+        this.app.use('/api', CheckJwt.check, taskRoutes)
+        this.app.use('/api', CheckJwt.check, moduleRoutes)    
     }
 }
