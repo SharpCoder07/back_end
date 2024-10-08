@@ -3,8 +3,8 @@ import { Request, Response } from "express";
 import { HttpStatusCode } from '../shared/httpStatusCode';
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
-import { CreateLeadDto } from "../dtos/lead/lead.create.dto";
-import { UpdateLeadDto } from "../dtos/lead/lead.update.dto";
+import { CreateLeadDto } from "../dto/lead/lead.create.dto";
+import { UpdateLeadDto } from "../dto/lead/lead.update.dto";
 import { formatValidationErrors } from '../shared/errorFormatter';
 export class LeadController {
 

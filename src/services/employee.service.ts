@@ -1,5 +1,5 @@
-import { CreateEmployeeDto } from "../dtos/employee/employee.create.dto";
-import { UpdateEmployeeDto } from "../dtos/employee/employee.updpate.dto";
+import { CreateEmployeeDto } from "../dto/employee/employee.create.dto";
+import { UpdateEmployeeDto } from "../dto/employee/employee.updpate.dto";
 import { EmployeeRepository } from "../repositories/employee.repository";
 
 export class EmployeeService {

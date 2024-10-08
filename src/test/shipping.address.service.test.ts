@@ -1,8 +1,8 @@
 import { ShippingAddress } from "../models/shipping.address";
 import { AddressService } from "../services/address.service";
 import { AddressRepository } from "../repositories/address.repository";
-import { CreateShippingDto } from "../dtos/address/create.shipping.dto";
-import { UpdateShippingDto } from "../dtos/address/update.shipping.dto";
+import { CreateShippingDto } from "../dto/address/create.shipping.dto";
+import { UpdateShippingDto } from "../dto/address/update.shipping.dto";
 import { Company } from "../models/company";
 
 // Create instances of the service and repository

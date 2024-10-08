@@ -1,4 +1,4 @@
-import { DesignationUpdateDto } from "../dtos/designation/designation.update.dto";
+import { DesignationUpdateDto } from "../dto/designation/designation.update.dto";
 import { DesignationRepository } from "../repositories/designation.repository";
 
 export class DesignationService {

@@ -1,8 +1,8 @@
 import { BillingAddress  } from "../models/billing.address";
 import { AddressService } from "../services/address.service";
 import { AddressRepository } from "../repositories/address.repository";
-import { CreateBillingDto } from "../dtos/address/create.billing.dto";
-import { UpdateBillingDto } from "../dtos/address/update.billing.dto";
+import { CreateBillingDto } from "../dto/address/create.billing.dto";
+import { UpdateBillingDto } from "../dto/address/update.billing.dto";
 import { Company } from "../models/company";
 
 // Create instances of the service and repository

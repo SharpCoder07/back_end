@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
-import { CreateProfilingDto, UpdateProfilingDto } from "../dtos/profiling.dto";
+import { CreateProfilingDto, UpdateProfilingDto } from "../dto/profiling.dto";
 import { HttpStatusCode } from "../shared/httpStatusCode";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";

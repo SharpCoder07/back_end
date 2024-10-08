@@ -1,8 +1,8 @@
 import Lead from '../models/lead';
 import { LeadService } from '../services/lead.service';
 import { LeadRepository } from '../repositories/lead.repository';
-import { UpdateLeadDto } from '../dtos/lead/lead.update.dto';
-import { CreateLeadDto } from '../dtos/lead/lead.create.dto';
+import { UpdateLeadDto } from '../dto/lead/lead.update.dto';
+import { CreateLeadDto } from '../dto/lead/lead.create.dto';
 import { Op } from "sequelize";
 
 

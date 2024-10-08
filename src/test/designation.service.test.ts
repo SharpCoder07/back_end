@@ -1,8 +1,8 @@
 import Designation from "../models/designation";
 import { DesignationService } from "../services/designation.service";
 import { DesignationRepository } from "../repositories/designation.repository";
-import { DesignationUpdateDto } from "../dtos/designation/designation.update.dto";
-import { DesignationCreateDto } from "../dtos/designation/designation.create.dto";
+import { DesignationUpdateDto } from "../dto/designation/designation.update.dto";
+import { DesignationCreateDto } from "../dto/designation/designation.create.dto";
 import { Op } from "sequelize";
 
 // Create instances of the repository and service
