@@ -1,6 +1,6 @@
 import { DepartmentService } from "../services/department.service";
-import { DepartmentCreateDto } from "../dtos/department/department.create.dto";
-import { DepartmentUpdateDto } from "../dtos/department/department.update.dto";
+import { DepartmentCreateDto } from "../dto/department/department.create.dto";
+import { DepartmentUpdateDto } from "../dto/department/department.update.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { Request, Response } from "express";

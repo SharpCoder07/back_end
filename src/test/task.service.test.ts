@@ -1,7 +1,7 @@
 import { Task } from '../models/task';
 import { TaskService } from '../services/task.service';
-import { CreateTaskDto } from '../dtos/task/task.create.dto';
-import { UpdateTaskDto } from '../dtos/task/task.update.dto';
+import { CreateTaskDto } from '../dto/task/task.create.dto';
+import { UpdateTaskDto } from '../dto/task/task.update.dto';
 import { Company } from '../models/company';
 import { Op } from 'sequelize';
 

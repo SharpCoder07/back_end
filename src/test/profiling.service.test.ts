@@ -1,5 +1,5 @@
 import Profiling from '../models/profiling'; // Assuming this is your model file
-import { CreateProfilingDto, UpdateProfilingDto } from '../dtos/profiling.dto';
+import { CreateProfilingDto, UpdateProfilingDto } from '../dto/profiling.dto';
 import { ProfilingService } from '../services/profiling.service';
 import { ProfilingRepository } from '../repositories/profiling.repository';
 
