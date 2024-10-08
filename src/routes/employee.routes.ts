@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { EmployeeController } from '../controllers/employee.controller';
-import configureMulter from '../shared/fileUpload.helper';
+import configureMulter from '../utils/file.uploader.helper';
 
 // Configure multer for employee uploads (2 MB limit and allowed types)
 const uploadEmployee = configureMulter('employee', 2 * 1024 * 1024, ['image/jpeg', 'image/png', 'image/jpg']);

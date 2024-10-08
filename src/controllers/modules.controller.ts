@@ -1,6 +1,6 @@
 import { ModuleService } from '../services/module.service';
 import { Request, Response } from 'express';
-import { HttpStatusCode } from '../shared/httpStatusCode';
+import { HttpStatusCode } from '../utils/http.status.code';
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ModuleCreateDto } from '../dto/module/module.create.dto';

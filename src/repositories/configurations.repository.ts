@@ -1,7 +1,7 @@
 import { Configurations } from "../models/configurations";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
-import { applyFilters } from "../shared/applyFilters.helper";
+import { applyFilters } from "../utils/filters.helper";
 export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async show(id: number): Promise<Configurations | null | any> {

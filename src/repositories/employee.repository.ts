@@ -4,7 +4,7 @@ import { Op } from 'sequelize';
 import Designation from '../models/designation';
 import Department from '../models/department';
 import Company from '../models/company';
-import { applyFilters } from "../shared/applyFilters.helper";
+import { applyFilters } from "../utils/filters.helper";
 export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id: number): Promise<Employee | any> {
         try {

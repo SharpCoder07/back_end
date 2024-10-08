@@ -1,9 +1,10 @@
 import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
-import { CreateProfilingDto, UpdateProfilingDto } from "../dto/profiling.dto";
-import { HttpStatusCode } from "../shared/httpStatusCode";
+import { CreateProfilingDto, UpdateProfilingDto } from "../dtos/profiling.dto";
+import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
+
 export class ProfilingController {
 
    constructor(protected profilingService: ProfilingService) { }

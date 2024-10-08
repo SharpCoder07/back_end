@@ -2,7 +2,7 @@ import { ErrorResponse } from "../responses/error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { UsersService } from "../services/users.service";
 import { Request, Response } from 'express';
-import { HttpStatusCode } from "../utils/HttpStatusCode";
+import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { UserDao } from "../dao/user.dao";
 
