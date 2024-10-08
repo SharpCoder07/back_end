@@ -1,8 +1,8 @@
 import { Company } from "../models/company";
 import CompanyService from "../services/company.service";
 import CompanyRepository from "../repositories/company.repository";
-import { UpdateCompanyDto } from "../dtos/company/company.update.dto";
-import { CreateCompanyDto } from "../dtos/company/company.create.dto";
+import { UpdateCompanyDto } from "../dto/company/company.update.dto";
+import { CreateCompanyDto } from "../dto/company/company.create.dto";
 import { Op } from "sequelize";
 
 

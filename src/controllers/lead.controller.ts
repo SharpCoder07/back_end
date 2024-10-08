@@ -3,8 +3,8 @@ import { Request, Response } from "express";
 import { HttpStatusCode } from '../utils/http.status.code';
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
-import { CreateLeadDto } from "../dtos/lead/lead.create.dto";
-import { UpdateLeadDto } from "../dtos/lead/lead.update.dto";
+import { CreateLeadDto } from "../dto/lead/lead.create.dto";
+import { UpdateLeadDto } from "../dto/lead/lead.update.dto";
 import { formatValidationErrors } from '../shared/errorFormatter';
 export class LeadController {
 
@@ -24,6 +24,9 @@ export class LeadController {
         try {
             const id = parseInt(req.params.id);
             const result = await this.leadService.show(id);
+            if (!result) {
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Lead not found', data: { } });
+            }
             res.status(HttpStatusCode.OK).json({ status: true, message: 'Leads retrieved successfully', data: result });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: 'Something went wrong', error: error.message, data: { } });

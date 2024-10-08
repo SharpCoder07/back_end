@@ -1,7 +1,7 @@
 import { DesignationService } from "../services/designation.service";
 import { Request, Response } from "express";
-import { DesignationCreateDto } from '../dtos/designation/designation.create.dto';
-import { DesignationUpdateDto } from '../dtos/designation/designation.update.dto';
+import { DesignationCreateDto } from '../dto/designation/designation.create.dto';
+import { DesignationUpdateDto } from '../dto/designation/designation.update.dto';
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { HttpStatusCode } from "../utils/http.status.code";

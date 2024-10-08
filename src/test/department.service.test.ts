@@ -1,8 +1,8 @@
 import { Department } from "../models/department";
 import { DepartmentService } from "../services/department.service";
 import { DepartmentRepository } from "../repositories/department.repository";
-import { DepartmentUpdateDto } from "../dtos/department/department.update.dto";
-import { DepartmentCreateDto } from "../dtos/department/department.create.dto";
+import { DepartmentUpdateDto } from "../dto/department/department.update.dto";
+import { DepartmentCreateDto } from "../dto/department/department.create.dto";
 import { Op } from "sequelize";
 
 // Create instances of the repository and service

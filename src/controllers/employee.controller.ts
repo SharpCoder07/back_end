@@ -1,7 +1,7 @@
 import { EmployeeService } from '../services/employee.service';
 import { Request, Response } from 'express';
-import { CreateEmployeeDto } from '../dtos/employee/employee.create.dto';
-import { UpdateEmployeeDto } from '../dtos/employee/employee.updpate.dto';
+import { CreateEmployeeDto } from '../dto/employee/employee.create.dto';
+import { UpdateEmployeeDto } from '../dto/employee/employee.updpate.dto';
 import { validate, Length } from 'class-validator';
 import { plainToClass } from 'class-transformer';
 import { HttpStatusCode } from '../utils/http.status.code';

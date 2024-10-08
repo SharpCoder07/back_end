@@ -1,7 +1,7 @@
 import CompanyRepository from "../repositories/company.repository";
 import Company from "../models/company";
-import { UpdateCompanyDto } from "../dtos/company/company.update.dto";
-import { CreateCompanyDto } from "../dtos/company/company.create.dto";
+import { UpdateCompanyDto } from "../dto/company/company.update.dto";
+import { CreateCompanyDto } from "../dto/company/company.create.dto";
 
 export default class CompanyService {
     constructor(private companyRepository: CompanyRepository) { }

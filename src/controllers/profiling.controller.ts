@@ -4,6 +4,7 @@ import { CreateProfilingDto, UpdateProfilingDto } from "../dtos/profiling.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
+
 export class ProfilingController {
 
    constructor(protected profilingService: ProfilingService) { }
@@ -36,7 +37,8 @@ export class ProfilingController {
    }
    async create(req: Request, res: Response) {
       try {
-         const dto = plainToClass(CreateProfilingDto, req.body.data);
+         const data = req.body.data || {};
+         const dto = plainToClass(CreateProfilingDto, data);
          const errors = await validate(dto);
 
          if (errors.length > 0) {
@@ -61,7 +63,8 @@ export class ProfilingController {
 
    async update(req: Request, res: Response) {
       try {
-         const dto = plainToClass(UpdateProfilingDto, req.body.data);
+         const data = req.body.data || {};
+         const dto = plainToClass(UpdateProfilingDto, data);
          const errors = await validate(dto);
 
          if (errors.length > 0) {

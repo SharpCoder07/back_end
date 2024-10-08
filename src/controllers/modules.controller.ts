@@ -3,7 +3,7 @@ import { Request, Response } from 'express';
 import { HttpStatusCode } from '../utils/http.status.code';
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
-import { ModuleCreateDto } from '../dtos/module/module.create.dto';
+import { ModuleCreateDto } from '../dto/module/module.create.dto';
 import { formatValidationErrors } from '../shared/errorFormatter';
 
 export class ModuleController {

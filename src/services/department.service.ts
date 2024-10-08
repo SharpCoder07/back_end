@@ -1,4 +1,4 @@
-import { DepartmentUpdateDto } from "../dtos/department/department.update.dto";
+import { DepartmentUpdateDto } from "../dto/department/department.update.dto";
 import { DepartmentRepository } from "../repositories/department.repository";
 
 export class DepartmentService {
