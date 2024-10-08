@@ -1,7 +1,7 @@
 import { TaskService } from "../services/task.service";
 import { Request, Response } from "express";
-import { CreateTaskDto } from "../dtos/task/task.create.dto";
-import { UpdateTaskDto } from "../dtos/task/task.update.dto";
+import { CreateTaskDto } from "../dto/task/task.create.dto";
+import { UpdateTaskDto } from "../dto/task/task.update.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
