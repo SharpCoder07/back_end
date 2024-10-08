@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
-import { CreateProfilingDto, UpdateProfilingDto } from "../dtos/profiling.dto";
+import { CreateProfilingDto, UpdateProfilingDto } from "../dto/profiling.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
@@ -63,8 +63,9 @@ export class ProfilingController {
 
    async update(req: Request, res: Response) {
       try {
+         const id = Number(req.params.id);
          const data = req.body.data || {};
-         const dto = plainToClass(UpdateProfilingDto, data);
+         const dto = plainToClass(UpdateProfilingDto, { ...data, id: id });
          const errors = await validate(dto);
 
          if (errors.length > 0) {
