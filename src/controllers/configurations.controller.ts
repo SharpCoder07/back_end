@@ -1,6 +1,6 @@
 import { ConfigurationService } from "../services/configurations.service";
 import { Request, Response } from "express";
-import { HttpStatusCode } from "../shared/httpStatusCode";
+import { HttpStatusCode } from "../utils/http.status.code";
 import { CreateConfigurationsDto as CreateDto } from "../dtos/configurations/configurations.create.dto";
 import { UpdateConfigurationsDto as UpdateDto } from "../dtos/configurations/configurations.update.dto";
 import { validate } from "class-validator";

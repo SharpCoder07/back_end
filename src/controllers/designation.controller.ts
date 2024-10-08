@@ -4,7 +4,7 @@ import { DesignationCreateDto } from '../dtos/designation/designation.create.dto
 import { DesignationUpdateDto } from '../dtos/designation/designation.update.dto';
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
-import { HttpStatusCode } from "../shared/httpStatusCode";
+import { HttpStatusCode } from "../utils/http.status.code";
 import { formatValidationErrors } from "../shared/errorFormatter";
 
 

@@ -1,7 +1,7 @@
 import { Department } from "../models/department";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
-import { applyFilters } from "../shared/applyFilters.helper";
+import { applyFilters } from "../utils/filters.helper";
 
 export class DepartmentRepository extends BaseRepository<Department> {
     public async index(): Promise<Department[]> {

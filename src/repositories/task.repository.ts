@@ -1,7 +1,7 @@
 import { Task } from "../models/task";
 import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
-import { applyFilters } from "../shared/applyFilters.helper";
+import { applyFilters } from "../utils/filters.helper";
 import Company from "../models/company";
 import TaskAssignee from "../models/task-assignee";
 

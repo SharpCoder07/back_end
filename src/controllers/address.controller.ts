@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { AddressService } from "../services/address.service";
-import { HttpStatusCode } from "../shared/httpStatusCode";
+import { HttpStatusCode } from "../utils/http.status.code";
 import { CreateBillingDto } from "../dtos/address/create.billing.dto";
 import { CreateShippingDto } from "../dtos/address/create.shipping.dto";
 import { UpdateBillingDto } from "../dtos/address/update.billing.dto";

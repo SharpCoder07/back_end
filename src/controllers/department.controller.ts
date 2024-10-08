@@ -4,7 +4,7 @@ import { DepartmentUpdateDto } from "../dtos/department/department.update.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { Request, Response } from "express";
-import { HttpStatusCode } from "../shared/httpStatusCode";
+import { HttpStatusCode } from "../utils/http.status.code";
 import { formatValidationErrors } from "../shared/errorFormatter";
 
 export class DepartmentController {

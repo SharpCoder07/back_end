@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { ErrorResponse } from '../responses/error.response';
-import { HttpStatusCode } from '../utils/HttpStatusCode';
 import jwt from "jsonwebtoken";
+import { HttpStatusCode } from '../utils/http.status.code';
 
 export class CheckJwt{
     public static async check(req: Request, res: Response, next: NextFunction): Promise<any>{
@@ -16,7 +16,6 @@ export class CheckJwt{
             next();
 
         }catch(error){
-            console.log(error);
             return new ErrorResponse(res, HttpStatusCode.UNAUTHORIZED, [], 'Invalid user');
         }
     }
