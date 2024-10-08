@@ -1,6 +1,6 @@
 import { LeadService } from "../services/lead.service";
 import { Request, Response } from "express";
-import { HttpStatusCode } from '../shared/httpStatusCode';
+import { HttpStatusCode } from '../utils/http.status.code';
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 import { CreateLeadDto } from "../dto/lead/lead.create.dto";

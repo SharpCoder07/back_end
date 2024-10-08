@@ -6,7 +6,7 @@ import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { RegisterDto } from "../../dto/auth/register.dto";
 import { AuthController } from "../../controllers/auth/auth.controller";
-import { HttpStatusCode } from "../../utils/HttpStatusCode";
+import { HttpStatusCode } from "../../utils/http.status.code";
 import { UsersService } from "../../services/users.service";
 import { BadRequestException } from "../../exceptions/errors/bad.request.exception";
 import { LoginDto } from "../../dto/auth/login.dto";

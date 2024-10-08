@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { UsersController } from "../../controllers/users.controller";
 import { UsersService } from "../../services/users.service";
-import { HttpStatusCode } from "../../utils/HttpStatusCode";
+import { HttpStatusCode } from "../../utils/http.status.code";
 import { NotFoundException } from "../../exceptions/errors/not.found.exception";
 const controller =  new UsersController();
 

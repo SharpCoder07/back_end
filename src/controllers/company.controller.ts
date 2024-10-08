@@ -1,8 +1,8 @@
 import  CompanyService  from "../services/company.service";
 import { Request, Response } from "express";
-import { CreateCompanyDto } from "../dto/company/company.create.dto";
-import { UpdateCompanyDto } from "../dto/company/company.update.dto";
-import { HttpStatusCode } from "../shared/httpStatusCode";
+import { CreateCompanyDto } from "../dtos/company/company.create.dto";
+import { UpdateCompanyDto } from "../dtos/company/company.update.dto";
+import { HttpStatusCode } from "../utils/http.status.code";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 
