@@ -62,8 +62,9 @@ export class ProfilingController {
 
    async update(req: Request, res: Response) {
       try {
+         const id = Number(req.params.id);
          const data = req.body.data || {};
-         const dto = plainToClass(UpdateProfilingDto, data);
+         const dto = plainToClass(UpdateProfilingDto, { ...data, id: id });
          const errors = await validate(dto);
 
          if (errors.length > 0) {
