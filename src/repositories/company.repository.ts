@@ -64,7 +64,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
         try {
             const company = await Company.destroy({ where: { id } });
             if (!company) {
-                throw new Error("Company not found");
+               return false;
             }
             return company;
         } catch (error: Error | any) {

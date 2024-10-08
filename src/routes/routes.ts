@@ -27,16 +27,16 @@ export default class Routes{
         this.app.use('/api/v1/health', healthRoutes);
         this.app.use('/api/v1/auth', authRoutes);
         this.app.use('/api/v1/user', CheckJwt.check, userRoutes);
-        this.app.use('/api', proflingRoutes)
-        this.app.use('/api', leadRoutes)
-        this.app.use('/api', locationRoutes)
-        this.app.use('/api', companyRoutes)
-        this.app.use('/api', addressRoutes)
-        this.app.use('/api', configurationRoutes)
-        this.app.use('/api', departmentRoutes)
-        this.app.use('/api', designationRoutes)
-        this.app.use('/api', employeeRoutes)
-        this.app.use('/api', taskRoutes)
-        this.app.use('/api', moduleRoutes)    
+        this.app.use('/api/v1', proflingRoutes)
+        this.app.use('/api/v1', leadRoutes)
+        this.app.use('/api/v1', locationRoutes)
+        this.app.use('/api/v1', companyRoutes)
+        this.app.use('/api/v1', addressRoutes)
+        this.app.use('/api/v1', configurationRoutes)
+        this.app.use('/api/v1', departmentRoutes)
+        this.app.use('/api/v1', designationRoutes)
+        this.app.use('/api/v1', employeeRoutes)
+        this.app.use('/api/v1', taskRoutes)
+        this.app.use('/api/v1', moduleRoutes)    
     }
 }
