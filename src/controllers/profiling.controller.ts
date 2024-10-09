@@ -118,6 +118,9 @@ export class ProfilingController {
             sortOrder,
             filters
          );
+         if (!result) {
+            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Profiling not found' });
+         }
          return res.status(HttpStatusCode.OK).json({ status: true, data: result });
       } catch (error: Error | any) {
          // Catch and return the error response
@@ -132,7 +135,7 @@ export class ProfilingController {
          }
          return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling status changed successfully'});
       } catch (error: Error | any) {
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
+         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: {  } });
       }
    }
 }

@@ -1,7 +1,10 @@
 import 'reflect-metadata';
 import { AllowNull, Column, DataType, Length, Model, Table } from "sequelize-typescript";
 
-@Table({ tableName: 'countries' })
+@Table({
+    tableName: 'countries',
+    timestamps: false
+ })
 export default class Country extends Model {
     
     @Length({ min: 2, max: 3 })
