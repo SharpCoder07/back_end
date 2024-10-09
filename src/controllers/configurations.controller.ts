@@ -6,6 +6,7 @@ import { UpdateConfigurationsDto as UpdateDto } from "../dto/configurations/conf
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { formatValidationErrors } from "../shared/errorFormatter";
+import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 export class ConfigurationController {
     constructor(private configurationService: ConfigurationService) {
@@ -48,11 +49,7 @@ export class ConfigurationController {
             const errors = await validate(dto);
 
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
-                    status: false,
-                    data: { errors: formattedErrors }
-                });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.configurationService.create(dto);
             if (!result) {
@@ -71,8 +68,7 @@ export class ConfigurationController {
             const dto = plainToClass(UpdateDto, { ...data, id });
             const errors = await validate(dto);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, data: { errors: formattedErrors } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.configurationService.update(id, dto);
             if (!result) {

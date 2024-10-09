@@ -5,10 +5,10 @@ import { CreateBillingDto } from "../dto/address/create.billing.dto";
 import { CreateShippingDto } from "../dto/address/create.shipping.dto";
 import { UpdateBillingDto } from "../dto/address/update.billing.dto";
 import { UpdateShippingDto } from "../dto/address/update.shipping.dto";
-
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { formatValidationErrors } from "../shared/errorFormatter";
+import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 export class AddressController {
     protected addressService: AddressService
@@ -54,10 +54,7 @@ export class AddressController {
                     const dtoInstance = Object.assign(new dtoClass(), record);
                     const errors = await validate(dtoInstance);
                     if (errors.length > 0) {
-                        return errors.map((err) => ({
-                            field: err.property,
-                            message: Object.values(err.constraints || {}),
-                        }));
+                        return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
                     }
                     return null;
                 })

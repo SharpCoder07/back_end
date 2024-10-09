@@ -4,6 +4,7 @@ import { CreateProfilingDto, UpdateProfilingDto } from "../dto/profiling.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
+import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 export class ProfilingController {
 
@@ -42,13 +43,7 @@ export class ProfilingController {
          const errors = await validate(dto);
 
          if (errors.length > 0) {
-            return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).send({
-               status: false,
-               errors: errors.map(err => ({
-                  field: err.property,
-                  error: err.constraints
-               }))
-            });
+           return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
          const result = await this.profilingService.create(dto);
          if (!result) {
@@ -69,12 +64,7 @@ export class ProfilingController {
          const errors = await validate(dto);
 
          if (errors.length > 0) {
-            return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
-               errors: errors.map(err => ({
-                  field: err.property,
-                  error: err.constraints
-               }))
-            });
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
          const result = await this.profilingService.update(Number(req.params.id), dto);
          return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling updated successfully' });

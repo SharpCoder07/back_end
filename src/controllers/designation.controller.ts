@@ -5,7 +5,7 @@ import { DesignationUpdateDto } from '../dto/designation/designation.update.dto'
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { HttpStatusCode } from "../utils/http.status.code";
-import { formatValidationErrors } from "../shared/errorFormatter";
+import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 
 export class DesignationController {
@@ -42,8 +42,7 @@ export class DesignationController {
             const designationCreateDto = plainToClass(DesignationCreateDto, data);
             const errors = await validate(designationCreateDto);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: {  } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.designationService.create(designationCreateDto);
             if (!result) {
@@ -62,8 +61,7 @@ export class DesignationController {
             const designationUpdateDto = plainToClass(DesignationUpdateDto, { ...data, id: id });
             const errors = await validate(designationUpdateDto);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: {  } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.designationService.update(designationUpdateDto.id, designationUpdateDto);
             if (!result) {

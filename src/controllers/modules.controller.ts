@@ -4,7 +4,7 @@ import { HttpStatusCode } from '../utils/http.status.code';
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ModuleCreateDto } from '../dto/module/module.create.dto';
-import { formatValidationErrors } from '../shared/errorFormatter';
+import { ValidationErrorResponse } from '../responses/validation.error.response';
 
 export class ModuleController {
     protected moduleService: ModuleService;
@@ -32,14 +32,13 @@ export class ModuleController {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
-    public async create(req: Request, res: Response): Promise<Response> {
+    public async create(req: Request, res: Response): Promise<ValidationErrorResponse | Response> {
         try {
             const data = req.body.data || {};
             const module = plainToClass(ModuleCreateDto, data);
             const errors = await validate(module);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: { } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const createdModule = await this.moduleService.create(module);
             if (!createdModule) {

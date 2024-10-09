@@ -5,7 +5,7 @@ import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { Request, Response } from "express";
 import { HttpStatusCode } from "../utils/http.status.code";
-import { formatValidationErrors } from "../shared/errorFormatter";
+import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 export class DepartmentController {
 
@@ -42,8 +42,7 @@ export class DepartmentController {
             const departmentCreateDto = plainToClass(DepartmentCreateDto, data);
             const errors = await validate(departmentCreateDto);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false,errors: formattedErrors,  data: {  } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.departmentService.create(departmentCreateDto);
             if (!result) {
@@ -62,8 +61,7 @@ export class DepartmentController {
             const departmentUpdateDto = plainToClass(DepartmentUpdateDto, { ...data, id: id });
             const errors = await validate(departmentUpdateDto);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: {  } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.departmentService.update(departmentUpdateDto.id, departmentUpdateDto);
             if (!result) {
