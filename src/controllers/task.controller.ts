@@ -5,7 +5,7 @@ import { UpdateTaskDto } from "../dto/task/task.update.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
-import { formatValidationErrors } from "../shared/errorFormatter";
+import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 export class TaskController {
     protected taskService: TaskService;
@@ -28,8 +28,7 @@ export class TaskController {
             const createTaskDto = plainToClass(CreateTaskDto, data);
             const errors = await validate(createTaskDto);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors , data: { } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.taskService.create(createTaskDto);
             if (!result) {
@@ -48,8 +47,7 @@ export class TaskController {
             const updateTaskDto = plainToClass(UpdateTaskDto, { ...data, id });
             const errors = await validate(updateTaskDto);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: formattedErrors, data: {  } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.taskService.update(updateTaskDto.id, updateTaskDto);
             if (!result) {

@@ -6,6 +6,7 @@ import { validate, Length } from 'class-validator';
 import { plainToClass } from 'class-transformer';
 import { HttpStatusCode } from '../utils/http.status.code';
 import { formatValidationErrors } from '../shared/errorFormatter';
+import { ValidationErrorResponse } from '../responses/validation.error.response';
 
 export class EmployeeController {
     protected employeeService: EmployeeService;
@@ -30,8 +31,7 @@ export class EmployeeController {
             const employeeCreateDto = plainToClass(CreateEmployeeDto, data);
             const errors = await validate(employeeCreateDto)
             if (errors.length > 0) {
-                const errorFormat = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: errorFormat, data: { } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             // if (req.file) {
             //     employeeCreateDto.avatar = req.file.path;
@@ -52,8 +52,7 @@ export class EmployeeController {
             const employeeUpdateDto = plainToClass(UpdateEmployeeDto, { ...data, id: id });
             const errors = await validate(employeeUpdateDto);
             if (errors.length > 0) {
-                const errorFormat = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: errorFormat, data: { } });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.employeeService.update(employeeUpdateDto.id, employeeUpdateDto);
             if (!result) {

@@ -5,7 +5,7 @@ import { UpdateCompanyDto } from "../dto/company/company.update.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
-
+import { ValidationErrorResponse } from "../responses/validation.error.response";
 export class CompanyController {
     constructor(private companyService: CompanyService) {}
 
@@ -35,7 +35,7 @@ export class CompanyController {
             const data = plainToClass(CreateCompanyDto, (req.body.data || {}));
             const errors = await validate(data);
             if (errors.length > 0) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: errors.map(err => ({ field: err.property, error: err.constraints })) });
+               return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.companyService.create(data as any);
             res.status(HttpStatusCode.CREATED).json({ status: true, message: "Company created successfully", data:{ } });
@@ -50,7 +50,7 @@ export class CompanyController {
             const data: UpdateCompanyDto = req.body.data || {};
             const errors = await validate(data);
             if (errors.length > 0) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, errors: errors.map(err => ({ field: err.property, error: err.constraints })) });
+               return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.companyService.update(Number(id), data as any);
             res.status(HttpStatusCode.OK).json({ status: true, message: "Company updated successfully", data : {} });

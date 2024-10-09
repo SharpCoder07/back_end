@@ -5,7 +5,7 @@ import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 import { CreateLeadDto } from "../dto/lead/lead.create.dto";
 import { UpdateLeadDto } from "../dto/lead/lead.update.dto";
-import { formatValidationErrors } from '../shared/errorFormatter';
+import { ValidationErrorResponse } from '../responses/validation.error.response';
 export class LeadController {
 
 
@@ -39,14 +39,7 @@ export class LeadController {
             const errors = await validate(data);
 
             if (errors.length > 0) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).send({
-                    status: false,
-                    errors: errors.map(err => ({
-                        field: err.property,
-                        error: err.constraints
-                    })), 
-                    data: {}
-                });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.leadService.create(data);
             if (!result) {
@@ -64,12 +57,7 @@ export class LeadController {
             const data: UpdateLeadDto = req.body.data || {};
             const errors = await validate(data);
             if (errors.length > 0) {
-                const formattedValidationErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).send({
-                    status: false,
-                    errors: formattedValidationErrors,
-                    data: { }
-                });
+               return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.leadService.update(id, data);
             if (!result) {

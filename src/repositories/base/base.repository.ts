@@ -1,5 +1,5 @@
-import { IReadRepository } from '../interface/read.interface';
-import { IWriteRepository } from '../interface/write.interface';
+import { IReadRepository } from '../interfaces/read.interface';
+import { IWriteRepository } from '../interfaces/write.interface';
 export class BaseRepository<T> implements IReadRepository<T>, IWriteRepository<T> {
     async index(): Promise<T[]> {
         throw new Error('Method not implemented.');
