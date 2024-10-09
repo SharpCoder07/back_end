@@ -8,7 +8,6 @@ import { UpdateLeadDto } from "../dto/lead/lead.update.dto";
 import { ValidationErrorResponse } from '../responses/validation.error.response';
 export class LeadController {
 
-
     constructor(protected leadService: LeadService) {}
 
     public async index(req: Request, res: Response) {
@@ -27,7 +26,7 @@ export class LeadController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Lead not found', data: { } });
             }
-            res.status(HttpStatusCode.OK).json({ status: true, message: 'Leads retrieved successfully', data: {} });
+            res.status(HttpStatusCode.OK).json({ status: true, message: 'Leads retrieved successfully', data: result });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: 'Something went wrong', error: error.message, data: { } });
         }

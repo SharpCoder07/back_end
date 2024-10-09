@@ -5,7 +5,6 @@ import { CreateConfigurationsDto as CreateDto } from "../dto/configurations/conf
 import { UpdateConfigurationsDto as UpdateDto } from "../dto/configurations/configurations.update.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
-import { formatValidationErrors } from "../shared/errorFormatter";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 export class ConfigurationController {
