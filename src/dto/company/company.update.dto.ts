@@ -29,6 +29,7 @@ export class UpdateCompanyDto {
 
     @IsString()
     @IsOptional()
+    @IsNotEmpty({ message: 'The currency field is required.' })
     currency!: string;
 
     @IsString()
