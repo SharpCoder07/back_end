@@ -129,7 +129,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 }
                 : {};
             if (filters) {
-                const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
+                const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'tags', 'source', 'status'];
                 applyFilters(filters, whereClause, allowedFilters);
             }
             const totalRecords = await Lead.count();
