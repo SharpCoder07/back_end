@@ -7,7 +7,6 @@ import { UpdateBillingDto } from "../dto/address/update.billing.dto";
 import { UpdateShippingDto } from "../dto/address/update.shipping.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
-import { formatValidationErrors } from "../shared/errorFormatter";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 export class AddressController {
@@ -101,12 +100,7 @@ export class AddressController {
             // Validate the data
             const errors = await validate(plainData);
             if (errors.length > 0) {
-                const formattedErrors = formatValidationErrors(errors);
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
-                    status: false,
-                    errors: formattedErrors, 
-                    data: { }
-                });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
 
             // Update addresses
