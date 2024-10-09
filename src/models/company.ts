@@ -93,9 +93,9 @@ Company.init(
       allowNull: false,
     },
     is_admin_company: {
-      type: DataTypes.BOOLEAN,
+      type: DataTypes.ENUM('yes', 'no'),
       allowNull: false,
-      defaultValue: false,
+      defaultValue: 'no',
     },
   },
   {
