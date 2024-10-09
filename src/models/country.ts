@@ -6,7 +6,6 @@ import { AllowNull, Column, DataType, Length, Model, Table } from "sequelize-typ
     timestamps: false
  })
 export default class Country extends Model {
-    
     @Length({ min: 2, max: 3 })
     @AllowNull(false)
     @Column({ type: DataType.STRING(3), field: "shortname" })

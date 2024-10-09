@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, IsNumber, Min, MaxLength, Max, IsDate  } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, IsNumber, Min, MaxLength, IsIn, IsDate  } from "class-validator";
 
 export class UpdateLeadDto {
     @IsNumber()
@@ -30,6 +30,7 @@ export class UpdateLeadDto {
     @IsString()
     @IsOptional()
     @MaxLength(50, { message: 'The source must be less than 50 characters.' })
+    @IsNotEmpty({ message: 'The source field is required.' })
     source?: string;
 
     @IsString()
@@ -76,4 +77,8 @@ export class UpdateLeadDto {
     @MaxLength(255, { message: 'The description must be less than 255 characters.' })
     description?: string;
     
+    @IsString()
+    @IsOptional()
+    @IsIn(['open', 'converted', 'closed', 'lost'], { message: 'The status must be open, converted or closed.' }) 
+    status?: string;
 }
