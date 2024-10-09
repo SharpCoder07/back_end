@@ -59,7 +59,7 @@ module.exports = {
       status: {
         type: DataTypes.ENUM('open', 'converted', 'closed', 'lost'),
         allowNull: false,
-        defaultValue: 'active'
+        defaultValue: 'open'
       },
       source: {
         type: DataTypes.STRING(50),
