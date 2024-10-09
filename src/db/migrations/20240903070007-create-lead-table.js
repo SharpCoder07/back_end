@@ -65,7 +65,15 @@ module.exports = {
         type: DataTypes.STRING(50),
         allowNull: true
       },
-      description: {
+      designation: {
+        type: DataTypes.STRING(20),
+        allowNull: true
+      },
+      department: {
+        type: DataTypes.STRING(20),
+        allowNull: true
+      },
+      website: {
         type: DataTypes.STRING(255),
         allowNull: true
       },

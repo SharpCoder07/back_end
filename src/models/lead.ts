@@ -7,7 +7,9 @@ interface LeadAttributes {
   company?: string;
   email: string;
   phone?: string;
-  description?: string;
+  designation?: string;
+  department?: string;
+  website?: string;
   address?: string;
   zipcode?: string;
   city?: string;
@@ -30,7 +32,9 @@ class Lead extends Model<LeadAttributes, LeadCreationAttributes> implements Lead
   public company!: string;
   public email!: string;
   public phone!: string;
-  public description!: string;
+  public designation!: string;
+  public department!: string;
+  public website!: string;
   public address!: string;
   public zipcode!: string;
   public city!: string;
@@ -99,7 +103,15 @@ Lead.init(
     lastContact: {
       type: DataTypes.DATE,
     },
-    description: {
+    designation: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+    },
+    department: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+    },
+    website: {
       type: DataTypes.STRING(255),
     },
   },

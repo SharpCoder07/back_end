@@ -44,7 +44,7 @@ export class LeadController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: 'Lead not created', data: { } });
             }
-            res.status(HttpStatusCode.CREATED).json({ status: true, message: 'Lead created successfully', data: result });
+            res.status(HttpStatusCode.CREATED).json({ status: true, message: 'Lead created successfully', data: {} });
         } catch (error: Error | any) {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: 'Something went wrong', error: error.message, data: { } });
         }

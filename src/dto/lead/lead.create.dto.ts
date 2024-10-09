@@ -68,8 +68,18 @@ export class CreateLeadDto {
 
     @IsString()
     @IsOptional()
-    @MaxLength(255, { message: 'The description must be less than 255 characters.' })
-    description?: string;
+    @MaxLength(255, { message: 'The website must be less than 255 characters.' })
+    website?: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(20, { message: 'The department must be less than 20 characters.' })
+    department?: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(20, { message: 'The designation must be less than 20 characters.' })
+    designation?: string;
 
     @IsString()
     @IsOptional()
