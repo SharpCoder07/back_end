@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, MaxLength } from "class-validator";
 
 export class UpdateCompanyDto {
     @IsNumber()
@@ -30,6 +30,7 @@ export class UpdateCompanyDto {
     @IsString()
     @IsOptional()
     @IsNotEmpty({ message: 'The currency field is required.' })
+    @MaxLength(10, { message: 'The currency must be less than 10 characters.' })
     currency!: string;
 
     @IsString()
