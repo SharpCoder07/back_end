@@ -25,7 +25,7 @@ export class CreateCompanyDto {
     group!: string;
 
     @IsString()
-    @IsOptional()
+    @IsNotEmpty({ message: 'The currency field is required.' })
     currency!: string;
 
     @IsString()
