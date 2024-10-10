@@ -4,6 +4,7 @@ import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import Company from "../models/company";
 import TaskAssignee from "../models/task-assignee";
+import { log } from "../config/logger.config";
 
 export class TaskRepository extends BaseRepository<Task> {
 
@@ -14,7 +15,8 @@ export class TaskRepository extends BaseRepository<Task> {
         try {
             return await Task.findAll();
         } catch (error:any) {
-            return error.message;
+            log.error('Fetch Task Error:', error);
+            throw new Error (error.message);
         }
     }
 
@@ -32,7 +34,8 @@ export class TaskRepository extends BaseRepository<Task> {
             }
             return result;
         } catch (error:any) {
-            return error.message;
+            log.error('Fetch Task By Id Error:', error);
+           throw new Error(error.message);
         }
     }
     public async create(data: any): Promise<Task | any> {
@@ -48,7 +51,7 @@ export class TaskRepository extends BaseRepository<Task> {
             description: data.description,
             priority: data.priority,
             status: data.status,
-            created_by: 1, // This value might need to be dynamically set
+            created_by: 1,
           };
 
           const result = await Task.create(taskData);
@@ -59,7 +62,7 @@ export class TaskRepository extends BaseRepository<Task> {
 
           return result;
         } catch (error:any) {
-          console.error('Task creation error:', error.message);
+          log.error('Task creation error:', error);
           throw new Error('Failed to create task');
         }
       }
@@ -80,7 +83,7 @@ export class TaskRepository extends BaseRepository<Task> {
 
           return updatedTask;
         } catch (error:any) {
-          console.error('Task update error:', error.message);
+          log.error('Task update error:', error);
           throw new Error('Failed to update task');
         }
       }
@@ -103,7 +106,7 @@ export class TaskRepository extends BaseRepository<Task> {
             await TaskAssignee.bulkCreate(assigneeData, { ignoreDuplicates: true });
           }
         } catch (error:any) {
-          console.error('Error assigning task to users:', error.message);
+          log.error('Error assigning task to users:', error);
           throw new Error('Failed to assign users to task');
         }
       }
@@ -117,7 +120,8 @@ export class TaskRepository extends BaseRepository<Task> {
                 return result
             }
         } catch (error:any) {
-            return error.message;
+            log.error('Delete Task Error:', error);
+            throw new Error(error.message);
         }
     }
     public async taskTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; task: any[]; }> {
@@ -168,7 +172,8 @@ export class TaskRepository extends BaseRepository<Task> {
                 task,
             } as any;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Fetch Task Table Error:', error);
+            throw new Error(error.message);
         }
     }
     public async changeStatus(id: number, status: string): Promise<number | any> {
@@ -180,7 +185,8 @@ export class TaskRepository extends BaseRepository<Task> {
             const [affectedCount] = await Task.update({ status: status }, { where: { id: id } });
             return affectedCount;
         } catch (error:any) {
-            return error.message;
+            log.error('Change Status Task Error:', error);
+            throw new Error(error.message);
         }
     }
     public async changePriority(id: number, priority: string): Promise<number | any> {
@@ -195,7 +201,8 @@ export class TaskRepository extends BaseRepository<Task> {
             }
             return affectedCount;
         } catch (error:any) {
-            return error.message;
+            log.error('Change Priority Task Error:', error);
+            throw new Error(error.message);
         }
     }
 }

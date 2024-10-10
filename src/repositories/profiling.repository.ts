@@ -5,6 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
+import { log } from "../config/logger.config";
 
 export interface RowData {
     name?: string;
@@ -25,19 +26,20 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         try {
             return await Profiling.findAll();
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Fetch Profiling Error:', error);
+            throw new Error(error.message);
         }
     }
     async show(id: number): Promise<Profiling | any> {
         try {
-            console.log(id, 'id');
             const result = await Profiling.findByPk(id);
             if (!result) {
                 return null;
             }
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Fetch Profiling Error:', error);
+            throw new Error(error.message);
         }
     }
 
@@ -45,7 +47,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         try {
             return await Profiling.create({ ...data });
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Create Profiling Error:', error);
+            throw new Error(error.message);
         }
     }
 
@@ -57,7 +60,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             }
             return await profiling.update(data);
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Update Profiling Error:', error);
+            throw new Error(error.message);
         }
     }
 
@@ -70,7 +74,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             await profiling.destroy();
             return profiling;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Delete Profiling Error:', error);
+            throw new Error(error.message);
         }
     }
     async uploadFile(filePath: string): Promise<any> {
@@ -102,7 +107,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             await Profiling.bulkCreate(data as any);
             return data;
         } catch (error:any) {
-            throw new Error(`Error uploading excel file: ${error.message}`);
+            log.error("Error in uploading excel file in Profiling", error);
+            throw new Error(error.message);
         }
     }
     public async profilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
@@ -149,7 +155,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 data,
             };
         } catch (error:any) {
-            throw new Error(`Error fetching profiling data: ${error.message}`);
+            log.error('Fetch Profiling Table Error:', error);
+            throw new Error(error.message);
         }
     }
     public async changeStatus(id: number, status: string) {
@@ -160,7 +167,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             }
             return await result.update({ status: status });
         } catch (error:any) {
-            throw new Error(`Error updating profiling data: ${error.message}`);
+            log.error('Change Status Profiling Error:', error);
+            throw new Error(error.message);
         }
     }
 }

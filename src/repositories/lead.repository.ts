@@ -5,6 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
+import { log } from "../config/logger.config";
 
 export interface RowData {
     name?: string;
@@ -32,7 +33,8 @@ export class LeadRepository extends BaseRepository<Lead> {
         try {
             return await Lead.findAll();
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching leads", error);
+            throw new Error(error.message);
         }
     }
 
@@ -41,14 +43,16 @@ export class LeadRepository extends BaseRepository<Lead> {
             const result = await Lead.findByPk(id);
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching leads", error);
+            throw new Error(error.message);
         }
     }
     async create(data: any): Promise<Lead> {
         try {
             return await Lead.create({ ...data });
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in creating leads", error);
+            throw new Error(error.message);
         }
     }
 
@@ -57,7 +61,8 @@ export class LeadRepository extends BaseRepository<Lead> {
             const updatedLead = await Lead.update({ ...data }, { where: { id } });
             return await Lead.findByPk(id);
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in updating leads", error);
+            throw new Error(error.message);
         }
     }
     async delete(id: number): Promise<number | any> {
@@ -65,7 +70,8 @@ export class LeadRepository extends BaseRepository<Lead> {
             const deletedLead = await Lead.destroy({ where: { id } });
             return deletedLead;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in deleting leads", error);
+            throw new Error(error.message);
         }
     }
     async uploadFile(filePath: string) {
@@ -100,6 +106,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             await Lead.bulkCreate(data as any);
             return data;
         } catch (error: Error | any) {
+            log.error("Error in uploading excel file in leads", error);
             throw new Error(error.message);
         }
     }
@@ -150,6 +157,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 leads,
             };
         } catch (error:any) {
+            log.error("Error in fetching leads table", error);
             throw new Error(error.message);
         }
     }

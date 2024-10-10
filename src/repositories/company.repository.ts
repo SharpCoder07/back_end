@@ -6,9 +6,7 @@ import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
 import BillingAddress from '../models/billing.address';
 import ShippingAddress from '../models/shipping.address';
-import { Department } from '../models/department';
-import { Designation } from '../models/designation';
-
+import { log } from '../config/logger.config';
 export interface RowData {
     company: string,
     vatNumber: string,
@@ -27,7 +25,8 @@ export default class CompanyRepository extends BaseRepository<Company> {
         try {
             return await Company.findAll();
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching company", error);
+            throw new Error(error.message);
         }
     }
 
@@ -40,14 +39,16 @@ export default class CompanyRepository extends BaseRepository<Company> {
                 ]
             });
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching company", error);
+            throw new Error(error.message);
         }
     }
     public async create(data: any): Promise<Company> {
         try {
             return await Company.create({ ...data });
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in creating company", error);
+            throw new Error(error.message);
         }
     }
 
@@ -56,7 +57,8 @@ export default class CompanyRepository extends BaseRepository<Company> {
             const company = await Company.update({ ...data }, { where: { id } });
             return await Company.findByPk(id);
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in updating company", error);
+            throw new Error(error.message);
         }
     }
 
@@ -68,7 +70,8 @@ export default class CompanyRepository extends BaseRepository<Company> {
             }
             return company;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in deleting company", error);
+            throw new Error(error.message);
         }
     }
     public async uploadFile(filePath: string) {
@@ -98,6 +101,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             await Company.bulkCreate(data as any);
             return data;
         } catch (error:any) {
+            log.error("Error in uploading excel file", error);
             throw new Error(error.message);
         }
     }
@@ -141,6 +145,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
                 company,
             } as any;
         } catch (error:any) {
+            log.error("Error in fetching company", error);
             throw new Error(error.message);
         }
     }

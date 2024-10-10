@@ -5,6 +5,7 @@ import Designation from '../models/designation';
 import Department from '../models/department';
 import Company from '../models/company';
 import { applyFilters } from "../utils/filters.helper";
+import { log } from "../config/logger.config";
 export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id: number): Promise<Employee | any> {
         try {
@@ -30,11 +31,12 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             });
 
             if (!result) {
-                return false; // Consider throwing an error or returning a more informative response
+                return false;
             }
             return result;
         } catch (error: Error | any) {
-            return error.message; // Consider throwing an error or handling it in a more structured way
+            log.error('Fetch Employee Error:', error);
+            throw new Error(error.message);
         }
     }
     public async create(data: any): Promise<Employee | any> {
@@ -45,7 +47,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             }
             return result;
         } catch (error: Error | any) {
-            return error.message;
+            log.error('Create Employee Error:', error);
+            throw new Error(error.message);
         }
     }
     public async update(id: number, data: any): Promise<Employee | any> {
@@ -61,7 +64,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             return employee;
 
         } catch (error: Error | any) {
-            return error.message;
+            log.error('Update Employee Error:', error);
+            throw new Error(error.message);
         }
     }
     public async delete(id: number): Promise<number | any> {
@@ -72,7 +76,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             }
             return employee;
         } catch (error: Error | any) {
-            return error.message;
+            log.error('Delete Employee Error:', error);
+            throw new Error(error.message);
         }
     }
     public async employeeTable(
@@ -164,7 +169,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                 employees
             };
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Fetch Employee Error:', error);
+            throw new Error(error.message);
         }
     }
 }
