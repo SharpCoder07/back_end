@@ -22,9 +22,9 @@ export class SystemLogsService {
         }
     }
 
-    public async update(data: any): Promise<SystemLogs> {
+    public async update(id:number, data: any): Promise<SystemLogs> {
         try {
-            return await this.systemLogsRepository.update(data);
+            return await this.systemLogsRepository.update(id, data);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

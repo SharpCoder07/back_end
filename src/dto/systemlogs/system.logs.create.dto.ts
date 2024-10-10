@@ -10,7 +10,6 @@ export class CreateSystemLogsDto {
     actioned_by!: number;
 
     @IsNotEmpty({ message: 'The data field is required.' })
-    @IsString()
     data!: string;
 
     @IsNotEmpty({ message: 'The type field is required.' })
@@ -22,15 +21,4 @@ export class CreateSystemLogsDto {
     @IsString()
     @MaxLength(60, { message: 'The action must be less than 60 characters.' })
     action?: string;
-
-    @IsNotEmpty({ message: 'The user_agent field is required.' })
-    @IsString()
-    @MaxLength(255, { message: 'The user agent must be less than 255 characters.' })
-    user_agent?: string;
-
-    @IsNotEmpty({ message: 'The ip field is required.' })
-    @IsString()
-    @IsIP()
-    @MaxLength(40, { message: 'The ip must be less than 40 characters.' })
-    ip_address!: string;
 }

@@ -23,9 +23,9 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         }
     }
 
-    public async update(data: any): Promise<SystemLogs | any> {
+    public async update(id:number, data: any): Promise<SystemLogs | any> {
         try {
-            const result = await SystemLogs.update(data, { where: { id: data.id } });
+            const result = await SystemLogs.update(data, { where: { id: id } });
             return result;
         } catch (error: Error | any) {
             log.error("Error in updating system logs", error);

@@ -29,6 +29,10 @@ export class SystemLogsController {
     public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
+            const ipAddress = req.headers['x-forwarded-for'] || req.ip;
+            const userAgent = req.headers['user-agent'];
+            data.ip_address = ipAddress;
+            data.user_agent = userAgent;
             const errors = await validate(plainToClass(CreateSystemLogsDto, data));
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -47,16 +51,21 @@ export class SystemLogsController {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const errors = await validate(plainToClass(UpdateSystemLogsDto, { ...data, id: id }));
+            const ipAddress = req.headers['x-forwarded-for'] || req.ip;
+            const userAgent = req.headers['user-agent'];
+            data.ip_address = ipAddress;
+            data.user_agent = userAgent;
+            const errors = await validate(plainToClass(UpdateSystemLogsDto, { ...data, id }));
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const systemLogs = await this.systemLogsService.update(data);
+            const systemLogs = await this.systemLogsService.update(id, data);
             if (!systemLogs) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, systemLogs, "System logs updated successfully");
         } catch (error: Error | any) {
+            console.error(error.message);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
         }
     }
