@@ -68,12 +68,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
                 }
                 : {};
 
-            const totalRecords = await SystemLogs.count({
-                where: whereClause,
-                include: [
-                    { model: User, as: 'user', attributes: ['id', 'name'] }
-                ]
-            });
+            const totalRecords = await SystemLogs.count();
 
             const filteredRecords = await SystemLogs.count({
                 where: whereClause,

@@ -1,6 +1,7 @@
 import { BaseRepository } from "./base/base.repository";
 import { Model, ModelStatic, WhereOptions, where } from 'sequelize';
 import Company from "../models/company";
+import { log } from "../config/logger.config";
 
 export class AddressRepository<T extends Model> extends BaseRepository<T> {
     constructor(private readonly model: ModelStatic<T>) {
@@ -27,6 +28,7 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             });
             return result;
         } catch (error: Error | any) {
+            log.error("Error in fetching address", error);
             throw new Error(`${error.message}`);
         }
     }
@@ -49,6 +51,7 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             return address;
 
         } catch (error:any) {
+            log.error("Error in updating address", error);
             throw new Error(error.message);
         }
     }
@@ -61,6 +64,7 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             return address ? address : false;
 
         } catch (error:any) {
+            log.error("Error in deleting address", error);
             throw new Error(error.message);
         }
     }

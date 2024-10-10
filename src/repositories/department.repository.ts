@@ -2,6 +2,7 @@ import { Department } from "../models/department";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
 import { applyFilters } from "../utils/filters.helper";
+import { log } from "../config/logger.config";
 
 export class DepartmentRepository extends BaseRepository<Department> {
     public async index(): Promise<Department[]> {
@@ -9,7 +10,8 @@ export class DepartmentRepository extends BaseRepository<Department> {
             const result = await Department.findAll();
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching departments", error);
+            throw new Error(error.message);
 
         }
     }
@@ -21,7 +23,8 @@ export class DepartmentRepository extends BaseRepository<Department> {
             });
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching department", error);
+            throw new Error(error.message);
         }
     }
 
@@ -30,23 +33,22 @@ export class DepartmentRepository extends BaseRepository<Department> {
             const result = await Department.create(departmentCreateDto);
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in creating department", error);
+            throw new Error(error.message);
         }
     }
 
     public async update(id: number | any, departmentUpdateDto: any): Promise<Department | any> {
         try {
-            // Destructure to remove the `id` field from the data
             const { id: _, ...updateData } = departmentUpdateDto;
 
-            // Perform the update operation without including the `id` in the update data
             await Department.update(updateData, { where: { id }, returning: false });
 
-            // Find and return the updated department
             const department = await Department.findByPk(id);
             return department;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in updating department", error);
+            throw new Error(error.message);
         }
     }
 
@@ -55,7 +57,8 @@ export class DepartmentRepository extends BaseRepository<Department> {
             const result = await Department.destroy({ where: { id: id } });
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in deleting department", error);
+            throw new Error(error.message);
         }
     }
 
@@ -101,6 +104,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
                 department,
             };
         } catch (error:any) {
+            log.error("Error in fetching departments", error);
             throw new Error(error.message);
         }
     }
@@ -113,7 +117,8 @@ export class DepartmentRepository extends BaseRepository<Department> {
             });
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching departments", error);
+            throw new Error(error.message);
         }
     }
 }
