@@ -41,7 +41,7 @@ export class SystemLogsController {
             if (!systemLogs) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, systemLogs, "System logs created successfully");
+            return new SuccessResponse(res, HttpStatusCode.CREATED, systemLogs, "System logs created successfully");
         } catch (error: Error | any) {
             console.error(error.message);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
