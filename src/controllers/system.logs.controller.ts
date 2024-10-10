@@ -96,7 +96,8 @@ export class SystemLogsController {
     }
     public async systemLogsTable(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const result = await this.systemLogsService.systemLogsTable();
+            const { search = '', limit, offset, sortBy, sortOrder } = req.body || {};
+            const result = await this.systemLogsService.systemLogsTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
             }

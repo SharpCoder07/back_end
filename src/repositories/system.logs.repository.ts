@@ -1,6 +1,8 @@
 import  SystemLogs  from "../models/system.logs";
 import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
+import { Op } from "sequelize";
+import User from "../models/user";
 
 export class SystemLogsRepository extends BaseRepository<SystemLogs> {
     public async index(): Promise<SystemLogs | any> {
@@ -52,13 +54,53 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         }
     }
 
-    public async systemLogsTable(): Promise<SystemLogs | any> {
+    public async systemLogsTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
         try {
-            const result = await SystemLogs.findAll();
-            return result;
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { data: { [Op.like]: `%${search}%` } },
+                        { type: { [Op.like]: `%${search}%` } },
+                        { '$user.name$': { [Op.like]: `%${search}%` } },
+                    ],
+                }
+                : {};
+
+            const totalRecords = await SystemLogs.count({
+                where: whereClause,
+                include: [
+                    { model: User, as: 'user', attributes: ['id', 'name'] }
+                ]
+            });
+
+            const filteredRecords = await SystemLogs.count({
+                where: whereClause,
+                include: [
+                    { model: User, as: 'user', attributes: ['id', 'name'] }
+                ]
+            });
+
+            const systemLogs = await SystemLogs.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [
+                    { model: User, as: 'user', attributes: ['id', 'name'] }
+                ]
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                systemLogs,
+            };
         } catch (error: Error | any) {
-            log.error("Error in fetching system logs", error);
-            throw new Error(error.message);
+            log.error("Error in fetching system logs", error.message);
+            throw new Error("Error in fetching system logs");
         }
     }
 }
