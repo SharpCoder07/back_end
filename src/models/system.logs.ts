@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import User from './user';
 
 @Table({ tableName: "system_logs", paranoid:true })
@@ -29,5 +29,8 @@ export default class SystemLogs extends Model<SystemLogs> {
     @AllowNull(false)
     @Column({ type: DataType.STRING(255), field: "user_agent" })
     user_agent!: string;
+
+    @BelongsTo(() => User)
+    user!: User;
 
 }
