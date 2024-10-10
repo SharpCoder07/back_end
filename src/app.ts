@@ -9,6 +9,7 @@ import cors from 'cors';
 class App{
     public app: express.Application;
     public port: number | any;
+    public host: any = typeof window !== 'undefined' ? window.location.hostname : process.env.APP_HOST;;
 
     constructor(){
         this.app = express();
@@ -25,9 +26,8 @@ class App{
 
     public start(): void{
         try{
-            const host = typeof window !== 'undefined' ? window.location.hostname : process.env.APP_HOST;
             this.app.listen(this.port, () => {
-                console.log('App is running on ' +  `${host}:${this.port}`);
+                console.log('App is running on ' +  `${this.host}:${this.port}`);
             })
         }catch(error){
             console.log(error);
@@ -44,7 +44,11 @@ class App{
     }
 
     public middlewares(): void{
-        this.app.use(cors());
+        this.app.use(cors({ 
+            origin: `http://${this.host}:${process.env.APP_PORT}`, 
+            methods: 'GET, POST, PUT, PATCH, DELETE', 
+            allowedHeaders: 'Content-Type, Authorization'
+        }));
         // this.app.use(cookieParser());
         this.app.use(express.urlencoded({extended: true}));
         this.app.use(express.json());
