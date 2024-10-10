@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { LeadController } from "../controllers/lead.controller";
+import { LeadsController } from "../controllers/leads.controller";
 import { LeadService } from '../services/lead.service';
 import { LeadRepository } from "../repositories/lead.repository";
 import multer from 'multer';
@@ -8,7 +8,7 @@ import path from "path";
 const leadRoutes = Router();
 const leadRepository = new LeadRepository();
 const leaveService = new LeadService(leadRepository);
-const leadController = new LeadController(leaveService);
+const leadsController = new LeadsController(leaveService);
 
 const storage = multer.diskStorage({
     destination: function (req: any, file: any, cb: (arg0: null, arg1: string) => void) {
@@ -22,12 +22,12 @@ const storage = multer.diskStorage({
 
   const upload = multer({ storage: storage });
 
-leadRoutes.get('/lead', leadController.index.bind(leadController));
-leadRoutes.get('/lead/:id', leadController.show.bind(leadController));
-leadRoutes.post('/lead', leadController.create.bind(leadController));
-leadRoutes.put('/lead/:id', leadController.update.bind(leadController));
-leadRoutes.delete('/lead/:id', leadController.delete.bind(leadController));
-leadRoutes.post('/lead/upload', upload.single('file'), leadController.uploadFile.bind(leadController));
-leadRoutes.post('/lead-table', leadController.getLeadTable.bind(leadController));
+leadRoutes.get('/lead', leadsController.index.bind(leadsController));
+leadRoutes.get('/lead/:id', leadsController.show.bind(leadsController));
+leadRoutes.post('/lead', leadsController.create.bind(leadsController));
+leadRoutes.put('/lead/:id', leadsController.update.bind(leadsController));
+leadRoutes.delete('/lead/:id', leadsController.delete.bind(leadsController));
+leadRoutes.post('/lead/upload', upload.single('file'), leadsController.uploadFile.bind(leadsController));
+leadRoutes.post('/lead-table', leadsController.getLeadTable.bind(leadsController));
 
 export default leadRoutes

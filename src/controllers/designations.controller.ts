@@ -8,7 +8,7 @@ import { HttpStatusCode } from "../utils/http.status.code";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 
 
-export class DesignationController {
+export class DesignationsController {
     constructor(private readonly designationService: DesignationService) { }
 
     public async index(req: Request, res: Response) {

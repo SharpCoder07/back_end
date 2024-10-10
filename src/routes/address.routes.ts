@@ -1,13 +1,13 @@
 import { Router } from "express";
-import { AddressController } from "../controllers/address.controller";
+import { AddressesController } from "../controllers/addresses.controller";
 
-const addressController = new AddressController();
+const addressesController = new AddressesController();
 
 const addressRoutes = Router();
 
-addressRoutes.get("/:type-address/:id", addressController.show.bind(addressController));
-addressRoutes.post("/:type-address", addressController.create.bind(addressController));
-addressRoutes.put("/:type-address-update", addressController.update.bind(addressController));
-addressRoutes.delete("/:type-address/:id", addressController.delete.bind(addressController));
+addressRoutes.get("/:type-address/:id", addressesController.show.bind(addressesController));
+addressRoutes.post("/:type-address", addressesController.create.bind(addressesController));
+addressRoutes.put("/:type-address-update", addressesController.update.bind(addressesController));
+addressRoutes.delete("/:type-address/:id", addressesController.delete.bind(addressesController));
 
 export default addressRoutes

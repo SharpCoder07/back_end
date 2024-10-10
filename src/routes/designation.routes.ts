@@ -1,20 +1,20 @@
 import { DesignationRepository } from "../repositories/designation.repository";
 import { DesignationService } from "../services/designation.service";
-import { DesignationController } from "../controllers/designation.controller";
+import { DesignationsController } from "../controllers/designations.controller";
 import { Router  } from "express";
 
 const designationRoutes = Router();
 
 const designationRepository = new DesignationRepository();
 const designationService = new DesignationService(designationRepository);
-const designationController = new DesignationController(designationService);
+const designationsController = new DesignationsController(designationService);
 
-designationRoutes.get("/designation", designationController.index.bind(designationController));
-designationRoutes.get("/designation/:id", designationController.show.bind(designationController));
-designationRoutes.post("/designation", designationController.create.bind(designationController));
-designationRoutes.put("/designation/:id", designationController.update.bind(designationController));
-designationRoutes.delete("/designation/:id", designationController.delete.bind(designationController));
-designationRoutes.post("/designation-table", designationController.getDesignationTable.bind(designationController));
-designationRoutes.get("/designation-list", designationController.designationList.bind(designationController));
+designationRoutes.get("/designation", designationsController.index.bind(designationsController));
+designationRoutes.get("/designation/:id", designationsController.show.bind(designationsController));
+designationRoutes.post("/designation", designationsController.create.bind(designationsController));
+designationRoutes.put("/designation/:id", designationsController.update.bind(designationsController));
+designationRoutes.delete("/designation/:id", designationsController.delete.bind(designationsController));
+designationRoutes.post("/designation-table", designationsController.getDesignationTable.bind(designationsController));
+designationRoutes.get("/designation-list", designationsController.designationList.bind(designationsController));
 
 export default designationRoutes

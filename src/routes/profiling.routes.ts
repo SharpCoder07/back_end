@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { ProfilingController } from '../controllers/profiling.controller';
+import { ProfilingsController } from '../controllers/profilings.controller';
 import { ProfilingService } from "../services/profiling.service";
 import { ProfilingRepository } from "../repositories/profiling.repository";
 import multer from "multer";
@@ -9,7 +9,7 @@ const profilingRoutes = Router();
 
 const profilingRepository = new ProfilingRepository();
 const profilingService = new ProfilingService(profilingRepository);
-const profilingController = new ProfilingController(profilingService);
+const profilingsController = new ProfilingsController(profilingService);
 
 const storage = multer.diskStorage({
     destination: function (req: any, file: any, cb: (arg0: null, arg1: string) => void) {
@@ -23,13 +23,13 @@ const storage = multer.diskStorage({
 
   const upload = multer({ storage: storage });
 
-profilingRoutes.get('/profiling', profilingController.index.bind(profilingController));
-profilingRoutes.get('/profiling/:id', profilingController.show.bind(profilingController));
-profilingRoutes.post('/profiling', profilingController.create.bind(profilingController));
-profilingRoutes.put('/profiling/:id', profilingController.update.bind(profilingController));
-profilingRoutes.delete('/profiling/:id', profilingController.delete.bind(profilingController));
-profilingRoutes.post('/profiling/upload', upload.single('file'), profilingController.uploadFile.bind(profilingController));
-profilingRoutes.post('/profiling-table', profilingController.getProfilingTable.bind(profilingController));
-profilingRoutes.get('/profilng-change-status/:id', profilingController.changeStatus.bind(profilingController));
+profilingRoutes.get('/profiling', profilingsController.index.bind(profilingsController));
+profilingRoutes.get('/profiling/:id', profilingsController.show.bind(profilingsController));
+profilingRoutes.post('/profiling', profilingsController.create.bind(profilingsController));
+profilingRoutes.put('/profiling/:id', profilingsController.update.bind(profilingsController));
+profilingRoutes.delete('/profiling/:id', profilingsController.delete.bind(profilingsController));
+profilingRoutes.post('/profiling/upload', upload.single('file'), profilingsController.uploadFile.bind(profilingsController));
+profilingRoutes.post('/profiling-table', profilingsController.getProfilingTable.bind(profilingsController));
+profilingRoutes.get('/profilng-change-status/:id', profilingsController.changeStatus.bind(profilingsController));
 
 export default profilingRoutes;

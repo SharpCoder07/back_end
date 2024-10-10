@@ -3,7 +3,7 @@ import { CreateUserDto } from "../dto/users/create.user.dto";
 import User from "../models/user";
 import { BaseRepository } from "./base.repository";
 
-export class UserRepository extends BaseRepository<User>{
+export class UsersRepository extends BaseRepository<User>{
     public async get(attributes?: any[]): Promise<User[] | any>{
         try{
             return User.findAll();

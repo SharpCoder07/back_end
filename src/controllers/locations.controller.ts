@@ -3,7 +3,7 @@ import { LocationService } from "../services/location.service";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-export class LocationController {
+export class LocationsController {
     protected locationService: LocationService;
     public constructor() {
         this.locationService = new LocationService();

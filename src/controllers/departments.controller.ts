@@ -7,7 +7,7 @@ import { Request, Response } from "express";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 
-export class DepartmentController {
+export class DepartmentsController {
 
     constructor(private readonly departmentService: DepartmentService) { }
 

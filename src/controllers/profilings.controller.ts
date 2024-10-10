@@ -6,7 +6,7 @@ import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 
-export class ProfilingController {
+export class ProfilingsController {
 
    constructor(protected profilingService: ProfilingService) { }
    async index(req: Request, res: Response) {

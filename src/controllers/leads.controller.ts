@@ -6,7 +6,8 @@ import { validate } from "class-validator";
 import { CreateLeadDto } from "../dto/lead/lead.create.dto";
 import { UpdateLeadDto } from "../dto/lead/lead.update.dto";
 import { ValidationErrorResponse } from '../responses/validation.error.response';
-export class LeadController {
+
+export class LeadsController {
 
     constructor(protected leadService: LeadService) {}
 

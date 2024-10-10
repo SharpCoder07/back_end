@@ -7,7 +7,7 @@ import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 
-export class TaskController {
+export class TasksController {
     protected taskService: TaskService;
     constructor() {
         this.taskService = new TaskService();
