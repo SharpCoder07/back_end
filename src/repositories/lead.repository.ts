@@ -8,21 +8,23 @@ import { applyFilters } from "../utils/filters.helper";
 
 export interface RowData {
     name?: string;
+    company?: string;
     email?: string;
     phone?: string;
-    company?: string;
     value?: string;
     tags?: string;
-    status?: string;
-    source?: string;
     address?: string;
-    zipcode?: string;
     city?: string;
     state?: string;
     country?: string;
-    description?: string;
+    zipcode?: string;
+    designation?: string;
+    department?: string;
+    website?:string;
+    source?: string;
     lastContact?: string;
 }
+
 
 export class LeadRepository extends BaseRepository<Lead> {
 
@@ -77,20 +79,22 @@ export class LeadRepository extends BaseRepository<Lead> {
             const sheet = workbook.Sheets[sheetName];
             const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
-                name: row[0] as string,
-                company: row[1] as string,
-                email: row[2] as string,
-                phone: row[3] as string,
-                value: row[4] as string,
-                city: row[5] as string,
-                state: row[6] as string,
-                country: row[7] as string,
-                address: row[8] as string,
-                zipcode: row[9] as string,
-                description: row[10] as string,
-                tags: row[10] as string,
-                source: row[11] as string,
-                lastContact: row[12] as string,
+                name: row[0] as string,          
+                company: row[1] as string,       
+                email: row[2] as string,         
+                phone: row[3] as string,         
+                value: row[4] as string,         
+                tags: row[5] as string,
+                source: row[6] as string,             
+                address: row[7] as string,       
+                city: row[8] as string,          
+                state: row[9] as string,         
+                country: row[10] as string,       
+                zipcode: row[11] as string,      
+                department: row[12] as string,   
+                designation: row[13] as string,
+                website: row[14] as string,
+                lastContact: row[15] as string   
             }));
 
             await Lead.bulkCreate(data as any);
@@ -111,7 +115,9 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { phone: { [Op.like]: `%${search}%` } },
                         { company: { [Op.like]: `%${search}%` } },
                         { value: { [Op.like]: `%${search}%` } },
-                        { description: { [Op.like]: `%${search}%` } },
+                        { department: { [Op.like]: `%${search}%` } },
+                        { designation: { [Op.like]: `%${search}%` } },
+                        { website: { [Op.like]: `%${search}%` } },
                         { address: { [Op.like]: `%${search}%` } },
                         { zipcode: { [Op.like]: `%${search}%` } },
                         { city: { [Op.like]: `%${search}%` } },
