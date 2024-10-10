@@ -2,6 +2,7 @@ import { Designation } from "../models/designation";
 import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
+import { log } from "../config/logger.config";
 
 export class DesignationRepository extends BaseRepository<Designation> {
     public async index(): Promise<Designation[]> {
@@ -9,7 +10,8 @@ export class DesignationRepository extends BaseRepository<Designation> {
             const result = await Designation.findAll();
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Fetch Designation Error:', error);
+            throw new Error(error.message);
         }
     }
 
@@ -20,7 +22,8 @@ export class DesignationRepository extends BaseRepository<Designation> {
             });
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Fetch Designation Error:', error);
+            throw new Error(error.message);
         }
     }
 
@@ -29,7 +32,8 @@ export class DesignationRepository extends BaseRepository<Designation> {
             const result = await Designation.create(data);
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Create Designation Error:', error);
+            throw new Error(error.message);
         }
     }
 
@@ -38,15 +42,13 @@ export class DesignationRepository extends BaseRepository<Designation> {
             // Destructure to remove the `id` field from the data
             const { id: _, ...updateData } = data;
 
-            // Perform the update operation without including the `id` in the update data
             await Designation.update(updateData, { where: { id }, returning: false });
 
-            // Find and return the updated designation
             const designation = await Designation.findByPk(id);
             return designation;
         } catch (error: Error | any) {
-            console.error('Update Designation Error:', error);
-            throw new Error(`${error.message}`);
+            log.error('Update Designation Error:', error);
+            throw new Error(error.message);
         }
     }
 
@@ -55,7 +57,8 @@ export class DesignationRepository extends BaseRepository<Designation> {
             const result = await Designation.destroy({ where: { id: id } });
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Delete Designation Error:', error);
+            throw new Error(error.message);
         }
     }
     public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; designation: any[]; }> {
@@ -91,7 +94,8 @@ export class DesignationRepository extends BaseRepository<Designation> {
                 designation,
             } as any;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Fetch Designation Error:', error);
+            throw new Error(error.message);
         }
     }
 
@@ -102,7 +106,8 @@ export class DesignationRepository extends BaseRepository<Designation> {
             });
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error('Fetch Designation Error:', error);
+            throw new Error(error.message);
         }
     }
 }

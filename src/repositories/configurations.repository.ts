@@ -2,18 +2,19 @@ import { Configurations } from "../models/configurations";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
 import { applyFilters } from "../utils/filters.helper";
+import { log } from "../config/logger.config";
 export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async show(id: number): Promise<Configurations | null | any> {
         try {
-            console.log(id);
             const result = await Configurations.findByPk(id, { attributes: ["id", "name", "type", "value"] });
             if (!result) {
                 return false;
             }
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching configurations", error);
+            throw new Error(error.message);
         }
     }
 
@@ -26,7 +27,8 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             const result = await Configurations.create(data);
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in creating configurations", error);
+            throw new Error(error.message);
         }
     }
 
@@ -35,7 +37,8 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             const configuration = await Configurations.update({ ...data }, { where: { id } });
             return await Configurations.findByPk(id);
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in updating configurations", error);
+            throw new Error(error.message);
         }
     }
 
@@ -44,7 +47,8 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             const result = await Configurations.destroy({ where: { id: id } });
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in deleting configurations", error);
+            throw new Error(error.message);
         }
     }
 
@@ -94,31 +98,37 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
                 configuration: parsedConfigurations
             };
         } catch (error: any) {
+            log.error("Error in fetching configurations", error);
             throw new Error(error.message);
         }
     }
     public async getCompanyModules(data: { type: string; id: number, name: string }) {
-        const configurations = await Configurations.findAll({
-            attributes: ["id", "name", "type", "value"],
-            where: { name: data.name, type: data.type, company_id: data.id },
-        });
-    
-        const parsedConfigurations = configurations.map((config) => {
-            const { dataValues } = config;
-            let parsedValue;
-            try {
-                parsedValue = JSON.parse(dataValues.value);
-            } catch {
-                parsedValue = dataValues.value;
-            }
-    
-            return {
-                ...dataValues,
-                value: parsedValue
-            };
-        });
-    
-        return parsedConfigurations;
+        try {
+            const configurations = await Configurations.findAll({
+                attributes: ["id", "name", "type", "value"],
+                where: { name: data.name, type: data.type, company_id: data.id },
+            });
+        
+            const parsedConfigurations = configurations.map((config) => {
+                const { dataValues } = config;
+                let parsedValue;
+                try {
+                    parsedValue = JSON.parse(dataValues.value);
+                } catch {
+                    parsedValue = dataValues.value;
+                }
+        
+                return {
+                    ...dataValues,
+                    value: parsedValue
+                };
+            });
+        
+            return parsedConfigurations;
+        } catch (error: any) {
+            log.error("Error in fetching configurations", error);
+            throw new Error(error.message);
+        }
     }
     
 }

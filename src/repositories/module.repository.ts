@@ -1,9 +1,11 @@
 import { Module } from "../models/module";
 import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
+import { log } from "../config/logger.config";
 
 export class ModuleRepository extends BaseRepository<Module | any> {
     public async index(): Promise<Module[]> {
+       try {
         let modules = await Module.findAll({
             where: {
                 status: 'active',
@@ -26,6 +28,10 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             })
         });
         return parsedModule;
+       } catch (error: Error | any) {
+        log.error("Error in fetching module", error);
+        throw new Error(error.message);
+       }
     }
     public async show(id:number): Promise<Module | null> {
         try {
@@ -44,7 +50,8 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             }
             return result;
         } catch (error: Error | any) {
-            throw new Error(`${error.message}`);
+            log.error("Error in fetching module", error);
+            throw new Error(error.message);
         }
     }
     public async create(data:any): Promise<Module> {
@@ -52,6 +59,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             const result = await Module.create(data);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in creating module", error);
             throw new Error(error.message);
         }
     }
