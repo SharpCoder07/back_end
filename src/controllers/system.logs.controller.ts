@@ -7,6 +7,7 @@ import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { UpdateSystemLogsDto } from "../dto/systemlogs/system.logs.update.dto";
 
 export class SystemLogsController {
     protected systemLogsService: SystemLogsService;
@@ -25,5 +26,74 @@ export class SystemLogsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
         }
     }
-    
+    public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        try {
+            const data = req.body.data || {};
+            const errors = await validate(plainToClass(CreateSystemLogsDto, data));
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const systemLogs = await this.systemLogsService.create(data);
+            if (!systemLogs) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, systemLogs, "System logs created successfully");
+        } catch (error: Error | any) {
+            console.error(error.message);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
+        }
+    }
+    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        try {
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const errors = await validate(plainToClass(UpdateSystemLogsDto, { ...data, id: id }));
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const systemLogs = await this.systemLogsService.update(data);
+            if (!systemLogs) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, systemLogs, "System logs updated successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
+        }
+    }
+
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = Number(req.params.id);
+            const result = await this.systemLogsService.show(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "System logs retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
+        }
+    }
+    public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = Number(req.params.id);
+            const result = await this.systemLogsService.destroy(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "System logs deleted successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
+        }
+    }
+    public async systemLogsTable(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const result = await this.systemLogsService.systemLogsTable();
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "System logs retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
+        }
+    }
 }

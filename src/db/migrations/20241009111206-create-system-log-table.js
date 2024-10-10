@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface, Sequelize) {
-     await queryInterface.createTable('stystem_logs', {
+     await queryInterface.createTable('system_logs', {
        id: { 
         type: Sequelize.INTEGER,
         primaryKey: true,
@@ -53,6 +53,6 @@ module.exports = {
   },
 
   async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('stystem_logs');
+    await queryInterface.dropTable('system_logs');
   }
 };
