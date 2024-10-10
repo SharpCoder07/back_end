@@ -1,3 +1,4 @@
+import { log } from "../config/logger.config";
 import { CreateUserDto } from "../dto/users/create.user.dto";
 import User from "../models/user";
 import { BaseRepository } from "./base.repository";
@@ -7,7 +8,7 @@ export class UserRepository extends BaseRepository<User>{
         try{
             return User.findAll();
         }catch(error: any){
-            console.error("Error in fetching users:", [error]);
+            log.error("Error in fetching users", error);
             throw new Error(error.message); 
         }
     }
@@ -18,11 +19,12 @@ export class UserRepository extends BaseRepository<User>{
                 {... attributes}
             );
             if(!user){
+                log.error("Unable to store user");
                 throw new Error("Unable to store user");
             }
             return user;
         }catch(error: any){
-            console.error("Error in store user:", [error]);
+            log.error("Error in store user", error);
             throw new Error(error.mssage); 
         }
     }
@@ -31,11 +33,12 @@ export class UserRepository extends BaseRepository<User>{
         try{
             const user: User | any =  await User.findByPk(id);
             if(!user){
+                log.error("Unable to fetch user by id");
                 throw new Error("Unable to fetch user by id");
             }
             return user;
         }catch(error: any){
-            console.error("Error in fetch user by id:", [error]);
+            log.error("Error in fetch user by id:", error);
             throw new Error(error.message); 
         }
     }
@@ -44,7 +47,7 @@ export class UserRepository extends BaseRepository<User>{
         try{
             return await User.findOne({where: { email: email}});
         }catch(error: any){
-            console.error("Error in fetch user by email:", [error]);
+            log.error("Error in fetch user by email:", error);
             throw new Error(error.message); 
         }
     }
