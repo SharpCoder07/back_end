@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { CompanyController } from "../controllers/company.controller";
+import { CompaniesController } from "../controllers/companies.controller";
 import  CompanyService  from "../services/company.service";
 import  CompanyRepository  from "../repositories/company.repository";
 import multer from 'multer';
@@ -9,7 +9,7 @@ import fs from 'fs';
 const companyRoutes = Router();
 const companyRepository = new CompanyRepository();
 const companyService = new CompanyService(companyRepository);
-const companyController = new CompanyController(companyService);
+const companiesController = new CompaniesController(companyService);
 const storage = multer.diskStorage({
     destination: (req: any, file: any, cb: (arg0: null, arg1: string) => void) => {
         const uploadPath = path.join(__dirname, '..', 'public', 'uploads/company');
@@ -32,12 +32,12 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 
-companyRoutes.get('/company', companyController.index.bind(companyController));
-companyRoutes.get('/company/:id', companyController.show.bind(companyController));
-companyRoutes.post('/company', companyController.create.bind(companyController));
-companyRoutes.put('/company/:id', companyController.update.bind(companyController));
-companyRoutes.delete('/company/:id', companyController.delete.bind(companyController));
-companyRoutes.post('/company/upload', upload.single('file'), companyController.uploadFile.bind(companyController));
-companyRoutes.post('/company-table', companyController.companyTable.bind(companyController));
+companyRoutes.get('/company', companiesController.index.bind(companiesController));
+companyRoutes.get('/company/:id', companiesController.show.bind(companiesController));
+companyRoutes.post('/company', companiesController.create.bind(companiesController));
+companyRoutes.put('/company/:id', companiesController.update.bind(companiesController));
+companyRoutes.delete('/company/:id', companiesController.delete.bind(companiesController));
+companyRoutes.post('/company/upload', upload.single('file'), companiesController.uploadFile.bind(companiesController));
+companyRoutes.post('/company-table', companiesController.companyTable.bind(companiesController));
 
 export default companyRoutes;

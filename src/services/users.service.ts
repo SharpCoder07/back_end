@@ -1,17 +1,17 @@
 import { CreateUserDto } from "../dto/users/create.user.dto";
 import User from "../models/user";
-import { UserRepository } from "../repositories/user.repository";
+import { UsersRepository } from "../repositories/users.repository";
 
 export class UsersService{
-    private readonly userRepository: UserRepository;
+    private readonly usersRepository: UsersRepository;
 
     constructor(){
-        this.userRepository = new UserRepository();
+        this.usersRepository = new UsersRepository();
     }
 
     public async getAll(attributes?: any[]): Promise<User[] | any>{
         try {
-            return await this.userRepository.get();
+            return await this.usersRepository.get();
         } catch (error: any) {
             throw new Error(error.message); 
         }
@@ -19,7 +19,7 @@ export class UsersService{
 
     public async store(attributes: CreateUserDto): Promise<User | any> {
         try {
-            return await this.userRepository.store(attributes);
+            return await this.usersRepository.store(attributes);
         } catch (error: any) {
             throw new Error(error.message); 
         }
@@ -27,7 +27,7 @@ export class UsersService{
 
     public async getById(id: number | string): Promise<User | any>{
         try {
-            return await this.userRepository.getById(id);
+            return await this.usersRepository.getById(id);
         } catch (error: any) {
             throw new Error(error.message); 
         }
@@ -35,7 +35,7 @@ export class UsersService{
 
     public async getByEmail(email: string): Promise<User | any>{
         try {
-            return await this.userRepository.getByEmail(email);
+            return await this.usersRepository.getByEmail(email);
         } catch (error: any) {
             throw new Error(error.message); 
         }    

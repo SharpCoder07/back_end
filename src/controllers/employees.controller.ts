@@ -7,7 +7,7 @@ import { plainToClass } from 'class-transformer';
 import { HttpStatusCode } from '../utils/http.status.code';
 import { ValidationErrorResponse } from '../responses/validation.error.response';
 
-export class EmployeeController {
+export class EmployeesController {
     protected employeeService: EmployeeService;
     constructor() {
         this.employeeService = new EmployeeService;

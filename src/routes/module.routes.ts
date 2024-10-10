@@ -1,11 +1,11 @@
-import { ModuleController } from '../controllers/modules.controller';
+import { ModulesController } from '../controllers/modules.controller';
 import { Router } from 'express';
 
 const moduleRoutes = Router();
-const moduleController = new ModuleController();
+const modulesController = new ModulesController();
 
-moduleRoutes.get('/modules', moduleController.index.bind(moduleController));
-moduleRoutes.get('/modules/:id', moduleController.show.bind(moduleController));
-moduleRoutes.post('/modules', moduleController.create.bind(moduleController));
+moduleRoutes.get('/modules', modulesController.index.bind(modulesController));
+moduleRoutes.get('/modules/:id', modulesController.show.bind(modulesController));
+moduleRoutes.post('/modules', modulesController.create.bind(modulesController));
 
 export default moduleRoutes

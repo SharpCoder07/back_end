@@ -7,7 +7,7 @@ import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 
-export class ConfigurationController {
+export class ConfigurationsController {
     constructor(private configurationService: ConfigurationService) {
     }
     public async index(req: Request, res: Response) {

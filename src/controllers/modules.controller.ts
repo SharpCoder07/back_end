@@ -6,7 +6,7 @@ import { validate } from 'class-validator';
 import { ModuleCreateDto } from '../dto/module/module.create.dto';
 import { ValidationErrorResponse } from '../responses/validation.error.response';
 
-export class ModuleController {
+export class ModulesController {
     protected moduleService: ModuleService;
     public constructor() {
         this.moduleService = new ModuleService();

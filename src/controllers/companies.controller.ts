@@ -6,7 +6,7 @@ import { HttpStatusCode } from "../utils/http.status.code";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
-export class CompanyController {
+export class CompaniesController {
     constructor(private companyService: CompanyService) {}
 
     public async index(req: Request, res: Response) {

@@ -1,16 +1,16 @@
-import { TaskController } from '../controllers/task.controller';
+import { TasksController } from '../controllers/tasks.controller';
 import { Router } from 'express';
 
 const taskRoutes = Router();
-const taskController = new TaskController();
+const tasksController = new TasksController();
 
-taskRoutes.get('/task', taskController.index.bind(taskController));
-taskRoutes.get('/task/:id', taskController.show.bind(taskController));
-taskRoutes.post('/task', taskController.create.bind(taskController));
-taskRoutes.put('/task/:id', taskController.update.bind(taskController));
-taskRoutes.delete('/task/:id', taskController.destroy.bind(taskController));
-taskRoutes.post('/task-table', taskController.taskTable.bind(taskController));
-taskRoutes.post('/change-status/:id', taskController.changeStatus.bind(taskController));
-taskRoutes.post('/change-priority/:id', taskController.changePriority.bind(taskController));
+taskRoutes.get('/task', tasksController.index.bind(tasksController));
+taskRoutes.get('/task/:id', tasksController.show.bind(tasksController));
+taskRoutes.post('/task', tasksController.create.bind(tasksController));
+taskRoutes.put('/task/:id', tasksController.update.bind(tasksController));
+taskRoutes.delete('/task/:id', tasksController.destroy.bind(tasksController));
+taskRoutes.post('/task-table', tasksController.taskTable.bind(tasksController));
+taskRoutes.post('/change-status/:id', tasksController.changeStatus.bind(tasksController));
+taskRoutes.post('/change-priority/:id', tasksController.changePriority.bind(tasksController));
 
 export default taskRoutes;

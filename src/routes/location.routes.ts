@@ -1,13 +1,13 @@
 import { Router } from "express";
 
-import { LocationController } from "../controllers/location.controller";
+import { LocationsController } from "../controllers/locations.controller";
 
-const locationController = new LocationController();
+const locationsController = new LocationsController();
 
 const locationRoutes = Router();
 
-locationRoutes.get("/countries", locationController.countries.bind(locationController));
-locationRoutes.get("/states/:id", locationController.states.bind(locationController));
-locationRoutes.get("/cities/:id", locationController.cities.bind(locationController));
+locationRoutes.get("/countries", locationsController.countries.bind(locationsController));
+locationRoutes.get("/states/:id", locationsController.states.bind(locationsController));
+locationRoutes.get("/cities/:id", locationsController.cities.bind(locationsController));
 
 export default locationRoutes;

@@ -9,7 +9,7 @@ import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 
-export class AddressController {
+export class AddressesController {
     protected addressService: AddressService
     public constructor() {
         this.addressService = new AddressService();

@@ -1,4 +1,4 @@
-import {ConfigurationController} from "../controllers/configurations.controller";
+import {ConfigurationsController} from "../controllers/configurations.controller";
 import {Router} from "express";
 import {ConfigurationService} from "../services/configurations.service";
 import {ConfigurationRepository} from "../repositories/configurations.repository";
@@ -6,13 +6,13 @@ import {ConfigurationRepository} from "../repositories/configurations.repository
 const configurationRoutes = Router();
 const configurationRepository = new ConfigurationRepository();
 const configurationService = new ConfigurationService(configurationRepository);
-const configurationController = new ConfigurationController(configurationService);
+const configurationsController = new ConfigurationsController(configurationService);
 
-configurationRoutes.get("/configurations/:name/:type/:id", configurationController.index.bind(configurationController));
-configurationRoutes.get("/configurations/:id", configurationController.show.bind(configurationController));
-configurationRoutes.post("/configurations", configurationController.create.bind(configurationController));
-configurationRoutes.put("/configurations/:id", configurationController.update.bind(configurationController));
-configurationRoutes.delete("/configurations/:id", configurationController.delete.bind(configurationController));
-configurationRoutes.post("/configurations-table", configurationController.getConfigurationTable.bind(configurationController));
+configurationRoutes.get("/configurations/:name/:type/:id", configurationsController.index.bind(configurationsController));
+configurationRoutes.get("/configurations/:id", configurationsController.show.bind(configurationsController));
+configurationRoutes.post("/configurations", configurationsController.create.bind(configurationsController));
+configurationRoutes.put("/configurations/:id", configurationsController.update.bind(configurationsController));
+configurationRoutes.delete("/configurations/:id", configurationsController.delete.bind(configurationsController));
+configurationRoutes.post("/configurations-table", configurationsController.getConfigurationTable.bind(configurationsController));
 
 export default configurationRoutes
