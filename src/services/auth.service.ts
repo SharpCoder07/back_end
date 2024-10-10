@@ -32,7 +32,6 @@ export class AuthService{
             return await this.usersService.store(attributes);
 
         }catch(error: any){
-            console.error("Error in register user:", error.message);
             if(error.name == 'BadRequestException'){
                 throw new BadRequestException(error.message); 
             }
@@ -63,7 +62,6 @@ export class AuthService{
                 throw new NotFoundException("User not found"); 
             }
         }catch(error: any){
-            console.error("Error in register user:", error.message);
             if(error.name == 'BadRequestException'){
                 throw new BadRequestException(error.message); 
             }

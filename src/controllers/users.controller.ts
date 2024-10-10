@@ -17,7 +17,7 @@ export class UsersController {
         try {
             const users = await this.usersService.getAll();
             if (users.length > 0) {
-                const usersDao = users.map((user: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(UserDao, user));
+                const usersDao = users.map((user: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(UserDao, user.get({plain: true})));
                 return new SuccessResponse(res, HttpStatusCode.OK, usersDao, 'Users list');
             } else {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No users found");
