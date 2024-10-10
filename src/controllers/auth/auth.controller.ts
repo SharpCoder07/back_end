@@ -12,6 +12,7 @@ import { LoginDto } from "../../dto/auth/login.dto";
 import { AuthService } from "../../services/auth.service";
 import { UserDao } from "../../dao/user.dao";
 import { HttpStatusCode } from "../../utils/http.status.code";
+import { log } from "../../config/logger.config";
 
 /**
  * Description placeholder
@@ -43,8 +44,7 @@ export class AuthController {
             }
             const user = await this.authService.register(req.body.data);
             if(user){
-                console.log(user.dataValues);
-                const userDao = plainToClass(UserDao, user.dataValues);
+                const userDao = plainToClass(UserDao, user.get({plain: true}));
                 return new SuccessResponse(res, HttpStatusCode.CREATED, userDao, 'User registration successful.');
             }
             else{
@@ -52,7 +52,7 @@ export class AuthController {
             }
 
         } catch (error: any) {
-            return new ErrorResponse(res, error.status, [], error.message);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
 
     }
@@ -73,7 +73,8 @@ export class AuthController {
             return new SuccessResponse(res, HttpStatusCode.OK, login, 'User logged in successfully.');
         }
         catch (error: any) {
-            return new ErrorResponse(res, error.status, [], error.message);
+            log.error("Error in login user", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 

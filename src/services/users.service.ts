@@ -13,7 +13,6 @@ export class UsersService{
         try {
             return await this.userRepository.get();
         } catch (error: any) {
-            console.error("Error in fetching users:", [error]);
             throw new Error(error.message); 
         }
     }
@@ -22,7 +21,6 @@ export class UsersService{
         try {
             return await this.userRepository.store(attributes);
         } catch (error: any) {
-            console.error("Error in store user:", [error]);
             throw new Error(error.message); 
         }
     }
@@ -31,7 +29,6 @@ export class UsersService{
         try {
             return await this.userRepository.getById(id);
         } catch (error: any) {
-            console.error("Error in fetch user by id:", [error]);
             throw new Error(error.message); 
         }
     } 
@@ -40,7 +37,6 @@ export class UsersService{
         try {
             return await this.userRepository.getByEmail(email);
         } catch (error: any) {
-            console.error("Error in fetch user by email:", [error]);
             throw new Error(error.message); 
         }    
     } 

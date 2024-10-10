@@ -5,7 +5,6 @@ import { UpdateEmployeeDto } from '../dto/employee/employee.updpate.dto';
 import { validate, Length } from 'class-validator';
 import { plainToClass } from 'class-transformer';
 import { HttpStatusCode } from '../utils/http.status.code';
-import { formatValidationErrors } from '../shared/errorFormatter';
 import { ValidationErrorResponse } from '../responses/validation.error.response';
 
 export class EmployeeController {
