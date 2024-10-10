@@ -38,11 +38,11 @@ export class AuthController {
      */
     public register = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
-            const errors = await validate(plainToClass(RegisterDto, req.body.data));
+            const errors = await validate(plainToClass(RegisterDto, req.body.data || {}));
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, errors);
             }
-            const user = await this.authService.register(req.body.data);
+            const user = await this.authService.register(req.body.data || {});
             if(user){
                 const userDao = plainToClass(UserDao, user.get({plain: true}));
                 return new SuccessResponse(res, HttpStatusCode.CREATED, userDao, 'User registration successful.');
@@ -65,11 +65,11 @@ export class AuthController {
      */
     public login = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
-            const errors = await validate(plainToClass(LoginDto, req.body.data));
+            const errors = await validate(plainToClass(LoginDto, req.body.data || {}));
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, errors);
             }
-            const login = await this.authService.login(req.body.data);
+            const login = await this.authService.login(req.body.data || {});
             return new SuccessResponse(res, HttpStatusCode.OK, login, 'User logged in successfully.');
         }
         catch (error: any) {
