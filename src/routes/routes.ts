@@ -14,6 +14,7 @@ import designationRoutes from './designation.routes';
 import employeeRoutes from './employee.routes';
 import taskRoutes from './task.routes';
 import moduleRoutes from './module.routes';
+import systemLogsRoutes from './system.logs.routes';
 
 export default class Routes{
     private app: express.Application;
@@ -37,6 +38,7 @@ export default class Routes{
         this.app.use('/api/v1', designationRoutes)
         this.app.use('/api/v1', employeeRoutes)
         this.app.use('/api/v1', taskRoutes)
-        this.app.use('/api/v1', moduleRoutes)    
+        this.app.use('/api/v1', moduleRoutes)
+        this.app.use('/api/v1', systemLogsRoutes)
     }
 }
