@@ -7,6 +7,7 @@ import { BaseRepository } from "./base/base.repository";
 import BillingAddress from '../models/billing.address';
 import ShippingAddress from '../models/shipping.address';
 import { log } from '../config/logger.config';
+import { applyFilters } from '../utils/filters.helper';
 export interface RowData {
     company: string,
     vatNumber: string,
@@ -21,14 +22,6 @@ export interface RowData {
     zipcode: string,
 }
 export default class CompanyRepository extends BaseRepository<Company> {
-    public async index(): Promise<Company[]> {
-        try {
-            return await Company.findAll();
-        } catch (error: Error | any) {
-            log.error("Error in fetching company", error);
-            throw new Error(error.message);
-        }
-    }
 
     public async show(id: number): Promise<Company | any> {
         try {
@@ -105,7 +98,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             throw new Error(error.message);
         }
     }
-    public async companyTable( search: string, sortBy: string, sortOrder: string, limit: number, offset: number): Promise<Company[]> {
+    public async companyTable( search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any): Promise<Company[]> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
@@ -126,7 +119,10 @@ export default class CompanyRepository extends BaseRepository<Company> {
                     ],
                 }
                 : {};
-
+            if(filters) {
+                const allowedFilters = ['company', 'vatNumber', 'phone', 'website', 'groups', 'currency', 'address', 'city', 'state', 'country', 'source', 'status'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
             const totalRecords = await Company.count();
 
             const filteredRecords = await Company.count({ where: whereClause });

@@ -11,19 +11,19 @@ import { ErrorResponse } from "../responses/error.response";
 export class CompaniesController {
     constructor(private companyService: CompanyService) { }
 
-    public async show(req: Request, res: Response) {
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = req.params.id;
             const result = await this.companyService.show(Number(id));
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Company not found", data: {} });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             }
-            res.status(HttpStatusCode.OK).json({ status: true, message: 'Company retrieved successfully', data: result });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Company retrieved successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, message: "Something went wrong", data: {} });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async create(req: Request, res: Response) {
+    public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = plainToClass(CreateCompanyDto, (req.body.data || {}));
             const errors = await validate(data);
@@ -31,13 +31,13 @@ export class CompaniesController {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.companyService.create(data as any);
-            res.status(HttpStatusCode.CREATED).json({ status: true, message: "Company created successfully", data: {} });
+           return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Company created successfully",);
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, message: "Something went wrong", data: {} });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async update(req: Request, res: Response) {
+    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = req.params.id;
             const data: UpdateCompanyDto = req.body.data || {};
@@ -46,52 +46,47 @@ export class CompaniesController {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.companyService.update(Number(id), data as any);
-            res.status(HttpStatusCode.OK).json({ status: true, message: "Company updated successfully", data: {} });
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Company updated successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, message: "Something went wrong", data: {} });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async delete(req: Request, res: Response) {
+    public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
             const result = await this.companyService.delete(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Company not found", data: {} });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             } else {
-                res.status(HttpStatusCode.OK).json({ status: true, message: "Company deleted successfully", data: {} });
+                return new SuccessResponse(res, HttpStatusCode.OK, result, "Company deleted successfully");
             }
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, message: "Something went wrong", data: {} });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async uploadFile(req: Request, res: Response) {
+    public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             if (!req.file) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
-                    status: false,
-                    message: 'The file field is required'
-                });
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The file field is required");
             }
             const response = await this.companyService.uploadFile(req.file.path);
-            return res.status(HttpStatusCode.CREATED).send({
-                status: true,
-                data: { data: response },
-                message: "File uploaded successfully",
-            });
-        } catch (error) {
-            console.error('Error during file upload:', error); // For logging
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({
-                status: false,
-                message: "Something went wrong", error: error instanceof Error ? error.message : 'Unknown error',
-                data: {}
-            });
+            if (!response) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
+        } catch (error: Error | any) {
+            console.error('Error during file upload:', error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
     public async companyTable(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search, limit, offset, sortBy, sortOrder } = req.body || {};
-            const result = await this.companyService.companyTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
+            const { search, limit, offset, sortBy, sortOrder, filter } = req.query || {};
+            const result = await this.companyService.companyTable(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filter as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No companies found");
             }

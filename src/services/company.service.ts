@@ -6,10 +6,6 @@ import { CreateCompanyDto } from "../dto/company/company.create.dto";
 export default class CompanyService {
     constructor(private companyRepository: CompanyRepository) { }
 
-    public async index(): Promise<Company[]> {
-        return await this.companyRepository.index();
-    }
-
     public async show(id: number): Promise<Company> {
         return await this.companyRepository.show(id);
     }
@@ -28,7 +24,7 @@ export default class CompanyService {
     public async uploadFile(filePath: string) {
         return await this.companyRepository.uploadFile(filePath);
     }
-    public async companyTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Company[]> {
-        return await this.companyRepository.companyTable(search, sortBy, sortOrder, limit, offset);
+    public async companyTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Company[]> {
+        return await this.companyRepository.companyTable(search, sortBy, sortOrder, limit, offset, filters);
     }
 }
