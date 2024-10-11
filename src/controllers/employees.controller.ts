@@ -2,29 +2,31 @@ import { EmployeeService } from '../services/employee.service';
 import { Request, Response } from 'express';
 import { CreateEmployeeDto } from '../dto/employee/employee.create.dto';
 import { UpdateEmployeeDto } from '../dto/employee/employee.updpate.dto';
-import { validate, Length } from 'class-validator';
+import { validate } from 'class-validator';
 import { plainToClass } from 'class-transformer';
 import { HttpStatusCode } from '../utils/http.status.code';
 import { ValidationErrorResponse } from '../responses/validation.error.response';
+import { SuccessResponse } from '../responses/success.response';
+import { ErrorResponse } from '../responses/error.response';
 
 export class EmployeesController {
     protected employeeService: EmployeeService;
     constructor() {
         this.employeeService = new EmployeeService;
     }
-    public async show(req: Request, res: Response) {
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id)
             const result = await this.employeeService.show(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Employee not found", data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Employee retrieved successfully", data: result });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Employee retrieved successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async create(req: Request, res: Response) {
+    public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
             const employeeCreateDto = plainToClass(CreateEmployeeDto, data);
@@ -37,14 +39,14 @@ export class EmployeesController {
             // }
             const result = await this.employeeService.create(employeeCreateDto);
             if (!result) {
-                return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, message: 'Employee not created.' , data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not created");
             }
-            return res.status(HttpStatusCode.CREATED).json({ status: true,  message: 'Employee created successfully. ', data: { } })
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Employee created successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: 'Something went wrong', error: error.message , data: {} })
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async update(req:Request, res:Response) {
+    public async update(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
@@ -55,35 +57,35 @@ export class EmployeesController {
             }
             const result = await this.employeeService.update(employeeUpdateDto.id, employeeUpdateDto);
             if (!result) {
-                return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false,  message: 'Employee not updated.', data: { } });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, message: 'Employee updated successfully.' , data: { } })
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Employee updated successfully");
         } catch (error:Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: 'Something went wrong', error: error.message , data: {} })
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async destroy(req:Request, res:Response) {
+    public async destroy(req:Request, res:Response):Promise<SuccessResponse | ErrorResponse> {
        try {
         const id = Number(req.params.id);
         const result = await this.employeeService.destroy(id);
         if (!result) {
-            return res.status(HttpStatusCode.BAD_REQUEST).json({ status: false, message: 'Employee not found.', data: { } });
+           return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not found");
         }
-        return res.status(HttpStatusCode.OK).json({ status: true, message: 'Employee deleted successfully.' , data: { } })
+        return new SuccessResponse(res, HttpStatusCode.OK, result, "Employee deleted successfully");
        } catch (error:Error | any) {
-        return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: 'Something went wrong', error: error.message , data: {} })
+        return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
        }
     }
-    public async employeeTable(req:Request, res:Response) {
+    public async employeeTable(req:Request, res:Response):Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search='', limit, offset, sortBy, sortOrder,  filters } = req.query || {};
             const result = await this.employeeService.employeeTable(search as string, limit ? parseInt(limit as any ) : 10, offset ? parseInt(offset as any) : 0, sortBy as string, sortOrder as any, filters as any);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Employee not found" , data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No employees found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Employee retrieved successfully", data: result } );
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Employees retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message , data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }

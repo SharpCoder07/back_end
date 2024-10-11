@@ -5,60 +5,58 @@ import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { SuccessResponse } from "../responses/success.response";
+import { ErrorResponse } from "../responses/error.response";
 
 export class ProfilingsController {
 
    constructor(protected profilingService: ProfilingService) { }
-   async index(req: Request, res: Response) {
+   async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
-
-         const result = await this.profilingService.getProfilingTable(search as string, limit ? parseInt(limit as string, ) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
+         const result = await this.profilingService.getProfilingTable(search as string, limit ? parseInt(limit as string,) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
          if (!result) {
-            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Profiling not found" });
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-
-         return res.status(HttpStatusCode.OK).json({ status: true, message: "Profiling data retrieved successfully", data: result });
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling created successfully");
       } catch (error: Error | any) {
-         // Catch and return the error response
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
 
-   async show(req: Request, res: Response) {
+   async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const result = await this.profilingService.show(Number(req.params.id));
-         if(!result) {
-            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Profiling not found" });
+         if (!result) {
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         return res.status(HttpStatusCode.OK).json({ status: true, message: "Profiling data retrieved successfully", data: result });
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling retrieved successfully");
       } catch (error: Error | any) {
-         // Catch and return the error response
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
 
    }
-   async create(req: Request, res: Response) {
+   async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const data = req.body.data || {};
          const dto = plainToClass(CreateProfilingDto, data);
          const errors = await validate(dto);
 
          if (errors.length > 0) {
-           return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
          const result = await this.profilingService.create(dto);
          if (!result) {
-            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Profiling not created' });
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not created");
          }
-         return res.status(HttpStatusCode.CREATED).json({ status: true, message: 'Profiling created successfully' });
+         return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Profiling created successfully");
       } catch (error: Error | any) {
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
 
    }
 
-   async update(req: Request, res: Response) {
+   async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const id = Number(req.params.id);
          const data = req.body.data || {};
@@ -69,44 +67,51 @@ export class ProfilingsController {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
          const result = await this.profilingService.update(Number(req.params.id), dto);
-         return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling updated successfully' });
-      } catch (error: Error | any) {
-         // Catch and return the error response
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
-      }
+         if (!result) {
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
+         }
 
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling updated successfully");
+      } catch (error: Error | any) {
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+      }
    }
 
-   async delete(req: Request, res: Response) {
+   async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const result = await this.profilingService.delete(Number(req.params.id));
-         return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling deleted successfully' });
+         if (!result) {
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
+         }
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling deleted successfully");
       } catch (error: Error | any) {
-         // Catch and return the error response
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
 
    }
-   async uploadFile(req: Request, res: Response) {
+   async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          if (!req.file) {
-            return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, message: 'The file field is required' });
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
          }
          const response = await this.profilingService.uploadFile(req.file.path);
-         res.status(HttpStatusCode.CREATED).send({ status: true, message: "File uploaded successfully", data: response });
+         if (!response) {
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
+         }
+         return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
       } catch (error: any) {
-         res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
-   async changeStatus(req: Request, res: Response) {
+   async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const result = await this.profilingService.changeStatus(Number(req.params.id), req.body.status);
          if (!result) {
-            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, data: { message: 'Profiling not found' } });
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         return res.status(HttpStatusCode.OK).json({ status: true, message: 'Profiling status changed successfully'});
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling status changed successfully");
       } catch (error: Error | any) {
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: {  } });
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
 }

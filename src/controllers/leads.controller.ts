@@ -27,20 +27,20 @@ export class LeadsController {
         }
     }
 
-    public async show(req: Request, res: Response) {
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
             const result = await this.leadService.show(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Lead not found', data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
-            res.status(HttpStatusCode.OK).json({ status: true, message: 'Leads retrieved successfully', data: result });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead retrieved successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: 'Something went wrong', error: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
         }
     }
 
-    public async create(req: Request, res: Response) {
+    public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = plainToClass(CreateLeadDto, (req.body.data || {}));
             const errors = await validate(data);
@@ -50,15 +50,15 @@ export class LeadsController {
             }
             const result = await this.leadService.create(data);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: 'Lead not created', data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not created', "");
             }
-            res.status(HttpStatusCode.CREATED).json({ status: true, message: 'Lead created successfully', data: {} });
+           return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Lead created successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: 'Something went wrong', error: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
         }
     }
 
-    public async update(req: Request, res: Response) {
+    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = parseInt(req.params.id);
             const data: UpdateLeadDto = req.body.data || {};
@@ -68,35 +68,39 @@ export class LeadsController {
             }
             const result = await this.leadService.update(id, data);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Lead not found', data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
-            res.status(HttpStatusCode.OK).json({ status: true, message: 'Lead updated successfully', data: result });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead updated successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: 'Something went wrong', error: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
         }
     }
 
-    public async delete(req: Request, res: Response) {
+    public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
             const result = await this.leadService.delete(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Lead not found' , data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
-            res.status(HttpStatusCode.OK).json({ status: true, message: 'Lead deleted successfully', data: { } });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead deleted successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: 'Something went wrong', error: error.message , data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
         }
     }
-    public async uploadFile(req: Request, res: Response) {
+    public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             if (!req.file) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({ status: false, message: 'The file field is required' });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
             }
             const response = await this.leadService.uploadFile(req.file.path);
-            res.status(HttpStatusCode.CREATED).send({ status: true, message: "File uploaded successfully", data: response });
+            if (!response) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
+            }
+            return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message, data: {} });
+            console.error('Error during file upload:', error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }

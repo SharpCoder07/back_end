@@ -25,20 +25,20 @@ export class DesignationsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async show(req: Request, res: Response) {
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id)
             const result = await this.designationService.show(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Designation not found" , data: {} });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation retrieved successfully", data: result });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Designation retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async create(req: Request, res: Response) {
+    public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
             const designationCreateDto = plainToClass(DesignationCreateDto, data);
@@ -48,15 +48,15 @@ export class DesignationsController {
             }
             const result = await this.designationService.create(designationCreateDto);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Designation not created", data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not created");
             }
-            return res.status(HttpStatusCode.CREATED).json({ status: true, message: "Designation created successfully", data: { } });
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Designation created successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async update(req: Request, res: Response) {
+    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
@@ -67,36 +67,36 @@ export class DesignationsController {
             }
             const result = await this.designationService.update(designationUpdateDto.id, designationUpdateDto);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Designation not found", data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Designation updated successfully", data: { } });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Designation updated successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async delete(req: Request, res: Response) {
+    public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
             const result = await this.designationService.delete(id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Designation not found", data: { } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation deleted successfully" , data: {} });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Designation deleted successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async designationList(req: Request, res: Response) {
+    public async designationList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const result = await this.designationService.designationList();
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Designation not found", data: { } });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation list not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation list retrieved successfully", data: result });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Designation list retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message , data: {} });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }
