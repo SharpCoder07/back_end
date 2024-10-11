@@ -13,6 +13,6 @@ configurationRoutes.get("/configurations/:id", configurationsController.show.bin
 configurationRoutes.post("/configurations", configurationsController.create.bind(configurationsController));
 configurationRoutes.put("/configurations/:id", configurationsController.update.bind(configurationsController));
 configurationRoutes.delete("/configurations/:id", configurationsController.delete.bind(configurationsController));
-configurationRoutes.post("/configurations-table", configurationsController.getConfigurationTable.bind(configurationsController));
+configurationRoutes.get("/configurations", configurationsController.getConfigurationTable.bind(configurationsController));
 
 export default configurationRoutes

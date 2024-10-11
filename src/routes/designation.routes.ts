@@ -14,7 +14,6 @@ designationRoutes.get("/designation/:id", designationsController.show.bind(desig
 designationRoutes.post("/designation", designationsController.create.bind(designationsController));
 designationRoutes.put("/designation/:id", designationsController.update.bind(designationsController));
 designationRoutes.delete("/designation/:id", designationsController.delete.bind(designationsController));
-designationRoutes.post("/designation-table", designationsController.getDesignationTable.bind(designationsController));
 designationRoutes.get("/designation-list", designationsController.designationList.bind(designationsController));
 
 export default designationRoutes

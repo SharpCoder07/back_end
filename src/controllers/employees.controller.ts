@@ -76,9 +76,8 @@ export class EmployeesController {
     }
     public async employeeTable(req:Request, res:Response) {
         try {
-            const { search='', limit, offset, sortBy, sortOrder } = req.body || {};
-            const filters:any = req.query.filters || {};
-            const result = await this.employeeService.employeeTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
+            const { search='', limit, offset, sortBy, sortOrder,  filters } = req.query || {};
+            const result = await this.employeeService.employeeTable(search as string, limit ? parseInt(limit as any ) : 10, offset ? parseInt(offset as any) : 0, sortBy as string, sortOrder as any, filters as any);
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Employee not found" , data: { } });
             }

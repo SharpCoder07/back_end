@@ -13,7 +13,6 @@ departmentRoutes.get('/department/:id', departmentsController.show.bind(departme
 departmentRoutes.post('/department', departmentsController.create.bind(departmentsController));
 departmentRoutes.put('/department/:id', departmentsController.update.bind(departmentsController));
 departmentRoutes.delete('/department/:id', departmentsController.delete.bind(departmentsController));
-departmentRoutes.post('/department-table', departmentsController.departmentTable.bind(departmentsController));
 departmentRoutes.get('/department-list', departmentsController.departmentList.bind(departmentsController));
 
 export default departmentRoutes;

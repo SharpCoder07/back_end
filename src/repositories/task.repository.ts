@@ -11,15 +11,6 @@ export class TaskRepository extends BaseRepository<Task> {
     constructor() {
         super();
     }
-    public async index(): Promise<Task[]> {
-        try {
-            return await Task.findAll();
-        } catch (error:any) {
-            log.error('Fetch Task Error:', error);
-            throw new Error (error.message);
-        }
-    }
-
     public async show(id: number): Promise<Task | any> {
         try {
             const result = await Task.findByPk(id,

@@ -4,10 +4,6 @@ export class ProfilingService {
 
     constructor(protected repository: ProfilingRepository) { }
 
-    public async index() {
-        return await this.repository.index();
-
-    }
     public async show(id: number) {
         return await this.repository.show(id);
 

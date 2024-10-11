@@ -5,16 +5,6 @@ import { Op } from "sequelize";
 import User from "../models/user";
 
 export class SystemLogsRepository extends BaseRepository<SystemLogs> {
-    public async index(): Promise<SystemLogs | any> {
-       try {
-        const systemLogs = await SystemLogs.findAll();
-        return systemLogs;
-       } catch (error: Error | any) {
-        log.error("Error in fetching system logs", error);
-        throw new Error(error.message);
-       }
-    }
-
     public async create(data: any): Promise<SystemLogs | any> {
         try {
             const result = await SystemLogs.create(data);

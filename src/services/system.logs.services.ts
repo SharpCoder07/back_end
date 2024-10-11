@@ -6,14 +6,6 @@ export class SystemLogsService {
     constructor() {
         this.systemLogsRepository = new SystemLogsRepository();
     }
-
-    public async index(): Promise<SystemLogs> {
-        try {
-            return await this.systemLogsRepository.index();
-        } catch (error: Error | any) {
-            throw new Error(error.message);
-        }
-    }
     public async create(data: any): Promise<SystemLogs> {
         try {
             return await this.systemLogsRepository.create(data);

@@ -6,23 +6,24 @@ import { plainToClass } from "class-transformer";
 import { Request, Response } from "express";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { SuccessResponse } from "../responses/success.response";
+import { ErrorResponse } from "../responses/error.response";
 
 export class DepartmentsController {
 
     constructor(private readonly departmentService: DepartmentService) { }
-
-    public async index(req: Request, res: Response) {
+    public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const result = await this.departmentService.index();
-            if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Department not found", data: {  } });
+            const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
+            const result = await this.departmentService.departmentTable(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filters as any);
+            if( !result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No departments found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Department retrieved successfully", data: { department: result } })
+          return new SuccessResponse(res, HttpStatusCode.OK, result, "Departments retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: error.message, data: {} });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-
     public async show(req: Request, res: Response) {
         try {
             const id = Number(req.params.id)
@@ -85,16 +86,6 @@ export class DepartmentsController {
         }
     }
 
-    public async departmentTable(req: Request, res: Response) {
-        try {
-            const { search, limit, offset, sortBy, sortOrder } = req.body || {};
-            const filters:any = req.query.filters || {};
-            const result = await this.departmentService.departmentTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
-            return res.status(HttpStatusCode.OK).json({ status: true, data: result });
-        } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
-        }
-    }
     public async departmentList(req: Request, res: Response) {
         try {
             const result = await this.departmentService.departmentList();

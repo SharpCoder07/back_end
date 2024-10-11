@@ -5,9 +5,6 @@ export class TaskService {
     constructor() {
         this.taskRepository = new TaskRepository();
     }
-    public async index() {
-        return await this.taskRepository.index();
-    }
     public async show(id: number | any) {
         return await this.taskRepository.show(id);
     }

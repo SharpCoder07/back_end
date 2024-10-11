@@ -29,15 +29,6 @@ export interface RowData {
 
 export class LeadRepository extends BaseRepository<Lead> {
 
-    async index(): Promise<Lead[]> {
-        try {
-            return await Lead.findAll();
-        } catch (error: Error | any) {
-            log.error("Error in fetching leads", error);
-            throw new Error(error.message);
-        }
-    }
-
     async show(id: number): Promise<Lead | any> {
         try {
             const result = await Lead.findByPk(id);

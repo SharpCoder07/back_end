@@ -17,7 +17,8 @@ export class SystemLogsController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const systemLogs = await this.systemLogsService.index();
+            const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
+            const systemLogs = await this.systemLogsService.systemLogsTable(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string);
             if (!systemLogs) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
             }
@@ -41,7 +42,7 @@ export class SystemLogsController {
             if (!systemLogs) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, systemLogs, "System logs created successfully");
+            return new SuccessResponse(res, HttpStatusCode.CREATED, systemLogs, "System logs created successfully");
         } catch (error: Error | any) {
             console.error(error.message);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
@@ -90,18 +91,6 @@ export class SystemLogsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "System logs deleted successfully");
-        } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
-        }
-    }
-    public async systemLogsTable(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
-        try {
-            const { search = '', limit, offset, sortBy, sortOrder } = req.body || {};
-            const result = await this.systemLogsService.systemLogsTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder);
-            if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
-            }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "System logs retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
         }
