@@ -5,34 +5,39 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ModuleCreateDto } from '../dto/module/module.create.dto';
 import { ValidationErrorResponse } from '../responses/validation.error.response';
+import { ErrorResponse } from '../responses/error.response';
+import { SuccessResponse } from '../responses/success.response';
 
 export class ModulesController {
     protected moduleService: ModuleService;
     public constructor() {
         this.moduleService = new ModuleService();
     }
-    
-    public async index(req: Request, res: Response): Promise<Response> {
+
+    public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const modules = await this.moduleService.index();
-            return res.status(HttpStatusCode.OK).json({ status: true, data: modules , message: "Modules retrieved successfully" });
+            if (!modules) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Modules not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, modules, "Modules retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something not found');
         }
     }
-    public async show(req: Request, res: Response): Promise<Response> {
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
             const module = await this.moduleService.show(id);
             if (!module) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Module not found", data: { } });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Module not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, data: module, message: "Module retrieved successfully" });
+            return new SuccessResponse(res, HttpStatusCode.OK, module, "Module retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async create(req: Request, res: Response): Promise<ValidationErrorResponse | Response> {
+    public async create(req: Request, res: Response): Promise<ValidationErrorResponse | SuccessResponse | ErrorResponse> {
         try {
             const data = req.body.data || {};
             const module = plainToClass(ModuleCreateDto, data);
@@ -42,11 +47,11 @@ export class ModulesController {
             }
             const createdModule = await this.moduleService.create(module);
             if (!createdModule) {
-                return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: "Failed to create module" , data: {} });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Module not created");
             }
-            return res.status(HttpStatusCode.CREATED).json({ status: true, message: "Module created successfully", data: { } });
+            return new SuccessResponse(res, HttpStatusCode.CREATED, createdModule, "Module created successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, error.message);
         }
     }
 }
