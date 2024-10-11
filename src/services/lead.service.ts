@@ -6,10 +6,6 @@ export class LeadService {
 
     constructor(private leadRepository: LeadRepository) { }
 
-    async index() {
-        return await this.leadRepository.index();
-    }
-
     async show(id: number) {
         return await this.leadRepository.show(id);
     }

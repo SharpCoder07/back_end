@@ -6,17 +6,24 @@ import { validate } from "class-validator";
 import { CreateLeadDto } from "../dto/lead/lead.create.dto";
 import { UpdateLeadDto } from "../dto/lead/lead.update.dto";
 import { ValidationErrorResponse } from '../responses/validation.error.response';
+import { SuccessResponse } from "../responses/success.response";
+import { ErrorResponse } from "../responses/error.response";
 
 export class LeadsController {
 
     constructor(protected leadService: LeadService) {}
 
-    public async index(req: Request, res: Response) {
+    public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const result = await this.leadService.index();
-            res.status(HttpStatusCode.OK).json({ status: true, message: 'Leads retrieved successfully', data: { lead: result } });
+            const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
+
+            const result = await this.leadService.getLeadTable( search as string, limit ? parseInt(limit as string, ) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
+            if (!result) {
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Leads not found', "");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Leads retrieved successfully");
         } catch (error: Error | any) {
-            res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: 'Something went wrong', error: error.message, data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
         }
     }
 
@@ -92,15 +99,4 @@ export class LeadsController {
             res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message, data: {} });
         }
     }
-    public async getLeadTable(req: Request, res: Response) {
-        try {
-            const { search, limit, offset, sortBy, sortOrder } = req.body;
-            const filters:any = req.query.filters || {};
-            const result = await this.leadService.getLeadTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
-            return res.status(HttpStatusCode.OK).json({ status: true, data: result });
-        } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {} });
-        }
-    }
-
 }
