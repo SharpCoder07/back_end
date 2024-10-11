@@ -6,23 +6,25 @@ import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { SuccessResponse } from "../responses/success.response";
+import { ErrorResponse } from "../responses/error.response";
 
 
 export class DesignationsController {
     constructor(private readonly designationService: DesignationService) { }
 
-    public async index(req: Request, res: Response) {
+    public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const result = await this.designationService.index();
+            const { search='', limit, offset, sortBy, sortOrder, filters } = req.query || {};
+            const result = await this.designationService.designationTable(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as string, sortOrder as any, filters as any);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Designation not found" , data: {} });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No designation found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation retrieved successfully", data: { designation: result } })
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Designation retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message , data: {} });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-
     public async show(req: Request, res: Response) {
         try {
             const id = Number(req.params.id)
@@ -85,19 +87,7 @@ export class DesignationsController {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: { } });
         }
     }
-    public async getDesignationTable(req: Request, res: Response) {
-        try {
-            const { search='', limit, offset, sortBy, sortOrder } = req.body || {};
-            const filters:any = req.query.filters || {};
-            const result = await this.designationService.designationTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
-            if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Designation not found", data: { } });
-            }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Designation table retrieved successfully", data: result });
-        } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message , data: {} });
-        }
-    }
+
     public async designationList(req: Request, res: Response) {
         try {
             const result = await this.designationService.designationList();
