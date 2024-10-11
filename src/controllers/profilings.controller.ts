@@ -11,7 +11,9 @@ export class ProfilingsController {
    constructor(protected profilingService: ProfilingService) { }
    async index(req: Request, res: Response) {
       try {
-         const result = await this.profilingService.index();
+         const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
+
+         const result = await this.profilingService.getProfilingTable(search as string, limit ? parseInt(limit as string, ) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
          if (!result) {
             return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Profiling not found" });
          }
@@ -94,27 +96,6 @@ export class ProfilingsController {
          res.status(HttpStatusCode.CREATED).send({ status: true, message: "File uploaded successfully", data: response });
       } catch (error: any) {
          res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).send({ status: false, message: "Something went wrong", error: error.message });
-      }
-   }
-   async getProfilingTable(req: Request, res: Response) {
-      try {
-         const { search, limit, offset, sortBy, sortOrder } = req.body;
-         const filters: any = req.query.filters || {};
-         const result = await this.profilingService.getProfilingTable(
-            search,
-            limit ? parseInt(limit) : 10,
-            offset ? parseInt(offset) : 0,
-            sortBy,
-            sortOrder,
-            filters
-         );
-         if (!result) {
-            return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: 'Profiling not found' });
-         }
-         return res.status(HttpStatusCode.OK).json({ status: true, data: result });
-      } catch (error: Error | any) {
-         // Catch and return the error response
-         return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message });
       }
    }
    async changeStatus(req: Request, res: Response) {

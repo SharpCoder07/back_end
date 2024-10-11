@@ -15,7 +15,8 @@ export class TasksController {
 
     public async index(req: Request, res: Response) {
         try {
-            const tasks = await this.taskService.index();
+            const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
+            const tasks = await this.taskService.taskTable( search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
             return res.status(HttpStatusCode.OK).json({ status: true, data: { tasks: tasks } });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, data: { error: error.message } });
@@ -80,16 +81,6 @@ export class TasksController {
             return res.status(HttpStatusCode.OK).json({ status: true, data: result, message: "Task retrieved successfully"  });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, message: "Something went wrong", data: { } });
-        }
-    }
-    public async taskTable(req: Request, res: Response) {
-        try {
-            const { search = '', limit, offset, sortBy, sortOrder } = req.body || {};
-            const filters: any = req.query.filters || {};
-            const tasks = await this.taskService.taskTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
-            return res.status(HttpStatusCode.OK).json({ status: true, data: tasks  });
-        } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, error: error.message, data: { } });
         }
     }
     public async changeStatus(req: Request, res: Response) {

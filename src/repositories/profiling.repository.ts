@@ -22,14 +22,6 @@ export interface RowData {
     source?: string;
 }
 export class ProfilingRepository extends BaseRepository<Profiling> {
-    async index(): Promise<Profiling[]> {
-        try {
-            return await Profiling.findAll();
-        } catch (error: Error | any) {
-            log.error('Fetch Profiling Error:', error);
-            throw new Error(error.message);
-        }
-    }
     async show(id: number): Promise<Profiling | any> {
         try {
             const result = await Profiling.findByPk(id);

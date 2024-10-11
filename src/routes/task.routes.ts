@@ -9,7 +9,6 @@ taskRoutes.get('/task/:id', tasksController.show.bind(tasksController));
 taskRoutes.post('/task', tasksController.create.bind(tasksController));
 taskRoutes.put('/task/:id', tasksController.update.bind(tasksController));
 taskRoutes.delete('/task/:id', tasksController.destroy.bind(tasksController));
-taskRoutes.post('/task-table', tasksController.taskTable.bind(tasksController));
 taskRoutes.post('/change-status/:id', tasksController.changeStatus.bind(tasksController));
 taskRoutes.post('/change-priority/:id', tasksController.changePriority.bind(tasksController));
 
