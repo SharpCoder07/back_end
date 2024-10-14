@@ -73,27 +73,29 @@ export class AddressesController {
             const data: any[] = req.body.data || [];
 
             const DtoClass = type === 'billing' ? UpdateBillingDto : UpdateShippingDto;
+            const validationErrors: any[] = [];
 
-            // Transform data into DTO instances
-            const plainData = plainToClass(DtoClass, data);
-
-            // Validate the data
-            const errors = await validate(plainData);
-            if (errors.length > 0) {
-                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            for (const record of data) {
+                const dtoInstance = Object.assign(new DtoClass(), record);
+                const errors = await validate(dtoInstance);
+                if (errors.length > 0) {
+                    validationErrors.push({ record, errors });
+                }
             }
 
-            // Update addresses
+            if (validationErrors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, validationErrors);
+            }
+
             const result = await this.addressService.update(type, data);
+
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
             }
 
-            // Success response
-           return new SuccessResponse(res, HttpStatusCode.OK, result, `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully`);
+            return new SuccessResponse(res, HttpStatusCode.OK, [], `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully`);
 
         } catch (error: any) {
-            // Centralized error response
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
