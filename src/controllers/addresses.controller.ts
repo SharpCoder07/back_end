@@ -8,37 +8,28 @@ import { UpdateShippingDto } from "../dto/address/update.shipping.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { SuccessResponse } from "../responses/success.response";
+import { ErrorResponse } from "../responses/error.response";
 
 export class AddressesController {
     protected addressService: AddressService
     public constructor() {
         this.addressService = new AddressService();
-     }
+    }
 
-    public async show(req: Request, res: Response) {
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
             const type = req.params.type as 'billing' | 'shipping';
 
             const result = await this.addressService.show(type, id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({
-                    status: false,
-                    data: { message: `${type} address not found` }
-                });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, `${type} address not found`);
             }
 
-            return res.status(HttpStatusCode.OK).json({
-                status: true,
-                message: 'Address retrieved successfully',
-                    address: result,
-            });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, `${type} address retrieved successfully`);
         } catch (error: any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: false,
-                message: 'Something went wrong',
-                error: error.message,
-            });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
@@ -73,16 +64,9 @@ export class AddressesController {
                 });
             }
 
-            return res.status(HttpStatusCode.CREATED).json({
-                status: true,
-                message: 'Address created successfully',
-            });
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, `${type} address created successfully`);
         } catch (error: any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: false,
-                message: 'Something went wrong',
-                error: error.message,
-            });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
@@ -108,8 +92,8 @@ export class AddressesController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({
                     status: false,
-                    message: `${type} address not found`, 
-                    data: {  }
+                    message: `${type} address not found`,
+                    data: {}
                 });
             }
 
@@ -117,7 +101,7 @@ export class AddressesController {
             return res.status(HttpStatusCode.OK).json({
                 status: true,
                 message: `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully`,
-                data: {  }
+                data: {}
             });
 
         } catch (error: any) {
@@ -139,23 +123,11 @@ export class AddressesController {
 
             const result = await this.addressService.delete(type, id);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({
-                    status: false,
-                     message: `${type} address not found`,
-                    data: { }
-                });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
             }
-            return res.status(HttpStatusCode.OK).json({
-                status: true,
-                 message: 'Address deleted successfully',
-                data: { }
-            });
-        } catch (error:any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: false,
-                message: 'Something went wrong',
-                error: error.message,
-            });
+           return new SuccessResponse(res, HttpStatusCode.OK, result, `${type} address deleted successfully`);
+        } catch (error: any) {
+           return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }
