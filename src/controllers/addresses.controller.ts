@@ -39,19 +39,13 @@ export class AddressesController {
             const data: any[] = req.body.data || [];
             const dtoClass = type === 'billing' ? CreateBillingDto : CreateShippingDto;
 
-            const validationErrors: any[] = [];
-
             for (const record of data) {
                 const dtoInstance = Object.assign(new dtoClass(), record);
                 const errors = await validate(dtoInstance);
                 if (errors.length > 0) {
-                    validationErrors.push({ record, errors });
+                    return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
                 }
             }
-            if (validationErrors.length > 0) {
-                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, validationErrors);
-            }
-
             const result = await this.addressService.create(type, data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
@@ -69,18 +63,15 @@ export class AddressesController {
             const data: any[] = req.body.data || [];
 
             const DtoClass = type === 'billing' ? UpdateBillingDto : UpdateShippingDto;
-            const validationErrors: any[] = [];
 
             for (const record of data) {
                 const dtoInstance = Object.assign(new DtoClass(), record);
                 const errors = await validate(dtoInstance);
                 if (errors.length > 0) {
-                    validationErrors.push({ record, errors });
+                    return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
                 }
             }
-            if (validationErrors.length > 0) {
-                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, validationErrors);
-            }
+
             const result = await this.addressService.update(type, data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
