@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, IsNumber, isNotEmpty  } from "class-validator";
+import { IsNotEmpty, IsString, MaxLength, IsNumber, isNotEmpty  } from "class-validator";
 import { IsCompanyExists } from '../../validators/company-exists.validators';
 
 
