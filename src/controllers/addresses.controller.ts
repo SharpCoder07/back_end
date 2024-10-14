@@ -58,10 +58,7 @@ export class AddressesController {
             }
             const result = await this.addressService.create(type, data);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({
-                    status: false,
-                    message: `${type} address not found`,
-                });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
             }
 
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, `${type} address created successfully`);
@@ -98,21 +95,11 @@ export class AddressesController {
             }
 
             // Success response
-            return res.status(HttpStatusCode.OK).json({
-                status: true,
-                message: `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully`,
-                data: {}
-            });
+           return new SuccessResponse(res, HttpStatusCode.OK, result, `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully`);
 
         } catch (error: any) {
             // Centralized error response
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: false,
-                data: {
-                    message: 'Something went wrong',
-                    error: error.message,
-                }
-            });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
