@@ -39,23 +39,19 @@ export class AddressesController {
             const data: any[] = req.body.data || [];
             const dtoClass = type === 'billing' ? CreateBillingDto : CreateShippingDto;
 
-            const validationErrors: any[] = await Promise.all(
-                data.map(async (record) => {
-                    const dtoInstance = Object.assign(new dtoClass(), record);
-                    const errors = await validate(dtoInstance);
-                    if (errors.length > 0) {
-                        return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
-                    }
-                    return null;
-                })
-            );
-            const filteredErrors = validationErrors.filter((error) => error !== null);
-            if (filteredErrors.length > 0) {
-                return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
-                    success: false,
-                    errors: filteredErrors.flat(),
-                });
+            const validationErrors: any[] = [];
+
+            for (const record of data) {
+                const dtoInstance = Object.assign(new dtoClass(), record);
+                const errors = await validate(dtoInstance);
+                if (errors.length > 0) {
+                    validationErrors.push({ record, errors });
+                }
             }
+            if (validationErrors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, validationErrors);
+            }
+
             const result = await this.addressService.create(type, data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
@@ -82,17 +78,13 @@ export class AddressesController {
                     validationErrors.push({ record, errors });
                 }
             }
-
             if (validationErrors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, validationErrors);
             }
-
             const result = await this.addressService.update(type, data);
-
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
             }
-
             return new SuccessResponse(res, HttpStatusCode.OK, [], `${type.charAt(0).toUpperCase() + type.slice(1)} address updated successfully`);
 
         } catch (error: any) {
@@ -109,9 +101,9 @@ export class AddressesController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
             }
-           return new SuccessResponse(res, HttpStatusCode.OK, result, `${type} address deleted successfully`);
+            return new SuccessResponse(res, HttpStatusCode.OK, result, `${type} address deleted successfully`);
         } catch (error: any) {
-           return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }
