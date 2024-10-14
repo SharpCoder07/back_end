@@ -6,11 +6,13 @@ import { UpdateConfigurationsDto as UpdateDto } from "../dto/configurations/conf
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { SuccessResponse } from "../responses/success.response";
+import { ErrorResponse } from "../responses/error.response";
 
 export class ConfigurationsController {
     constructor(private configurationService: ConfigurationService) {
     }
-    public async index(req: Request, res: Response) {
+    public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             let data = {
                 id: Number(req.params.id) || 0,
@@ -19,25 +21,25 @@ export class ConfigurationsController {
             }
             const result = await this.configurationService.index(data);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Configuration not found" ,  data: {} });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Configuration not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data: result });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Configuration retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message , data: { } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async show(req: Request, res: Response) {
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const result = await this.configurationService.show(Number(req.params.id));
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false,  message: "Configuration not found", data: {} });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Configuration not found");
             }
             let parsedValue = JSON.parse(result.value);
             result.value = parsedValue;
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data:  result});
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Configuration retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {  } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
@@ -52,15 +54,15 @@ export class ConfigurationsController {
             }
             const result = await this.configurationService.create(dto);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Unable to create configuration", data: {  } });
+                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Unable to create configuration", data: {} });
             }
-            return res.status(HttpStatusCode.CREATED).json({ status: true, message: "Configuration created successfully", data: {  } });
+            return res.status(HttpStatusCode.CREATED).json({ status: true, message: "Configuration created successfully", data: {} });
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false,  message: error.message, data: { } });
+            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {} });
         }
     }
 
-    public async update(req: Request, res: Response) {
+    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
             const id = Number(req.params.id);
@@ -71,37 +73,37 @@ export class ConfigurationsController {
             }
             const result = await this.configurationService.update(id, dto);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Configuration not found",  data: {  } });
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Configuration not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration updated successfully", data: {  } });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Configuration updated successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {  } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async delete(req: Request, res: Response) {
+    public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const result = await this.configurationService.delete(Number(req.params.id));
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Configuration not found", data: {  }});
+              return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Configuration not found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true,  message: "Configuration deleted successfully" , data: {} });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Configuration deleted successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {  } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async getConfigurationTable(req: Request, res: Response) {
+    public async getConfigurationTable(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search, limit, offset, sortBy, sortOrder } = req.body || {};
             const filters = req.query.filters || {};
             const result = await this.configurationService.configurationTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
 
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Configuration not found" , data: { } });
+               return new   ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No configuration found");
             }
-            return res.status(HttpStatusCode.OK).json({ status: true, message: "Configuration retrieved successfully", data:result });
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Configuration retrieved successfully");
         } catch (error: Error | any) {
-            return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {  } });
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }
