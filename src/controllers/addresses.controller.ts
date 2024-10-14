@@ -52,7 +52,7 @@ export class AddressesController {
             const filteredErrors = validationErrors.filter((error) => error !== null);
             if (filteredErrors.length > 0) {
                 return res.status(HttpStatusCode.UNPROCESSABLE_ENTITY).json({
-                    status: false,
+                    success: false,
                     errors: filteredErrors.flat(),
                 });
             }
@@ -72,7 +72,6 @@ export class AddressesController {
             const { type } = req.params as { type: 'billing' | 'shipping' };
             const data: any[] = req.body.data || [];
 
-            // Use correct DTO based on type
             const DtoClass = type === 'billing' ? UpdateBillingDto : UpdateShippingDto;
 
             // Transform data into DTO instances
@@ -87,11 +86,7 @@ export class AddressesController {
             // Update addresses
             const result = await this.addressService.update(type, data);
             if (!result) {
-                return res.status(HttpStatusCode.NOT_FOUND).json({
-                    status: false,
-                    message: `${type} address not found`,
-                    data: {}
-                });
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
             }
 
             // Success response
