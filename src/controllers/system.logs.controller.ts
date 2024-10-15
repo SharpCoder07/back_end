@@ -27,7 +27,7 @@ export class SystemLogsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
         }
     }
-    public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+    public async create(req: Request, res: Response | any): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
             const ipAddress = req.headers['x-forwarded-for'] || req.ip;

@@ -30,6 +30,10 @@ export default class SystemLogs extends Model<SystemLogs> {
     @Column({ type: DataType.STRING(255), field: "user_agent" })
     user_agent!: string;
 
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(255), field: "message" })
+    message!: string;
+
     @BelongsTo(() => User)
     user!: User;
 
