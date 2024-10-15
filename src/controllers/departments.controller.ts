@@ -49,7 +49,7 @@ export class DepartmentsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not created");
             }
-           return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Department created successfully",);
+           return new SuccessResponse(res, HttpStatusCode.CREATED, [], "Department created successfully",);
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -68,7 +68,7 @@ export class DepartmentsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }
-           return new SuccessResponse(res, HttpStatusCode.OK, result, "Department updated successfully");
+           return new SuccessResponse(res, HttpStatusCode.OK, [], "Department updated successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
