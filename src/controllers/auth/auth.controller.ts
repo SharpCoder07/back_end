@@ -75,7 +75,7 @@ export class AuthController {
 
             const logData = {
                 actioned_by: login.id,
-                type: 'authentication',
+                type: 'auth',
                 action: 'login',
                 data:req.body.data?.email || {},
                 ip_address: req.headers['x-forwarded-for'] || req.ip,
