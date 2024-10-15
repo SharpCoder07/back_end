@@ -75,7 +75,7 @@ export class CompaniesController {
             }
             const response = await this.companyService.uploadFile(req.file.path);
             if (!response) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }
             return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
         } catch (error: Error | any) {

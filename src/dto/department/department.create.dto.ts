@@ -1,13 +1,10 @@
 import { IsNotEmpty, IsOptional, IsString, MinLength, MaxLength, IsNumber } from 'class-validator';
-import { IsUnique } from '../../validators/unique.validation.helper';
-import { Department } from '../../models/department';
 
 export class DepartmentCreateDto {
     @IsNotEmpty({ message: 'The name is required' })
     @IsString()
     @MinLength(2, { message: 'The name must be at least 2 characters long' })
     @MaxLength(50, { message: 'The name must be at most 50 characters long' })
-    @IsUnique(Department, 'name', { message: 'The name has already been taken.' })
     name?: string;
 
     @IsOptional()

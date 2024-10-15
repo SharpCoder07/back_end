@@ -18,7 +18,7 @@ export class ProfilingsController {
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling created successfully");
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling retrieved successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
@@ -83,7 +83,7 @@ export class ProfilingsController {
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling deleted successfully");
+         return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling deleted successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
@@ -109,7 +109,7 @@ export class ProfilingsController {
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling status changed successfully");
+         return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling status changed successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
