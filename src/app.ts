@@ -44,6 +44,7 @@ class App{
     }
 
     public middlewares(): void{
+        console.log("url is " + `http://${this.host}:${process.env.APP_PORT}`);
         this.app.use(cors({ 
             origin: `http://${this.host}:${process.env.APP_PORT}`, 
             methods: 'GET, POST, PUT, PATCH, DELETE', 

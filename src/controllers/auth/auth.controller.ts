@@ -84,7 +84,7 @@ export class AuthController {
      * @param res 
      * @returns 
      */
-    public refreshToken = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+    public refreshToken = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse > => {
         return new SuccessResponse(res, HttpStatusCode.OK, [], 'New refresh token');
     }
 }

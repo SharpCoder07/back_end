@@ -15,6 +15,7 @@ export class UsersController {
 
     public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
+            console.log("user_id = " + req.user.id);
             const users = await this.usersService.getAll();
             if (users.length > 0) {
                 const usersDao = users.map((user: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(UserDao, user.get({plain: true})));
