@@ -7,9 +7,13 @@ import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { SystemLogsService } from "../services/system.logs.services";
+import { ACTION } from "../utils/enum.data";
+
+const logsService = new SystemLogsService();
 
 export class ProfilingsController {
-
+   private module = 'profiling'
    constructor(protected profilingService: ProfilingService) { }
    async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
@@ -49,6 +53,17 @@ export class ProfilingsController {
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not created");
          }
+         const logData = {
+            actioned_by: req.user.id,
+            type: this.module,
+            action: ACTION.CREATE,
+            data: req.body.data || {},
+            ip_address: req.headers['x-forwarded-for'] || req.ip,
+            user_agent: req.headers['user-agent'],
+            message: 'Profiling created successfully.'
+         }
+
+         await logsService.create(logData);
          return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Profiling created successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -70,7 +85,17 @@ export class ProfilingsController {
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
+         const logData = {
+            actioned_by: req.user.id,
+            type: this.module,
+            action: ACTION.UPDATE,
+            data: req.body.data || {},
+            ip_address: req.headers['x-forwarded-for'] || req.ip,
+            user_agent: req.headers['user-agent'],
+            message: 'Profiling updated successfully.'
+         }
 
+         await logsService.create(logData);
          return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling updated successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -83,6 +108,17 @@ export class ProfilingsController {
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
+         const logData = {
+            actioned_by: req.user.id,
+            type: this.module,
+            action: ACTION.DELETE,
+            data: result || {},
+            ip_address: req.headers['x-forwarded-for'] || req.ip,
+            user_agent: req.headers['user-agent'],
+            message: 'Profiling id: ' + req.params.id + ' deleted successfully.'
+         }
+
+         await logsService.create(logData);
          return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling deleted successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -98,6 +134,17 @@ export class ProfilingsController {
          if (!response) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
          }
+         const logData = {
+            actioned_by: req.user.id,
+            type: this.module,
+            action: ACTION.UPLOAD,
+            data: response || {},
+            ip_address: req.headers['x-forwarded-for'] || req.ip,
+            user_agent: req.headers['user-agent'],
+            message: 'Profiling file uploaded successfully.'
+         }
+
+         await logsService.create(logData);
          return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
       } catch (error: any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -105,10 +152,26 @@ export class ProfilingsController {
    }
    async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
-         const result = await this.profilingService.changeStatus(Number(req.params.id), req.body.status);
+         const id = Number(req.params.id);
+         const status = req.body.status || '';
+         if (!status) {
+            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Status field is required");
+         }
+         const result = await this.profilingService.changeStatus(id, status);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
+         const logData = {
+            actioned_by: req.user.id,
+            type: this.module,   
+            action: ACTION.UPDATE,
+            data: result || {},
+            ip_address: req.headers['x-forwarded-for'] || req.ip,
+            user_agent: req.headers['user-agent'],
+            message: 'Profiling id: ' + id + ' status changed to: ' + req.body.status
+         }
+
+         await logsService.create(logData);
          return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling status changed successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
