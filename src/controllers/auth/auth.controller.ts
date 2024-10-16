@@ -14,7 +14,6 @@ import { UserDao } from "../../dao/user.dao";
 import { HttpStatusCode } from "../../utils/http.status.code";
 import { log } from "../../config/logger.config";
 import { SystemLogsService } from "../../services/system.logs.services";
-import { SystemLogsController } from "../system.logs.controller";
 /**
  * Description placeholder
  *
