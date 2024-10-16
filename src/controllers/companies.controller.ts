@@ -8,7 +8,11 @@ import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { SystemLogsService } from "../services/system.logs.services";
+import { ACTION } from "../utils/enum.data";
+const logsService = new SystemLogsService();
 export class CompaniesController {
+    private module = 'company'
     constructor(private companyService: CompanyService) { }
 
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
@@ -31,7 +35,21 @@ export class CompaniesController {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.companyService.create(data as any);
-           return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Company created successfully",);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not created");
+            }
+            const logData = {
+                actioned_by: req.user.id,
+                type: this.module,
+                action: ACTION.CREATE,
+                data: result || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Company created successfully.'
+            }
+
+            await logsService.create(logData);
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Company created successfully",);
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -49,6 +67,17 @@ export class CompaniesController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             }
+            const logData = {
+                actioned_by: req.user.id,
+                type: this.module,
+                action: ACTION.UPDATE,
+                data: result || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Company updated successfully.'
+            }
+
+            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Company updated successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -62,6 +91,17 @@ export class CompaniesController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             } else {
+                const logData = {
+                    actioned_by: req.user.id,
+                    type: this.module,
+                    action: ACTION.DELETE,
+                    data: 'Company id: ' + req.params.id || {},
+                    ip_address: req.headers['x-forwarded-for'] || req.ip,
+                    user_agent: req.headers['user-agent'],
+                    message: 'Company deleted successfully.'
+                }
+
+                await logsService.create(logData);
                 return new SuccessResponse(res, HttpStatusCode.OK, result, "Company deleted successfully");
             }
         } catch (error: Error | any) {
@@ -71,12 +111,23 @@ export class CompaniesController {
     public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             if (!req.file) {
-                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The file field is required");
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The file field is required");
             }
             const response = await this.companyService.uploadFile(req.file.path);
             if (!response) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }
+            const logData = {
+                actioned_by: req.user.id,
+                type: this.module,
+                action: ACTION.UPLOAD,
+                data: 'Company id: ' + req.params.id || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Company deleted successfully.'
+            }
+
+            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
         } catch (error: Error | any) {
             console.error('Error during file upload:', error);
