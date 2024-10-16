@@ -9,7 +9,7 @@ export class UsersRepository extends BaseRepository<User>{
             return User.findAll();
         }catch(error: any){
             log.error("Error in fetching users", error);
-            throw new Error(error.message); 
+            throw new Error(error); 
         }
     }
 
@@ -25,7 +25,7 @@ export class UsersRepository extends BaseRepository<User>{
             return user;
         }catch(error: any){
             log.error("Error in store user", error);
-            throw new Error(error.mssage); 
+            throw new Error(error); 
         }
     }
 
@@ -39,7 +39,7 @@ export class UsersRepository extends BaseRepository<User>{
             return user;
         }catch(error: any){
             log.error("Error in fetch user by id:", error);
-            throw new Error(error.message); 
+            throw new Error(error); 
         }
     }
 
@@ -48,7 +48,7 @@ export class UsersRepository extends BaseRepository<User>{
             return await User.findOne({where: { email: email}});
         }catch(error: any){
             log.error("Error in fetch user by email:", error);
-            throw new Error(error.message); 
+            throw new Error(error); 
         }
     }
 }

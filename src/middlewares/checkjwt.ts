@@ -3,6 +3,14 @@ import { ErrorResponse } from '../responses/error.response';
 import jwt from "jsonwebtoken";
 import { HttpStatusCode } from '../utils/http.status.code';
 
+declare global {
+  namespace Express {
+    interface Request {
+      user?: any
+    }
+  }
+}
+
 export class CheckJwt{
     public static async check(req: Request, res: Response, next: NextFunction): Promise<any>{
         try{
@@ -12,7 +20,10 @@ export class CheckJwt{
 
             const secret: string | any = process.env.JWT_ACCESS_TOKEN_SECRET_KEY;
             let verifiedUser = jwt.verify(token, secret);
+            req.user = verifiedUser;
+
             if(!verifiedUser) return new ErrorResponse(res, HttpStatusCode.UNAUTHORIZED, [], "Unauthorized request");
+
             next();
 
         }catch(error){

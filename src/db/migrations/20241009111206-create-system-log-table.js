@@ -37,6 +37,10 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: true
        },
+       message: {
+        type: Sequelize.STRING(255),
+        allowNull: true
+       },
        createdAt: {
         type: Sequelize.DATE,
         allowNull: false

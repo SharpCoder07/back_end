@@ -5,6 +5,7 @@ import Country from "../models/country";
 import State from "../models/state";
 import City from "../models/city";
 import SystemLogs from "../models/system.logs";
+import Role from "../models/role";
 
 const database = new Sequelize({
     dialect: 'mysql',
@@ -12,6 +13,6 @@ const database = new Sequelize({
     username: config.DB_USERNAME || "root",
     password: config.DB_PASSWORD,
     storage: ':memory:',
-    models: [User, Country, State, City, SystemLogs],
+    models: [User, Country, State, City, SystemLogs, Role],
 });
 export default database;
