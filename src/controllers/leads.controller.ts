@@ -86,7 +86,7 @@ export class LeadsController {
                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
             const logData = {
-                actioned_by: 1,
+                actioned_by: req.user.id,
                 type: 'lead',
                 action: 'updated',
                 data:req.body.data || {},
@@ -108,8 +108,19 @@ export class LeadsController {
             const id = parseInt(req.params.id);
             const result = await this.leadService.delete(id);
             if (!result) {
-               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
+               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not found");
             }
+            const logData = {
+                actioned_by: req.user.id,
+                type: 'lead',
+                action: 'deleted',
+                data: "Lead ID: " + id  || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Lead deleted successfully.'
+            }
+
+            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead deleted successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
