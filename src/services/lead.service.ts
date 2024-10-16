@@ -14,7 +14,7 @@ export class LeadService {
         return await this.leadRepository.create(data);
     }
 
-    async update(id:  | any, data: any) {
+    async update(id:number, data: any) {
         return await this.leadRepository.update(id, data);
     }
 

@@ -8,6 +8,8 @@ import { UpdateLeadDto } from "../dto/lead/lead.update.dto";
 import { ValidationErrorResponse } from '../responses/validation.error.response';
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { SystemLogsService } from "../services/system.logs.services";
+const logsService = new SystemLogsService();
 
 export class LeadsController {
 
@@ -52,6 +54,18 @@ export class LeadsController {
             if (!result) {
                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not created', "");
             }
+            // log will create here
+            const logData = {
+                actioned_by: (req as any).user.id || 1,
+                type: 'lead',
+                action: 'created',
+                data:req.body.data || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Lead created successfully.'
+            }
+
+            await logsService.create(logData);
            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Lead created successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
@@ -60,9 +74,10 @@ export class LeadsController {
 
     public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
-            const id = parseInt(req.params.id);
-            const data: UpdateLeadDto = req.body.data || {};
-            const errors = await validate(data);
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const leadDto = plainToClass(UpdateLeadDto, {...data, id: id});
+            const errors = await validate(leadDto);
             if (errors.length > 0) {
                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
@@ -70,6 +85,18 @@ export class LeadsController {
             if (!result) {
                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
+            const logData = {
+                actioned_by: 1,
+                type: 'lead',
+                action: 'updated',
+                data:req.body.data || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Lead updated successfully.'
+            }
+
+            await logsService.create(logData);
+
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead updated successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);

@@ -21,4 +21,9 @@ export class CreateSystemLogsDto {
     @IsString()
     @MaxLength(60, { message: 'The action must be less than 60 characters.' })
     action?: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(255, { message: 'The message must be less than 255 characters.' })
+    message?: string;
 }

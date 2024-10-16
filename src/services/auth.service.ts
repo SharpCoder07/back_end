@@ -51,6 +51,7 @@ export class AuthService{
                 const passwordMatch = await this.isPasswordMatch(attributes.password, user.password);
                 if(passwordMatch){
                     return {
+                        id: user.id,
                         email: user.email,
                         token: await this.generateAccessToken(user),
                         refreshtoken: await this.generateRefreshToken(user)
