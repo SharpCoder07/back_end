@@ -1,7 +1,10 @@
+import { plainToClass } from "class-transformer";
 import { CreateRoleDto } from "../dto/roles/create.role.dto";
 import { UpdateRoleDto } from "../dto/roles/update.role.dto";
 import Role from "../models/role";
 import { RolesRepository } from "../repositories/roles.repository";
+import { RoleDao } from "../dao/role.dao";
+import { NotFoundException } from "../exceptions/errors/not.found.exception";
 
 export class RolesService{
     private readonly rolesRepository: RolesRepository;
@@ -12,7 +15,12 @@ export class RolesService{
 
     public async getAll(attributes?: any[]): Promise<Role[] | any>{
         try {
-            return await this.rolesRepository.findAll();
+            const roles = await this.rolesRepository.findAll();
+            if(roles){
+                roles.map((role: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(RoleDao, role.get({plain: true})))
+            }else{
+                throw new NotFoundException("No roles");
+            }
         } catch (error: any) {
             throw new Error(error); 
         }

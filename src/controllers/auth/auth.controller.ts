@@ -14,7 +14,6 @@ import { UserDao } from "../../dao/user.dao";
 import { HttpStatusCode } from "../../utils/http.status.code";
 import { log } from "../../config/logger.config";
 import { SystemLogsService } from "../../services/system.logs.services";
-import { SystemLogsController } from "../system.logs.controller";
 /**
  * Description placeholder
  *
@@ -46,8 +45,7 @@ export class AuthController {
             }
             const user = await this.authService.register(req.body.data || {});
             if (user) {
-                const userDao = plainToClass(UserDao, user.get({ plain: true }));
-                return new SuccessResponse(res, HttpStatusCode.CREATED, userDao, 'User registration successful.');
+                return new SuccessResponse(res, HttpStatusCode.CREATED, user, 'User registration successful.');
             }
             else {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
@@ -73,19 +71,24 @@ export class AuthController {
             }
             const login = await this.authService.login(req.body.data || {});
 
-            const logData = {
-                actioned_by: login.id,
-                type: 'auth',
-                action: 'login',
-                data:req.body.data?.email || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'User logged in successfully.'
+            if(login){
+                // const logData = {
+                //     actioned_by: login.id,
+                //     type: 'auth',
+                //     action: 'login',
+                //     data:req.body.data?.email || {},
+                //     ip_address: req.headers['x-forwarded-for'] 
+                //         ? (Array.isArray(req.headers['x-forwarded-for']) ? req.headers['x-forwarded-for'][0] : req.headers['x-forwarded-for'])
+                //         : req.socket.remoteAddress,
+                //     user_agent: req.headers['user-agent'],
+                //     message: 'User logged in successfully.'
+                // };
+                // await logsService.create(logData);
+                
+                return new SuccessResponse(res, HttpStatusCode.OK, login, 'User logged in successfully.');
+            }else{
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
-
-            await logsService.create(logData);
-
-            return new SuccessResponse(res, HttpStatusCode.OK, login, 'User logged in successfully.');
         }
         catch (error: any) {
             log.error("Error in login user", error);

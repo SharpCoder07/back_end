@@ -1,3 +1,4 @@
+import { plainToClass } from "class-transformer";
 import { LoginDto } from "../dto/auth/login.dto";
 import { RegisterDto } from "../dto/auth/register.dto";
 import { BadRequestException } from "../exceptions/errors/bad.request.exception";
@@ -7,6 +8,7 @@ import User from "../models/user";
 import { UsersService } from "./users.service";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { UserDao } from "../dao/user.dao";
 const SALT_ROUND = 10;
 
 /**
@@ -29,7 +31,12 @@ export class AuthService{
                 throw new BadRequestException("Email already registered.")
             }
             attributes.password = await bcrypt.hash(attributes.password, SALT_ROUND);
-            return await this.usersService.store(attributes);
+            const user = await this.usersService.store(attributes);
+            if(user){
+                return plainToClass(UserDao, user.get({ plain: true }));
+            }else{
+                throw new NotFoundException("Some error occured");
+            }
 
         }catch(error: any){
             if(error.name == 'BadRequestException'){

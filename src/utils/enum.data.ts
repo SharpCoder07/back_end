@@ -11,3 +11,10 @@ export enum LEAD_STATUS {
     Lost = 'LOST',
     FollowUp = 'FOLLOW_UP',
 }
+
+export enum ACTION {
+    CREATE = 'created',
+    UPDATE = 'updated',
+    DELETE = 'deleted',
+    UPLOAD = 'uploaded'
+}

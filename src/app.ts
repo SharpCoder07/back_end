@@ -50,7 +50,6 @@ class App{
             methods: 'GET, POST, PUT, PATCH, DELETE', 
             allowedHeaders: 'Content-Type, Authorization'
         }));
-        // this.app.use(cookieParser());
         this.app.use(express.urlencoded({extended: true}));
         this.app.use(express.json());
         this.app.use(express.text());

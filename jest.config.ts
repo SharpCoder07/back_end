@@ -4,6 +4,7 @@ const config: Config.InitialOptions = {
   preset: 'ts-jest',
   testEnvironment: 'jest-environment-node',
   setupFiles: ['reflect-metadata'],
+  roots: ['<rootDir>/src/test'],
   transform: {
     '^.+\\.(ts|tsx)$': ['ts-jest', { 
       tsconfig: 'tsconfig.json',

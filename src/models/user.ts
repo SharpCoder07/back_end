@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { Exclude } from "class-transformer";
 import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table } from "sequelize-typescript";
+import { Exclude } from "class-transformer";
 import { STATUS } from "../utils/enum.data";
 
 @Table({tableName: 'users'})

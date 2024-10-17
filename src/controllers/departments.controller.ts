@@ -8,18 +8,22 @@ import { HttpStatusCode } from "../utils/http.status.code";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { SystemLogsService } from "../services/system.logs.services";
+import { ACTION } from "../utils/enum.data";
+
+const logsService = new SystemLogsService();
 
 export class DepartmentsController {
-
+    private module = 'department'
     constructor(private readonly departmentService: DepartmentService) { }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
             const result = await this.departmentService.departmentTable(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filters as any);
-            if( !result) {
+            if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No departments found");
             }
-          return new SuccessResponse(res, HttpStatusCode.OK, result, "Departments retrieved successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Departments retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -29,7 +33,7 @@ export class DepartmentsController {
             const id = Number(req.params.id)
             const result = await this.departmentService.show(id);
             if (!result) {
-               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Department retrieved successfully");
         } catch (error: Error | any) {
@@ -49,7 +53,18 @@ export class DepartmentsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not created");
             }
-           return new SuccessResponse(res, HttpStatusCode.CREATED, [], "Department created successfully",);
+            const logData = {
+                actioned_by: req.user.id,
+                type: this.module,
+                action: ACTION.CREATE,
+                data: result || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Department created successfully'
+            }
+
+            await logsService.create(logData);
+            return new SuccessResponse(res, HttpStatusCode.CREATED, [], "Department created successfully",);
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -68,7 +83,18 @@ export class DepartmentsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }
-           return new SuccessResponse(res, HttpStatusCode.OK, [], "Department updated successfully");
+            const logData = {
+                actioned_by: req.user.id,
+                type: this.module,
+                action: ACTION.UPDATE,
+                data: result || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Department updated successfully'
+            }
+
+            await logsService.create(logData);
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Department updated successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -78,9 +104,19 @@ export class DepartmentsController {
         try {
             const result = await this.departmentService.delete(Number(req.params.id));
             if (!result) {
-               return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }
-           return new SuccessResponse(res, HttpStatusCode.OK, result, "Department deleted successfully");
+            const logData = {
+                actioned_by: req.user.id,
+                type: this.module,
+                action: ACTION.DELETE,
+                data: 'Department id: ' + req.params.id || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'Department deleted successfully'
+            }
+            await logsService.create(logData);
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Department deleted successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
