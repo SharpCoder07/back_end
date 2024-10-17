@@ -1,5 +1,7 @@
 import { Type } from "class-transformer";
 import { IsArray, IsEmail, IsNotEmpty, IsString, Length, ValidateNested } from "class-validator";
+import { IsUnique } from "../../validators/unique.validation.helper";
+import  User from "../../models/user";
 
 export class RegisterDto {
     
@@ -12,12 +14,14 @@ export class RegisterDto {
 
     @IsEmail()
     @IsNotEmpty({ message: 'Please enter the email' })
+    @IsUnique(User, 'email', { message: 'The email has already been taken.' })
     email!: string;
 
     @IsString({ message: 'Please enter the valid phone no' })
     @Length(10, 16, {
         message: 'Phone number must be 10 digits minimum'
     })
+    @IsUnique(User, 'phone', { message: 'The phone no has already been taken.' })
     @IsNotEmpty({ message: 'Please enter the phone no' })
     phone!: string;
 

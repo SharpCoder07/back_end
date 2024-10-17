@@ -13,7 +13,7 @@ import { AuthService } from "../../services/auth.service";
 import { UserDao } from "../../dao/user.dao";
 import { HttpStatusCode } from "../../utils/http.status.code";
 import { log } from "../../config/logger.config";
-
+import { SystemLogsService } from "../../services/system.logs.services";
 /**
  * Description placeholder
  *
@@ -21,6 +21,7 @@ import { log } from "../../config/logger.config";
  * @class AuthController
  * @typedef {AuthController}
  */
+const logsService = new SystemLogsService();
 export class AuthController {
     public usersService!: UsersService;
     public authService!: AuthService;
@@ -40,14 +41,14 @@ export class AuthController {
         try {
             const errors = await validate(plainToClass(RegisterDto, req.body.data || {}));
             if (errors.length > 0) {
-                return new ValidationErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, errors);
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const user = await this.authService.register(req.body.data || {});
-            if(user){
-                const userDao = plainToClass(UserDao, user.get({plain: true}));
+            if (user) {
+                const userDao = plainToClass(UserDao, user.get({ plain: true }));
                 return new SuccessResponse(res, HttpStatusCode.CREATED, userDao, 'User registration successful.');
             }
-            else{
+            else {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
 
@@ -67,9 +68,22 @@ export class AuthController {
         try {
             const errors = await validate(plainToClass(LoginDto, req.body.data || {}));
             if (errors.length > 0) {
-                return new ValidationErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, errors);
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const login = await this.authService.login(req.body.data || {});
+
+            const logData = {
+                actioned_by: login.id,
+                type: 'auth',
+                action: 'login',
+                data:req.body.data?.email || {},
+                ip_address: req.headers['x-forwarded-for'] || req.ip,
+                user_agent: req.headers['user-agent'],
+                message: 'User logged in successfully.'
+            }
+
+            await logsService.create(logData);
+
             return new SuccessResponse(res, HttpStatusCode.OK, login, 'User logged in successfully.');
         }
         catch (error: any) {
