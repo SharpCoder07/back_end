@@ -1,6 +1,9 @@
+import { plainToClass } from "class-transformer";
+import { UserDao } from "../dao/user.dao";
 import { CreateUserDto } from "../dto/users/create.user.dto";
 import User from "../models/user";
 import { UsersRepository } from "../repositories/users.repository";
+import { NotFoundException } from "../exceptions/errors/not.found.exception";
 
 export class UsersService{
     private readonly usersRepository: UsersRepository;
@@ -11,9 +14,15 @@ export class UsersService{
 
     public async getAll(attributes?: any[]): Promise<User[] | any>{
         try {
-            return await this.usersRepository.get();
+            const users = await this.usersRepository.get();
+            if (users.length > 0) {
+                const usersDao = users.map((user: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(UserDao, user.get({plain: true})));
+                return usersDao;
+            }else{
+                throw new NotFoundException("No users");
+            }
         } catch (error: any) {
-            throw new Error(error.message); 
+            throw new Error(error); 
         }
     }
 
@@ -21,7 +30,7 @@ export class UsersService{
         try {
             return await this.usersRepository.store(attributes);
         } catch (error: any) {
-            throw new Error(error.message); 
+            throw new Error(error); 
         }
     }
 
@@ -29,7 +38,7 @@ export class UsersService{
         try {
             return await this.usersRepository.getById(id);
         } catch (error: any) {
-            throw new Error(error.message); 
+            throw new Error(error); 
         }
     } 
 
@@ -37,7 +46,7 @@ export class UsersService{
         try {
             return await this.usersRepository.getByEmail(email);
         } catch (error: any) {
-            throw new Error(error.message); 
+            throw new Error(error); 
         }    
     } 
 }

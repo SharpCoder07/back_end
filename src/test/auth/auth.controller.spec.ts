@@ -182,7 +182,7 @@ describe("AuthController", () => {
 
             await controller.login(request, response as Response)
 
-            expect(response.status).toHaveBeenCalledWith(HttpStatusCode.INTERNAL_SERVER_ERROR);
+            expect(response.status).toHaveBeenCalledWith(HttpStatusCode.UNPROCESSABLE_ENTITY);
             expect(jsonMock).toHaveBeenCalledWith({
                 success: false,
                 data: [],
