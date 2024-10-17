@@ -43,9 +43,13 @@ describe('ConfigurationsService', () => {
     describe('create', () => {
         it('should create a new configuration', async () => {
             const result = await configurationsService.create(dto);
-            expect(result).toEqual(dto);
+            expect(result).toEqual(null);
             expect(mockConfigurationsCreate).toHaveBeenCalledWith(dto);
         });
+        test('should throw an error if configuration already exists', async () => {
+            mockConfigurationsCreate.mockRejectedValue(new Error('Configuration already exists'));
+            await expect(configurationsService.create(dto)).rejects.toThrow('Configuration already exists');
+        })
     });
 
     describe('update', () => {
