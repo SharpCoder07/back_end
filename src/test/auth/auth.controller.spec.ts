@@ -7,10 +7,11 @@ import { plainToClass } from "class-transformer";
 import { RegisterDto } from "../../dto/auth/register.dto";
 import { AuthController } from "../../controllers/auth/auth.controller";
 import { HttpStatusCode } from "../../utils/http.status.code";
-import { UsersService } from "../../services/users.service";
 import { BadRequestException } from "../../exceptions/errors/bad.request.exception";
 import { LoginDto } from "../../dto/auth/login.dto";
 import { NotFoundException } from "../../exceptions/errors/not.found.exception";
+import database from "../../config/database";
+import User from "../../models/user";
 
 const controller = new AuthController();
 
@@ -20,13 +21,16 @@ describe("AuthController", () => {
     afterEach(() => {
         jest.resetAllMocks();
     })
-    afterAll(() => {
+    afterAll(async () => {
         jest.restoreAllMocks();
+        await database.close();
     })
     beforeEach(() => {
         jest.clearAllMocks(); 
     });
-
+    beforeAll(async () => {
+        await database.authenticate();
+    });
     describe("register POST /register", () => {
         test("should be a validation error if required field is missing", async () => {
             const jsonMock = jest.fn();
