@@ -57,7 +57,7 @@ describe('ProfilingService', () => {
     describe('create', () => {
         it('should create a new profiling entry', async () => {
             const result = await profilingService.create(createDto);
-            expect(result).toBeNull(); // If `create` returns null
+            expect(result).toBeNull();
             expect(createMock).toHaveBeenCalledWith(createDto);
         });
 
