@@ -54,7 +54,7 @@ export class DepartmentsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not created");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.CREATE,
                 data: result || {},
@@ -84,7 +84,7 @@ export class DepartmentsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: result || {},
@@ -107,7 +107,7 @@ export class DepartmentsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.DELETE,
                 data: 'Department id: ' + req.params.id || {},

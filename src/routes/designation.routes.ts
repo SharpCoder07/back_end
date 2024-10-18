@@ -10,11 +10,11 @@ const designationRepository = new DesignationRepository();
 const designationService = new DesignationService(designationRepository);
 const designationsController = new DesignationsController(designationService);
 
-designationRoutes.get("/designation", CheckJwt.check, designationsController.index.bind(designationsController));
-designationRoutes.get("/designation/:id", CheckJwt.check, designationsController.show.bind(designationsController));
-designationRoutes.post("/designation", CheckJwt.check, designationsController.create.bind(designationsController));
-designationRoutes.put("/designation/:id", CheckJwt.check, designationsController.update.bind(designationsController));
-designationRoutes.delete("/designation/:id", CheckJwt.check, designationsController.delete.bind(designationsController));
-designationRoutes.get("/designation-list", CheckJwt.check, designationsController.designationList.bind(designationsController));
+designationRoutes.get("/designation",  designationsController.index.bind(designationsController));
+designationRoutes.get("/designation/:id",  designationsController.show.bind(designationsController));
+designationRoutes.post("/designation",  designationsController.create.bind(designationsController));
+designationRoutes.put("/designation/:id",  designationsController.update.bind(designationsController));
+designationRoutes.delete("/designation/:id",  designationsController.delete.bind(designationsController));
+designationRoutes.get("/designation-list",  designationsController.designationList.bind(designationsController));
 
 export default designationRoutes

@@ -24,12 +24,12 @@ const storage = multer.diskStorage({
 
   const upload = multer({ storage: storage });
 
-profilingRoutes.get('/profiling', CheckJwt.check, profilingsController.index.bind(profilingsController));
-profilingRoutes.get('/profiling/:id', CheckJwt.check, profilingsController.show.bind(profilingsController));
-profilingRoutes.post('/profiling', CheckJwt.check, profilingsController.create.bind(profilingsController));
-profilingRoutes.put('/profiling/:id', CheckJwt.check, profilingsController.update.bind(profilingsController));
-profilingRoutes.delete('/profiling/:id', CheckJwt.check, profilingsController.delete.bind(profilingsController));
-profilingRoutes.post('/profiling/upload', CheckJwt.check, upload.single('file'), profilingsController.uploadFile.bind(profilingsController));
-profilingRoutes.get('/profilng-change-status/:id', CheckJwt.check, profilingsController.changeStatus.bind(profilingsController));
+profilingRoutes.get('/profiling', profilingsController.index.bind(profilingsController));
+profilingRoutes.get('/profiling/:id', profilingsController.show.bind(profilingsController));
+profilingRoutes.post('/profiling', profilingsController.create.bind(profilingsController));
+profilingRoutes.put('/profiling/:id', profilingsController.update.bind(profilingsController));
+profilingRoutes.delete('/profiling/:id', profilingsController.delete.bind(profilingsController));
+profilingRoutes.post('/profiling/upload', upload.single('file'), profilingsController.uploadFile.bind(profilingsController));
+profilingRoutes.get('/profilng-change-status/:id', profilingsController.changeStatus.bind(profilingsController));
 
 export default profilingRoutes;
