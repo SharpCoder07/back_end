@@ -35,7 +35,7 @@ export class LeadsController {
             const id = parseInt(req.params.id);
             const result = await this.leadService.show(id);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND,[], "Lead not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead retrieved successfully");
         } catch (error: Error | any) {
