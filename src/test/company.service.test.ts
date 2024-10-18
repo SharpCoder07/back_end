@@ -72,7 +72,7 @@ describe('CompanyService', () => {
     })
     describe('update', () => {
         it('should update a company', async () => {
-            const result = await companyService.update(updateDto.id, updateDto);
+            const result = await companyService.update(Number(updateDto.id), updateDto);
             expect(result).toEqual(updateDto);
         });
         describe('destroy', () => {
@@ -88,7 +88,7 @@ describe('CompanyService', () => {
             // Mock the findAll method to return a sample result
             mockCompanyFindAll.mockResolvedValue([]);
     
-            const result = await companyService.companyTable('test', 10, 0, 'name', 'asc');
+            const result = await companyService.companyTable('test', 10, 0, 'name', 'asc', '');
     
             expect(mockCompanyFindAll).toHaveBeenCalledWith({
                 where: {

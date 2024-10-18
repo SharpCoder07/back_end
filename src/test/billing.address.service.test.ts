@@ -1,12 +1,10 @@
-import { BillingAddress  } from "../models/billing.address";
+import { BillingAddress } from "../models/billing.address";
 import { AddressService } from "../services/address.service";
 import { AddressRepository } from "../repositories/address.repository";
-import { CreateBillingDto } from "../dto/address/create.billing.dto";
-import { UpdateBillingDto } from "../dto/address/update.billing.dto";
 import { Company } from "../models/company";
 
 // Create instances of the service and repository
-const addressRepository = new AddressRepository(BillingAddress );
+const addressRepository = new AddressRepository(BillingAddress);
 const addressService = new AddressService();  // Pass the repository instance to the service
 
 // Mock DTOs for creating and updating billing addresses
@@ -29,15 +27,26 @@ const createDtoArray = [
     },
 ];
 
-const updateDtoArray: UpdateBillingDto = {
-    id: 1,
-    company_id: 1,
-    address: '456 Elm St',
-    city: 'Los Angeles',
-    state: 'CA',
-    country: 'USA',
-    zipcode: '900021',
-};
+const updateDtoArray = [
+    {
+        id:1,
+        company_id: 1,
+        address: '123 Main St',
+        city: 'New York',
+        state: 'NY',
+        country: 'USA',
+        zipcode: '100031',
+    },
+    {
+        id:2,
+        company_id: 1,
+        address: '456 Elm St',
+        city: 'Los Angeles',
+        state: 'CA',
+        country: 'USA',
+        zipcode: '900021',
+    },
+];
 
 describe('AddressService', () => {
     let mockAddressCreate: jest.SpyInstance;
@@ -51,7 +60,7 @@ describe('AddressService', () => {
         mockAddressUpdate = jest.spyOn(BillingAddress, 'update').mockResolvedValue([updateDtoArray] as any);
         mockAddressFindAll = jest.spyOn(BillingAddress, 'findAll').mockResolvedValue(updateDtoArray as any);
         mockAddressDestroy = jest.spyOn(BillingAddress, 'destroy').mockResolvedValue(1);
-        mockAddressFindByPk = jest.spyOn(BillingAddress, 'findByPk').mockResolvedValue(updateDtoArray[0] as any);
+        mockAddressFindByPk = jest.spyOn(BillingAddress, 'findByPk').mockResolvedValue(updateDtoArray as any);
 
     });
     afterEach(() => {
@@ -76,26 +85,16 @@ describe('AddressService', () => {
     // Test case for updating billing addresses
     describe('update', () => {
         it('should update an existing department entry', async () => {
-            // Call update method
-            const result = await addressService.update('billing', updateDtoArray);
-    
+                const result = await addressService.update('billing', updateDtoArray);
+                expect(result).toEqual(true);
+
             // Expect the result to equal the updated object
-            expect(result).toEqual([updateDtoArray]);
-            expect(mockAddressUpdate).toHaveBeenCalledWith(
-                {
-                    id: 1,
-                    company_id: 1,
-                    address: '456 Elm St',
-                    city: 'Los Angeles',
-                    state: 'CA',
-                    country: 'USA',
-                    zipcode: '900021'
-                },
-                { where: { id: 1 } }
-            );
+            for(const item of updateDtoArray) {
+                expect(mockAddressUpdate).toHaveBeenCalledWith(item, { where: { id: item.id } });
+            }
         });
     });
-    
+
 
 
     // Test case for showing a billing address
@@ -116,7 +115,7 @@ describe('AddressService', () => {
                         attributes: ['id', 'company'],
                     },
                 ],
-            });            
+            });
         });
     });
 
