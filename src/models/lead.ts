@@ -117,7 +117,7 @@ Lead.init(
   },
   {
     sequelize,
-    tableName: 'Leads',
+    tableName: 'leads',
     paranoid: true,
   }
 );
