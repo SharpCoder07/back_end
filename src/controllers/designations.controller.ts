@@ -55,7 +55,7 @@ export class DesignationsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not created");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.CREATE,
                 data: req.body?.data || {},
@@ -84,7 +84,7 @@ export class DesignationsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: req.body?.data || {},
@@ -107,7 +107,7 @@ export class DesignationsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: 'Designation id: ' + req.params.id || {},

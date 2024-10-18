@@ -97,7 +97,7 @@ export class TasksController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.DELETE,
                 data: "Task id: " + id || {},
@@ -135,7 +135,7 @@ export class TasksController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: "Task id: " + id + "Status: " + status || {},
@@ -161,7 +161,7 @@ export class TasksController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: "Task id: " + id + "Priority: " + priority || {},

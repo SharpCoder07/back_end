@@ -9,11 +9,11 @@ const employeesController = new EmployeesController();
 const employeeRoutes = Router();
 
 employeeRoutes.route('/employee/:id')
-.get(CheckJwt.check, employeesController.show.bind(employeesController))
-.put(uploadEmployee.single('avatar'),CheckJwt.check, employeesController.update.bind(employeesController))
-.delete(CheckJwt.check, employeesController.destroy.bind(employeesController));
+.get( employeesController.show.bind(employeesController))
+.put(uploadEmployee.single('avatar'), employeesController.update.bind(employeesController))
+.delete( employeesController.destroy.bind(employeesController));
 
-employeeRoutes.route('/employee') .post(uploadEmployee.single('avatar'), CheckJwt.check, employeesController.create.bind(employeesController));
-employeeRoutes.get('/employee?:filters', CheckJwt.check, employeesController.employeeTable.bind(employeesController));
+employeeRoutes.route('/employee') .post(uploadEmployee.single('avatar'),  employeesController.create.bind(employeesController));
+employeeRoutes.get('/employee?:filters',  employeesController.employeeTable.bind(employeesController));
 
 export default employeeRoutes;
