@@ -39,7 +39,7 @@ export class CompaniesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not created");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.CREATE,
                 data: result || {},
@@ -68,7 +68,7 @@ export class CompaniesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: result || {},
@@ -92,7 +92,7 @@ export class CompaniesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             } else {
                 const logData = {
-                    actioned_by: req.user.id,
+                    actioned_by: req.user?.id || 1,
                     type: this.module,
                     action: ACTION.DELETE,
                     data: 'Company id: ' + req.params.id || {},
@@ -118,7 +118,7 @@ export class CompaniesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPLOAD,
                 data: 'Company id: ' + req.params.id || {},
