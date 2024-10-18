@@ -26,7 +26,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         try {
             const result = await Profiling.findByPk(id);
             if (!result) {
-                return null;
+                return false;
             }
             return result;
         } catch (error: Error | any) {
@@ -44,29 +44,27 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         }
     }
 
-    async update(id: number, data: Profiling): Promise<Profiling> {
+    async update(id: number, data: Profiling): Promise<Profiling | any> {
         try {
             const profiling = await Profiling.findByPk(id);
             if (!profiling) {
-                throw new Error('Profiling not found');
+                return false;
             }
-            return await profiling.update(data);
+            return await Profiling.update(data, { where: { id: id } });
         } catch (error: Error | any) {
             log.error('Update Profiling Error:', error);
             throw new Error(error.message);
         }
     }
 
-    async delete(id: number): Promise<Profiling> {
+    async delete(id: number): Promise<Profiling | any> {
         try {
             const profiling = await Profiling.findByPk(id);
             if (!profiling) {
-                throw new Error('Profiling not found');
+                return false;
             }
-            await profiling.destroy();
-            return profiling;
+           return await Profiling.destroy({ where: { id: id } });
         } catch (error: Error | any) {
-            log.error('Delete Profiling Error:', error);
             throw new Error(error.message);
         }
     }

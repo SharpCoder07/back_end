@@ -14,8 +14,6 @@ const createDto: CreateTaskDto = {
     priority: 'low',
     start_date: new Date('2022-01-01'),
     due_date: new Date('2022-01-02'),
-    is_billable: true,
-    is_public: true,
     type: 'public',
     tags: ['tag1', 'tag2'],
     attachment: 'attachment1',
@@ -104,7 +102,7 @@ describe('TaskService', () => {
 
     describe('changePriority', () => {
         it('should change the priority of a task entry', async () => {
-            const result = await taskService.changePriority(updateDto.id, 'high');
+            const result = await taskService.changePriority(Number(updateDto.id), 'high');
             expect(result).toEqual(1);
             expect(mockTaskChangePriority).toHaveBeenCalledWith({ priority: 'high' }, { where: { id: 1 } });
         });
