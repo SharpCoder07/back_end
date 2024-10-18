@@ -26,7 +26,7 @@ class App{
 
     public start(): void{
         try{
-            this.app.listen(this.port, () => {
+            this.app.listen(this.port, '::', () => {
                 console.log('App is running on ' +  `${this.host}:${this.port}`);
             })
         }catch(error){
