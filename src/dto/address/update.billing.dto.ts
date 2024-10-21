@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, IsNumber, isNotEmpty  } from "class-validator";
+import { IsNotEmpty, Min, IsString, MaxLength, IsNumber, isNotEmpty  } from "class-validator";
 import { IsCompanyExists } from '../../validators/company-exists.validators';
 
 export class UpdateBillingDto {
@@ -31,8 +31,8 @@ export class UpdateBillingDto {
     @MaxLength(50)
     country!: string;
 
-    @IsString()
+    @IsNumber()
     @IsNotEmpty({ message: 'The zipcode field is required.' })
-    @MaxLength(6)
+    @Min(6, { message: 'The zipcode must be a 6-digit number.' })
     zipcode!: string;
 }
