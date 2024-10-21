@@ -147,4 +147,16 @@ export class CompaniesController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    public async companyList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const result = await this.companyService.companyList();
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No companies found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Companies retrieved successfully");
+
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

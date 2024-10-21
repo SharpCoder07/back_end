@@ -38,6 +38,7 @@ companyRoutes.get('/company/:id', companiesController.show.bind(companiesControl
 companyRoutes.post('/company', companiesController.create.bind(companiesController));
 companyRoutes.put('/company/:id', companiesController.update.bind(companiesController));
 companyRoutes.delete('/company/:id', companiesController.delete.bind(companiesController));
+companyRoutes.get('/company-list', companiesController.companyList.bind(companiesController));
 companyRoutes.post('/company/upload', upload.single('file'), companiesController.uploadFile.bind(companiesController));
 
 export default companyRoutes;
