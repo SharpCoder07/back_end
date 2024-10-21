@@ -27,4 +27,7 @@ export default class CompanyService {
     public async companyTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Company[]> {
         return await this.companyRepository.companyTable(search, sortBy, sortOrder, limit, offset, filters);
     }
+    public async companyList(): Promise<Company[]> {
+        return await this.companyRepository.companyList();
+    }
 }
