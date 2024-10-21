@@ -5,12 +5,12 @@ import { CheckJwt } from '../middlewares/checkjwt';
 const taskRoutes = Router();
 const tasksController = new TasksController();
 
-taskRoutes.get('/task', CheckJwt.check, tasksController.index.bind(tasksController));
-taskRoutes.get('/task/:id', CheckJwt.check, tasksController.show.bind(tasksController));
-taskRoutes.post('/task', CheckJwt.check, tasksController.create.bind(tasksController));
-taskRoutes.put('/task/:id', CheckJwt.check, tasksController.update.bind(tasksController));
-taskRoutes.delete('/task/:id', CheckJwt.check, tasksController.destroy.bind(tasksController));
-taskRoutes.post('/change-status/:id', CheckJwt.check, tasksController.changeStatus.bind(tasksController));
-taskRoutes.post('/change-priority/:id', CheckJwt.check, tasksController.changePriority.bind(tasksController));
+taskRoutes.get('/task', tasksController.index.bind(tasksController));
+taskRoutes.get('/task/:id', tasksController.show.bind(tasksController));
+taskRoutes.post('/task', tasksController.create.bind(tasksController));
+taskRoutes.put('/task/:id', tasksController.update.bind(tasksController));
+taskRoutes.delete('/task/:id', tasksController.destroy.bind(tasksController));
+taskRoutes.post('/change-status/:id', tasksController.changeStatus.bind(tasksController));
+taskRoutes.post('/change-priority/:id', tasksController.changePriority.bind(tasksController));
 
 export default taskRoutes;

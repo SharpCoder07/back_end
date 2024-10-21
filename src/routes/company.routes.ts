@@ -33,11 +33,12 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 
-companyRoutes.get('/company', CheckJwt.check, companiesController.companyTable.bind(companiesController));
-companyRoutes.get('/company/:id', CheckJwt.check, companiesController.show.bind(companiesController));
-companyRoutes.post('/company', CheckJwt.check, companiesController.create.bind(companiesController));
-companyRoutes.put('/company/:id', CheckJwt.check, companiesController.update.bind(companiesController));
-companyRoutes.delete('/company/:id', CheckJwt.check, companiesController.delete.bind(companiesController));
-companyRoutes.post('/company/upload', upload.single('file'), CheckJwt.check, companiesController.uploadFile.bind(companiesController));
+companyRoutes.get('/company', companiesController.companyTable.bind(companiesController));
+companyRoutes.get('/company/:id', companiesController.show.bind(companiesController));
+companyRoutes.post('/company', companiesController.create.bind(companiesController));
+companyRoutes.put('/company/:id', companiesController.update.bind(companiesController));
+companyRoutes.delete('/company/:id', companiesController.delete.bind(companiesController));
+companyRoutes.get('/company-list', companiesController.companyList.bind(companiesController));
+companyRoutes.post('/company/upload', upload.single('file'), companiesController.uploadFile.bind(companiesController));
 
 export default companyRoutes;

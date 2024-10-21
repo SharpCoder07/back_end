@@ -39,7 +39,7 @@ export class CompaniesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not created");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.CREATE,
                 data: result || {},
@@ -68,7 +68,7 @@ export class CompaniesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: result || {},
@@ -92,7 +92,7 @@ export class CompaniesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             } else {
                 const logData = {
-                    actioned_by: req.user.id,
+                    actioned_by: req.user?.id || 1,
                     type: this.module,
                     action: ACTION.DELETE,
                     data: 'Company id: ' + req.params.id || {},
@@ -118,7 +118,7 @@ export class CompaniesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPLOAD,
                 data: 'Company id: ' + req.params.id || {},
@@ -138,6 +138,18 @@ export class CompaniesController {
         try {
             const { search, limit, offset, sortBy, sortOrder, filter } = req.query || {};
             const result = await this.companyService.companyTable(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filter as any);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No companies found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Companies retrieved successfully");
+
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+    public async companyList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const result = await this.companyService.companyList();
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No companies found");
             }

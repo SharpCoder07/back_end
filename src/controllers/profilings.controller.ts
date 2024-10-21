@@ -54,7 +54,7 @@ export class ProfilingsController {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not created");
          }
          const logData = {
-            actioned_by: req.user.id,
+            actioned_by: req.user?.id || 1,
             type: this.module,
             action: ACTION.CREATE,
             data: req.body.data || {},
@@ -86,7 +86,7 @@ export class ProfilingsController {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
          const logData = {
-            actioned_by: req.user.id,
+            actioned_by: req.user?.id || 1,
             type: this.module,
             action: ACTION.UPDATE,
             data: req.body.data || {},
@@ -109,7 +109,7 @@ export class ProfilingsController {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
          const logData = {
-            actioned_by: req.user.id,
+            actioned_by: req.user?.id || 1,
             type: this.module,
             action: ACTION.DELETE,
             data: result || {},
@@ -135,7 +135,7 @@ export class ProfilingsController {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
          }
          const logData = {
-            actioned_by: req.user.id,
+            actioned_by: req.user?.id || 1,
             type: this.module,
             action: ACTION.UPLOAD,
             data: response || {},
@@ -162,7 +162,7 @@ export class ProfilingsController {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
          const logData = {
-            actioned_by: req.user.id,
+            actioned_by: req.user?.id || 1,
             type: this.module,   
             action: ACTION.UPDATE,
             data: result || {},

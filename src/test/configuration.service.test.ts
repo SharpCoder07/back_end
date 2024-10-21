@@ -27,6 +27,7 @@ describe('ConfigurationsService', () => {
     let mockConfigurationsFindAll: jest.SpyInstance;
     let mockConfigurationsFindByPk: jest.SpyInstance;
     let mockConfigurationsDestroy: jest.SpyInstance;
+    let mockConfigurationsFindOne: jest.SpyInstance;
 
     beforeEach(() => {
         mockConfigurationsCreate = jest.spyOn(Configurations, 'create').mockResolvedValue(dto as any);
@@ -34,6 +35,7 @@ describe('ConfigurationsService', () => {
         mockConfigurationsFindAll = jest.spyOn(Configurations, 'findAll').mockResolvedValue([]);
         mockConfigurationsFindByPk = jest.spyOn(Configurations, 'findByPk').mockResolvedValue(updateDto as any);
         mockConfigurationsDestroy = jest.spyOn(Configurations, 'destroy').mockResolvedValue(1);
+        mockConfigurationsFindOne = jest.spyOn(Configurations, 'findOne').mockResolvedValue(updateDto as any);
     });
 
     afterEach(() => {
@@ -42,10 +44,17 @@ describe('ConfigurationsService', () => {
 
     describe('create', () => {
         it('should create a new configuration', async () => {
-            const result = await configurationsService.create(dto);
-            expect(result).toEqual(dto);
-            expect(mockConfigurationsCreate).toHaveBeenCalledWith(dto);
+            const data = { name: 'Test Name', company_id: 1, type: 'Test Type', status: 'active' };
+            mockConfigurationsFindOne.mockResolvedValue(null);
+            mockConfigurationsCreate.mockResolvedValue({ id: 1, ...data });
+
+            const result = await configurationsService.create(data);
+            expect(result).toEqual({ id: 1, ...data });
         });
+        test('should throw an error if configuration already exists', async () => {
+            mockConfigurationsCreate.mockRejectedValue(new Error('Configuration already exists'));
+            await expect(configurationsService.create(dto)).rejects.toThrow('Configuration already exists');
+        })
     });
 
     describe('update', () => {

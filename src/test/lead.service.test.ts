@@ -16,13 +16,15 @@ const dto: CreateLeadDto = {
     source: 'Test Source',
     tags: 'Test Tags',
     value: 'Test Value',
+    department: 'Test Department',
+    designation: 'Test Designation',
+    website: 'Test Website',
     lastContact: 'Test Last Contact',
     address: 'Test Address',
     zipcode: 'Test Zipcode',
     city: 'Test City',
     state: 'Test State',
     country: 'Test Country',
-    description: 'Test Description',
 };
 const updateDto: UpdateLeadDto = {
     id: 1,
@@ -32,6 +34,9 @@ const updateDto: UpdateLeadDto = {
     company: 'Updated Company',
     source: 'Updated Source',
     tags: 'Updated Tags',
+    department: 'Test Department',
+    designation: 'Test Designation',
+    website: 'Test Website',
     value: 'Updated Value',
     lastContact: 'Updated Last Contact',
     address: 'Updated Address',
@@ -39,7 +44,6 @@ const updateDto: UpdateLeadDto = {
     city: 'Updated City',
     state: 'Updated State',
     country: 'Updated Country',
-    description: 'Updated Description',
 };
 
 describe('LeadService', () => {
@@ -86,7 +90,7 @@ describe('LeadService', () => {
             // Mock implementation should return the updated lead
             mockLeadUpdate.mockResolvedValue(updateDto);
     
-            const result = await leadService.update(updateDto.id, updateDto);
+            const result = await leadService.update(Number(updateDto.id), updateDto);
     
             // The result should now return the updated lead object
             expect(result).toEqual(updateDto);
@@ -119,7 +123,9 @@ describe('LeadService', () => {
                         { phone: { [Op.like]: `%test%` } },
                         { company: { [Op.like]: `%test%` } },
                         { value: { [Op.like]: `%test%` } },
-                        { description: { [Op.like]: `%test%` } },
+                        { department: { [Op.like]: `%test%` } },
+                        { designation: { [Op.like]: `%test%` } },
+                        { website: { [Op.like]: `%test%` } },
                         { address: { [Op.like]: `%test%` } },
                         { zipcode: { [Op.like]: `%test%` } },
                         { city: { [Op.like]: `%test%` } },

@@ -47,7 +47,7 @@ export class EmployeesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not created");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.CREATE,
                 data: req.body?.data || {},
@@ -75,7 +75,7 @@ export class EmployeesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: req.body?.data || {},
@@ -97,7 +97,7 @@ export class EmployeesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.DELETE,
                 data: 'Employee id: ' + req.params.id || {},

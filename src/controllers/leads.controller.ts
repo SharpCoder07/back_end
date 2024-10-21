@@ -35,7 +35,7 @@ export class LeadsController {
             const id = parseInt(req.params.id);
             const result = await this.leadService.show(id);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND,[], "Lead not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead retrieved successfully");
         } catch (error: Error | any) {
@@ -57,7 +57,7 @@ export class LeadsController {
             }
             // log will create here
             const logData = {
-                actioned_by: (req as any).user.id || 1,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.CREATE,
                 data: req.body.data || {},
@@ -87,7 +87,7 @@ export class LeadsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: req.body.data || {},
@@ -112,7 +112,7 @@ export class LeadsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not found");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.DELETE,
                 data: "Lead ID: " + id || {},
@@ -137,7 +137,7 @@ export class LeadsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }
             const logData = {
-                actioned_by: req.user.id,
+                actioned_by: req.user?.id || 1,
                 type: this.module,
                 action: ACTION.UPLOAD,
                 data: response || {},

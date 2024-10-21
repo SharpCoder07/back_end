@@ -99,6 +99,7 @@ describe('UsersController', () => {
                 data: [],
                 message: 'Internal Server Error'
             });
+        });
 
     });
 });

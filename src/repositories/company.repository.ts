@@ -145,4 +145,14 @@ export default class CompanyRepository extends BaseRepository<Company> {
             throw new Error(error.message);
         }
     }
+    public async companyList(): Promise<Company[]> {
+        try {
+            return await Company.findAll({
+                attributes:['id', 'company'] ,
+            });
+        } catch (error:any) {
+            log.error("Error in fetching company", error);
+            throw new Error(error.message);
+        }
+    }
 }

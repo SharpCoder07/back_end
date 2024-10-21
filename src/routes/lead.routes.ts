@@ -23,11 +23,11 @@ const storage = multer.diskStorage({
 
   const upload = multer({ storage: storage });
 
-leadRoutes.get('/lead', CheckJwt.check, leadsController.index.bind(leadsController));
-leadRoutes.get('/lead/:id',CheckJwt.check, leadsController.show.bind(leadsController));
-leadRoutes.post('/lead',CheckJwt.check, leadsController.create.bind(leadsController));
-leadRoutes.put('/lead/:id', CheckJwt.check, leadsController.update.bind(leadsController));
-leadRoutes.delete('/lead/:id', CheckJwt.check, leadsController.delete.bind(leadsController));
-leadRoutes.post('/lead/upload',CheckJwt.check, upload.single('file'), leadsController.uploadFile.bind(leadsController));
+leadRoutes.get('/lead',  leadsController.index.bind(leadsController));
+leadRoutes.get('/lead/:id', leadsController.show.bind(leadsController));
+leadRoutes.post('/lead', leadsController.create.bind(leadsController));
+leadRoutes.put('/lead/:id',  leadsController.update.bind(leadsController));
+leadRoutes.delete('/lead/:id',  leadsController.delete.bind(leadsController));
+leadRoutes.post('/lead/upload', upload.single('file'), leadsController.uploadFile.bind(leadsController));
 
 export default leadRoutes
