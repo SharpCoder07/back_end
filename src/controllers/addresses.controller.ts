@@ -37,7 +37,6 @@ export class AddressesController {
             const type = req.params.type as 'billing' | 'shipping';
             const data = req.body?.data || [];
             if(data.length === 0) {
-                console.log('No data provided');
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], 'The data array is required in request body');
             }
             const dtoClass = type === 'billing' ? CreateBillingDto : CreateShippingDto;
