@@ -1,5 +1,6 @@
 import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/database';  // Adjust the path as necessary
+import User from './user';
 
 interface LeadAttributes {
   id: number;
@@ -145,5 +146,14 @@ Lead.init(
     paranoid: true,
   }
 );
+
+Lead.belongsTo(User, {
+  foreignKey: 'assigned_to',
+  as: 'assignedTo',
+});
+Lead.belongsTo(User, {
+  foreignKey: 'assigned_by',
+  as: 'assignedBy',
+});
 
 export default Lead;
