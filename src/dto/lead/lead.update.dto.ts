@@ -1,4 +1,6 @@
 import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, IsNumber, Min, MaxLength, IsIn, IsDate  } from "class-validator";
+import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
+import  User  from "../../models/user";
 
 export class UpdateLeadDto {
     @IsNumber()
@@ -92,4 +94,14 @@ export class UpdateLeadDto {
     @IsOptional()
     @IsIn(['open', 'converted', 'closed', 'lost'], { message: 'The status must be open, converted or closed.' }) 
     status?: string;
+
+    @IsNumber()
+    @IsEntityExists(User, { message: 'The assigned user id is not valid.' })
+    @IsNotEmpty({ message: 'The assigned user field is required.' })
+    assigned_to!: number;
+
+    @IsNumber()
+    @IsEntityExists(User, { message: 'The assigned by id is not valid.' })
+    @IsNotEmpty({ message: 'The assigned by field is required.' })
+    assigned_by!: number;
 }
