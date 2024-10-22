@@ -31,8 +31,8 @@ export class UpdateBillingDto {
     @MaxLength(50)
     country!: string;
 
-    @IsString()
+    @IsNumber()
     @IsNotEmpty({ message: 'The zipcode field is required.' })
-    // @Min(6, { message: 'The zipcode must be a 6-digit number.' })
+    @Min(6, { message: 'The zipcode must be a 6-digit number.' })
     zipcode!: string;
 }
