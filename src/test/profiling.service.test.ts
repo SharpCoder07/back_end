@@ -36,6 +36,11 @@ const updateDto: UpdateProfilingDto = {
     source: 'Updated Source',
     id: 1
 };
+const metadata = {
+    ipAddress: '127.0.0.1',
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+    userId: 1,
+};
 
 describe('ProfilingService', () => {
     let createMock: jest.SpyInstance;
@@ -56,7 +61,8 @@ describe('ProfilingService', () => {
 
     describe('create', () => {
         it('should create a new profiling entry', async () => {
-            const result = await profilingService.create(createDto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await profilingService.create(createDto, ipAddress, userAgent, userId);
             expect(result).toBeNull();
             expect(createMock).toHaveBeenCalledWith(createDto);
         });
@@ -64,13 +70,15 @@ describe('ProfilingService', () => {
         it('should throw an error if creation fails', async () => {
             const errorMock = new Error('Mock error');
             createMock.mockRejectedValue(errorMock);
-            await expect(profilingService.create(createDto)).rejects.toThrowError(errorMock.message);
+            const { ipAddress, userAgent, userId } = metadata;
+            await expect(profilingService.create(createDto, ipAddress, userAgent, userId)).rejects.toThrowError(errorMock.message);
         });
     });
 
     describe('update', () => {
         it('should update a profiling entry', async () => {
-            const result = await profilingService.update(Number(updateDto.id), updateDto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await profilingService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId);
             expect(result).toEqual(updateDto);
             expect(updateMock).toHaveBeenCalledWith(updateDto, { where: { id: updateDto.id } });
         });
@@ -78,7 +86,8 @@ describe('ProfilingService', () => {
         it('should throw an error if update fails', async () => {
             const errorMock = new Error('Update failed');
             updateMock.mockRejectedValue(errorMock);
-            await expect(profilingService.update(Number(updateDto.id), updateDto)).rejects.toThrowError(errorMock.message);
+            const { ipAddress, userAgent, userId } = metadata;
+            await expect(profilingService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId)).rejects.toThrowError(errorMock.message);
         });
     });
 
@@ -92,7 +101,8 @@ describe('ProfilingService', () => {
 
     describe('deleteById', () => {
         it('should delete a profiling entry', async () => {
-            const result = await profilingService.delete(Number(updateDto.id));
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await profilingService.delete(Number(updateDto.id), ipAddress, userAgent, userId);
             expect(result).toEqual(1);
             expect(destroyMock).toHaveBeenCalledWith({ where: { id: updateDto.id } });
         });
@@ -100,7 +110,8 @@ describe('ProfilingService', () => {
         it('should throw an error if deletion fails', async () => {
             const errorMock = new Error('Deletion failed');
             destroyMock.mockRejectedValue(errorMock);
-            await expect(profilingService.delete(Number(updateDto.id))).rejects.toThrowError(errorMock.message);
+            const { ipAddress, userAgent, userId } = metadata;
+            await expect(profilingService.delete(Number(updateDto.id), ipAddress, userAgent, userId)).rejects.toThrowError(errorMock.message);
         });
     });
 });
