@@ -8,10 +8,6 @@ import { HttpStatusCode } from '../utils/http.status.code';
 import { ValidationErrorResponse } from '../responses/validation.error.response';
 import { SuccessResponse } from '../responses/success.response';
 import { ErrorResponse } from '../responses/error.response';
-import { SystemLogsService } from '../services/system.logs.services';
-import { ACTION } from '../utils/enum.data';
-
-const logsService = new SystemLogsService();
 
 export class EmployeesController {
     private module = 'employee'
@@ -42,20 +38,12 @@ export class EmployeesController {
             // if (req.file) {
             //     employeeCreateDto.avatar = req.file.path;
             // }
-            const result = await this.employeeService.create(employeeCreateDto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.employeeService.create(employeeCreateDto, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not created");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.CREATE,
-                data: req.body?.data || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Employee created successfully'
-            }
-            await logsService.create(logData);
+
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Employee created successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -70,20 +58,12 @@ export class EmployeesController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.employeeService.update(employeeUpdateDto.id, employeeUpdateDto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.employeeService.update(employeeUpdateDto.id, employeeUpdateDto, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not found");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.UPDATE,
-                data: req.body?.data || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Employee updated successfully'
-            }
-            await logsService.create(logData);
+
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Employee updated successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -92,20 +72,12 @@ export class EmployeesController {
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const result = await this.employeeService.destroy(id);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.employeeService.destroy(id, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Employee not found");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.DELETE,
-                data: 'Employee id: ' + req.params.id || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Employee deleted successfully'
-            }
-            await logsService.create(logData);
+
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Employee deleted successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
