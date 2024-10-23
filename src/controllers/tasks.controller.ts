@@ -8,13 +8,8 @@ import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { SystemLogsService } from "../services/system.logs.services";
-import { ACTION } from "../utils/enum.data";
-
-const logsService = new SystemLogsService();
 
 export class TasksController {
-    private module = 'task'
     protected taskService: TaskService;
     constructor() {
         this.taskService = new TaskService();
@@ -41,20 +36,11 @@ export class TasksController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.taskService.create(createTaskDto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.taskService.create(createTaskDto, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not created");
             }
-            const logData = {
-                actioned_by: req.user.id,
-                type: this.module,
-                action: ACTION.CREATE,
-                data: req.body?.data || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Task created successfully'
-            }
-            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Task created successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -70,20 +56,12 @@ export class TasksController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.taskService.update(updateTaskDto.id, updateTaskDto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+
+            const result = await this.taskService.update(updateTaskDto.id, updateTaskDto, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
-            const logData = {
-                actioned_by: req.user.id,
-                type: this.module,
-                action: ACTION.UPDATE,
-                data: req.body?.data || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Task updated successfully'
-            }
-            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Task updated successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -92,20 +70,11 @@ export class TasksController {
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const result = await this.taskService.destroy(id);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.taskService.destroy(id, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.DELETE,
-                data: "Task id: " + id || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Task deleted successfully'
-            }
-            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Task deleted successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -130,20 +99,11 @@ export class TasksController {
             if (!status) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
             }
-            const result = await this.taskService.changeStatus(id, status);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.taskService.changeStatus(id, status, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.UPDATE,
-                data: "Task id: " + id + "Status: " + status || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Task status changed to ' + status
-            }
-            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Task status changed successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -156,20 +116,11 @@ export class TasksController {
             if (!priority) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The priority field is required");
             }
-            const result = await this.taskService.changePriority(id, priority);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.taskService.changePriority(id, priority, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.UPDATE,
-                data: "Task id: " + id + "Priority: " + priority || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Task priority changed to ' + priority
-            }
-            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Task priority changed successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);

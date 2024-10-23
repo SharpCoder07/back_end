@@ -9,6 +9,7 @@ import { UsersService } from "./users.service";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { UserDao } from "../dao/user.dao";
+import { SystemLogsService } from "../services/system.logs.services";
 const SALT_ROUND = 10;
 
 /**
@@ -18,88 +19,99 @@ const SALT_ROUND = 10;
  * @class AuthService
  * @typedef {AuthService}
  */
-export class AuthService{
-    private readonly usersService!:UsersService;
-    constructor(){
+const logsService = new SystemLogsService();
+export class AuthService {
+    private readonly usersService!: UsersService;
+    constructor() {
         this.usersService = new UsersService();
     }
 
-    public async register(attributes: RegisterDto): Promise<any>{
-        try{
+    public async register(attributes: RegisterDto): Promise<any> {
+        try {
             const existingUser = await this.usersService.getByEmail(attributes.email);
-            if(existingUser){
+            if (existingUser) {
                 throw new BadRequestException("Email already registered.")
             }
             attributes.password = await bcrypt.hash(attributes.password, SALT_ROUND);
             const user = await this.usersService.store(attributes);
-            if(user){
+            if (user) {
                 return plainToClass(UserDao, user.get({ plain: true }));
-            }else{
+            } else {
                 throw new NotFoundException("Some error occured");
             }
 
-        }catch(error: any){
-            if(error.name == 'BadRequestException'){
-                throw new BadRequestException(error.message); 
+        } catch (error: any) {
+            if (error.name == 'BadRequestException') {
+                throw new BadRequestException(error.message);
             }
-            if(error.name == 'NotFoundException'){
-                throw new NotFoundException(error.message); 
+            if (error.name == 'NotFoundException') {
+                throw new NotFoundException(error.message);
             }
-            else{
+            else {
                 throw new Error(error.message);
             }
         }
     }
 
-    public async login(attributes: LoginDto): Promise<any>{
-        try{
+    public async login(attributes: LoginDto, ipAddress: string, userAgent: string, userId: number): Promise<any> {
+        try {
             const user = await this.usersService.getByEmail(attributes.email);
-            if(user){
+            if (user) {
                 const passwordMatch = await this.isPasswordMatch(attributes.password, user.password);
-                if(passwordMatch){
+                if (passwordMatch) {
+                    const logData = {
+                        actioned_by: userId,
+                        type: 'auth',
+                        action: 'login',
+                        data: attributes?.email || {},
+                        ip_address: ipAddress,
+                        user_agent: userAgent,
+                        message: 'User logged in successfully.'
+                    };
+                    await logsService.create(logData);
                     return {
                         id: user.id,
                         email: user.email,
                         token: await this.generateAccessToken(user),
                         refreshtoken: await this.generateRefreshToken(user)
                     };
-                }else{
+                } else {
                     throw new BadRequestException("Invalid credentials")
                 }
-            }else{
-                throw new NotFoundException("User not found"); 
+            } else {
+                throw new NotFoundException("User not found");
             }
-        }catch(error: any){
-            if(error.name == 'BadRequestException'){
-                throw new BadRequestException(error.message); 
+        } catch (error: any) {
+            if (error.name == 'BadRequestException') {
+                throw new BadRequestException(error.message);
             }
-            if(error.name == 'NotFoundException'){
-                throw new NotFoundException(error.message); 
+            if (error.name == 'NotFoundException') {
+                throw new NotFoundException(error.message);
             }
-            else{
+            else {
                 throw new Error(error.message);
             }
         }
 
     }
-    
-    public async isPasswordMatch(reqPassword: string, password: string): Promise<any>{
+
+    public async isPasswordMatch(reqPassword: string, password: string): Promise<any> {
         return await bcrypt.compare(reqPassword, password);
     }
 
-    public async generateAccessToken(user: User): Promise<any>{
+    public async generateAccessToken(user: User): Promise<any> {
         const secret: string | any = process.env.JWT_ACCESS_TOKEN_SECRET_KEY;
         return jwt.sign({
-                id: user.id,
-                email: user.email
-            }, secret, {expiresIn: '1d'});
+            id: user.id,
+            email: user.email
+        }, secret, { expiresIn: '1d' });
     }
-    
-    public async generateRefreshToken(user: User): Promise<any>{
+
+    public async generateRefreshToken(user: User): Promise<any> {
         const secret: string | any = process.env.JWT_REFRESH_TOKEN_SECRET_KEY;
         return jwt.sign({
-                id: user.id,
-                email: user.email
-            }, secret, {expiresIn: '1m'});
+            id: user.id,
+            email: user.email
+        }, secret, { expiresIn: '1m' });
     }
 }

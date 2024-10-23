@@ -8,12 +8,8 @@ import { UpdateLeadDto } from "../dto/lead/lead.update.dto";
 import { ValidationErrorResponse } from '../responses/validation.error.response';
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { SystemLogsService } from "../services/system.logs.services";
-import { ACTION } from "../utils/enum.data";
-const logsService = new SystemLogsService();
 
 export class LeadsController {
-    private module = 'lead';
     constructor(protected leadService: LeadService) { }
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
@@ -104,21 +100,12 @@ export class LeadsController {
             if (!req.file) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
             }
-            const response = await this.leadService.uploadFile(req.file.path);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const response = await this.leadService.uploadFile(req.file.path, ipAddress, userAgent, userId);
             if (!response) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.UPLOAD,
-                data: response || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'File uploaded successfully.'
-            }
-            
-            await logsService.create(logData);
+
             return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
         } catch (error: Error | any) {
             console.error('Error during file upload:', error);

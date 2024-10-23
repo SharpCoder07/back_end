@@ -10,7 +10,6 @@ import { SuccessResponse } from '../responses/success.response';
 import { ErrorResponse } from '../responses/error.response';
 
 export class EmployeesController {
-    private module = 'employee'
     protected employeeService: EmployeeService;
     constructor() {
         this.employeeService = new EmployeeService;

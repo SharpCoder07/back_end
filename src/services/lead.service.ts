@@ -40,7 +40,6 @@ export class LeadService {
             user_agent: userAgent,
             message: 'Lead updated successfully.'
         }
-
         await logsService.create(logData);
         return result;
     }
@@ -60,8 +59,19 @@ export class LeadService {
         await logsService.create(logData);
         return result;
     }
-    async uploadFile(filePath: string) {
-        return await this.leadRepository.uploadFile(filePath);
+    async uploadFile(filePath: string, ipAdderss: string, userAgent: string, userId: number) {
+        const response = await this.leadRepository.uploadFile(filePath);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.UPLOAD,
+            data: response || {},
+            ip_address: ipAdderss,
+            user_agent: userAgent,
+            message: 'File uploaded successfully.'
+        }
+        await logsService.create(logData);
+        return response;
     }
     async getLeadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
        return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder,filters );
