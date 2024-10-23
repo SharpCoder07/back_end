@@ -8,10 +8,6 @@ import { HttpStatusCode } from "../utils/http.status.code";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { SystemLogsService } from "../services/system.logs.services";
-import { ACTION } from "../utils/enum.data";
-
-const logsService = new SystemLogsService();
 
 export class DepartmentsController {
     private module = 'department'
@@ -42,59 +38,45 @@ export class DepartmentsController {
     }
 
     public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        const data = req.body.data || {};
+        const departmentCreateDto = plainToClass(DepartmentCreateDto, data);
+        const errors = await validate(departmentCreateDto);
+
+        if (errors.length > 0) {
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+        }
+
+        const { ipAddress, userAgent, userId } = req.metadata;
+
         try {
-            const data = req.body.data || {};
-            const departmentCreateDto = plainToClass(DepartmentCreateDto, data);
-            const errors = await validate(departmentCreateDto);
-            if (errors.length > 0) {
-                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
-            }
-            const result = await this.departmentService.create(departmentCreateDto);
+            const result = await this.departmentService.create(departmentCreateDto, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not created");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.CREATE,
-                data: result || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Department created successfully'
-            }
-
-            await logsService.create(logData);
-            return new SuccessResponse(res, HttpStatusCode.CREATED, [], "Department created successfully",);
+            return new SuccessResponse(res, HttpStatusCode.CREATED, [], "Department created successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
-    public async update(req: Request, res: Response) {
+    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        const id = Number(req.params.id);
+        const data = req.body.data || {};
+        const departmentUpdateDto = plainToClass(DepartmentUpdateDto, { ...data, id });
+
+        const errors = await validate(departmentUpdateDto);
+        if (errors.length > 0) {
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+        }
+
+        const { ipAddress, userAgent, userId } = req.metadata;
         try {
-            const id = Number(req.params.id);
-            const data = req.body.data || {};
-            const departmentUpdateDto = plainToClass(DepartmentUpdateDto, { ...data, id: id });
-            const errors = await validate(departmentUpdateDto);
-            if (errors.length > 0) {
-                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
-            }
-            const result = await this.departmentService.update(departmentUpdateDto.id, departmentUpdateDto);
+            const result = await this.departmentService.update(departmentUpdateDto.id, departmentUpdateDto, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.UPDATE,
-                data: result || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Department updated successfully'
-            }
 
-            await logsService.create(logData);
-            return new SuccessResponse(res, HttpStatusCode.OK, [], "Department updated successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Department updated successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -102,20 +84,11 @@ export class DepartmentsController {
 
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const result = await this.departmentService.delete(Number(req.params.id));
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.departmentService.delete(Number(req.params.id), ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.DELETE,
-                data: 'Department id: ' + req.params.id || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Department deleted successfully'
-            }
-            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Department deleted successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
