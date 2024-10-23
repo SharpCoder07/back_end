@@ -6,7 +6,8 @@ import { HttpStatusCode } from '../utils/http.status.code';
 declare global {
   namespace Express {
     interface Request {
-      user?: any
+      user?: any,
+      metadata?: any
     }
   }
 }
