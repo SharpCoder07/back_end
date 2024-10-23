@@ -137,6 +137,12 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { country: { [Op.like]: `%${search}%` } },
                         { tags: { [Op.like]: `%${search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
+                        {
+                            [Op.or]: [
+                                { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                                { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                            ]
+                        }
                     ],
                 }
                 : {};

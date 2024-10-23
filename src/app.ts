@@ -5,6 +5,7 @@ import config from './config/config';
 import database from './config/database';
 import Routes from './routes/routes';
 import cors from 'cors';
+import { requestMetadataMiddleware } from './middlewares/request.metadata.middleware';
 
 class App{
     public app: express.Application;
@@ -53,6 +54,7 @@ class App{
         this.app.use(express.urlencoded({extended: true}));
         this.app.use(express.json());
         this.app.use(express.text());
+        this.app.use(requestMetadataMiddleware);
     }
 }
 
