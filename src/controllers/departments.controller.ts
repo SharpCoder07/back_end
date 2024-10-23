@@ -10,7 +10,6 @@ import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 
 export class DepartmentsController {
-    private module = 'department'
     constructor(private readonly departmentService: DepartmentService) { }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {

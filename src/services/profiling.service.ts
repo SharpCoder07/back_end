@@ -1,33 +1,96 @@
 import { ProfilingRepository } from "../repositories/profiling.repository";
-import Profiling from "../models/profiling";
-export class ProfilingService {
+import { SystemLogsService } from "../services/system.logs.services";
+import { ACTION } from "../utils/enum.data";
 
+const logsService = new SystemLogsService();
+export class ProfilingService {
+    private readonly module = 'profiling';
     constructor(protected repository: ProfilingRepository) { }
 
     public async show(id: number) {
         return await this.repository.show(id);
 
     }
-    public async create(data: any) {
-        return await this.repository.create(data);
+    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
+        const result = await this.repository.create(data);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.CREATE,
+            data: data || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Profiling created successfully.'
+        }
+
+        await logsService.create(logData);
+        return result;
     }
-    public async update(id: number, data: any) {
-        return await this.repository.update(id, data);
+    public async update(id: number, data: any, ipAddress:string, userAgent: string, userId: number) {
+        const result = await this.repository.update(id, data);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.UPDATE,
+            data: data || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Profiling updated successfully.'
+         }
+
+         await logsService.create(logData);
+         return result;
 
     }
-    public async delete(id: number) {
-        return await this.repository.delete(id);
+    public async delete(id: number, ipAddress:string, userAgent: string, userId: number) {
+        const result = await this.repository.delete(id);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.DELETE,
+            data: result || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Profiling id: ' + id + ' deleted successfully.'
+         }
+
+         await logsService.create(logData);
+         return result;
 
     }
-    public async uploadFile(filePath: string) {
-        return await this.repository.uploadFile(filePath);
+    public async uploadFile(filePath: string, ipAddress:string, userAgent: string, userId: number) {
+        const result = await this.repository.uploadFile(filePath);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.UPLOAD,
+            data: result || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Profiling file uploaded successfully.'
+         }
+
+         await logsService.create(logData);
+         return result;
 
     }
     public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters);
     }
-    public async changeStatus(id: number | any, status: string) {
-       return await this.repository.changeStatus(id, status);
+    public async changeStatus(id: number | any, status: string, ipAddress:string, userAgent: string, userId: number) {
+        const result = await this.repository.changeStatus(id, status);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.UPDATE,
+            data: result || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Profiling id: ' + id + ' status changed to: ' + status
+         }
+
+         await logsService.create(logData);
+         return result;
     }
 
 }

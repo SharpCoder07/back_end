@@ -8,13 +8,8 @@ import { HttpStatusCode } from "../utils/http.status.code";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { SystemLogsService } from "../services/system.logs.services";
-import { ACTION } from "../utils/enum.data";
-
-const logsService = new SystemLogsService();
 
 export class DesignationsController {
-    private module = 'designation'
     constructor(private designationService: DesignationService) { }
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {

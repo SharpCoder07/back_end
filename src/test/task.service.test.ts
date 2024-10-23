@@ -37,6 +37,11 @@ const updateDto : UpdateTaskDto = {
     created_by: 1,
     company_id: 2
 };
+const metadata = {
+    ipAddress: '127.0.0.1',
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+    userId: 1,
+};
 
 describe('TaskService', () => {
     let mockTaskCreate: jest.SpyInstance;
@@ -69,7 +74,8 @@ describe('TaskService', () => {
 
     describe('create', () => {
         it('should create a new task entry', async () => {
-            const result = await taskService.create(createDto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await taskService.create(createDto, ipAddress, userAgent, userId);
             expect(result).toEqual(null);
             expect(mockTaskCreate).toHaveBeenCalledWith(createDto);
         });
@@ -77,7 +83,8 @@ describe('TaskService', () => {
 
     describe('update', () => {
         it('should update a task entry', async () => {
-            const result = await taskService.update(updateDto.id, updateDto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await taskService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
             expect(result).toEqual(updateDto);
             expect(mockTaskFindByPk).toHaveBeenCalledWith(updateDto.id);
             expect(mockTaskUpdate).toHaveBeenCalledWith({ ...updateDto }, { where: { id: updateDto.id } });
@@ -86,7 +93,8 @@ describe('TaskService', () => {
 
     describe('destroy', () => {
         it('should destroy a task entry', async () => {
-            const result = await taskService.destroy(updateDto.id);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await taskService.destroy(updateDto.id, ipAddress, userAgent, userId);
             expect(result).toEqual(1);
             expect(mockTaskDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });
@@ -94,7 +102,8 @@ describe('TaskService', () => {
 
     describe('changeStatus', () => {
         it('should change the status of a task entry', async () => {
-            const result = await taskService.changeStatus(updateDto.id, 'completed');
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await taskService.changeStatus(updateDto.id, 'completed', ipAddress, userAgent, userId);
             expect(result).toEqual(1);
             expect(mockTaskChangeStatus).toHaveBeenCalledWith({ status: 'completed' }, { where: { id: updateDto.id } });
         });
@@ -102,7 +111,8 @@ describe('TaskService', () => {
 
     describe('changePriority', () => {
         it('should change the priority of a task entry', async () => {
-            const result = await taskService.changePriority(Number(updateDto.id), 'high');
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await taskService.changePriority(Number(updateDto.id), 'high', ipAddress, userAgent, userId);
             expect(result).toEqual(1);
             expect(mockTaskChangePriority).toHaveBeenCalledWith({ priority: 'high' }, { where: { id: 1 } });
         });
