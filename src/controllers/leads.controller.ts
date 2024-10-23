@@ -51,22 +51,12 @@ export class LeadsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.leadService.create(data);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.leadService.create(data, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not created', "");
             }
             // log will create here
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.CREATE,
-                data: req.body.data || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Lead created successfully.'
-            }
-
-            await logsService.create(logData);
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Lead created successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
@@ -82,21 +72,12 @@ export class LeadsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.leadService.update(id, data);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.leadService.update(id, data, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.UPDATE,
-                data: req.body.data || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Lead updated successfully.'
-            }
-
-            await logsService.create(logData);
+            
 
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead updated successfully");
         } catch (error: Error | any) {
@@ -107,21 +88,12 @@ export class LeadsController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
-            const result = await this.leadService.delete(id);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.leadService.delete(id, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not found");
             }
-            const logData = {
-                actioned_by: req.user?.id || 1,
-                type: this.module,
-                action: ACTION.DELETE,
-                data: "Lead ID: " + id || {},
-                ip_address: req.headers['x-forwarded-for'] || req.ip,
-                user_agent: req.headers['user-agent'],
-                message: 'Lead deleted successfully.'
-            }
-
-            await logsService.create(logData);
+           
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead deleted successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);

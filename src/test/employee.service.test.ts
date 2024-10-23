@@ -3,7 +3,7 @@ import { EmployeeService } from "../services/employee.service";
 import Department from "../models/department";
 import Designation from "../models/designation";
 import Company from "../models/company";
-import { Op, where } from "sequelize";
+import { Op } from "sequelize";
 
 const employeeService = new EmployeeService();
 

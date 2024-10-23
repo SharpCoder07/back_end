@@ -4,6 +4,7 @@ import { LeadRepository } from '../repositories/lead.repository';
 import { UpdateLeadDto } from '../dto/lead/lead.update.dto';
 import { CreateLeadDto } from '../dto/lead/lead.create.dto';
 import { Op } from "sequelize";
+import User from '../models/user';
 
 
 const leadRepository = new LeadRepository();
@@ -25,6 +26,8 @@ const dto: CreateLeadDto = {
     city: 'Test City',
     state: 'Test State',
     country: 'Test Country',
+    assigned_to: 1,
+    assigned_by: 1
 };
 const updateDto: UpdateLeadDto = {
     id: 1,
@@ -44,6 +47,13 @@ const updateDto: UpdateLeadDto = {
     city: 'Updated City',
     state: 'Updated State',
     country: 'Updated Country',
+    assigned_to: 1,
+    assigned_by: 1
+};
+const metadata = {
+    ipAddress: '127.0.0.1',
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+    userId: 1,
 };
 
 describe('LeadService', () => {
@@ -76,7 +86,8 @@ describe('LeadService', () => {
 
     describe('create', () => {
         it('should create a new lead entry', async () => {
-            const result = await leadService.create(dto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await leadService.create(dto, ipAddress, userAgent, userId);
             expect(result).toEqual(dto);
             expect(mockLeadCreate).toHaveBeenCalledWith(dto);
         });
@@ -86,15 +97,16 @@ describe('LeadService', () => {
         it('should update an existing lead entry', async () => {
             // Exclude 'id' from the update data
             const { id: _, ...updateData } = updateDto;
-    
+
             // Mock implementation should return the updated lead
             mockLeadUpdate.mockResolvedValue(updateDto);
-    
-            const result = await leadService.update(Number(updateDto.id), updateDto);
-    
+            const { ipAddress, userAgent, userId } = metadata;
+
+            const result = await leadService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId);
+
             // The result should now return the updated lead object
             expect(result).toEqual(updateDto);
-    
+
             // Verify the update call was made correctly
             expect(mockLeadFindByPk).toHaveBeenCalledWith(updateDto.id);
         });
@@ -102,7 +114,9 @@ describe('LeadService', () => {
 
     describe('destroy', () => {
         it('should destroy an existing lead entry', async () => {
-            const result = await leadService.delete(1);
+            const { ipAddress, userAgent, userId } = metadata;
+
+            const result = await leadService.delete(1, ipAddress, userAgent, userId);
             expect(result).toEqual(1);
             expect(mockLeadDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });
@@ -112,9 +126,9 @@ describe('LeadService', () => {
         it('should get lead table', async () => {
             // Mock the findAll method to return a sample result
             mockLeadFindAll.mockResolvedValue([]);
-    
+
             const result = await leadService.getLeadTable('test', 10, 0, 'name', 'asc', '');
-    
+
             expect(mockLeadFindAll).toHaveBeenCalledWith({
                 where: {
                     [Op.or]: [
@@ -132,14 +146,24 @@ describe('LeadService', () => {
                         { state: { [Op.like]: `%test%` } },
                         { country: { [Op.like]: `%test%` } },
                         { tags: { [Op.like]: `%test%` } },
-                        { source: { [Op.like]: `%test%` } }
+                        { source: { [Op.like]: `%test%` } },
+                        {
+                            [Op.or]: [
+                                { '$assignedTo.name$': { [Op.like]: `%test%` } },
+                                { '$assignedBy.name$': { [Op.like]: `%test%` } },
+                            ]
+                        }
                     ]
                 },
                 limit: 10,
                 offset: 0,
                 order: [['name', 'asc']],
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
+                ]
             });
         });
-    });    
+    });
 })

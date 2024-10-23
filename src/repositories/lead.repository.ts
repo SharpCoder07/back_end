@@ -167,7 +167,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
                 ]
             });
 
