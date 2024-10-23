@@ -1,7 +1,13 @@
 import { DesignationUpdateDto } from "../dto/designation/designation.update.dto";
 import { DesignationRepository } from "../repositories/designation.repository";
+import { SystemLogsService } from "../services/system.logs.services";
+import { ACTION } from "../utils/enum.data";
+
+const logsService = new SystemLogsService();
 
 export class DesignationService {
+    private module = 'department'
+
     constructor(private readonly designationRepository: DesignationRepository) { }
 
     public async index() {
@@ -14,18 +20,51 @@ export class DesignationService {
 
     }
 
-    public async create(data: any) {
-        return await this.designationRepository.create(data);
+    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
+        const result = await this.designationRepository.create(data);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.CREATE,
+            data: data || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Designation created successfully'
+        }
+        await logsService.create(logData);
+
+        return result;
 
     }
 
-    public async update(id: number | any, designationUpdateDto: DesignationUpdateDto) {
-        return await this.designationRepository.update(id, designationUpdateDto);
-
+    public async update(id: number, designationUpdateDto: DesignationUpdateDto, ipAddress: string, userAgent: string, userId: number) {
+        const result = await this.designationRepository.update(id, designationUpdateDto);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.UPDATE,
+            data: designationUpdateDto || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Designation updated successfully'
+        }
+        await logsService.create(logData);
+        return result;
     }
 
-    public async delete(id: number | any) {
-        return await this.designationRepository.delete(id);
+    public async delete(id: number | any, ipAddress: string, userAgent: string, userId: number) {
+        const result = await this.designationRepository.delete(id);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.UPDATE,
+            data: 'Designation id: ' + id || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Designation deleted successfully'
+        }
+        await logsService.create(logData);
+        return result;
     }
     public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.designationRepository.designationTable(search, limit, offset, sortBy, sortOrder, filters);

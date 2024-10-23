@@ -45,9 +45,7 @@ export class DepartmentsController {
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
         }
-
         const { ipAddress, userAgent, userId } = req.metadata;
-
         try {
             const result = await this.departmentService.create(departmentCreateDto, ipAddress, userAgent, userId);
             if (!result) {
@@ -68,7 +66,6 @@ export class DepartmentsController {
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
         }
-
         const { ipAddress, userAgent, userId } = req.metadata;
         try {
             const result = await this.departmentService.update(departmentUpdateDto.id, departmentUpdateDto, ipAddress, userAgent, userId);
