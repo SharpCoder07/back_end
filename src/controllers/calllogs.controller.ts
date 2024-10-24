@@ -26,12 +26,13 @@ export class CallLogsController {
         catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
-
     }
 
     public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        try {
         const data = req.body.data || {};
-        const dto = plainToClass(CreateCallLogsDto, data);
+        const { userId } = req.metadata;
+        const dto = plainToClass(CreateCallLogsDto, { ...data, called_by: userId });
         const errors = await validate(dto);
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -41,13 +42,17 @@ export class CallLogsController {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Call logs not created");
         }
         return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Call logs created successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
     }
 
     public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const dto = plainToClass(UpdateCallLogsDto, { ...data, id: id });
+            const { userId } = req.metadata;
+            const dto = plainToClass(UpdateCallLogsDto, { ...data, id: id, called_by: userId });
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -89,8 +94,8 @@ export class CallLogsController {
 
     public async indexByType(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const type = req.params.type as 'profiling' | 'lead';
-            if (!type) {
+            const type = req.params.type as 'profilings' | 'leads';
+            if (!type || !['profilings', 'leads'].includes(type)) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid type");
             }
             const id = Number(req.params.id);

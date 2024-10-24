@@ -89,7 +89,8 @@ module.exports = {
           key: 'id'
         },
         onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
+        onUpdate: 'CASCADE',
+        index: true
       },
       assigned_by: {
         type: DataTypes.INTEGER,
@@ -99,7 +100,8 @@ module.exports = {
           key: 'id'
         },
         onDelete: 'CASCADE',
-        onUpdate: 'CASCADE'
+        onUpdate: 'CASCADE',
+        index: true
       },
       createdAt: {
         allowNull: false,

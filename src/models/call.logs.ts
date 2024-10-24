@@ -18,23 +18,23 @@ export default class CallLogs extends Model<CallLogs> {
     @Column({ type: DataType.INTEGER, field: "type_id" })
     type_id!: number;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.ENUM('connected', 'disconnected', 'not_reachable', 'invalid_no'), field: "status" })
     status!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.ENUM('positive', 'negative'), field: "feedback_type" })
     feedback_type!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.ENUM('interested', 'not_interested', 'price_issue', 'compliance_issue'), field: "response" })
     response!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(255), field: "rescheduled_at" })
     rescheduled_at!: Date;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(255), field: "remarks" })
     remarks!: string;
 

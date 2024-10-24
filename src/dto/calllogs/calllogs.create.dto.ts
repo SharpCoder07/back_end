@@ -2,6 +2,7 @@ import { IsNotEmpty, IsNumber, IsString, MaxLength, IsIn, IsOptional } from 'cla
 export class CreateCallLogsDto {
     @IsNotEmpty({ message: 'The type field is required.' })
     @IsString()
+    @IsIn(['profilings', 'leads'], { message: 'The type must be profilings or leads.' })
     @MaxLength(40, { message: 'The name must be less than 40 characters.' })
     type!: string;
 
