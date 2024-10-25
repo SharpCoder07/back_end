@@ -19,7 +19,7 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
                         { remarks: { [Op.like]: `%${search}%` } },
                         { feedback_type: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
-                        { '$user.name$': { [Op.like]: `%${search}%` } },
+                        { '$calledBy.name$': { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
@@ -29,7 +29,7 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
             const filteredRecords = await CallLogs.count({
                 where: whereClause,
                 include: [
-                    { model: User, as: 'user', attributes: ['id', 'name'] }
+                    { model: User, as: 'calledBy', attributes: ['id', 'name'] }
                 ]
             });
 
@@ -40,7 +40,7 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
-                    { model: User, as: 'user', attributes: ['id', 'name'] }
+                    { model: User, as: 'calledBy', attributes: ['id', 'name'] }
                 ]
             });
 
@@ -82,7 +82,12 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
     }
     public async show(id: number): Promise<CallLogs | any> {
         try {
-            const result = await CallLogs.findByPk(id);
+            const result = await CallLogs.findByPk(id, { 
+                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [
+                    { model: User, as: 'calledBy', attributes: ['id', 'name'] }
+                ]
+            });
             if (!result) {
                 return false;
             }
