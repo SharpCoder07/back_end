@@ -39,6 +39,6 @@ export default class CallLogs extends Model<CallLogs> {
     remarks!: string;
 
     @BelongsTo(() => User)
-    user!: User;
+    calledBy!: User;
 
 }
