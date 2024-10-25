@@ -1,6 +1,7 @@
 import { IsNotEmpty, IsNumber, IsString, MaxLength, IsIn, IsOptional } from 'class-validator';
 import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
 import CallLogs  from '../../models/call.logs';
+import User  from '../../models/user';
 
 export class UpdateCallLogsDto {
     @IsNotEmpty({ message: 'The id field is required.' })
@@ -39,4 +40,9 @@ export class UpdateCallLogsDto {
     @IsString()
     @IsOptional()
     rescheduled_at!: Date;
+
+    @IsNumber()
+    @IsOptional()
+    @IsEntityExists(User, { message: 'The called by field is not valid.' })
+    called_by!:number
 }

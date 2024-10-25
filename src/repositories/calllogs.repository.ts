@@ -8,7 +8,6 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
 
     public async callLogsTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
         try {
-            console.log(`search: ${search}, limit: ${limit}, offset: ${offset}, sortBy: ${sortBy}, sortOrder: ${sortOrder}`);
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
             const whereClause = search
@@ -50,8 +49,8 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
                 callLogs,
             };
         } catch (error: Error | any) {
-            log.error("Error in fetching system logs", error.message);
-            throw new Error("Error in fetching system logs");
+            log.error("Error in fetching call logs", error.message);
+            throw new Error("Error in fetching call logs");
         }
     }
 
@@ -70,11 +69,11 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
 
     public async update(id: number, data: any): Promise<CallLogs | any> {
         try {
-            const result = await CallLogs.update(data, { where: { id: id } });
+            const result = await CallLogs.findByPk(id);
             if (!result) {
                 return false;
             }
-            return result;
+            return await CallLogs.update(data, { where: { id: id } });
         } catch (error: Error | any) {
             log.error("Error in updating call logs", error.message);
             throw new Error(error.message);
