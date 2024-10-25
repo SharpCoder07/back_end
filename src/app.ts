@@ -47,7 +47,7 @@ class App{
     public middlewares(): void{
         console.log("url is " + `http://${this.host}:${process.env.APP_PORT}`);
         this.app.use(cors({ 
-            origin: `http://${this.host}:${process.env.APP_PORT}`, 
+            origin: [ `http://${this.host}:${process.env.APP_PORT}`, 'http://worldtimeapi.org'], 
             methods: 'GET, POST, PUT, PATCH, DELETE', 
             allowedHeaders: 'Content-Type, Authorization'
         }));
