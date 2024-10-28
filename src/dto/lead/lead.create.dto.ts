@@ -90,11 +90,11 @@ export class CreateLeadDto {
 
     @IsNumber()
     @IsEntityExists(User, { message: 'The assigned user id is not valid.' })
-    @IsNotEmpty({ message: 'The assigned user field is required.' })
+    @IsOptional()
     assigned_to!: number;
 
     @IsNumber()
     @IsEntityExists(User, { message: 'The assigned by id is not valid.' })
-    @IsNotEmpty({ message: 'The assigned by field is required.' })
+    @IsOptional()
     assigned_by!: number;
 }
