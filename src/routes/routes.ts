@@ -17,6 +17,7 @@ import moduleRoutes from './module.routes';
 import systemLogsRoutes from './system.logs.routes';
 import roleRoutes from "./role.routes";
 import callLogsRoutes from "./calllogs.routes";
+import groupRoutes from "./groups.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -44,5 +45,6 @@ export default class Routes{
         this.app.use('/api/v1', moduleRoutes)
         this.app.use('/api/v1', systemLogsRoutes)
         this.app.use('/api/v1', callLogsRoutes)
+        this.app.use('/api/v1', groupRoutes)
     }
 }
