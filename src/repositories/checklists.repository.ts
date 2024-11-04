@@ -1,0 +1,102 @@
+import { BaseRepository } from "../repositories/base.repository";
+import CheckList  from "../models/checklist";
+import Group from "../models/group";
+import { log } from "../config/logger.config";
+import { Op } from "sequelize";
+
+export default class CheckListRepository extends BaseRepository<CheckList> {
+    public async index(search: string, limit: number = 10, offset: number = 0, sortBy: string = 'id', sortOrder: string = 'ASC'): Promise<any> {
+        try {
+            const order: [string, string][] = [[sortBy, sortOrder.toUpperCase() || 'ASC']];
+
+            const whereClause = search
+                ? {
+                    [Op.or]: [
+                        { label: { [Op.like]: `%${search}%` } },
+                        { name: { [Op.like]: `%${search}%` } },
+                        { description: { [Op.like]: `%${search}%` } },
+                        // { '$group.name$': { [Op.like]: `%${search}%` } },
+
+                    ],
+                } : {};
+
+            const totalRecords = await CheckList.count();
+            const filteredRecords = await CheckList.count({ where: whereClause });
+
+            const checklists = await CheckList.findAll({
+                where: whereClause,
+                order,
+                limit,
+                offset,
+                include: [
+                    {
+                        model: Group,
+                        as: 'group',
+                        attributes: ['id', 'name']
+                    }
+                ]
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                checklists,
+            };
+
+        } catch (error: Error | any) {
+            log.error("Error in fetching checklists", error.message);
+            throw new Error("Error in fetching checklists");
+        }
+    }
+    public async show(id: number): Promise<CheckList | any> {
+        try {
+            const result = await CheckList.findByPk(id, {
+                attributes: ['id', 'group_id', 'label', 'name', 'description'],
+                include: [
+                    {
+                        model: Group,
+                        as: 'group',
+                        attributes: ['id', 'name']
+                    }
+                ]
+        });
+           return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async create(data: any): Promise<CheckList | any> {
+        try {
+           const result = await CheckList.create(data);
+           if (!result) {
+               return false;
+           }
+           return result;
+        } catch (error: Error | any) {  
+            throw new Error(error.message);
+        }
+    }
+    public async update(id: number, data: any): Promise<CheckList | any> {
+        try {
+           const result = await CheckList.findByPk(id);
+           if (!result) {
+               return false;
+           }
+           return await CheckList.update(data, { where: { id: id } });
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+    public async delete(id: number): Promise<CheckList | any> {
+        try {
+           const result = await CheckList.findByPk(id);
+           if(!result) {
+               return false;
+           }
+           return await CheckList.destroy({ where: { id: id } });
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+}
