@@ -14,7 +14,7 @@ export class LeadService {
     }
 
     async create(data: any, ipAdderss: string, userAgent: string, userId: number) {
-        const result = await this.leadRepository.create(data);
+        const result = await this.leadRepository.create({...data, assigned_by: userId});
         const logData = {
             actioned_by: userId,
             type: this.module,
@@ -30,7 +30,7 @@ export class LeadService {
     }
 
     async update(id:number, data: any, ipAdderss: string, userAgent: string, userId: number) {
-        const result = await this.leadRepository.update(id, data);
+        const result = await this.leadRepository.update(id, {...data, assigned_by: userId});
         const logData = {
             actioned_by: userId,
             type: this.module,

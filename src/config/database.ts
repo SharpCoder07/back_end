@@ -8,6 +8,7 @@ import SystemLogs from "../models/system.logs";
 import Role from "../models/role";
 import CallLogs from "../models/call.logs";
 import Group from "../models/group";
+import CheckList from "../models/checklist";
 
 const database = new Sequelize({
     dialect: 'mysql',
@@ -15,6 +16,6 @@ const database = new Sequelize({
     username: config.DB_USERNAME || "root",
     password: config.DB_PASSWORD,
     storage: ':memory:',
-    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group],
+    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList],
 });
 export default database;
