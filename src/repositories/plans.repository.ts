@@ -2,9 +2,10 @@ import Plan from "../models/plan";
 import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
+import PlanCheckList from "../models/plan.checklist";
 
 export class PlansRepository extends BaseRepository<Plan> {
-    public async planTable( search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Plan[] | any> {
+    public async planTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Plan[] | any> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
@@ -20,7 +21,7 @@ export class PlansRepository extends BaseRepository<Plan> {
 
             const totalRecords = await Plan.count();
 
-            const filteredRecords = await Plan.count({ where: whereClause  });
+            const filteredRecords = await Plan.count({ where: whereClause });
 
             const plans = await Plan.findAll({
                 where: whereClause,
@@ -60,6 +61,15 @@ export class PlansRepository extends BaseRepository<Plan> {
             if (!result) {
                 return false;
             }
+            if (result && data.checklists) {
+                const planChecklistData = data.checklists.map((checklist: any) => {
+                    return {
+                        plan_id: result.id,
+                        checklist_id: checklist.id
+                    }
+                })
+                PlanCheckList.bulkCreate(planChecklistData);
+            }
             return result;
         } catch (error: Error | any) {
             log.error("Error in creating plan", error);
@@ -80,7 +90,7 @@ export class PlansRepository extends BaseRepository<Plan> {
     }
     public async destroy(id: number): Promise<Plan | any> {
         try {
-        const result = await Plan.findByPk(id);                
+            const result = await Plan.findByPk(id);
             if (!result) {
                 return false;
             }

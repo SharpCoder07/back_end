@@ -8,6 +8,7 @@ import { UpdatePlansDto } from "../dto/plans/plans.update.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
+import CheckList from "../models/checklist";
 
 export class PlansController {
     private plansService: PlansService;
@@ -31,6 +32,11 @@ export class PlansController {
         try {
             const data = req.body.data || {};
             const dto = plainToClass(CreatePlansDto, data);
+            const checklistIds = data.checklists ? data.checklists.map((checklist: { id: number }) => checklist.id) : [];
+            const invalidChecklistIds = await this.validateChecklistIds(checklistIds);
+            if (invalidChecklistIds.length > 0) {
+                return new ErrorResponse( res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], `Invalid checklist ID(s): ${invalidChecklistIds.join(', ')}`);
+            }
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -41,12 +47,12 @@ export class PlansController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
     }
-    
+
     public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const dto = plainToClass(UpdatePlansDto, {...data, id: id});
+            const dto = plainToClass(UpdatePlansDto, { ...data, id: id });
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -85,5 +91,19 @@ export class PlansController {
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
+    }
+    private async validateChecklistIds(checklistIds: number[]): Promise<number[]> {
+        if (checklistIds.length === 0) return [];
+
+        const checklists = await CheckList.findAll({
+            where: { id: checklistIds },
+            attributes: ['id'],
+        });
+
+        const validChecklistIds = new Set(checklists.map(checklist => checklist.id));
+
+        const invalidIds = checklistIds.filter(id => !validChecklistIds.has(id));
+
+        return invalidIds;
     }
 }

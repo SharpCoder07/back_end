@@ -1,5 +1,5 @@
 import { registerDecorator, ValidationOptions, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
-import { Model, FindOptions } from 'sequelize';
+import { Model } from 'sequelize';
 
 @ValidatorConstraint({ async: true })
 export class IsEntityExistsConstraint implements ValidatorConstraintInterface {

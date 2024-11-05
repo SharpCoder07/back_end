@@ -1,8 +1,8 @@
-import exp from "constants";
 import Group from "../models/group";
 import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
+import CheckList from "../models/checklist";
 
 export default class GroupRepository extends BaseRepository<Group> {
     public async groupTable(search: string, limit: number = 10, offset: number = 0, sortBy: string = 'id', sortOrder: string = 'ASC'): Promise<any> {
@@ -45,7 +45,7 @@ export default class GroupRepository extends BaseRepository<Group> {
         try {
             const result = await Group.findByPk(id);
             if (!result) {
-                return null;
+                return false;
             }
             return result;
         } catch (error: any) {
@@ -82,6 +82,16 @@ export default class GroupRepository extends BaseRepository<Group> {
             return await Group.destroy({ where: { id: id } });
         } catch (error: any) {
             log.error("Error in deleting group", error);
+            throw new Error(error.message);
+        }
+    }
+    public async getGroupsWithChecklists() {
+        try {
+            return await Group.findAll({
+                attributes: ['id', 'name'],
+                include: [{ model: CheckList, as: 'checklists', attributes: ['id', 'name'] }],
+            });
+        } catch (error: any) {
             throw new Error(error.message);
         }
     }
