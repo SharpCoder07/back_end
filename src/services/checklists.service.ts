@@ -4,7 +4,6 @@ export class CheckListService {
     private checklistRepository = new ChecklistRepository();
     public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
       try {
-        console.log('search', search, limit, offset, sortBy, sortOrder);
         return await this.checklistRepository.index(search, limit, offset, sortBy, sortOrder);
       } catch (error: Error | any) {
         throw new Error(error.message);
