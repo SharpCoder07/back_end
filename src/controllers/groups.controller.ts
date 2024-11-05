@@ -85,4 +85,15 @@ export class GroupsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    public async getGroupsWithChecklists(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const result = await this.groupService.getGroupsWithChecklists();
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'No groups with checklists');
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, 'Groups retrieved with checklists successfully');
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

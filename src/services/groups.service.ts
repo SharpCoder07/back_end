@@ -21,4 +21,11 @@ export class GroupService {
     public async destroy(id: number | any) {
         return await this.groupsReposigory.delete(id);    
     }
+    public async getGroupsWithChecklists() {
+        try {
+            return await this.groupsReposigory.getGroupsWithChecklists();
+        } catch (error:any) {
+            throw new Error(error.message);
+        }
+    }
 }

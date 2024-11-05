@@ -1,5 +1,6 @@
 import 'reflect-metadata';
-import { AllowNull, Column, DataType, Length, Model, Table } from "sequelize-typescript";
+import { AllowNull, Column, DataType, HasMany, Length, Model, Table } from "sequelize-typescript";
+import CheckList from './checklist';
 
 @Table({ tableName: 'groups', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Group extends Model {
@@ -21,4 +22,7 @@ export default class Group extends Model {
     @AllowNull(false)
     @Column({ type: DataType.ENUM('active', 'inactive'), field: "status",  defaultValue: 'active' })
     status!: string;
+
+    @HasMany(() => CheckList)
+    checklists!: CheckList[];
 }
