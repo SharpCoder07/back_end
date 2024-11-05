@@ -1,5 +1,7 @@
 import 'reflect-metadata';
-import { AllowNull, Column, DataType, Length, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsToMany, Column, DataType, Length, Model, Table } from "sequelize-typescript";
+import CheckList from './checklist';
+import PlanCheckList from './plan.checklist';
 
 @Table({ tableName: 'plans', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 
@@ -23,4 +25,7 @@ export default class Plan extends Model {
     @AllowNull(false)
     @Column({ type: DataType.ENUM('active', 'inactive'), field: "status",  defaultValue: 'active' })
     status!: string;
+
+    @BelongsToMany(() => CheckList, () => PlanCheckList, 'plan_id', 'checklist_id')
+    checklists!: CheckList[]
 }

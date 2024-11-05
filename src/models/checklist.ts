@@ -1,10 +1,15 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Length, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Length, Model, Table, BelongsToMany } from "sequelize-typescript";
 import Group from './group';
+import Plan from './plan';
+import PlanCheckList from './plan.checklist';
 
 @Table({ tableName: 'checklists', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 
 export default class CheckList extends Model {
+    @Column({ type: DataType.INTEGER, primaryKey: true, autoIncrement: true })
+    id!: number;
+
     @AllowNull(false)
     @ForeignKey(() => Group)
     @Column({ type: DataType.INTEGER, field: "group_id" })
@@ -32,4 +37,7 @@ export default class CheckList extends Model {
     
     @BelongsTo(() => Group)
     group!: Group
+
+    @BelongsToMany(() => Plan, () => PlanCheckList, 'checklist_id', 'plan_id')
+    plans!: Plan[]
 }

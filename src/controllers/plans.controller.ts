@@ -53,6 +53,11 @@ export class PlansController {
             const id = Number(req.params.id);
             const data = req.body.data || {};
             const dto = plainToClass(UpdatePlansDto, { ...data, id: id });
+            const checklistIds = data.checklists ? data.checklists.map((checklist: { id: number }) => checklist.id) : [];
+            const invalidChecklistIds = await this.validateChecklistIds(checklistIds);
+            if (invalidChecklistIds.length > 0) {
+                return new ErrorResponse( res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], `Invalid checklist ID(s): ${invalidChecklistIds.join(', ')}`);
+            }
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -72,9 +77,9 @@ export class PlansController {
             const id = Number(req.params.id);
             const plans = await this.plansService.show(id);
             if (!plans) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plans not found');
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Plans retrieved successfully');
+            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Plan with checklists retrieved successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
@@ -85,9 +90,9 @@ export class PlansController {
             const id = Number(req.params.id);
             const plans = await this.plansService.destroy(id);
             if (!plans) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plans not found');
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Plans deleted successfully');
+            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Plan deleted successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
