@@ -80,8 +80,10 @@ export class PlansRepository extends BaseRepository<Plan> {
                 })
                 PlanCheckList.bulkCreate(planChecklistData, { transaction });
             }
+            await transaction?.commit();
             return result;
         } catch (error: Error | any) {
+            await transaction?.rollback();
             log.error("Error in creating plan", error);
             throw error;
         }
