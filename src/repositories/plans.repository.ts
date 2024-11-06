@@ -48,9 +48,11 @@ export class PlansRepository extends BaseRepository<Plan> {
         try {
             const result = await Plan.findByPk(id, {
                 include: [
-                    { model: CheckList, as: 'checklists', attributes: ['id', 'name'], through: { attributes: [] }
-                }
-                ]});
+                    {
+                        model: CheckList, as: 'checklists', attributes: ['id', 'name'], through: { attributes: [] }
+                    }
+                ]
+            });
             if (!result) {
                 return false;
             }
@@ -61,7 +63,7 @@ export class PlansRepository extends BaseRepository<Plan> {
         }
     }
 
-    public async create(data: any): Promise< Plan | any > {
+    public async create(data: any): Promise<Plan | any> {
         const transaction = await Plan.sequelize?.transaction();
         try {
             const result = await Plan.create(data, { transaction });
@@ -84,7 +86,7 @@ export class PlansRepository extends BaseRepository<Plan> {
             throw error;
         }
     }
-    public async update(id: number, data: any): Promise< Plan | any > {
+    public async update(id: number, data: any): Promise<Plan | any> {
         try {
             const result = await Plan.findByPk(id);
             if (!result) {
