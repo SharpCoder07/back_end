@@ -42,7 +42,7 @@ export class PlansController {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const plans = await this.plansService.create(dto);
-            return new SuccessResponse(res, HttpStatusCode.CREATED, plans, 'Plans created successfully');
+            return new SuccessResponse(res, HttpStatusCode.CREATED, plans, 'Plan created successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
@@ -64,9 +64,9 @@ export class PlansController {
             }
             const plans = await this.plansService.update(id, dto);
             if (!plans) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plans not found');
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Plans updated successfully');
+            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Plan updated successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
