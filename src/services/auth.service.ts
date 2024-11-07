@@ -73,7 +73,6 @@ export class AuthService {
                         id: user.id,
                         email: user.email,
                         token: await this.generateAccessToken(user),
-                        refreshtoken: await this.generateRefreshToken(user)
                     };
                 } else {
                     throw new BadRequestException("Invalid credentials")
