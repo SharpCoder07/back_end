@@ -71,15 +71,17 @@ export class PlansRepository extends BaseRepository<Plan> {
                 await transaction?.rollback();
                 return false;
             }
+
             if (result && data.checklists) {
                 const planChecklistData = data.checklists.map((checklist: any) => {
                     return {
                         plan_id: result.id,
-                        checklist_id: checklist.id
+                        checklist_id: checklist
                     }
                 })
-                PlanCheckList.bulkCreate(planChecklistData, { transaction });
+               await PlanCheckList.bulkCreate(planChecklistData, { transaction });
             }
+            await transaction?.commit();
             return result;
         } catch (error: Error | any) {
             await transaction?.rollback();
@@ -88,9 +90,11 @@ export class PlansRepository extends BaseRepository<Plan> {
         }
     }
     public async update(id: number, data: any): Promise<Plan | any> {
+        const transaction = await Plan.sequelize?.transaction();
         try {
             const result = await Plan.findByPk(id);
             if (!result) {
+                await transaction?.rollback();
                 return false;
             }
             if (data.checklists) {
@@ -98,13 +102,15 @@ export class PlansRepository extends BaseRepository<Plan> {
                 const planChecklistData = data.checklists.map((checklist: any) => {
                     return {
                         plan_id: id,
-                        checklist_id: checklist.id
+                        checklist_id: checklist
                     }
                 })
-                PlanCheckList.bulkCreate(planChecklistData);
+                await PlanCheckList.bulkCreate(planChecklistData, { transaction });
             }
+            await transaction?.commit();
             return await Plan.update(data, { where: { id: id } });
         } catch (error: Error | any) {
+            await transaction?.rollback();
             log.error("Error in updating plan", error);
             throw error;
         }

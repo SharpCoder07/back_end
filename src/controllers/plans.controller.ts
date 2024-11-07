@@ -32,11 +32,6 @@ export class PlansController {
         try {
             const data = req.body.data || {};
             const dto = plainToClass(CreatePlansDto, data);
-            const checklistIds = data.checklists ? data.checklists.map((checklist: { id: number }) => checklist.id) : [];
-            const invalidChecklistIds = await this.validateChecklistIds(checklistIds);
-            if (invalidChecklistIds.length > 0) {
-                return new ErrorResponse( res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], `Invalid checklist ID(s): ${invalidChecklistIds.join(', ')}`);
-            }
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -53,11 +48,6 @@ export class PlansController {
             const id = Number(req.params.id);
             const data = req.body.data || {};
             const dto = plainToClass(UpdatePlansDto, { ...data, id: id });
-            const checklistIds = data.checklists ? data.checklists.map((checklist: { id: number }) => checklist.id) : [];
-            const invalidChecklistIds = await this.validateChecklistIds(checklistIds);
-            if (invalidChecklistIds.length > 0) {
-                return new ErrorResponse( res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], `Invalid checklist ID(s): ${invalidChecklistIds.join(', ')}`);
-            }
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -96,19 +86,5 @@ export class PlansController {
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
-    }
-    private async validateChecklistIds(checklistIds: number[]): Promise<number[]> {
-        if (checklistIds.length === 0) return [];
-
-        const checklists = await CheckList.findAll({
-            where: { id: checklistIds },
-            attributes: ['id'],
-        });
-
-        const validChecklistIds = new Set(checklists.map(checklist => checklist.id));
-
-        const invalidIds = checklistIds.filter(id => !validChecklistIds.has(id));
-
-        return invalidIds;
     }
 }
