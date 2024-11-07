@@ -6,8 +6,8 @@ import { validate } from 'class-validator';
 import { ValidationErrorResponse } from '../responses/validation.error.response';
 import { SuccessResponse } from '../responses/success.response';
 import { ErrorResponse } from '../responses/error.response';
-import { CheckListCreateDto } from '../dto/checklists/checklists.create.dto';
-import { CheckListsUpdateDto } from '../dto/checklists/checklists.update.dto';
+import { CheckListCreateDto } from '../dto/checklist/checklists.create.dto';
+import { CheckListsUpdateDto } from '../dto/checklist/checklists.update.dto';
 
 
 export class CheckListController {

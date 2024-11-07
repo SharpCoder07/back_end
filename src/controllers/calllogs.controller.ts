@@ -1,7 +1,7 @@
 import { CallLogsService } from "../services/calllogs.service";
 import { Request, Response } from "express";
-import { CreateCallLogsDto } from "../dto/calllogs/calllogs.create.dto";
-import { UpdateCallLogsDto } from "../dto/calllogs/calllogs.update.dto";
+import { CreateCallLogsDto } from "../dto/calllog/calllogs.create.dto";
+import { UpdateCallLogsDto } from "../dto/calllog/calllogs.update.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { HttpStatusCode } from "../utils/http.status.code";

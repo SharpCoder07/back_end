@@ -1,7 +1,7 @@
 import { CheckListService } from "../services/checklists.service";
 import { Op } from "sequelize";
-import { CheckListCreateDto } from "../dto/checklists/checklists.create.dto";
-import { CheckListsUpdateDto } from "../dto/checklists/checklists.update.dto";
+import { CheckListCreateDto } from "../dto/checklist/checklists.create.dto";
+import { CheckListsUpdateDto } from "../dto/checklist/checklists.update.dto";
 import  CheckList  from "../models/checklist";
 import Group from "../models/group";
 
