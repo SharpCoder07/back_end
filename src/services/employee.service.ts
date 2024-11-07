@@ -17,46 +17,61 @@ export class EmployeeService {
         return this.employeeRepository.show(id);
     }
     public async create(data: CreateEmployeeDto, ipAddress: string, userAgent: string, userId: number) {
-        const result = this.employeeRepository.create(data);
-        const logData = {
-            actioned_by: userId,
-            type: this.module,
-            action: ACTION.CREATE,
-            data:data || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
-            message: 'Employee created successfully'
+        try {
+            const result = await this.employeeRepository.create(data);
+            const logData = {
+                actioned_by: userId,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.CREATE,
+                data: data || {},
+                ip_address: ipAddress,
+                user_agent: userAgent,
+                message: 'Employee created successfully'
+            }
+            await logsService.create(logData);
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
     public async update(id: number | any, data: UpdateEmployeeDto, ipAddress: string, userAgent: string, userId: number) {
-        const result = this.employeeRepository.update(id, data);
-        const logData = {
-            actioned_by: userId,
-            type: this.module,
-            action: ACTION.UPDATE,
-            data: data || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
-            message: 'Employee updated successfully'
+        try {
+            const result = this.employeeRepository.update(id, data);
+            const logData = {
+                actioned_by: userId,
+                type: this.module,
+                type_id: id,
+                action: ACTION.UPDATE,
+                data: data || {},
+                ip_address: ipAddress,
+                user_agent: userAgent,
+                message: 'Employee updated successfully'
+            }
+            await logsService.create(logData);
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
     public async destroy(id: number | any, ipAddress: string, userAgent: string, userId: number) {
-        const result = this.employeeRepository.delete(id);
-        const logData = {
-            actioned_by: userId,
-            type: this.module,
-            action: ACTION.DELETE,
-            data: 'Employee id: ' + id || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
-            message: 'Employee deleted successfully'
+        try {
+            const result = this.employeeRepository.delete(id);
+            const logData = {
+                actioned_by: userId,
+                type: this.module,
+                type_id: id,
+                action: ACTION.DELETE,
+                data: 'Employee id: ' + id || {},
+                ip_address: ipAddress,
+                user_agent: userAgent,
+                message: 'Employee deleted successfully'
+            }
+            await logsService.create(logData);
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
     public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return this.employeeRepository.employeeTable(search, limit, offset, sortBy, sortOrder, filters);

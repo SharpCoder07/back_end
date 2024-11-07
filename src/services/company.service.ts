@@ -20,6 +20,7 @@ export default class CompanyService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: result.id,
             action: ACTION.CREATE,
             data: result || {},
             ip_address: ipAddress,
@@ -36,6 +37,7 @@ export default class CompanyService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.UPDATE,
             data: result || {},
             ip_address: ipAddress,
@@ -52,6 +54,7 @@ export default class CompanyService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.DELETE,
             data: 'Company id: ' + id || {},
             ip_address: ipAddress,

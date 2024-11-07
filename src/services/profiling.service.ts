@@ -16,6 +16,7 @@ export class ProfilingService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: result.id,
             action: ACTION.CREATE,
             data: data || {},
             ip_address: ipAddress,
@@ -31,6 +32,7 @@ export class ProfilingService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.UPDATE,
             data: data || {},
             ip_address: ipAddress,
@@ -47,6 +49,7 @@ export class ProfilingService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.DELETE,
             data: result || {},
             ip_address: ipAddress,
