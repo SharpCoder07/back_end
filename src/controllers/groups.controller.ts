@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { GroupService } from "../services/groups.service";
-import { CreateGroupDto } from "../dto/groups/groups.create.dto";
-import { UpdateGroupDto } from "../dto/groups/groups.update.dto";
+import { CreateGroupDto } from "../dto/group/groups.create.dto";
+import { UpdateGroupDto } from "../dto/group/groups.update.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";

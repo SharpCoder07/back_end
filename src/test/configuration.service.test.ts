@@ -1,8 +1,8 @@
 import Configurations from "../models/configurations";
 import { ConfigurationService } from "../services/configurations.service";
 import { ConfigurationRepository } from "../repositories/configurations.repository";
-import { UpdateConfigurationsDto } from "../dto/configurations/configurations.update.dto";
-import { CreateConfigurationsDto } from "../dto/configurations/configurations.create.dto";
+import { UpdateConfigurationsDto } from "../dto/configuration/configurations.update.dto";
+import { CreateConfigurationsDto } from "../dto/configuration/configurations.create.dto";
 import { Op } from "sequelize";
 
 const configurationsRepository = new ConfigurationRepository();

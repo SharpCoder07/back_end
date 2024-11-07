@@ -1,8 +1,8 @@
 import { ConfigurationService } from "../services/configurations.service";
 import { Request, Response } from "express";
 import { HttpStatusCode } from "../utils/http.status.code";
-import { CreateConfigurationsDto as CreateDto } from "../dto/configurations/configurations.create.dto";
-import { UpdateConfigurationsDto as UpdateDto } from "../dto/configurations/configurations.update.dto";
+import { CreateConfigurationsDto as CreateDto } from "../dto/configuration/configurations.create.dto";
+import { UpdateConfigurationsDto as UpdateDto } from "../dto/configuration/configurations.update.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";

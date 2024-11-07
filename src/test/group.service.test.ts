@@ -1,8 +1,8 @@
 import { GroupService } from "../services/groups.service";
 import Group from "../models/group";
 import { Op } from "sequelize";
-import { CreateGroupDto } from "../dto/groups/groups.create.dto";
-import { UpdateGroupDto } from "../dto/groups/groups.update.dto";
+import { CreateGroupDto } from "../dto/group/groups.create.dto";
+import { UpdateGroupDto } from "../dto/group/groups.update.dto";
 import CheckList from "../models/checklist";
 
 const groupService = new GroupService();
