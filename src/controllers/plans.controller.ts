@@ -36,7 +36,8 @@ export class PlansController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const plans = await this.plansService.create(dto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const plans = await this.plansService.create(dto, ipAddress, userAgent, userId);
             return new SuccessResponse(res, HttpStatusCode.CREATED, plans, 'Plan created successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
@@ -52,7 +53,8 @@ export class PlansController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const plans = await this.plansService.update(id, dto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const plans = await this.plansService.update(id, dto, ipAddress, userAgent, userId);
             if (!plans) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
             }
@@ -78,7 +80,8 @@ export class PlansController {
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const plans = await this.plansService.destroy(id);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const plans = await this.plansService.destroy(id, ipAddress, userAgent, userId);
             if (!plans) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
             }

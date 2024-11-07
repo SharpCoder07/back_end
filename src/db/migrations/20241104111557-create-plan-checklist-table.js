@@ -4,11 +4,6 @@
 module.exports = {
   async up (queryInterface, Sequelize) {
     await queryInterface.createTable('plan_checklist', {
-      id: {
-        type: Sequelize.INTEGER,
-        primaryKey: true,
-        autoIncrement: true
-      },
       plan_id: {
         type: Sequelize.INTEGER,
         allowNull: false,

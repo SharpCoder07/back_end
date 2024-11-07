@@ -49,7 +49,8 @@ export class CheckListController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.checklistService.create(dto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.checklistService.create(dto, ipAddress, userAgent, userId);
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Checklist created successfully");
         } catch (error:any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
@@ -64,7 +65,8 @@ export class CheckListController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.checklistService.update(id, dto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.checklistService.update(id, dto, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No checklist found");
             }
@@ -76,7 +78,8 @@ export class CheckListController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const result = await this.checklistService.delete(id);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.checklistService.delete(id, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No checklist found");
             }

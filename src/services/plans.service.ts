@@ -1,13 +1,19 @@
 import { PlansRepository } from "../repositories/plans.repository";
+import { SystemLogsService } from "./system.logs.services";
+import { ACTION } from "../utils/enum.data";
+import { log } from "console";
+
+const logsService = new SystemLogsService();
 
 export class PlansService {
+    protected module = 'plans'
     protected plansRepository: PlansRepository;
     constructor() {
         this.plansRepository = new PlansRepository();
     }
-    public async index( search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
         try {
-            return await this.plansRepository.planTable( search, limit, offset, sortBy, sortOrder);
+            return await this.plansRepository.planTable(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -19,23 +25,59 @@ export class PlansService {
             throw new Error(error.message);
         }
     }
-    public async create(data: any) {
+    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
         try {
-            return await this.plansRepository.create(data);
+            const result = await this.plansRepository.create(data);
+            const logData = {
+                actioned_by: userId,
+                type: this.module,
+                type_id: result.id,
+                ip_address: ipAddress,
+                user_agent: userAgent,
+                action: ACTION.CREATE,
+                data: data || {},
+                message: 'Plan created successfully'
+            }
+            await logsService.create(logData);
+            return result;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
     }
-    public async update(id: number, data: any) {
+    public async update(id: number, data: any, ipAddress: string, userAgent: string, userId: number) {
         try {
-            return await this.plansRepository.update(id, data);
+            const result = await this.plansRepository.update(id, data);
+            const logData = {
+                actioned_by: userId,
+                type: this.module,
+                type_id: id,
+                ip_address: ipAddress,
+                user_agent: userAgent,
+                action: ACTION.UPDATE,
+                data: data || {},
+                message: 'Plan updated successfully'
+            }
+            await logsService.create(logData);
+            return result;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
     }
-    public async destroy(id: number) {
+    public async destroy(id: number, ipAddress: string, userAgent: string, userId: number) {
         try {
-            return await this.plansRepository.destroy(id);
+            const result = await this.plansRepository.destroy(id);
+            const logData = {
+                actioned_by: userId,
+                type: this.module,
+                type_id: id,
+                ip_address: ipAddress,
+                user_agent: userAgent,
+                action: ACTION.DELETE,
+                data: result || {},
+                message: 'Plan deleted successfully'
+            }
+            await logsService.create(logData);
+            return result;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

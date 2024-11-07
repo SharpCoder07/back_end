@@ -23,6 +23,10 @@ export class UpdateSystemLogsDto {
     @MaxLength(40, { message: 'The type must be less than 40 characters.' })
     type!: string;
 
+    @IsOptional()
+    @IsNumber()
+    type_id?: number;
+
     @IsNotEmpty({ message: 'The action field is required.' })
     @IsString()
     @MaxLength(60, { message: 'The action must be less than 60 characters.' })
