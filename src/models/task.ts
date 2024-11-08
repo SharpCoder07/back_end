@@ -72,7 +72,7 @@ Task.init(
     },
     type: {
       type: DataTypes.ENUM('public', 'billable'),
-      allowNull: false,
+      allowNull: true,
     },
     attachment: {
       type: DataTypes.STRING(255),

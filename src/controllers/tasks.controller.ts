@@ -43,7 +43,7 @@ export class TasksController {
             }
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Task created successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
         }
     }
 

@@ -54,7 +54,7 @@ export class TaskRepository extends BaseRepository<Task> {
           return result;
         } catch (error:any) {
           log.error('Task creation error:', error);
-          throw new Error('Failed to create task');
+          throw new Error(error.message);
         }
       }
 
