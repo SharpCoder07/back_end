@@ -74,6 +74,7 @@ export class AuthController {
             const login = await this.authService.login(req.body.data || {}, ipAddress, userAgent, userId);
 
             if(login){
+                res.cookie('_refreshToken', login.refreshToken, { httpOnly: true, secure: false, sameSite: 'strict' });
                 return new SuccessResponse(res, HttpStatusCode.OK, login, 'User logged in successfully.');
             }else{
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
@@ -92,7 +93,13 @@ export class AuthController {
      * @returns 
      */
     public refreshToken = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse > => {
-        return new SuccessResponse(res, HttpStatusCode.OK, [], 'New refresh token');
+        try{
+            const refreshToken = await this.authService.refreshToken(req.cookies);
+            return new SuccessResponse(res, HttpStatusCode.OK, refreshToken, 'New refresh token');
+        }catch(error: any){
+            log.error("Error in login user", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
     }
 }
 
