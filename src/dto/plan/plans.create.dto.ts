@@ -1,0 +1,18 @@
+import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional } from 'class-validator';
+export class CreatePlansDto {
+    @IsString()
+    @IsOptional()
+    @MaxLength(20, { message: 'The name must be at most 20 characters long' })
+    label!: string
+
+    @IsString()
+    @IsNotEmpty({ message: 'The name field is required' })
+    @MinLength(2, { message: 'The name must be at least 2 characters long' })
+    @MaxLength(60, { message: 'The name must be at most 60 characters long' })
+    name?: string
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(255, { message: 'The description must be at most 255 characters long' })
+    description?: string
+}

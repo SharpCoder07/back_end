@@ -1,4 +1,6 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn  } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber  } from "class-validator";
+import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
+import  User  from "../../models/user";
 
 export class CreateLeadDto {
     @IsNotEmpty({ message: 'The name field is required.' })
@@ -85,4 +87,14 @@ export class CreateLeadDto {
     @IsOptional()
     @IsIn(['open', 'converted', 'closed', 'lost'], { message: 'The status must be open, converted or closed.' }) 
     status?: string;
+
+    @IsNumber()
+    @IsEntityExists(User, { message: 'The assigned user id is not valid.' })
+    @IsOptional()
+    assigned_to!: number;
+
+    @IsNumber()
+    @IsEntityExists(User, { message: 'The assigned by id is not valid.' })
+    @IsOptional()
+    assigned_by!: number;
 }

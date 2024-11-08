@@ -1,5 +1,6 @@
 import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/database';  // Adjust the path as necessary
+import User from './user';
 
 interface LeadAttributes {
   id: number;
@@ -19,6 +20,8 @@ interface LeadAttributes {
   tags?: string;
   status: string;
   source?: string;
+  assigned_to?: number;
+  assigned_by?: number;
   lastContact?: Date;
   createdAt?: Date;
   updatedAt?: Date;
@@ -44,6 +47,8 @@ class Lead extends Model<LeadAttributes, LeadCreationAttributes> implements Lead
   public tags!: string;
   public status!: string;
   public source!: string;
+  public assigned_to!: number;
+  public assigned_by!: number;
   public lastContact!: Date;
   public readonly createdAt!: Date;
   public readonly updatedAt!: Date;
@@ -100,6 +105,26 @@ Lead.init(
     source: {
       type: DataTypes.STRING,
     },
+    assigned_to: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    },
+    assigned_by: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id',
+      },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+    },
     lastContact: {
       type: DataTypes.DATE,
     },
@@ -121,5 +146,14 @@ Lead.init(
     paranoid: true,
   }
 );
+
+Lead.belongsTo(User, {
+  foreignKey: 'assigned_to',
+  as: 'assignedTo',
+});
+Lead.belongsTo(User, {
+  foreignKey: 'assigned_by',
+  as: 'assignedBy',
+});
 
 export default Lead;

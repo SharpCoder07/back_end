@@ -17,6 +17,11 @@ module.exports = {
         },
         allowNull: false
        },
+       type_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        index: true
+       },
        data: {
         type: Sequelize.JSON,
         allowNull: true,

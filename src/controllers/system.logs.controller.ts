@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { CreateSystemLogsDto } from "../dto/systemlogs/system.logs.create.dto";
+import { CreateSystemLogsDto } from "../dto/systemlog/system.logs.create.dto";
 import { SystemLogsService } from "../services/system.logs.services";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
@@ -7,7 +7,7 @@ import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { UpdateSystemLogsDto } from "../dto/systemlogs/system.logs.update.dto";
+import { UpdateSystemLogsDto } from "../dto/systemlog/system.logs.update.dto";
 
 export class SystemLogsController {
     protected systemLogsService: SystemLogsService;

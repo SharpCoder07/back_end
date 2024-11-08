@@ -81,6 +81,28 @@ module.exports = {
         type: DataTypes.DATE,
         allowNull: true
       },
+      assigned_to: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        index: true
+      },
+      assigned_by: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        index: true
+      },
       createdAt: {
         allowNull: false,
         type: DataTypes.DATE,

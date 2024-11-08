@@ -13,7 +13,7 @@ import { AuthService } from "../../services/auth.service";
 import { UserDao } from "../../dao/user.dao";
 import { HttpStatusCode } from "../../utils/http.status.code";
 import { log } from "../../config/logger.config";
-import { SystemLogsService } from "../../services/system.logs.services";
+
 /**
  * Description placeholder
  *
@@ -21,7 +21,7 @@ import { SystemLogsService } from "../../services/system.logs.services";
  * @class AuthController
  * @typedef {AuthController}
  */
-const logsService = new SystemLogsService();
+
 export class AuthController {
     public usersService!: UsersService;
     public authService!: AuthService;
@@ -69,22 +69,11 @@ export class AuthController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const login = await this.authService.login(req.body.data || {});
+            const { ipAddress, userAgent, userId } = req.metadata;
+
+            const login = await this.authService.login(req.body.data || {}, ipAddress, userAgent, userId);
 
             if(login){
-                // const logData = {
-                //     actioned_by: login.id,
-                //     type: 'auth',
-                //     action: 'login',
-                //     data:req.body.data?.email || {},
-                //     ip_address: req.headers['x-forwarded-for'] 
-                //         ? (Array.isArray(req.headers['x-forwarded-for']) ? req.headers['x-forwarded-for'][0] : req.headers['x-forwarded-for'])
-                //         : req.socket.remoteAddress,
-                //     user_agent: req.headers['user-agent'],
-                //     message: 'User logged in successfully.'
-                // };
-                // await logsService.create(logData);
-                
                 return new SuccessResponse(res, HttpStatusCode.OK, login, 'User logged in successfully.');
             }else{
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));

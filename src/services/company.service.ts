@@ -2,27 +2,83 @@ import CompanyRepository from "../repositories/company.repository";
 import Company from "../models/company";
 import { UpdateCompanyDto } from "../dto/company/company.update.dto";
 import { CreateCompanyDto } from "../dto/company/company.create.dto";
+import { SystemLogsService } from "../services/system.logs.services";
+import { ACTION } from "../utils/enum.data";
+const logsService = new SystemLogsService();
 
 export default class CompanyService {
+    private module = 'company'
     constructor(private companyRepository: CompanyRepository) { }
 
     public async show(id: number): Promise<Company> {
         return await this.companyRepository.show(id);
+
     }
 
-    public async create(data: CreateCompanyDto): Promise<Company> {
-        return await this.companyRepository.create(data);
+    public async create(data: CreateCompanyDto, ipAddress: string, userAgent: string, userId: number): Promise<Company> {
+        const result = await this.companyRepository.create(data);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            type_id: result.id,
+            action: ACTION.CREATE,
+            data: result || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Company created successfully.'
+        }
+
+        await logsService.create(logData);
+        return result;
     }
 
-    public async update(id: number, data: UpdateCompanyDto): Promise<Company> {
-        return await this.companyRepository.update(id, data);
+    public async update(id: number, data: UpdateCompanyDto, ipAddress: string, userAgent: string, userId: number): Promise<Company> {
+        const result = await this.companyRepository.update(id, data);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            type_id: id,
+            action: ACTION.UPDATE,
+            data: result || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Company updated successfully.'
+        }
+
+        await logsService.create(logData);
+        return result;
     }
 
-    public async delete(id: number): Promise<number | any> {
-        return await this.companyRepository.delete(id);
+    public async delete(id: number, ipAddress: string, userAgent: string, userId: number): Promise<number | any> {
+        const result = await this.companyRepository.delete(id);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            type_id: id,
+            action: ACTION.DELETE,
+            data: 'Company id: ' + id || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Company deleted successfully.'
+        }
+
+        await logsService.create(logData);
+        return result;
     }
-    public async uploadFile(filePath: string) {
-        return await this.companyRepository.uploadFile(filePath);
+    public async uploadFile(filePath: string, ipAddress: string, userAgent: string, userId: number) {
+        const result = await this.companyRepository.uploadFile(filePath);
+        const logData = {
+            actioned_by: userId,
+            type: this.module,
+            action: ACTION.UPLOAD,
+            data: result || {},
+            ip_address: ipAddress,
+            user_agent: userAgent,
+            message: 'Company deleted successfully.'
+        }
+
+        await logsService.create(logData);
+        return result;
     }
     public async companyTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Company[]> {
         return await this.companyRepository.companyTable(search, sortBy, sortOrder, limit, offset, filters);

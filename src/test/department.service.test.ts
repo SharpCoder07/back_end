@@ -19,6 +19,11 @@ const updateDto: DepartmentUpdateDto = {
     name: 'Updated Department',
     description: 'Updated Description',
 };
+const metadata = {
+    ipAddress: '127.0.0.1',
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+    userId: 1,
+};
 
 describe('DepartmentService', () => {
     // Declare these values to hold the spy instances of the Department model methods.
@@ -50,7 +55,8 @@ describe('DepartmentService', () => {
 
     describe('create', () => {
         it('should create a new department entry', async () => {
-            const result = await departmentService.create(dto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await departmentService.create(dto, ipAddress, userAgent, userId);
             expect(result).toEqual(dto);
             expect(mockDepartmentCreate).toHaveBeenCalledWith(dto);
         });
@@ -58,7 +64,8 @@ describe('DepartmentService', () => {
 
     describe('update', () => {
         it('should update an existing department entry', async () => {
-            const result = await departmentService.update(updateDto.id, updateDto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await departmentService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
 
             // The result should now return the updated department object
             expect(result).toEqual(updateDto);
@@ -76,8 +83,8 @@ describe('DepartmentService', () => {
         it('should return null if no designation is found for update', async () => {
             // Mock findByPk to return null (designation not found)
             mockDepartmentFindByPk.mockResolvedValue(null);
-
-            const result = await departmentService.update(updateDto.id, updateDto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await departmentService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
 
             // Should return null if no designation was found
             expect(result).toBeNull();
@@ -87,7 +94,8 @@ describe('DepartmentService', () => {
 
     describe('destroy', () => {
         it('should destroy an existing department entry', async () => {
-            const result = await departmentService.delete(1);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await departmentService.delete(1, ipAddress, userAgent, userId);
             expect(result).toEqual(1);
             expect(mockDepartmentDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });

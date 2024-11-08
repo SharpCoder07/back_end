@@ -37,6 +37,11 @@ const updateDto: UpdateCompanyDto = {
     address: 'Test Address',
     source: 'Test Source',
 };
+const metadata = {
+    ipAddress: '127.0.0.1',
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+    userId: 1,
+};
 
 describe('CompanyService', () => {
     // Declare these values to hold the spy instances of the Company model methods.
@@ -66,18 +71,21 @@ describe('CompanyService', () => {
     });
     describe('create', () => {
         it('should create a new company', async () => {
-            const result = await companyService.create(dto);
+            const {ipAddress, userAgent, userId} = metadata;
+            const result = await companyService.create(dto, ipAddress, userAgent, userId);
             expect(result).toEqual(dto);
         });
     })
     describe('update', () => {
         it('should update a company', async () => {
-            const result = await companyService.update(Number(updateDto.id), updateDto);
+            const {ipAddress, userAgent, userId} = metadata;
+            const result = await companyService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId);
             expect(result).toEqual(updateDto);
         });
         describe('destroy', () => {
             it('should destroy a company', async () => {
-                const result = await companyService.delete(1);
+                const {ipAddress, userAgent, userId} = metadata;
+                const result = await companyService.delete(1, ipAddress, userAgent, userId);
                 expect(result).toEqual(1);
             });
         })

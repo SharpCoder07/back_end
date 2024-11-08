@@ -22,6 +22,12 @@ const updateDto: DesignationUpdateDto = {
     description: 'Updated Description',
 };
 
+const metadata = {
+    ipAddress: '127.0.0.1',
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+    userId: 1,
+};
+
 describe('DesignationService', () => {
     // Declare these values to hold the spy instances of the Designation model methods.
     // We need to hold these values so that we can restore the original implementation
@@ -52,7 +58,8 @@ describe('DesignationService', () => {
 
     describe('create', () => {
         it('should create a new designation entry', async () => {
-            const result = await designationService.create(dto);
+            const {ipAddress, userAgent, userId } = metadata;
+            const result = await designationService.create(dto, ipAddress, userAgent, userId);
             expect(result).toEqual(dto);
             expect(mockDesignationCreate).toHaveBeenCalledWith(dto);
         });
@@ -60,7 +67,9 @@ describe('DesignationService', () => {
 
     describe('update', () => {
         it('should update an existing designation entry', async () => {
-            const result = await designationService.update(updateDto.id, updateDto);
+            const {ipAddress, userAgent, userId } = metadata;
+
+            const result = await designationService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId);
     
             // The result should now return the updated designation object
             expect(result).toEqual(updateDto);
@@ -79,8 +88,9 @@ describe('DesignationService', () => {
         it('should return null if no designation is found for update', async () => {
             // Mock findByPk to return null (designation not found)
             mockDesignationFindByPk.mockResolvedValue(null);
-    
-            const result = await designationService.update(updateDto.id, updateDto);
+            const {ipAddress, userAgent, userId } = metadata;
+
+            const result = await designationService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId);
     
             // Should return null if no designation was found
             expect(result).toBeNull();
@@ -112,7 +122,9 @@ describe('DesignationService', () => {
 
     describe('delete', () => {
         it('should delete an existing designation entry', async () => {
-            const result = await designationService.delete(1);
+            const {ipAddress, userAgent, userId } = metadata;
+
+            const result = await designationService.delete(1, ipAddress, userAgent, userId);
 
             // Expect the result to be 1 from the mock
             expect(result).toBe(1);

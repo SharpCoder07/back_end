@@ -6,6 +6,7 @@ import * as path from 'path';
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
+import User from "../models/user";
 
 export interface RowData {
     name?: string;
@@ -21,7 +22,7 @@ export interface RowData {
     zipcode?: string;
     designation?: string;
     department?: string;
-    website?:string;
+    website?: string;
     source?: string;
     lastContact?: string;
 }
@@ -31,7 +32,17 @@ export class LeadRepository extends BaseRepository<Lead> {
 
     async show(id: number): Promise<Lead | any> {
         try {
-            const result = await Lead.findByPk(id);
+            const result = await Lead.findByPk(id,
+                {
+                    include: [
+                        { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                        { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    ]
+                });
+            if (!result) {
+                return false;
+            }
+
             return result;
         } catch (error: Error | any) {
             log.error("Error in fetching leads", error);
@@ -50,10 +61,10 @@ export class LeadRepository extends BaseRepository<Lead> {
     async update(id: number, data: any): Promise<Lead | any> {
         try {
             const lead = await Lead.findByPk(id);
-            if(!lead) {
+            if (!lead) {
                 return false;
             }
-            return await Lead.update(data , { where: { id: id }});
+            return await Lead.update(data, { where: { id: id } });
         } catch (error: Error | any) {
             log.error("Error in updating leads", error);
             throw new Error(error.message);
@@ -79,22 +90,22 @@ export class LeadRepository extends BaseRepository<Lead> {
             const sheet = workbook.Sheets[sheetName];
             const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
-                name: row[0] as string,          
-                company: row[1] as string,       
-                email: row[2] as string,         
-                phone: row[3] as string,         
-                value: row[4] as string,         
+                name: row[0] as string,
+                company: row[1] as string,
+                email: row[2] as string,
+                phone: row[3] as string,
+                value: row[4] as string,
                 tags: row[5] as string,
-                source: row[6] as string,             
-                address: row[7] as string,       
-                city: row[8] as string,          
-                state: row[9] as string,         
-                country: row[10] as string,       
-                zipcode: row[11] as string,      
-                department: row[12] as string,   
+                source: row[6] as string,
+                address: row[7] as string,
+                city: row[8] as string,
+                state: row[9] as string,
+                country: row[10] as string,
+                zipcode: row[11] as string,
+                department: row[12] as string,
                 designation: row[13] as string,
                 website: row[14] as string,
-                lastContact: row[15] as string   
+                lastContact: row[15] as string
             }));
 
             await Lead.bulkCreate(data as any);
@@ -126,6 +137,12 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { country: { [Op.like]: `%${search}%` } },
                         { tags: { [Op.like]: `%${search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
+                        {
+                            [Op.or]: [
+                                { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                                { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                            ]
+                        }
                     ],
                 }
                 : {};
@@ -135,7 +152,12 @@ export class LeadRepository extends BaseRepository<Lead> {
             }
             const totalRecords = await Lead.count();
 
-            const filteredRecords = await Lead.count({ where: whereClause });
+            const filteredRecords = await Lead.count({ where: whereClause,
+                include: [
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                ]
+             });
 
             const leads = await Lead.findAll({
                 where: whereClause,
@@ -143,6 +165,10 @@ export class LeadRepository extends BaseRepository<Lead> {
                 limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
+                ]
             });
 
             return {
@@ -150,7 +176,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 filteredRecords,
                 leads,
             };
-        } catch (error:any) {
+        } catch (error: any) {
             log.error("Error in fetching leads table", error);
             throw new Error(error.message);
         }

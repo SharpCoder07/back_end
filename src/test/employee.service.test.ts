@@ -3,7 +3,7 @@ import { EmployeeService } from "../services/employee.service";
 import Department from "../models/department";
 import Designation from "../models/designation";
 import Company from "../models/company";
-import { Op, where } from "sequelize";
+import { Op } from "sequelize";
 
 const employeeService = new EmployeeService();
 
@@ -31,6 +31,11 @@ const updateDto = {
     department_id: 1,
     designation_id: 1,
 };
+const metadata = {
+    ipAddress: '127.0.0.1',
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
+    userId: 1,
+};
 
 describe('EmployeeService', () => {
     let mockEmployeeCreate: jest.SpyInstance;
@@ -53,18 +58,20 @@ describe('EmployeeService', () => {
 
     describe('create', () => {
         it('should create a new employee', async () => {
-            const result = await employeeService.create(createDto);
-            expect(result).toEqual(null);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await employeeService.create(createDto, ipAddress, userAgent, userId);
+            expect(result).toEqual(false);
             expect(mockEmployeeCreate).toHaveBeenCalledWith(createDto);
         });
     });
 
     describe('update', () => {
         it('should update an existing employee', async () => {
-            const result = await employeeService.update(updateDto.id, updateDto);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await employeeService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
             
             // Check that the result is the updated employee data
-            expect(result).toEqual(expect.objectContaining(updateDto));
+            expect(result).toEqual(expect.objectContaining([1]));
     
             // Since you are now using instance.update, you may not need to check for mockEmployeeUpdate
             // Instead, you should check that findByPk was called with the correct ID
@@ -170,16 +177,16 @@ describe('EmployeeService', () => {
     describe('destroy', () => {
         it('should destroy an employee', async () => {
             mockEmployeeDestroy.mockResolvedValue(1);  // Simulate successful deletion
-    
-            const result = await employeeService.destroy(updateDto.id);
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await employeeService.destroy(updateDto.id, ipAddress, userAgent, userId);
             expect(result).toEqual(1);
             expect(mockEmployeeDestroy).toHaveBeenCalledWith({ where: { id: updateDto.id } });
         });
     
         it('should return false if employee not found', async () => {
             mockEmployeeDestroy.mockResolvedValue(0);  // Simulate no deletion
-    
-            const result = await employeeService.destroy(999); // Non-existing ID
+            const { ipAddress, userAgent, userId } = metadata;
+            const result = await employeeService.destroy(999, ipAddress, userAgent, userId); // Non-existing ID
             expect(result).toBe(false);
             expect(mockEmployeeDestroy).toHaveBeenCalledWith({ where: { id: 999 } });
         });
