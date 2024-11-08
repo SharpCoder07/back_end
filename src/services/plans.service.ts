@@ -15,14 +15,14 @@ export class PlansService {
         try {
             return await this.plansRepository.planTable(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async show(id: number) {
         try {
             return await this.plansRepository.show(id);
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
@@ -41,7 +41,7 @@ export class PlansService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async update(id: number, data: any, ipAddress: string, userAgent: string, userId: number) {
@@ -60,7 +60,7 @@ export class PlansService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async destroy(id: number, ipAddress: string, userAgent: string, userId: number) {
@@ -79,7 +79,7 @@ export class PlansService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
 }

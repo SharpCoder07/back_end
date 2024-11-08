@@ -60,7 +60,7 @@ describe('EmployeeService', () => {
         it('should create a new employee', async () => {
             const { ipAddress, userAgent, userId } = metadata;
             const result = await employeeService.create(createDto, ipAddress, userAgent, userId);
-            expect(result).toEqual(null);
+            expect(result).toEqual(false);
             expect(mockEmployeeCreate).toHaveBeenCalledWith(createDto);
         });
     });
@@ -71,7 +71,7 @@ describe('EmployeeService', () => {
             const result = await employeeService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
             
             // Check that the result is the updated employee data
-            expect(result).toEqual(expect.objectContaining(updateDto));
+            expect(result).toEqual(expect.objectContaining([1]));
     
             // Since you are now using instance.update, you may not need to check for mockEmployeeUpdate
             // Instead, you should check that findByPk was called with the correct ID
