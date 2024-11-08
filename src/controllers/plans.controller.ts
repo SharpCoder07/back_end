@@ -3,8 +3,8 @@ import { Request, Response } from "express";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { CreatePlansDto } from "../dto/plans/plans.create.dto";
-import { UpdatePlansDto } from "../dto/plans/plans.update.dto";
+import { CreatePlansDto } from "../dto/plan/plans.create.dto";
+import { UpdatePlansDto } from "../dto/plan/plans.update.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
@@ -32,16 +32,12 @@ export class PlansController {
         try {
             const data = req.body.data || {};
             const dto = plainToClass(CreatePlansDto, data);
-            const checklistIds = data.checklists ? data.checklists.map((checklist: { id: number }) => checklist.id) : [];
-            const invalidChecklistIds = await this.validateChecklistIds(checklistIds);
-            if (invalidChecklistIds.length > 0) {
-                return new ErrorResponse( res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], `Invalid checklist ID(s): ${invalidChecklistIds.join(', ')}`);
-            }
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const plans = await this.plansService.create(dto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const plans = await this.plansService.create(dto, ipAddress, userAgent, userId);
             return new SuccessResponse(res, HttpStatusCode.CREATED, plans, 'Plan created successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
@@ -53,16 +49,12 @@ export class PlansController {
             const id = Number(req.params.id);
             const data = req.body.data || {};
             const dto = plainToClass(UpdatePlansDto, { ...data, id: id });
-            const checklistIds = data.checklists ? data.checklists.map((checklist: { id: number }) => checklist.id) : [];
-            const invalidChecklistIds = await this.validateChecklistIds(checklistIds);
-            if (invalidChecklistIds.length > 0) {
-                return new ErrorResponse( res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], `Invalid checklist ID(s): ${invalidChecklistIds.join(', ')}`);
-            }
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const plans = await this.plansService.update(id, dto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const plans = await this.plansService.update(id, dto, ipAddress, userAgent, userId);
             if (!plans) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
             }
@@ -88,7 +80,8 @@ export class PlansController {
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const plans = await this.plansService.destroy(id);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const plans = await this.plansService.destroy(id, ipAddress, userAgent, userId);
             if (!plans) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
             }
@@ -96,19 +89,5 @@ export class PlansController {
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
-    }
-    private async validateChecklistIds(checklistIds: number[]): Promise<number[]> {
-        if (checklistIds.length === 0) return [];
-
-        const checklists = await CheckList.findAll({
-            where: { id: checklistIds },
-            attributes: ['id'],
-        });
-
-        const validChecklistIds = new Set(checklists.map(checklist => checklist.id));
-
-        const invalidIds = checklistIds.filter(id => !validChecklistIds.has(id));
-
-        return invalidIds;
     }
 }

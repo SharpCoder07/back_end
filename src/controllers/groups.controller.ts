@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { GroupService } from "../services/groups.service";
-import { CreateGroupDto } from "../dto/groups/groups.create.dto";
-import { UpdateGroupDto } from "../dto/groups/groups.update.dto";
+import { CreateGroupDto } from "../dto/group/groups.create.dto";
+import { UpdateGroupDto } from "../dto/group/groups.update.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
@@ -35,7 +35,8 @@ export class GroupsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.groupService.create(dto);
+            const { ipAddress, userAgent, userId } = req.metadata;
+            const result = await this.groupService.create(dto, ipAddress, userAgent, userId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Failed to create group');
             }
@@ -52,7 +53,8 @@ export class GroupsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.groupService.update(dto.id, dto);
+            const { IpAddress, UserAgent, UserId } = req.metadata;
+            const result = await this.groupService.update(dto.id, dto, IpAddress, UserAgent, UserId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Failed to update group');
             }
@@ -64,7 +66,8 @@ export class GroupsController {
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const result = await this.groupService.destroy(id);
+            const { IpAddress, UserAgent, UserId } = req.metadata;
+            const result = await this.groupService.destroy(id, IpAddress, UserAgent, UserId);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Group not found');
             }

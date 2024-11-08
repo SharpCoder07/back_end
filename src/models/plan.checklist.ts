@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { AllowNull, Column, DataType, Model, Table } from "sequelize-typescript";
 
-@Table({ tableName: 'plan_checklists', timestamps: false })
+@Table({ tableName: 'plan_checklist', timestamps: false })
 export default class PlanCheckList extends Model {
     
     @AllowNull(false)

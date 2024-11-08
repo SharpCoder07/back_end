@@ -3,12 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('plan_checklists', {
-      id: {
-        type: Sequelize.INTEGER,
-        primaryKey: true,
-        autoIncrement: true
-      },
+    await queryInterface.createTable('plan_checklist', {
       plan_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
@@ -23,6 +18,6 @@ module.exports = {
   },
 
   async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('plan_checklists');
+    await queryInterface.dropTable('plan_checklist');
   }
 };

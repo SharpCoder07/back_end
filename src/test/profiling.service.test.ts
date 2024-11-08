@@ -49,7 +49,7 @@ describe('ProfilingService', () => {
     let destroyMock: jest.SpyInstance;
 
     beforeEach(() => {
-        createMock = jest.spyOn(Profiling, 'create').mockResolvedValue(null);
+        createMock = jest.spyOn(Profiling, 'create').mockResolvedValue({ id: 1, ...createDto });
         findOneMock = jest.spyOn(Profiling, 'findOne').mockResolvedValue(createDto as any);
         updateMock = jest.spyOn(Profiling, 'update').mockResolvedValue( updateDto as any);
         destroyMock = jest.spyOn(Profiling, 'destroy').mockResolvedValue(1);
@@ -63,7 +63,7 @@ describe('ProfilingService', () => {
         it('should create a new profiling entry', async () => {
             const { ipAddress, userAgent, userId } = metadata;
             const result = await profilingService.create(createDto, ipAddress, userAgent, userId);
-            expect(result).toBeNull();
+            expect(result).toEqual({ id: 1, ...createDto });
             expect(createMock).toHaveBeenCalledWith(createDto);
         });
 

@@ -43,7 +43,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
         try {
             const result = await Employee.create(data);
             if (!result) {
-                return null;
+                return false;
             }
             return result;
         } catch (error: Error | any) {
@@ -57,11 +57,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             if (!employee) {
                 return false;
             }
-            const result = await Employee.update(data, { where: { id: id } });
-            if (!result) {
-                return false;
-            }
-            return employee;
+            return await Employee.update(data, { where: { id: id } });
 
         } catch (error: Error | any) {
             log.error('Update Employee Error:', error);
