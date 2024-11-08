@@ -22,7 +22,7 @@ export class GroupService {
             const logData = {
                 actioned_by: userId,
                 type: this.module,
-                type_id: result.id,
+                type_id: result.id || 0,
                 action: ACTION.CREATE,
                 data: data || {},
                 ip_address: ipAddress,
@@ -32,7 +32,7 @@ export class GroupService {
             await logsService.create(logData);
             return result;
         } catch (error: any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async update(id: number | any, data: any, ipAddress: string, userAgent: string, userId: number) {
@@ -41,7 +41,7 @@ export class GroupService {
             const logData = {
                 actioned_by: userId,
                 type: this.module,
-                type_id: id,
+                type_id: id || 0,
                 action: ACTION.UPDATE,
                 data: data || {},
                 ip_address: ipAddress,
@@ -51,7 +51,7 @@ export class GroupService {
             await logsService.create(logData);
             return result;
         } catch (error: any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async destroy(id: number | any, ipAddress: string, userAgent: string, userId: number) {
@@ -60,7 +60,7 @@ export class GroupService {
             const logData = {
                 actioned_by: userId,
                 type: this.module,
-                type_id: id,
+                type_id: id || 0,
                 action: ACTION.DELETE,
                 data: 'Group id: ' + id || {},
                 ip_address: ipAddress,
@@ -70,7 +70,7 @@ export class GroupService {
             await logsService.create(logData);
             return result;
         } catch (error: any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async getGroupsWithChecklists() {

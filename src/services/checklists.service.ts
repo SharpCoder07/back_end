@@ -10,7 +10,7 @@ export class CheckListService {
         try {
             return await this.checklistRepository.index(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
@@ -29,7 +29,7 @@ export class CheckListService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
 
@@ -49,7 +49,7 @@ export class CheckListService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
 
@@ -57,7 +57,7 @@ export class CheckListService {
         try {
             return await this.checklistRepository.show(id);
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async delete(id: number, ipAddress: string, userAgent: string, userId: number) {
@@ -76,7 +76,7 @@ export class CheckListService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
-            throw new Error(error.message);
+            throw error;
         }
     }
 }

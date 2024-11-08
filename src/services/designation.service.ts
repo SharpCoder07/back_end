@@ -25,6 +25,7 @@ export class DesignationService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: result.id,
             action: ACTION.CREATE,
             data: data || {},
             ip_address: ipAddress,
@@ -42,6 +43,7 @@ export class DesignationService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.UPDATE,
             data: designationUpdateDto || {},
             ip_address: ipAddress,
@@ -57,6 +59,7 @@ export class DesignationService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.UPDATE,
             data: 'Designation id: ' + id || {},
             ip_address: ipAddress,

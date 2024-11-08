@@ -19,6 +19,7 @@ export class TaskService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: result.id,
             action: ACTION.CREATE,
             data: data || {},
             ip_address: ipAddress,
@@ -33,6 +34,7 @@ export class TaskService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.UPDATE,
             data: data || {},
             ip_address: ipAddress,
@@ -47,6 +49,7 @@ export class TaskService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.DELETE,
             data: "Task id: " + id || {},
             ip_address: ipAddress,
@@ -64,6 +67,7 @@ export class TaskService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.UPDATE,
             data: "Task id: " + id + "Status: " + status || {},
             ip_address: ipAddress,
@@ -78,6 +82,7 @@ export class TaskService {
         const logData = {
             actioned_by: userId,
             type: this.module,
+            type_id: id,
             action: ACTION.UPDATE,
             data: "Task id: " + id + "Priority: " + priority || {},
             ip_address: ipAddress,

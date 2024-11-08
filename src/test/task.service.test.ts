@@ -59,7 +59,7 @@ describe('TaskService', () => {
         // .mockResolvedValue() is used to specify the value that the method should resolve with
         // We are using 'as any' to tell TypeScript to ignore the type of the resolved value
         // This is necessary because the type of the resolved value is not the same as the type of the method itself
-        mockTaskCreate = jest.spyOn(Task, 'create').mockResolvedValue(null);
+        mockTaskCreate = jest.spyOn(Task, 'create').mockResolvedValue({id:1, ...createDto} as any);
         mockTaskUpdate = jest.spyOn(Task, 'update').mockResolvedValue([1, [updateDto]] as any);
         mockTaskFindAll = jest.spyOn(Task, 'findAll').mockResolvedValue([]);
         mockTaskFindByPk = jest.spyOn(Task, 'findByPk').mockResolvedValue(updateDto as any);
@@ -76,7 +76,7 @@ describe('TaskService', () => {
         it('should create a new task entry', async () => {
             const { ipAddress, userAgent, userId } = metadata;
             const result = await taskService.create(createDto, ipAddress, userAgent, userId);
-            expect(result).toEqual(null);
+            expect(result).toEqual({ id: 1, ...createDto });
             expect(mockTaskCreate).toHaveBeenCalledWith(createDto);
         });
     });

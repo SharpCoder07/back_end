@@ -18,7 +18,7 @@ export default class SystemLogs extends Model<SystemLogs> {
     @Column({ type: DataType.STRING(40), field: "type" })
     type!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(40), field: "type_id" })
     type_id!: number;
 
