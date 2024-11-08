@@ -5,6 +5,8 @@ import config from './config/config';
 import database from './config/database';
 import Routes from './routes/routes';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
+
 import { requestMetadataMiddleware } from './middlewares/request.metadata.middleware';
 
 class App{
@@ -49,8 +51,10 @@ class App{
         this.app.use(cors({ 
             origin: [ `http://${this.host}:${process.env.APP_PORT}`, 'http://worldtimeapi.org'], 
             methods: 'GET, POST, PUT, PATCH, DELETE', 
-            allowedHeaders: 'Content-Type, Authorization'
+            allowedHeaders: 'Content-Type, Authorization',
+            credentials: true,
         }));
+        this.app.use(cookieParser());
         this.app.use(express.urlencoded({extended: true}));
         this.app.use(express.json());
         this.app.use(express.text());

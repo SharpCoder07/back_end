@@ -73,6 +73,7 @@ export class AuthService {
                         id: user.id,
                         email: user.email,
                         token: await this.generateAccessToken(user),
+                        refreshToken: await this.generateRefreshToken(user),
                     };
                 } else {
                     throw new BadRequestException("Invalid credentials")
@@ -94,6 +95,23 @@ export class AuthService {
 
     }
 
+    public async refreshToken(attributes: any): Promise<any>{
+        try{
+            const refreshToken = attributes._refreshToken;
+            console.log("refresh token: " , refreshToken)
+            if(!refreshToken) throw new UnauthorizedRequestException();
+            
+            const verifyUser = await this.verifyToken(refreshToken, process.env.JWT_REFRESH_TOKEN_SECRET_KEY!);
+            return {
+                id: verifyUser.id,
+                email: verifyUser.email,
+                token: await this.generateAccessToken(verifyUser),
+            };
+        }catch(error: any){
+            throw new Error(error.message);
+        }
+    }
+
     public async isPasswordMatch(reqPassword: string, password: string): Promise<any> {
         return await bcrypt.compare(reqPassword, password);
     }
@@ -103,7 +121,7 @@ export class AuthService {
         return jwt.sign({
             id: user.id,
             email: user.email
-        }, secret, { expiresIn: '1d' });
+        }, secret, { expiresIn: '30m' });
     }
 
     public async generateRefreshToken(user: User): Promise<any> {
@@ -111,6 +129,10 @@ export class AuthService {
         return jwt.sign({
             id: user.id,
             email: user.email
-        }, secret, { expiresIn: '1m' });
+        }, secret, { expiresIn: '7d' });
+    }
+    
+    public async verifyToken(token: string, secret: string): Promise<any>{
+        return jwt.verify(token, secret);
     }
 }
