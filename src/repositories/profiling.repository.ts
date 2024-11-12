@@ -159,9 +159,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
     public async changeStatus(id: number, status: string) {
         try {
             const result = await Profiling.findByPk(id);
-            if (!result) {
-                return null;
-            }
+            if (!result) return null;
+            if (result.status === "verified") return "alreadyVerified";
             return await result.update({ status: status });
         } catch (error:any) {
             log.error('Change Status Profiling Error:', error);
