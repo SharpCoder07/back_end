@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsNumber, IsIn } from 'class-validator';
 import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
 import  Plan  from '../../models/plan';
 
@@ -23,4 +23,15 @@ export class UpdatePlansDto {
     @IsOptional()
     @MaxLength(255, { message: 'The description must be at most 255 characters long' })
     description?: string
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(20, { message: 'The price must be at most 20 characters long' })
+    price?: string
+
+    @IsString()
+    @IsOptional()
+    @IsString()
+    @IsIn(['monthly', '3 monthly', '6 monthly','yearly'], { message: 'The billing cycle must be monthly, 3 monthly, 6 monthly or yearly.' })
+    billing_cycle?: string
 }

@@ -15,7 +15,7 @@ export class TaskService {
         return await this.taskRepository.show(id);
     }
     public async create(data: any, ipAddress:string, userAgent: string, userId: number) {
-        const result = await this.taskRepository.create(data);
+        const result = await this.taskRepository.create({...data, created_by: userId});
         const logData = {
             actioned_by: userId,
             type: this.module,
