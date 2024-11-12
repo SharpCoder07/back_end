@@ -37,12 +37,14 @@ export class TaskRepository extends BaseRepository<Task> {
             due_date: data.due_date ? new Date(data.due_date) : null,
             type: data.type,
             company_id: data.company_id,
+            is_public: data.is_public,
+            is_billable: data.is_billable,
             tags: data.tags,
             attachment: data.attachment,
             description: data.description,
             priority: data.priority,
             status: data.status,
-            created_by: 1,
+            created_by: data.created_by ? data.created_by : 1,
           };
 
           const result = await Task.create(taskData);
