@@ -21,6 +21,14 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: true,
       },
+      price: {
+        type: Sequelize.STRING(20),
+        allowNull: true
+      },
+      billing_cycle: {
+        type: Sequelize.ENUM('monthly', '3 monthly', '6 monthly', 'yearly'),
+        allowNull: true,
+      },
       status: {
         type: Sequelize.ENUM('active', 'inactive'),
         allowNull: false,
