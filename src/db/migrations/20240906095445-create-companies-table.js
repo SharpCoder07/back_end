@@ -14,7 +14,7 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: false,
       },
-      vatNumber: {
+      gst_no: {
         type: Sequelize.STRING(40),
         allowNull: true,
       },

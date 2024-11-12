@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, MinLength, IsArray, MaxLength, IsNumber  } from "class-validator";
 import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
-import { Company } from "../../models/company";
+import  Company  from "../../models/company";
 
 export class CreateConfigurationsDto {
     @IsNotEmpty({ message: 'The name field is required.' })
