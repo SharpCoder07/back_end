@@ -2,9 +2,11 @@ import Subscription from "../models/subscription";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
+import Plan from "../models/plan";
+import { stat } from "fs";
+import { start } from "repl";
 
 export class SubscriptionRepository extends BaseRepository<Subscription> {
-    private readonly model = Subscription;
 
     public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         try {
@@ -13,31 +15,32 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
             const whereClause = search
                 ? {
                     [Op.or]: [
-                        { data: { [Op.like]: `%${search}%` } },
-                        { type: { [Op.like]: `%${search}%` } },
-                        { '$user.name$': { [Op.like]: `%${search}%` } },
+                        { status: { [Op.like]: `%${search}%` } },
+                        { start_date: { [Op.like]: `%${search}%` } },
+                        { end_date: { [Op.like]: `%${search}%` } },
+                        { '$plan.name$': { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
 
-            const totalRecords = await this.model.count();
+            const totalRecords = await Subscription.count();
 
-            const filteredRecords = await this.model.count({
+            const filteredRecords = await Subscription.count({
                 where: whereClause,
-                // include: [
-                //     { model: User, as: 'user', attributes: ['id', 'name'] }
-                // ]
+                include: [
+                    { model: Plan, as: 'plan', attributes: ['id', 'name'] }
+                ]
             });
 
-            const subscription = await this.model.findAll({
+            const subscription = await Subscription.findAll({
                 where: whereClause,
                 order,
                 limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
-                // include: [
-                //     { model: User, as: 'user', attributes: ['id', 'name'] }
-                // ]
+                include: [
+                    { model: Plan, as: 'plan', attributes: ['id', 'name'] }
+                ]
             });
 
             return {
@@ -52,37 +55,41 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
     }
     public async create(data: any): Promise<Subscription | any> {
         try {
-            const result = await this.model.create(data);
+            const result = await Subscription.create(data);
             if (!result) return false;
             return result
         } catch (error) {
+            log.error("Error in creating subscription", error);
             return error
         }
     }
     public async update(id: number, data: any): Promise<Subscription | any> {
         try {
-            const result = await this.model.findByPk(id);
+            const result = await Subscription.findByPk(id);
             if (!result) return false;
-            return await this.model.update(data, { where: { id } });
+            return await Subscription.update(data, { where: { id } });
         } catch (error) {
+            log.error("Error in updating subscription", error);
             return error
         }
     }
     public async delete(id: number): Promise<Subscription | any> {
         try {
-            const result = await this.model.findByPk(id);
+            const result = await Subscription.findByPk(id);
             if (!result) return false;
-            return await this.model.destroy({ where: { id } });
+            return await Subscription.destroy({ where: { id } });
         } catch (error) {
+            log.error("Error in deleting subscription", error);
             return error
         }
     }
     public async show(id: number): Promise<Subscription | any> {
         try {
-            const result = await this.model.findByPk(id);
+            const result = await Subscription.findByPk(id);
             if (!result) return false;
             return result
         } catch (error) {
+            log.error("Error in fetching subscription", error);
             return error
         }
     }
