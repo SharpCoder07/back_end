@@ -77,8 +77,8 @@ export class ProfilingService {
          return result;
 
     }
-    public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters);
+    public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
+        return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters, type);
     }
     public async changeStatus(id: number | any, status: string, ipAddress:string, userAgent: string, userId: number) {
         const result = await this.repository.changeStatus(id, status);

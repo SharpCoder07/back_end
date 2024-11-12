@@ -10,7 +10,7 @@ const companyRepository = new CompanyRepository();
 const companyService = new CompanyService(companyRepository);
 const dto: CreateCompanyDto = {
     company: 'Test Company',
-    vatNumber: 'Test vatNumber',
+    gst_no: 'Test gst_no',
     phone: 'Test Phone',
     group: 'Test group',
     zipcode: 123456,
@@ -25,7 +25,7 @@ const dto: CreateCompanyDto = {
 const updateDto: UpdateCompanyDto = {
     id: 1,
     company: 'Test Company',
-    vatNumber: 'Test Email',
+    gst_no: 'Test Email',
     phone: 'Test Phone',
     group: 'Test Address',
     zipcode: 123456,
@@ -102,7 +102,7 @@ describe('CompanyService', () => {
                 where: {
                     [Op.or]: [
                         { company: { [Op.like]: `%test%` } },
-                        { vatNumber: { [Op.like]: `%test%` } },
+                        { gst_no: { [Op.like]: `%test%` } },
                         { phone: { [Op.like]: `%test%` } },
                         { website: { [Op.like]: `%test%` } },
                         { groups: { [Op.like]: `%test%` } },

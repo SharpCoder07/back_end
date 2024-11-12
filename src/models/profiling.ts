@@ -69,6 +69,11 @@ Profiling.init(
     source: {
       type: DataTypes.STRING(100)
     },
+    status: {
+      type: DataTypes.ENUM('pending', 'verified'),
+      allowNull: false,
+      defaultValue: 'pending'
+    },
     created_at: {
       allowNull: false,
       type: DataTypes.DATE

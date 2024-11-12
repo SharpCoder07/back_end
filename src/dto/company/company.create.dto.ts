@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, Min, MaxLength,  } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsNumberString, Length, MaxLength, IsNumber, Min } from "class-validator";
+import { IsValidGST } from "../../validators/validate.gstno"; // Import the custom GST validator
 
 export class CreateCompanyDto {
     @IsString()
@@ -7,10 +8,12 @@ export class CreateCompanyDto {
 
     @IsOptional()
     @IsString()
-    vatNumber?: string;
+    @IsValidGST({ message: 'The GST number is not valid.' })
+    @MaxLength(15, { message: 'The GST number must be less than 15 characters.' })
+    gst_no?: string;
 
-    @IsOptional()
     @IsNotEmpty({ message: 'The phone number field is required.' })
+    @IsString()
     @IsNumberString({}, { message: 'Phone number must contain only digits.' })
     @Length(10, 10, { message: 'The phone number must be a 10-digit number.' })
     phone!: string;
@@ -18,7 +21,6 @@ export class CreateCompanyDto {
     @IsString()
     @IsOptional()
     website!: string;
-
 
     @IsString()
     @IsOptional()

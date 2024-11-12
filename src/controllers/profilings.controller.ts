@@ -12,8 +12,8 @@ export class ProfilingsController {
    constructor(protected profilingService: ProfilingService) { }
    async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
-         const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
-         const result = await this.profilingService.getProfilingTable(search as string, limit ? parseInt(limit as string,) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
+         const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters, type = '' } = req.query || {};
+         const result = await this.profilingService.getProfilingTable(search as string, limit ? parseInt(limit as string,) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any, type as string);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }

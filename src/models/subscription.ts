@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, Length, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import Plan from './plan';
 import Company from './company';
 @Table({ tableName: 'subscriptions', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
@@ -14,6 +14,7 @@ export default class Subscription extends Model {
     company_id!: number;
 
     @AllowNull(false)
+    @ForeignKey(() => Plan)
     @Column({ type: DataType.INTEGER, field: "plan_id" })
     plan_id!: number;
 
