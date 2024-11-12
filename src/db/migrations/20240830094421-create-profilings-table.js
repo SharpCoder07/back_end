@@ -65,7 +65,7 @@ module.exports = {
         allowNull: true
       },
       status: {
-        type: Sequelize.ENUM('pending', 'verified'),
+        type: Sequelize.ENUM('pending', 'verified', 'unverified'),
         allowNull: false,
         defaultValue: 'pending'
       },

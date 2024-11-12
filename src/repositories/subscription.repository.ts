@@ -3,8 +3,6 @@ import { Op } from "sequelize";
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
 import Plan from "../models/plan";
-import { stat } from "fs";
-import { start } from "repl";
 
 export class SubscriptionRepository extends BaseRepository<Subscription> {
 

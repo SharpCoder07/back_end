@@ -1,4 +1,3 @@
-import { Http } from "winston/lib/winston/transports";
 import { HttpStatusCode } from "../../utils/http.status.code";
 
 export class BadRequestException extends Error{
