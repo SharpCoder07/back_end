@@ -1,11 +1,15 @@
 import { Request, Response, NextFunction } from 'express';
 
 export function requestMetadataMiddleware(req: Request, res: Response, next: NextFunction) {
-    const ipAddress = req.ip as string || 'Unknown';
-    const userAgent = req.headers['user-agent'] as string || 'Unknown';
-    const userId = req.user?.id || 1;
+    req.body = req.body || {};
+    req.body.data = req.body.data || {};
+    const ipAddress = req.ip ?? 'Unknown';
+    const userAgent = req.headers['user-agent'] ?? 'Unknown';
+    const userId = req.user ? req.user.id : null;
 
-    req.metadata = { ipAddress, userAgent, userId };
+    req.body.data.ipAddress = ipAddress; 
+    req.body.data.userAgent = userAgent; 
+    req.body.data.userId = userId;
 
     next();
 }

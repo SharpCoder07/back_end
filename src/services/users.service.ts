@@ -4,6 +4,7 @@ import { CreateUserDto } from "../dto/users/create.user.dto";
 import User from "../models/user";
 import { UsersRepository } from "../repositories/users.repository";
 import { NotFoundException } from "../exceptions/errors/not.found.exception";
+import { UpdateUserDto } from "../dto/users/update.user.dto";
 
 export class UsersService{
     private readonly usersRepository: UsersRepository;
@@ -48,5 +49,13 @@ export class UsersService{
         } catch (error: any) {
             throw new Error(error); 
         }    
-    } 
+    }
+
+    public async update(id: number | string, attributes: UpdateUserDto): Promise<User | any> {
+        try {
+            return await this.usersRepository.update(id, attributes);
+        } catch (error: any) {
+            throw new Error(error); 
+        }
+    }
 }

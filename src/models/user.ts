@@ -2,11 +2,12 @@ import 'reflect-metadata';
 import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table } from "sequelize-typescript";
 import { Exclude } from "class-transformer";
 import { STATUS } from "../utils/enum.data";
+import {Company} from './company';
 
 @Table({tableName: 'users'})
 
 export default class User extends Model{
-    // @ForeignKey(() => Company)
+    @ForeignKey(() => Company)
     @Column({type: DataType.INTEGER, allowNull: false, field: "company_id"})
     company_id?:number
 
@@ -50,6 +51,6 @@ export default class User extends Model{
     @Column({type: DataType.DATE, allowNull: true, field: "verifiedAt"})
     verifiedAt?:Date
 
-    // @BelongsTo(() => Comapny, { onDelete: "no action", foreignKey: "company_id"})
-    // company: Company;
+    @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "company_id" })
+    company!: Company;
 }

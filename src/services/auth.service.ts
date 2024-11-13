@@ -19,11 +19,12 @@ const SALT_ROUND = 10;
  * @class AuthService
  * @typedef {AuthService}
  */
-const logsService = new SystemLogsService();
 export class AuthService {
     private readonly usersService!: UsersService;
+    private readonly logService!: SystemLogsService;
     constructor() {
         this.usersService = new UsersService();
+        this.logService = new SystemLogsService();
     }
 
     public async register(attributes: RegisterDto): Promise<any> {
@@ -53,22 +54,22 @@ export class AuthService {
         }
     }
 
-    public async login(attributes: LoginDto, ipAddress: string, userAgent: string, userId: number): Promise<any> {
+    public async login(attributes: LoginDto): Promise<any> {
         try {
             const user = await this.usersService.getByEmail(attributes.email);
             if (user) {
                 const passwordMatch = await this.isPasswordMatch(attributes.password, user.password);
                 if (passwordMatch) {
                     const logData = {
-                        actioned_by: userId,
+                        actioned_by: user.id,
                         type: 'auth',
                         action: 'login',
-                        data: attributes?.email || {},
-                        ip_address: ipAddress,
-                        user_agent: userAgent,
+                        data: user.email || {},
+                        ip_address: attributes.ipAddress,
+                        user_agent: attributes.userAgent,
                         message: 'User logged in successfully.'
                     };
-                    await logsService.create(logData);
+                    await this.logService.create(logData);
                     return {
                         id: user.id,
                         email: user.email,
@@ -98,7 +99,6 @@ export class AuthService {
     public async refreshToken(attributes: any): Promise<any>{
         try{
             const refreshToken = attributes._refreshToken;
-            console.log("refresh token: " , refreshToken)
             if(!refreshToken) throw new UnauthorizedRequestException();
             
             const verifyUser = await this.verifyToken(refreshToken, process.env.JWT_REFRESH_TOKEN_SECRET_KEY!);

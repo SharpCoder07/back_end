@@ -34,9 +34,6 @@ export class EmployeesController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            // if (req.file) {
-            //     employeeCreateDto.avatar = req.file.path;
-            // }
             const { ipAddress, userAgent, userId } = req.metadata;
             const result = await this.employeeService.create(employeeCreateDto, ipAddress, userAgent, userId);
             if (!result) {

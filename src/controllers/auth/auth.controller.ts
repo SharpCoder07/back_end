@@ -69,12 +69,9 @@ export class AuthController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-
-            const login = await this.authService.login(req.body.data || {}, ipAddress, userAgent, userId);
-
+            const login = await this.authService.login(req.body.data || {});
             if(login){
-                res.cookie('_refreshToken', login.refreshToken, { httpOnly: true, secure: false, sameSite: 'strict' });
+                res.cookie('_refreshToken', login.refreshToken, { httpOnly: true, secure: true, sameSite: 'none', path: '/' });
                 return new SuccessResponse(res, HttpStatusCode.OK, login, 'User logged in successfully.');
             }else{
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
@@ -94,10 +91,11 @@ export class AuthController {
      */
     public refreshToken = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse > => {
         try{
+            console.log("cookies" , req.cookies);
             const refreshToken = await this.authService.refreshToken(req.cookies);
             return new SuccessResponse(res, HttpStatusCode.OK, refreshToken, 'New refresh token');
         }catch(error: any){
-            log.error("Error in login user", error);
+            log.error("Error in refresh token", error);
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

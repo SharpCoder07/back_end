@@ -1,7 +1,8 @@
-import { Model, DataTypes, Optional } from 'sequelize';
+import { Model } from 'sequelize-typescript';
 import sequelize from '../config/database';
 import { BillingAddress } from './billing.address';
 import { ShippingAddress } from './shipping.address';
+import { DataTypes } from 'sequelize';
 
 interface CompanyAttributes {
   id: number;
@@ -21,9 +22,7 @@ interface CompanyAttributes {
   updatedAt?: Date;
 }
 
-interface CompanyCreationAttributes extends Optional<CompanyAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
-
-export class Company extends Model<CompanyAttributes, CompanyCreationAttributes> implements CompanyAttributes {
+export class Company extends Model {
   public id!: number;
   public company!: string;
   public vatNumber!: string | null;
@@ -123,4 +122,3 @@ ShippingAddress.belongsTo(Company, {
   foreignKey: 'company_id',
   as: 'company',
 });
-export default Company;

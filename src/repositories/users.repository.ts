@@ -1,5 +1,6 @@
 import { log } from "../config/logger.config";
 import { CreateUserDto } from "../dto/users/create.user.dto";
+import { UpdateUserDto } from "../dto/users/update.user.dto";
 import User from "../models/user";
 import { BaseRepository } from "./base.repository";
 
@@ -49,6 +50,23 @@ export class UsersRepository extends BaseRepository<User>{
         }catch(error: any){
             log.error("Error in fetch user by email:", error);
             throw new Error(error); 
+        }
+    }
+
+    public async update(id: number | string, attributes: UpdateUserDto): Promise<User> {
+        try{
+            await User.update(
+                {
+                    ...attributes
+                },
+                {
+                    where: {id}
+                }
+            );
+            return await this.getById(id);
+        }catch(error: any){
+            log.error("Error in update user", error);
+            throw new Error(error);
         }
     }
 }

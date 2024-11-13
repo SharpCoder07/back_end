@@ -1,6 +1,6 @@
 import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/database';
-import Company from '../models/company';
+import {Company} from '../models/company';
 
 interface BillingAddressAttributes {
   id: number;
