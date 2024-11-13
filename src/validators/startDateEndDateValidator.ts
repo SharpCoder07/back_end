@@ -6,7 +6,7 @@ import { ValidatorConstraint, ValidatorConstraintInterface, ValidationArguments 
 export class StartDateEndDateValidator implements ValidatorConstraintInterface {
   validate(endDate: Date, args: ValidationArguments) {
     const startDate = (args.object as any).start_date;
-    return endDate > startDate;
+    return endDate >= startDate;
   }
 
   defaultMessage(args: ValidationArguments) {

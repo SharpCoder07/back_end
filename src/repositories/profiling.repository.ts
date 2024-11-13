@@ -101,11 +101,11 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    public async profilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    public async profilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
-            const whereClause = search
+            const whereClause: any = search
                 ? {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
@@ -120,9 +120,15 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         { department: { [Op.like]: `%${search}%` } },
                         { designation: { [Op.like]: `%{search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
+                        { status: { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
+            if (type === 'verified') {
+                whereClause.status = 'verified';
+            } else {
+                whereClause.status = 'pending';
+            }
             if (filters) {
                 const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
                 applyFilters(filters, whereClause, allowedFilters);
@@ -138,6 +144,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 offset,
                 attributes: { exclude: ['created_at', 'updated_at', 'deleted_at'] },
             });
+            
 
             return {
                 totalRecords,
@@ -152,9 +159,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
     public async changeStatus(id: number, status: string) {
         try {
             const result = await Profiling.findByPk(id);
-            if (!result) {
-                return null;
-            }
+            if (!result) return null;
+            if (result.status === "verified") return "alreadyVerified";
             return await result.update({ status: status });
         } catch (error:any) {
             log.error('Change Status Profiling Error:', error);

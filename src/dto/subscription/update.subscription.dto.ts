@@ -4,6 +4,7 @@ import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
 import Plan from "../../models/plan";
 import Company from "../../models/company";
 import Subscription from "../../models/subscription";
+import { Type } from 'class-transformer';
 
 export class UpdateSubscriptionDto {
     @IsNotEmpty({ message: 'The id field is required.' })
@@ -23,10 +24,12 @@ export class UpdateSubscriptionDto {
 
     @IsNotEmpty({ message: 'The start date field is required.' })
     @IsDate({ message: 'The start date must be a valid date.' })
+    @Type(() => Date)
     start_date!: Date;
 
     @IsNotEmpty({ message: 'The end date field is required.' })
     @IsDate({ message: 'The end date must be a valid date.' })
+    @Type(() => Date)
     @Validate(StartDateEndDateValidator, { message: 'The end date must be after the start date.' })
     end_date!: Date;
 }

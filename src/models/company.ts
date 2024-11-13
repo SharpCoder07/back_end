@@ -7,7 +7,7 @@ import { DataTypes } from 'sequelize';
 interface CompanyAttributes {
   id: number;
   company: string;
-  vatNumber: string | null;
+  gst_no: string | null;
   phone: string;
   website: string | null;
   groups: string | null;
@@ -25,7 +25,7 @@ interface CompanyAttributes {
 export class Company extends Model {
   public id!: number;
   public company!: string;
-  public vatNumber!: string | null;
+  public gst_no!: string | null;
   public phone!: string;
   public website!: string | null;
   public groups!: string | null;
@@ -51,7 +51,7 @@ Company.init(
       type: DataTypes.STRING,
       allowNull: false,
     },
-    vatNumber: {
+    gst_no: {
       type: DataTypes.STRING,
       allowNull: true,
     },

@@ -1,5 +1,4 @@
 import { SubscriptionRepository } from "../repositories/subscription.repository";
-import SystemLogs from '../models/system.logs';
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 
@@ -23,19 +22,19 @@ export class SubscriptionService {
         try {
             const result = await this.subscriptionRepository.create(data);
             const logData = {
-                module: this.module,
                 action: ACTION.CREATE,
                 data: data || {},
+                type: this.module,
                 ip_address: ipAddress,
                 user_agent: userAgent,
                 type_id: result.id,
                 actioned_by: userId,
                 message: 'Subscription created successfully',
             }
-            const log = await logsService.create(logData);
-            if (log) {
-                return result
+            if (result) {
+                await logsService.create(logData);
             }
+            return result
         } catch (error) {
             return error
         }
@@ -44,7 +43,7 @@ export class SubscriptionService {
         try {
             const result = await this.subscriptionRepository.update(id, data);
             const logData = {
-                module: this.module,
+                type: this.module,
                 action: ACTION.UPDATE,
                 data: result || {},
                 ip_address: ipAddress,
@@ -53,10 +52,10 @@ export class SubscriptionService {
                 type_id: id,
                 message: 'Subscription updated successfully',
             }
-            const log = await logsService.create(logData);
-            if (log) {
-                return result
+            if (result) {
+                await logsService.create(logData);
             }
+            return result
         } catch (error) {
             return error
         }
@@ -70,7 +69,21 @@ export class SubscriptionService {
     }
     public async delete(id: number, ipAddress: string, userAgent: string, userId: number) {
         try {
-            return await this.subscriptionRepository.delete(id);
+            const result = await this.subscriptionRepository.delete(id);
+            const logData = {
+                type: this.module,
+                action: ACTION.DELETE,
+                data: result || {},
+                ip_address: ipAddress,
+                user_agent: userAgent,
+                actioned_by: userId,
+                type_id: id,
+                message: 'Subscription deleted successfully',
+            }
+            if (result) {
+                await logsService.create(logData);
+            }
+            return result
         } catch (error) {
             return error
         }

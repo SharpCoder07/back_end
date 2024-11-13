@@ -1,10 +1,13 @@
+import { LeadRepository } from "../repositories/lead.repository";
 import { ProfilingRepository } from "../repositories/profiling.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { LeadService } from "./lead.service";
 
 const logsService = new SystemLogsService();
 export class ProfilingService {
     private readonly module = 'profiling';
+    protected leadService = new LeadService(new LeadRepository());
     constructor(protected repository: ProfilingRepository) { }
 
     public async show(id: number) {
@@ -39,10 +42,10 @@ export class ProfilingService {
             ip_address: data.ipAddress,
             user_agent: data.userAgent,
             message: 'Profiling updated successfully.'
-         }
+        }
 
-         await logsService.create(logData);
-         return result;
+        await logsService.create(logData);
+        return result;
 
     }
     public async delete(id: number, data: any) {
@@ -56,10 +59,10 @@ export class ProfilingService {
             ip_address: data.ipAddress,
             user_agent: data.userAgent,
             message: 'Profiling id: ' + id + ' deleted successfully.'
-         }
+        }
 
-         await logsService.create(logData);
-         return result;
+        await logsService.create(logData);
+        return result;
 
     }
     public async uploadFile(filePath: string, data: any) {
@@ -72,14 +75,14 @@ export class ProfilingService {
             ip_address: data.ipAddress,
             user_agent: data.userAgent,
             message: 'Profiling file uploaded successfully.'
-         }
+        }
 
-         await logsService.create(logData);
-         return result;
+        await logsService.create(logData);
+        return result;
 
     }
-    public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters);
+    public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
+        return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters, type);
     }
     public async changeStatus(id: number | any, data: any) {
         const result = await this.repository.changeStatus(id, data.status);
@@ -93,8 +96,7 @@ export class ProfilingService {
             message: 'Profiling id: ' + id + ' status changed to: ' + data.status
          }
 
-         await logsService.create(logData);
-         return result;
+        return result;
     }
 
 }
