@@ -13,6 +13,7 @@ import Plan from "../models/plan";
 import PlanCheckList from "../models/plan.checklist";
 import Subscription from "../models/subscription";
 import Category from "../models/category";
+import Product from "../models/product";
 
 const database = new Sequelize({
     dialect: 'mysql',
@@ -20,6 +21,6 @@ const database = new Sequelize({
     username: config.DB_USERNAME || "root",
     password: config.DB_PASSWORD,
     storage: ':memory:',
-    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Category],
+    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Category, Product],
 });
 export default database;

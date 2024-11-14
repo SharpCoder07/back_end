@@ -10,18 +10,6 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      name: {
-        allowNull: false,
-        type: Sequelize.STRING(50),
-      },
-      quantity: {
-        allowNull: false,
-        type: Sequelize.INTEGER
-      },
-      sku: {
-        allowNull: false,
-        type: Sequelize.STRING(50)
-      },
       category_id: {
         allowNull: false,
         type: Sequelize.INTEGER,
@@ -31,9 +19,38 @@ module.exports = {
         },
         onDelete: 'CASCADE'
       },
-      type: {
+      name: {
         allowNull: false,
+        type: Sequelize.STRING(50),
+      },
+      quantity: {
+        allowNull: true,
+        type: Sequelize.INTEGER
+      },
+      sku: {
+        allowNull: false,
+        type: Sequelize.STRING(50)
+      },
+      type: {
+        allowNull: true,
         type: Sequelize.ENUM('product', 'service')
+      },
+      identification_code: {
+        allowNull: true,
+        type: Sequelize.STRING(40),
+        comment: "Whether it is HSN Or SAC code"
+      },
+      display_price : {
+        allowNull:true,
+        type: Sequelize.STRING(10)
+      },
+      sell_price : {
+        allowNull:true,
+        type: Sequelize.STRING(10)
+      },
+      image: {
+        allowNull:true,
+        type: Sequelize.STRING(150)
       },
       description: {
         allowNull: true,
