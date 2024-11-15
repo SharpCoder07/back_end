@@ -118,36 +118,32 @@ export default class CompanyRepository extends BaseRepository<Company> {
                         { source: { [Op.like]: `%${search}%` } },
                     ],
                 }
-                : {};
+                : [];
             if(filters) {
                 const allowedFilters = ['company', 'gst_no', 'phone', 'website', 'groups', 'currency', 'address', 'city', 'state', 'country', 'source', 'status'];
                 applyFilters(filters, whereClause, allowedFilters);
             }
-            const totalRecords = await Company.count();
-
-            const filteredRecords = await Company.count({ where: whereClause });
-
-            const company = await Company.findAll({
+            const companies = await Company.findAll({
                 where: whereClause,
                 order,
                 limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
             });
-
-            return {
-                totalRecords,
-                filteredRecords,
-                company,
-            } as any;
+            return companies
         } catch (error:any) {
             log.error("Error in fetching company", error);
             throw new Error(error.message);
         }
     }
-    public async companyList(): Promise<Company[]> {
+    public async companyList(params: string): Promise<Company[]> {
         try {
+            const whereCondition: Record<string, any> = {};
+            if(params) whereCondition.company = {
+                [Op.substring]: params
+            };
             return await Company.findAll({
+                where: whereCondition,
                 attributes:['id', 'company'] ,
             });
         } catch (error:any) {

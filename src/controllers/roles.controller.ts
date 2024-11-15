@@ -8,6 +8,7 @@ import { RoleDao } from "../dao/role.dao";
 import { validate } from "class-validator";
 import { CreateRoleDto } from "../dto/roles/create.role.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { UpdateRoleDto } from "../dto/roles/update.role.dto";
 
 export class RolesController {
     private readonly rolesService!: RolesService;
@@ -68,7 +69,7 @@ export class RolesController {
      * @returns 
      */
     public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
-        const errors = await validate(plainToClass(CreateRoleDto, req.body.data || {}));
+        const errors = await validate(plainToClass(UpdateRoleDto, req.body.data || {}));
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
         }

@@ -57,7 +57,6 @@ export class RolesRepository extends BaseRepository<Role>{
 
     public async update(id: number | string, attributes: UpdateRoleDto): Promise<Role | any>{
         try{
-            console.log(id);
             await Role.update(
                 {... attributes}, 
                 {
