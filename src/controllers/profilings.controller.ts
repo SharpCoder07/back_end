@@ -110,18 +110,20 @@ export class ProfilingsController {
    async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const id = Number(req.params.id);
-         const status = req.body.data.status || '';
-         if (!status) {
-            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Status field is required");
+         const status = req.body.data.status;
+         if (!status || !['verified', 'pending', 'unverified'].includes(status)) {
+            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Valid status field is required");
          }
-         const result = await this.profilingService.changeStatus(id, req.body.data || {});
+
+         const result = await this.profilingService.changeStatus(id, req.body.data);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         if(result === 'alreadyVerified') {
-            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling already verified");
+         if (result === 'alreadyVerified') {
+            return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Profiling already verified");
          }
-         return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling status changed successfully");
+
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling status changed successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }

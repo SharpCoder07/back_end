@@ -97,4 +97,8 @@ export class CreateLeadDto {
     @IsEntityExists(User, { message: 'The assigned by id is not valid.' })
     @IsOptional()
     assigned_by!: number;
+
+    @IsNumber()
+    @IsOptional()
+    product_id!: number;
 }

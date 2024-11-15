@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min, MaxLength } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min, MaxLength, IsIn } from "class-validator";
 
 export class CreateProfilingDto {
     @IsNotEmpty({ message: 'The name field is required.' })
@@ -51,6 +51,11 @@ export class CreateProfilingDto {
     @IsString()
     @IsOptional()
     source?: string;
+
+    @IsString()
+    @IsOptional()
+    @IsIn(['pending', 'verified', 'unverified'], { message: 'The status must be pending, verified or unverified.' })
+    status?: string;
 
     @IsString()
     @IsOptional()
