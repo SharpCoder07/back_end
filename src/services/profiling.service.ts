@@ -3,16 +3,23 @@ import { ProfilingRepository } from "../repositories/profiling.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { LeadService } from "./lead.service";
-
-const logsService = new SystemLogsService();
+import { ProductService } from "./product.service";
+import { log } from '../config/logger.config';
 export class ProfilingService {
     private readonly module = 'profiling';
+    protected productService = new ProductService();
+    protected logsService: SystemLogsService
     protected leadService = new LeadService(new LeadRepository());
-    constructor(protected repository: ProfilingRepository) { }
+    protected repository: ProfilingRepository;
+
+    constructor() {
+        this.logsService = new SystemLogsService();
+        this.productService = new ProductService();
+        this.repository = new ProfilingRepository();
+    }
 
     public async show(id: number) {
         return await this.repository.show(id);
-
     }
     public async create(data: any) {
         const result = await this.repository.create(data);
@@ -27,10 +34,9 @@ export class ProfilingService {
             message: 'Profiling created successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
     }
-
     public async update(id: number, data: any) {
         const result = await this.repository.update(id, data);
         const logData = {
@@ -44,7 +50,7 @@ export class ProfilingService {
             message: 'Profiling updated successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
 
     }
@@ -61,7 +67,7 @@ export class ProfilingService {
             message: 'Profiling id: ' + id + ' deleted successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
 
     }
@@ -77,26 +83,71 @@ export class ProfilingService {
             message: 'Profiling file uploaded successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
-
     }
     public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
         return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters, type);
     }
     public async changeStatus(id: number | any, data: any) {
         const result = await this.repository.changeStatus(id, data.status);
-        const logData = {
-            actioned_by: data.userId,
-            type: this.module,
-            action: ACTION.UPDATE,
-            data: result || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Profiling id: ' + id + ' status changed to: ' + data.status
-         }
+        if (!result) return null;
+        if (result === "alreadyVerified") return result;
+
+        // Handle verified product status and create lead
+        if (result.status === 'verified' && data.status !== 'pending') {
+            await this.handleLeadCreation(result, data);
+        }
+
+        // Log the status change
+        await this.createLog(result, data, `Profiling id: ${id} status changed to: ${data.status}`);
 
         return result;
     }
 
+    // Helper method for handling lead creation
+    private async handleLeadCreation(result: any, data: any) {
+        const productId = await this.productService.findByName(result.product_name);
+
+        if (!productId) {
+            await this.createLog(result, data, `Product: ${result.product_name} not found for lead: ${result.id}`, ACTION.UPDATE);
+        }
+
+        // Create lead
+        await this.leadService.create({
+            name: result.name,
+            email: result.email,
+            phone: result.phone_no,
+            company: result.company,
+            value: null,
+            department: result.department,
+            designation: result.designation,
+            website: null,
+            address: result.address,
+            zipcode: null,
+            city: result.city,
+            state: result.state,
+            country: result.country,
+            source: result.source,
+            assigned_to: null,
+            assigned_by: null,
+            product_id: productId || null
+        });
+    }
+
+    // Helper method for logging
+    private async createLog(result: any, data: any, message: string, action: string = ACTION.UPDATE) {
+        const logData = {
+            actioned_by: data.userId,
+            type: this.module,
+            type_id: result.id,
+            action: action,
+            data: result || {},
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
+            message: message
+        };
+
+        await this.logsService.create(logData);
+    }
 }

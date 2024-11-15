@@ -107,4 +107,18 @@ export class ProductRepository extends BaseRepository<Product> {
             throw new Error(error.message);
         }
     }
+    public async findByName(name: string): Promise<Product | any> {
+        try {
+            const product = await Product.findOne({ where: { name },
+                attributes: { include : ['id', 'name'] }
+            });
+            if(!product) {
+                return false;
+            }
+            return product;
+        } catch (error: Error | any) {
+            log.error("Error to find product by name", error);
+            throw new Error(error.message);
+        }
+    }
 }

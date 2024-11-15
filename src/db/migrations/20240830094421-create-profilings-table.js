@@ -64,6 +64,10 @@ module.exports = {
         type: Sequelize.STRING(30),
         allowNull: true
       },
+      product_name : {
+        type: Sequelize.STRING(100),
+        allowNull: true
+      },
       status: {
         type: Sequelize.ENUM('pending', 'verified', 'unverified'),
         allowNull: false,
