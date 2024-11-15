@@ -21,6 +21,8 @@ import groupRoutes from "./groups.routes";
 import checklistRoutes from "./checklist.routes";
 import planRoutes from "./plans.routes";
 import subscriptionRoutes from "./subscription.routes";
+import categoryRoutes from "./category.routes";
+import productRoutes from "./product.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -51,6 +53,8 @@ export default class Routes{
         this.app.use('/api/v1', CheckJwt.check, groupRoutes)
         this.app.use('/api/v1', CheckJwt.check, checklistRoutes)
         this.app.use('/api/v1', CheckJwt.check, planRoutes)
-        this.app.use('/api/v1', CheckJwt.check,subscriptionRoutes)
+        this.app.use('/api/v1', CheckJwt.check, subscriptionRoutes)
+        this.app.use('/api/v1', CheckJwt.check, categoryRoutes)
+        this.app.use('/api/v1', CheckJwt.check, productRoutes)
     }
 }

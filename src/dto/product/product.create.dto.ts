@@ -1,0 +1,54 @@
+import { IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
+import Category from "../../models/category";
+
+export class CreateProductDto {
+    @IsNotEmpty({message: "The name field is required"})
+    @IsString()
+    @MaxLength(50, { message: "The name must be at most 50 characters long "})
+    name!:string
+
+    @IsNumber()
+    @IsNotEmpty({ message: "The category field is required"})
+    @IsEntityExists(Category, { message: "The category id is not valid"})
+    category_id!:number
+
+    @IsString()
+    @IsIn(['product', 'service'], { message: "The type must be product or service"})
+    @IsNotEmpty({ message: "The type field is required"})
+    type!:string
+
+    @IsNumber()
+    @IsNotEmpty({ message: "The quantity field is required "})
+    quantity!:number
+
+    @IsString()
+    @MaxLength(50, { message: "The sku must be 50 characters long" })
+    @IsNotEmpty({ message: "The sku field is required" })
+    sku!:string
+
+    @IsString()
+    @IsNotEmpty({ message: "The identification code field is required"})
+    @MaxLength(40, { message: "The identification code field must be 40 characters long" })
+    identification_code!:string
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(10, { message: "The display price must be 10 characters long" })
+    display_price!:string
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(10, { message: "The sell price must be 10 characters long" })
+    sell_price!:string
+
+    @IsOptional()
+    @IsString()
+    image!:string
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(255, { message: "The descrption must be 255 characters long." })
+    description!:string
+
+}
