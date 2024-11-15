@@ -44,8 +44,7 @@ export class ProfilingsController {
          if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
-         const { ipAddress, userAgent, userId} = req.metadata;
-         const result = await this.profilingService.create(dto, ipAddress, userAgent, userId);
+         const result = await this.profilingService.create(dto);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not created");
          }
@@ -66,8 +65,7 @@ export class ProfilingsController {
          if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
-         const { ipAddress, userAgent, userId} = req.metadata;
-         const result = await this.profilingService.update(Number(req.params.id), dto, ipAddress, userAgent, userId);
+         const result = await this.profilingService.update(Number(req.params.id), dto);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
@@ -79,8 +77,7 @@ export class ProfilingsController {
 
    async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
-         const { ipAddress, userAgent, userId } = req.metadata;
-         const result = await this.profilingService.delete(Number(req.params.id), ipAddress, userAgent, userId);
+         const result = await this.profilingService.delete(Number(req.params.id), req.body.data || {});
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
@@ -96,8 +93,7 @@ export class ProfilingsController {
          if (!req.file) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
          }
-         const { ipAddress, userAgent, userId } = req.metadata;
-         const response = await this.profilingService.uploadFile(req.file.path, ipAddress, userAgent, userId);
+         const response = await this.profilingService.uploadFile(req.file.path, req.body.data || {});
          if (!response) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
          }
@@ -110,12 +106,11 @@ export class ProfilingsController {
    async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const id = Number(req.params.id);
-         const status = req.body.status || '';
+         const status = req.body.data.status || '';
          if (!status) {
             return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Status field is required");
          }
-         const { ipAddress, userAgent, userId } = req.metadata;
-         const result = await this.profilingService.changeStatus(id, status, ipAddress, userAgent, userId);
+         const result = await this.profilingService.changeStatus(id, req.body.data || {});
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }

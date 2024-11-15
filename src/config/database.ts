@@ -12,6 +12,9 @@ import CheckList from "../models/checklist";
 import Plan from "../models/plan";
 import PlanCheckList from "../models/plan.checklist";
 import Subscription from "../models/subscription";
+import Company from "../models/company";
+import BillingAddress from "../models/billing.address";
+import ShippingAddress from "../models/shipping.address";
 import Category from "../models/category";
 import Product from "../models/product";
 
@@ -21,6 +24,6 @@ const database = new Sequelize({
     username: config.DB_USERNAME || "root",
     password: config.DB_PASSWORD,
     storage: ':memory:',
-    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Category, Product],
+    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, BillingAddress, ShippingAddress, Category, Product],
 });
 export default database;

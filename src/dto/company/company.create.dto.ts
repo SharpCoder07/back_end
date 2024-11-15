@@ -1,7 +1,8 @@
 import { IsNotEmpty, IsOptional, IsString, IsNumberString, Length, MaxLength, IsNumber, Min } from "class-validator";
 import { IsValidGST } from "../../validators/validate.gstno"; // Import the custom GST validator
+import { BaseDto } from "../base.dto";
 
-export class CreateCompanyDto {
+export class CreateCompanyDto extends BaseDto{
     @IsString()
     @IsNotEmpty({ message: 'The company name field is required.' })
     company!: string;

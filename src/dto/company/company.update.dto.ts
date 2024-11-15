@@ -1,7 +1,9 @@
 import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, MaxLength } from "class-validator";
 import { IsValidGST } from "../../validators/validate.gstno";
+import { CreateCompanyDto } from "./company.create.dto";
+import { BaseDto } from "../base.dto";
 
-export class UpdateCompanyDto {
+export class UpdateCompanyDto extends BaseDto implements Partial<CreateCompanyDto> {
     @IsNumber()
     id?: number;
 

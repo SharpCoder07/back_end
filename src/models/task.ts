@@ -1,6 +1,6 @@
 import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/database';
-import { Company } from './company';
+import Company from './company';
 
 interface TaskAttributes {
   id: number;
