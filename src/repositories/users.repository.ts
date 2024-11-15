@@ -9,7 +9,6 @@ export class UsersRepository extends BaseRepository<User>{
     public async get(attributes?: any[]): Promise<User[] | any>{
         try{
             const users = await User.findAll({ include: [Company] });
-            console.log(users);
             return users;
         }catch(error: any){
             log.error("Error in fetching users", error);
@@ -35,7 +34,7 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async getById(id: number | string): Promise<User | any>{
         try{
-            const user: User | any =  await User.findByPk(id);
+            const user: User | any =  await User.findByPk(id, { include: [Company] });
             if(!user){
                 log.error("Unable to fetch user by id");
                 throw new Error("Unable to fetch user by id");
