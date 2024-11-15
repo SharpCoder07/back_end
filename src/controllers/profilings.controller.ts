@@ -9,7 +9,11 @@ import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 
 export class ProfilingsController {
-   constructor(protected profilingService: ProfilingService) { }
+   protected profilingService: ProfilingService
+
+   constructor() {
+      this.profilingService= new ProfilingService();
+   }
    async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters, type = '' } = req.query || {};
