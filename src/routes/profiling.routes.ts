@@ -1,16 +1,11 @@
 import { Router } from "express";
 import { ProfilingsController } from '../controllers/profilings.controller';
-import { ProfilingService } from "../services/profiling.service";
-import { ProfilingRepository } from "../repositories/profiling.repository";
 import multer from "multer";
 import path from "path";
-import { CheckJwt } from '../middlewares/checkjwt';
 
 const profilingRoutes = Router();
 
-const profilingRepository = new ProfilingRepository();
-const profilingService = new ProfilingService(profilingRepository);
-const profilingsController = new ProfilingsController(profilingService);
+const profilingsController = new ProfilingsController();
 
 const storage = multer.diskStorage({
     destination: function (req: any, file: any, cb: (arg0: null, arg1: string) => void) {
