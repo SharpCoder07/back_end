@@ -2,10 +2,9 @@ import 'reflect-metadata';
 import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table } from "sequelize-typescript";
 import { Exclude } from "class-transformer";
 import { STATUS } from "../utils/enum.data";
-import {Company} from './company';
+import Company from './company';
 
 @Table({tableName: 'users'})
-
 export default class User extends Model{
     @ForeignKey(() => Company)
     @Column({type: DataType.INTEGER, allowNull: false, field: "company_id"})

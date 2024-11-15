@@ -5,6 +5,9 @@ import User from "../models/user";
 import { UsersRepository } from "../repositories/users.repository";
 import { NotFoundException } from "../exceptions/errors/not.found.exception";
 import { UpdateUserDto } from "../dto/users/update.user.dto";
+import { BadRequestException } from "../exceptions/errors/bad.request.exception";
+import bcrypt from "bcrypt";
+import config from "../config/config";
 
 export class UsersService{
     private readonly usersRepository: UsersRepository;
@@ -29,7 +32,18 @@ export class UsersService{
 
     public async store(attributes: CreateUserDto): Promise<User | any> {
         try {
-            return await this.usersRepository.store(attributes);
+            console.log(config.SALT_ROUND);
+            const existingUser = await this.getByEmail(attributes.email);
+            if (existingUser) {
+                throw new BadRequestException("Email already registered.")
+            }
+            attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
+            const user = await this.usersRepository.store(attributes);
+            if (user) {
+                return plainToClass(UserDao, user.get({ plain: true }));
+            } else {
+                throw new NotFoundException("Some error occured");
+            }
         } catch (error: any) {
             throw new Error(error); 
         }

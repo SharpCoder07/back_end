@@ -4,6 +4,7 @@ import { UpdateCompanyDto } from "../dto/company/company.update.dto";
 import { CreateCompanyDto } from "../dto/company/company.create.dto";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { ParamsDictionary } from "express-serve-static-core";
 const logsService = new SystemLogsService();
 
 export default class CompanyService {
@@ -15,16 +16,16 @@ export default class CompanyService {
 
     }
 
-    public async create(data: CreateCompanyDto, ipAddress: string, userAgent: string, userId: number): Promise<Company> {
+    public async create(data: CreateCompanyDto): Promise<Company> {
         const result = await this.companyRepository.create(data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: result.id,
             action: ACTION.CREATE,
             data: result || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Company created successfully.'
         }
 
@@ -32,16 +33,16 @@ export default class CompanyService {
         return result;
     }
 
-    public async update(id: number, data: UpdateCompanyDto, ipAddress: string, userAgent: string, userId: number): Promise<Company> {
+    public async update(id: number, data: UpdateCompanyDto): Promise<Company> {
         const result = await this.companyRepository.update(id, data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: result || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Company updated successfully.'
         }
 
@@ -49,31 +50,31 @@ export default class CompanyService {
         return result;
     }
 
-    public async delete(id: number, ipAddress: string, userAgent: string, userId: number): Promise<number | any> {
+    public async delete(id: number, data: any): Promise<number | any> {
         const result = await this.companyRepository.delete(id);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.DELETE,
             data: 'Company id: ' + id || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Company deleted successfully.'
         }
 
         await logsService.create(logData);
         return result;
     }
-    public async uploadFile(filePath: string, ipAddress: string, userAgent: string, userId: number) {
+    public async uploadFile(filePath: string, data: any) {
         const result = await this.companyRepository.uploadFile(filePath);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             action: ACTION.UPLOAD,
             data: result || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Company deleted successfully.'
         }
 
@@ -83,7 +84,7 @@ export default class CompanyService {
     public async companyTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Company[]> {
         return await this.companyRepository.companyTable(search, sortBy, sortOrder, limit, offset, filters);
     }
-    public async companyList(): Promise<Company[]> {
-        return await this.companyRepository.companyList();
+    public async companyList(params: string): Promise<Company[]> {
+        return await this.companyRepository.companyList(params);
     }
 }

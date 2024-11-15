@@ -16,16 +16,18 @@ export class CheckJwt{
     public static async check(req: Request, res: Response, next: NextFunction): Promise<any>{
         try{
             const token = req.cookies?.accessToken || req.headers['authorization']?.split(' ')?.[1];
-            if(!token || token == null) return new ErrorResponse(res, HttpStatusCode.UNAUTHORIZED, [], "Access Denied / Unauthorized request");
-
-
+            if(!token || token == null) {
+              return new ErrorResponse(res, HttpStatusCode.UNAUTHORIZED, [], "Access Denied / Unauthorized request");
+            }
             const secret: string | any = process.env.JWT_ACCESS_TOKEN_SECRET_KEY;
             let verifiedUser = jwt.verify(token, secret);
-            console.log(verifiedUser);
             if(!verifiedUser){ 
               return new ErrorResponse(res, HttpStatusCode.UNAUTHORIZED, [], "Unauthorized request");
             }else{
               req.user = verifiedUser;
+              req.body = req.body || {};
+              req.body.data = req.body.data || {};
+              req.body.data.user = verifiedUser;
               next();
             }
 

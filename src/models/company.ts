@@ -1,8 +1,10 @@
-import { Model } from 'sequelize-typescript';
+import { Column, DataType, Default, HasMany, Model, Table } from 'sequelize-typescript';
 import sequelize from '../config/database';
-import { BillingAddress } from './billing.address';
-import { ShippingAddress } from './shipping.address';
+import BillingAddress from './billing.address';
+import ShippingAddress from './shipping.address';
 import { DataTypes } from 'sequelize';
+import User from './user';
+import { DECISION } from '../utils/enum.data';
 
 interface CompanyAttributes {
   id: number;
@@ -21,104 +23,51 @@ interface CompanyAttributes {
   createdAt?: Date;
   updatedAt?: Date;
 }
-
-export class Company extends Model {
-  public id!: number;
+@Table({tableName: 'companies'})
+export default class Company extends Model {
+  @Column({type: DataType.STRING(250), field: "company"})
   public company!: string;
+
+  @Column({type: DataType.STRING(40), field: "gst_no"})
   public gst_no!: string | null;
+
+  @Column({type: DataType.STRING(14), field: "phone"})
   public phone!: string;
+
+  @Column({type: DataType.STRING(100), field: "website"})
   public website!: string | null;
+
+  @Column({type: DataType.STRING(50), field: "groups"})
   public groups!: string | null;
+
+  @Column({type: DataType.STRING(10), field: "currency"})
   public currency!: string;
+
+  @Column({type: DataType.STRING(250), field: "address"})
   public address!: string;
+
+  @Column({type: DataType.STRING(60), field: "city"})
   public city!: string;
+
+  @Column({type: DataType.STRING(60), field: "state"})
   public state!: string;
+
+  @Column({type: DataType.STRING(10), field: "zipCode"})
   public zipCode!: string;
+
+  @Column({type: DataType.STRING(60), field: "country"})
   public country!: string;
-  public is_admin_company!: boolean;
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
+
+  @Default(DECISION.NO)
+  @Column({type: DataType.ENUM(... Object.values(DECISION)), allowNull: false, field: "is_admin_company"})
+  is_admin_company?:DECISION
+
+  @HasMany(() => User, { onDelete: "no action", foreignKey: "company_id" })
+  users!: User[];
+
+  @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "company_id" })
+  billingaddresses!: BillingAddress[];  
+  
+  @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "company_id" })
+  shippingaddresses!: ShippingAddress[];
 }
-
-Company.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
-    },
-    company: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    gst_no: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    phone: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    website: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    groups: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    currency: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    address: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    city: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    state: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    zipCode: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    country: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    is_admin_company: {
-      type: DataTypes.ENUM('yes', 'no'),
-      allowNull: false,
-      defaultValue: 'no',
-    },
-  },
-  {
-    sequelize,
-    modelName: 'Company',
-    tableName: 'companies',
-    timestamps: true,
-    paranoid: true
-  }
-);
-
-Company.hasMany(BillingAddress, {
-  foreignKey: 'company_id',
-  as: 'billingAddresses',
-});
-BillingAddress.belongsTo(Company, {
-  foreignKey: 'company_id',
-  as: 'company',
-});
-Company.hasMany(ShippingAddress, {
-  foreignKey: 'company_id',
-  as: 'shippingAddresses',
-});
-ShippingAddress.belongsTo(Company, {
-  foreignKey: 'company_id',
-  as: 'company',
-});

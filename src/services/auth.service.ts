@@ -10,7 +10,6 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { UserDao } from "../dao/user.dao";
 import { SystemLogsService } from "../services/system.logs.services";
-const SALT_ROUND = 10;
 
 /**
  * Description placeholder
@@ -33,10 +32,9 @@ export class AuthService {
             if (existingUser) {
                 throw new BadRequestException("Email already registered.")
             }
-            attributes.password = await bcrypt.hash(attributes.password, SALT_ROUND);
             const user = await this.usersService.store(attributes);
             if (user) {
-                return plainToClass(UserDao, user.get({ plain: true }));
+                return user;
             } else {
                 throw new NotFoundException("Some error occured");
             }

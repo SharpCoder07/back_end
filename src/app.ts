@@ -7,7 +7,7 @@ import Routes from './routes/routes';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 
-import { requestMetadataMiddleware } from './middlewares/request.metadata.middleware';
+import { metadata } from './middlewares/metadata';
 
 class App{
     public app: express.Application;
@@ -58,7 +58,7 @@ class App{
         this.app.use(express.urlencoded({extended: true}));
         this.app.use(express.json());
         this.app.use(express.text());
-        this.app.use(requestMetadataMiddleware);
+        this.app.use(metadata);
     }
 }
 

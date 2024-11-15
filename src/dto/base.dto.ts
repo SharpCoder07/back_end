@@ -6,5 +6,5 @@ export class BaseDto{
 
     public userAgent: any;
 
-    public userId!: any;
+    public user: any;
 }

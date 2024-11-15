@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, IsNumber, IsDate } from 'class-validator';
 import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
-import { Company } from '../../models/company';
+import Company from '../../models/company';
 import 'reflect-metadata';
 import { Type } from 'class-transformer';
 
