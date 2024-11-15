@@ -20,6 +20,7 @@ export interface RowData {
     department?: string;
     designation?: string;
     source?: string;
+    product_name?: string;
 }
 export class ProfilingRepository extends BaseRepository<Profiling> {
     async show(id: number): Promise<Profiling | any> {
@@ -92,6 +93,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 department: row[9] as string,
                 designation: row[10] as string,
                 source: row[11] as string,
+                product_name: row[12] as string
             }));
 
             await Profiling.bulkCreate(data as any);
@@ -121,6 +123,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         { designation: { [Op.like]: `%{search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
+                        { product_name: { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};

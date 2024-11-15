@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min, MaxLength } from "class-validator";
 
 export class CreateProfilingDto {
     @IsNotEmpty({ message: 'The name field is required.' })
@@ -51,6 +51,11 @@ export class CreateProfilingDto {
     @IsString()
     @IsOptional()
     source?: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(100, { message: 'The product name must be at most 100 characters long' })
+    product_name?: string;
 }
 
 export class UpdateProfilingDto {
@@ -58,6 +63,7 @@ export class UpdateProfilingDto {
     @Min(1, { message: 'ID must be a positive number' })
     @IsNotEmpty({ message: 'The id field is required.' })
     id?: number;
+    
     @IsNotEmpty({ message: 'The name field is required.' })
     @MinLength(3)
     name?: string;
@@ -108,4 +114,9 @@ export class UpdateProfilingDto {
     @IsString()
     @IsOptional()
     source?: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(100, { message: 'The product name must be at most 100 characters long' })
+    product_name?: string;
 }

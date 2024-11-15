@@ -3,12 +3,19 @@ import { ProfilingRepository } from "../repositories/profiling.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { LeadService } from "./lead.service";
-
-const logsService = new SystemLogsService();
+import { ProductService } from "./product.service";
+import { log } from '../config/logger.config';
 export class ProfilingService {
     private readonly module = 'profiling';
+    protected productService = new ProductService();
+    protected logsService: SystemLogsService
     protected leadService = new LeadService(new LeadRepository());
-    constructor(protected repository: ProfilingRepository) { }
+
+    constructor(protected repository: ProfilingRepository) {
+        this.logsService = new SystemLogsService();
+        this.productService = new ProductService();
+
+    }
 
     public async show(id: number) {
         return await this.repository.show(id);
@@ -27,7 +34,7 @@ export class ProfilingService {
             message: 'Profiling created successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
     }
     public async update(id: number, data: any, ipAddress: string, userAgent: string, userId: number) {
@@ -43,7 +50,7 @@ export class ProfilingService {
             message: 'Profiling updated successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
 
     }
@@ -60,7 +67,7 @@ export class ProfilingService {
             message: 'Profiling id: ' + id + ' deleted successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
 
     }
@@ -76,7 +83,7 @@ export class ProfilingService {
             message: 'Profiling file uploaded successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
 
     }
@@ -89,6 +96,19 @@ export class ProfilingService {
         if (result === "alreadyVerified") return result;
 
         if (result.status === 'verified' && status !== 'pending') {
+            const productId = await this.productService.findByName(result.product_name);
+            if (!productId) {
+                const logData = {
+                    actioned_by: userId,
+                    type: this.module,
+                    action: ACTION.CREATE,
+                    data: result || {},
+                    ip_address: ipAddress,
+                    user_agent: userAgent,
+                    message: `Product : ${result.product_name} not found for lead id: ${result.id}`
+                }
+                await this.logsService.create(logData);
+            }
             this.leadService.create({
                 name: result.name,
                 email: result.email,
@@ -105,11 +125,12 @@ export class ProfilingService {
                 country: result.country,
                 source: result.source,
                 assigned_to: null,
-                assigned_by: null
+                assigned_by: null,
+                product_id: productId || null
             }, ipAddress, userAgent, userId);
         }
 
-        await logsService.create({
+        await this.logsService.create({
             actioned_by: userId,
             type: this.module,
             action: ACTION.UPDATE,

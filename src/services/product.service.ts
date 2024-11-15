@@ -60,4 +60,11 @@ export class ProductService {
             throw new Error(error.message);
         }
     }
+    public async findByName(name: string) {
+        try {
+            return await this.productRepository.findByName(name);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }

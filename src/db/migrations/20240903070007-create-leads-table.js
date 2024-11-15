@@ -12,6 +12,10 @@ module.exports = {
         primaryKey: true,
         type: DataTypes.INTEGER
       },
+      product_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true
+      },
       name: {
         type: DataTypes.STRING(50),
         allowNull: false
