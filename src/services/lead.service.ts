@@ -14,14 +14,14 @@ export class LeadService {
     }
 
     async create(data: any) {
-        const result = await this.leadRepository.create({...data, assigned_by: data.userId});
+        const result = await this.leadRepository.create({...data, assigned_by: data.user.id});
         const logData = {
-            actioned_by: data.userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: result.id,
             action: ACTION.CREATE,
             data: data || {},
-            ip_address: data.ipAdderss,
+            ip_address: data.ipAddress,
             user_agent: data.userAgent,
             message: 'Lead created successfully.'
         }
@@ -31,14 +31,14 @@ export class LeadService {
     }
 
     async update(id:number, data: any) {
-        const result = await this.leadRepository.update(id, {...data, assigned_by: data.userId});
+        const result = await this.leadRepository.update(id, {...data, assigned_by: data.user.id});
         const logData = {
-            actioned_by: data.userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: data || {},
-            ip_address: data.ipAdderss,
+            ip_address: data.ipAddress,
             user_agent: data.userAgent,
             message: 'Lead updated successfully.'
         }
@@ -49,12 +49,12 @@ export class LeadService {
     async delete(id: number | any, data: any) {
         const result = await this.leadRepository.delete(id);
         const logData = {
-            actioned_by: data.userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.DELETE,
             data: "Lead ID: " + id || {},
-            ip_address: data.ipAdderss,
+            ip_address: data.ipAddress,
             user_agent: data.userAgent,
             message: 'Lead deleted successfully.'
         }
@@ -65,11 +65,11 @@ export class LeadService {
     async uploadFile(filePath: string, data: any) {
         const response = await this.leadRepository.uploadFile(filePath);
         const logData = {
-            actioned_by: data.userId,
+            actioned_by: data.user.id,
             type: this.module,
             action: ACTION.UPLOAD,
             data: response || {},
-            ip_address: data.ipAdderss,
+            ip_address: data.ipAddress,
             user_agent: data.userAgent,
             message: 'File uploaded successfully.'
         }

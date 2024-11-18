@@ -38,6 +38,7 @@ export class ProfilingService {
         return result;
     }
     public async update(id: number, data: any) {
+        console.log(data)
         const result = await this.repository.update(id, data);
         const logData = {
             actioned_by: data.userId,

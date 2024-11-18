@@ -16,6 +16,10 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true
       },
+      product_name : {
+        type: Sequelize.STRING(255),
+        allowNull: true
+      },
       name: {
         type: Sequelize.STRING(50),
         allowNull: false
@@ -62,10 +66,6 @@ module.exports = {
       },
       source: {
         type: Sequelize.STRING(30),
-        allowNull: true
-      },
-      product_name : {
-        type: Sequelize.STRING(100),
         allowNull: true
       },
       status: {
