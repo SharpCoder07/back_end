@@ -24,7 +24,7 @@ export class ProfilingService {
     public async create(data: any) {
         const result = await this.repository.create(data);
         const logData = {
-            actioned_by: data.userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: result.id,
             action: ACTION.CREATE,
@@ -41,7 +41,7 @@ export class ProfilingService {
         console.log(data)
         const result = await this.repository.update(id, data);
         const logData = {
-            actioned_by: data.userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
@@ -90,32 +90,54 @@ export class ProfilingService {
     public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
         return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters, type);
     }
-    public async changeStatus(id: number | any, data: any) {
-        const result = await this.repository.changeStatus(id, data.status);
-        if (!result) return null;
-        if (result === "alreadyVerified") return result;
+    public async changeStatus(id: number, data: any) {
+        try {
+            const result = await this.repository.changeStatus(id, data.status);
+            if (!result) return null;
 
-        // Handle verified product status and create lead
-        if (result.status === 'verified' && data.status !== 'pending') {
-            await this.handleLeadCreation(result, data);
+            if (result === "alreadyVerified") return result;
+
+            // Log the status change
+            await this.logsService.create({
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.UPDATE,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: `Profiling id: ${id} status changed to: ${data.status}`
+            });
+
+            if (result.status === "verified") {
+                await this.handleVerifiedStatus(result, data);
+            }
+
+            return result;
+        } catch (error: any) {
+            log.error("Error in changeStatus:", error);
+            throw new Error(error.message);
         }
-
-        // Log the status change
-        await this.createLog(result, data, `Profiling id: ${id} status changed to: ${data.status}`);
-
-        return result;
     }
 
-    // Helper method for handling lead creation
-    private async handleLeadCreation(result: any, data: any) {
-        const productId = await this.productService.findByName(result.product_name);
+    private async handleVerifiedStatus(result: any, data: any) {
+        const product = await this.productService.findByName(result.product_name || '');
 
-        if (!productId) {
-            await this.createLog(result, data, `Product: ${result.product_name} not found for lead: ${result.id}`, ACTION.UPDATE);
+        if (!product) {
+            await this.logsService.create({
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.UPDATE,
+                data: {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: `Product: ${result.product_name} not found for lead id: ${result.id}`
+            });
+
         }
 
-        // Create lead
-        await this.leadService.create({
+        const leadData = {
             name: result.name,
             email: result.email,
             phone: result.phone_no,
@@ -132,23 +154,13 @@ export class ProfilingService {
             source: result.source,
             assigned_to: null,
             assigned_by: null,
-            product_id: productId || null
-        });
-    }
-
-    // Helper method for logging
-    private async createLog(result: any, data: any, message: string, action: string = ACTION.UPDATE) {
-        const logData = {
-            actioned_by: data.userId,
-            type: this.module,
-            type_id: result.id,
-            action: action,
-            data: result || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: message
+            product_id: product.id,
+            ipAddress: data.ipAddress,
+            userAgent: data.userAgent,
+            user: {
+                id: data.user.id
+            }
         };
-
-        await this.logsService.create(logData);
+        await this.leadService.create(leadData);
     }
 }

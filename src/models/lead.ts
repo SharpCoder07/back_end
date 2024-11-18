@@ -4,6 +4,7 @@ import User from './user';
 
 interface LeadAttributes {
   id: number;
+  product_id?: number;
   name: string;
   company?: string;
   email: string;
@@ -31,6 +32,7 @@ interface LeadCreationAttributes extends Optional<LeadAttributes, 'id' | 'compan
 
 class Lead extends Model<LeadAttributes, LeadCreationAttributes> implements LeadAttributes {
   public id!: number;
+  public product_id?: number;
   public name!: string;
   public company!: string;
   public email!: string;
@@ -60,6 +62,10 @@ Lead.init(
       type: DataTypes.INTEGER,
       autoIncrement: true,
       primaryKey: true,
+    },
+    product_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true
     },
     name: {
       type: DataTypes.STRING,
