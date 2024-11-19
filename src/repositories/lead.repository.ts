@@ -162,7 +162,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             const leads = await Lead.findAll({
                 where: whereClause,
                 order,
-                limit,
+                // limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [

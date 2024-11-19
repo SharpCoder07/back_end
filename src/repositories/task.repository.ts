@@ -151,7 +151,7 @@ export class TaskRepository extends BaseRepository<Task> {
             const task = await Task.findAll({
                 where: whereClause,
                 order,
-                limit,
+                // limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [

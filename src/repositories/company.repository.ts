@@ -130,7 +130,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             const company = await Company.findAll({
                 where: whereClause,
                 order,
-                limit,
+                // limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
             });

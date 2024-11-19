@@ -134,7 +134,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const data = await Profiling.findAll({
                 where: whereClause,
                 order,
-                limit,
+                // limit,
                 offset,
                 attributes: { exclude: ['created_at', 'updated_at', 'deleted_at'] },
             });
