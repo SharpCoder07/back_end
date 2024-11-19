@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, Model, Table } from "sequelize-typescript";
 import State from './state';
 
 @Table({ tableName: 'cities', paranoid: false })

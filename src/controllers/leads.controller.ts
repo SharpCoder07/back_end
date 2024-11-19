@@ -47,12 +47,10 @@ export class LeadsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.leadService.create(data, ipAddress, userAgent, userId);
+            const result = await this.leadService.create(data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not created', "");
             }
-            // log will create here
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Lead created successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
@@ -68,8 +66,7 @@ export class LeadsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.leadService.update(id, data, ipAddress, userAgent, userId);
+            const result = await this.leadService.update(id, data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
@@ -84,8 +81,7 @@ export class LeadsController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.leadService.delete(id, ipAddress, userAgent, userId);
+            const result = await this.leadService.delete(id, req.body.data || {});
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not found");
             }
@@ -100,8 +96,7 @@ export class LeadsController {
             if (!req.file) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const response = await this.leadService.uploadFile(req.file.path, ipAddress, userAgent, userId);
+            const response = await this.leadService.uploadFile(req.file.path, req.body.data || {});
             if (!response) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }

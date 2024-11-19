@@ -1,12 +1,15 @@
 import { log } from "../config/logger.config";
 import { CreateUserDto } from "../dto/users/create.user.dto";
+import { UpdateUserDto } from "../dto/users/update.user.dto";
+import Company from "../models/company";
 import User from "../models/user";
 import { BaseRepository } from "./base.repository";
 
 export class UsersRepository extends BaseRepository<User>{
     public async get(attributes?: any[]): Promise<User[] | any>{
         try{
-            return User.findAll();
+            const users = await User.findAll({ include: [Company] });
+            return users;
         }catch(error: any){
             log.error("Error in fetching users", error);
             throw new Error(error); 
@@ -31,7 +34,7 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async getById(id: number | string): Promise<User | any>{
         try{
-            const user: User | any =  await User.findByPk(id);
+            const user: User | any =  await User.findByPk(id, { include: [Company] });
             if(!user){
                 log.error("Unable to fetch user by id");
                 throw new Error("Unable to fetch user by id");
@@ -45,10 +48,27 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async getByEmail(email: string): Promise<User | any>{
         try{
-            return await User.findOne({where: { email: email}});
+            return await User.findOne({where: { email: email, status: 'active'}});
         }catch(error: any){
             log.error("Error in fetch user by email:", error);
             throw new Error(error); 
+        }
+    }
+
+    public async update(id: number | string, attributes: UpdateUserDto): Promise<User> {
+        try{
+            await User.update(
+                {
+                    ...attributes
+                },
+                {
+                    where: {id}
+                }
+            );
+            return await this.getById(id);
+        }catch(error: any){
+            log.error("Error in update user", error);
+            throw new Error(error);
         }
     }
 }

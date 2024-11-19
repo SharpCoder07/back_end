@@ -10,7 +10,7 @@ import { log } from '../config/logger.config';
 import { applyFilters } from '../utils/filters.helper';
 export interface RowData {
     company: string,
-    vatNumber: string,
+    gst_no: string,
     phone: string,
     currency: string,
     source: string,
@@ -26,10 +26,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
     public async show(id: number): Promise<Company | any> {
         try {
             return await Company.findByPk(id, {
-                include: [
-                    { model: BillingAddress, as: 'billingAddresses' },
-                    { model: ShippingAddress, as: 'shippingAddresses' },
-                ]
+                include: [BillingAddress, ShippingAddress, ]
             });
         } catch (error: Error | any) {
             log.error("Error in fetching company", error);
@@ -79,7 +76,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
                 company     : row[0] as string,
-                vatNumber   : row[1] as string,
+                gst_no   : row[1] as string,
                 phone       : row[2] as string,
                 currency    : row[3] as string,
                 source      : row[4] as string,
@@ -106,7 +103,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
                 ? {
                     [Op.or]: [
                         { company: { [Op.like]: `%${search}%` } },
-                        { vatNumber: { [Op.like]: `%${search}%` } },
+                        { gst_no: { [Op.like]: `%${search}%` } },
                         { phone: { [Op.like]: `%${search}%` } },
                         { website: { [Op.like]: `%${search}%` } },
                         { groups: { [Op.like]: `%${search}%` } },
@@ -118,36 +115,33 @@ export default class CompanyRepository extends BaseRepository<Company> {
                         { source: { [Op.like]: `%${search}%` } },
                     ],
                 }
-                : {};
+                : [];
             if(filters) {
-                const allowedFilters = ['company', 'vatNumber', 'phone', 'website', 'groups', 'currency', 'address', 'city', 'state', 'country', 'source', 'status'];
+                const allowedFilters = ['company', 'gst_no', 'phone', 'website', 'groups', 'currency', 'address', 'city', 'state', 'country', 'source', 'status'];
                 applyFilters(filters, whereClause, allowedFilters);
             }
-            const totalRecords = await Company.count();
-
-            const filteredRecords = await Company.count({ where: whereClause });
-
-            const company = await Company.findAll({
+            const companies = await Company.findAll({
                 where: whereClause,
                 order,
                 // limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [BillingAddress]
             });
-
-            return {
-                totalRecords,
-                filteredRecords,
-                company,
-            } as any;
+            return companies
         } catch (error:any) {
             log.error("Error in fetching company", error);
             throw new Error(error.message);
         }
     }
-    public async companyList(): Promise<Company[]> {
+    public async companyList(params: string): Promise<Company[]> {
         try {
+            const whereCondition: Record<string, any> = {};
+            if(params) whereCondition.company = {
+                [Op.substring]: params
+            };
             return await Company.findAll({
+                where: whereCondition,
                 attributes:['id', 'company'] ,
             });
         } catch (error:any) {

@@ -16,6 +16,10 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true
       },
+      product_name : {
+        type: Sequelize.STRING(255),
+        allowNull: true
+      },
       name: {
         type: Sequelize.STRING(50),
         allowNull: false
@@ -65,9 +69,9 @@ module.exports = {
         allowNull: true
       },
       status: {
-        type: Sequelize.ENUM('active', 'inactive'),
+        type: Sequelize.ENUM('pending', 'verified', 'unverified'),
         allowNull: false,
-        defaultValue: 'active'
+        defaultValue: 'pending'
       },
       created_at: {
         type: Sequelize.DATE,

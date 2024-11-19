@@ -1,99 +1,166 @@
+import { LeadRepository } from "../repositories/lead.repository";
 import { ProfilingRepository } from "../repositories/profiling.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
-
-const logsService = new SystemLogsService();
+import { LeadService } from "./lead.service";
+import { ProductService } from "./product.service";
+import { log } from '../config/logger.config';
 export class ProfilingService {
     private readonly module = 'profiling';
-    constructor(protected repository: ProfilingRepository) { }
+    protected productService = new ProductService();
+    protected logsService: SystemLogsService
+    protected leadService = new LeadService(new LeadRepository());
+    protected repository: ProfilingRepository;
+
+    constructor() {
+        this.logsService = new SystemLogsService();
+        this.productService = new ProductService();
+        this.repository = new ProfilingRepository();
+    }
 
     public async show(id: number) {
         return await this.repository.show(id);
-
     }
-    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async create(data: any) {
         const result = await this.repository.create(data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: result.id,
             action: ACTION.CREATE,
             data: data || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Profiling created successfully.'
         }
 
-        await logsService.create(logData);
+        await this.logsService.create(logData);
         return result;
     }
-    public async update(id: number, data: any, ipAddress:string, userAgent: string, userId: number) {
+    public async update(id: number, data: any) {
+        console.log(data)
         const result = await this.repository.update(id, data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: data || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Profiling updated successfully.'
-         }
+        }
 
-         await logsService.create(logData);
-         return result;
+        await this.logsService.create(logData);
+        return result;
 
     }
-    public async delete(id: number, ipAddress:string, userAgent: string, userId: number) {
+    public async delete(id: number, data: any) {
         const result = await this.repository.delete(id);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.userId,
             type: this.module,
             type_id: id,
             action: ACTION.DELETE,
             data: result || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Profiling id: ' + id + ' deleted successfully.'
-         }
+        }
 
-         await logsService.create(logData);
-         return result;
+        await this.logsService.create(logData);
+        return result;
 
     }
-    public async uploadFile(filePath: string, ipAddress:string, userAgent: string, userId: number) {
+    public async uploadFile(filePath: string, data: any) {
         const result = await this.repository.uploadFile(filePath);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.userId,
             type: this.module,
             action: ACTION.UPLOAD,
             data: result || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Profiling file uploaded successfully.'
-         }
+        }
 
-         await logsService.create(logData);
-         return result;
-
+        await this.logsService.create(logData);
+        return result;
     }
-    public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters);
+    public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
+        return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters, type);
     }
-    public async changeStatus(id: number | any, status: string, ipAddress:string, userAgent: string, userId: number) {
-        const result = await this.repository.changeStatus(id, status);
-        const logData = {
-            actioned_by: userId,
-            type: this.module,
-            action: ACTION.UPDATE,
-            data: result || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
-            message: 'Profiling id: ' + id + ' status changed to: ' + status
-         }
+    public async changeStatus(id: number, data: any) {
+        try {
+            const result = await this.repository.changeStatus(id, data.status);
+            if (!result) return null;
 
-         await logsService.create(logData);
-         return result;
+            if (result === "alreadyVerified") return result;
+
+            // Log the status change
+            await this.logsService.create({
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.UPDATE,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: `Profiling id: ${id} status changed to: ${data.status}`
+            });
+
+            if (result.status === "verified") {
+                await this.handleVerifiedStatus(result, data);
+            }
+
+            return result;
+        } catch (error: any) {
+            log.error("Error in changeStatus:", error);
+            throw new Error(error.message);
+        }
     }
 
+    private async handleVerifiedStatus(result: any, data: any) {
+        const product = await this.productService.findByName(result.product_name || '');
+
+        if (!product) {
+            await this.logsService.create({
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.UPDATE,
+                data: {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: `Product: ${result.product_name} not found for lead id: ${result.id}`
+            });
+
+        }
+
+        const leadData = {
+            name: result.name,
+            email: result.email,
+            phone: result.phone_no,
+            company: result.company,
+            value: null,
+            department: result.department,
+            designation: result.designation,
+            website: null,
+            address: result.address,
+            zipcode: null,
+            city: result.city,
+            state: result.state,
+            country: result.country,
+            source: result.source,
+            assigned_to: null,
+            assigned_by: null,
+            product_id: product.id,
+            ipAddress: data.ipAddress,
+            userAgent: data.userAgent,
+            user: {
+                id: data.user.id
+            }
+        };
+        await this.leadService.create(leadData);
+    }
 }

@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, MinLength, MaxLength, IsArray, IsInt, IsNumber  } from "class-validator";
 import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
-import { Company } from "../../models/company";
+import  Company  from "../../models/company";
 
 export class UpdateConfigurationsDto {
     @IsNotEmpty({ message: 'The id field is required.' })

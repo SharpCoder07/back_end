@@ -1,6 +1,6 @@
 import { AddressRepository } from "../repositories/address.repository";
-import { BillingAddress } from "../models/billing.address";
-import { ShippingAddress } from "../models/shipping.address";
+import BillingAddress from "../models/billing.address";
+import ShippingAddress from "../models/shipping.address";
 
 export class AddressService {
     private billingRepository = new AddressRepository(BillingAddress);

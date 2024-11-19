@@ -9,11 +9,15 @@ import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 
 export class ProfilingsController {
-   constructor(protected profilingService: ProfilingService) { }
+   protected profilingService: ProfilingService
+
+   constructor() {
+      this.profilingService= new ProfilingService();
+   }
    async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
-         const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
-         const result = await this.profilingService.getProfilingTable(search as string, limit ? parseInt(limit as string,) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
+         const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters, type = '' } = req.query || {};
+         const result = await this.profilingService.getProfilingTable(search as string, limit ? parseInt(limit as string,) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any, type as string);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
@@ -44,8 +48,7 @@ export class ProfilingsController {
          if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
-         const { ipAddress, userAgent, userId} = req.metadata;
-         const result = await this.profilingService.create(dto, ipAddress, userAgent, userId);
+         const result = await this.profilingService.create(dto);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not created");
          }
@@ -66,12 +69,13 @@ export class ProfilingsController {
          if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
-         const { ipAddress, userAgent, userId} = req.metadata;
-         const result = await this.profilingService.update(Number(req.params.id), dto, ipAddress, userAgent, userId);
-         if (!result) {
+         const result = await this.profilingService.update(Number(req.params.id), dto);
+         if(result){
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling updated successfully");
+         }
+         else {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling updated successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
@@ -79,8 +83,7 @@ export class ProfilingsController {
 
    async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
-         const { ipAddress, userAgent, userId } = req.metadata;
-         const result = await this.profilingService.delete(Number(req.params.id), ipAddress, userAgent, userId);
+         const result = await this.profilingService.delete(Number(req.params.id), req.body.data || {});
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
@@ -96,8 +99,7 @@ export class ProfilingsController {
          if (!req.file) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
          }
-         const { ipAddress, userAgent, userId } = req.metadata;
-         const response = await this.profilingService.uploadFile(req.file.path, ipAddress, userAgent, userId);
+         const response = await this.profilingService.uploadFile(req.file.path, req.body.data || {});
          if (!response) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
          }
@@ -110,16 +112,20 @@ export class ProfilingsController {
    async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const id = Number(req.params.id);
-         const status = req.body.status || '';
-         if (!status) {
-            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Status field is required");
+         const status = req.body.data.status;
+         if (!status || !['verified', 'pending', 'unverified'].includes(status)) {
+            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Valid status field is required");
          }
-         const { ipAddress, userAgent, userId } = req.metadata;
-         const result = await this.profilingService.changeStatus(id, status, ipAddress, userAgent, userId);
+
+         const result = await this.profilingService.changeStatus(id, req.body.data);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling status changed successfully");
+         if (result === 'alreadyVerified') {
+            return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Profiling already verified");
+         }
+
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling status changed successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }

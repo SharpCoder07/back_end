@@ -1,6 +1,7 @@
 import { IsNotEmpty, IsString } from "class-validator";
+import { BaseDto } from "../base.dto";
 
-export class LoginDto{
+export class LoginDto extends BaseDto{
   @IsString()
   @IsNotEmpty()
   public email!: string;

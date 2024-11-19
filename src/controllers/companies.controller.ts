@@ -30,9 +30,8 @@ export class CompaniesController {
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
         }
-        const { ipAddress, userAgent, userId } = req.metadata;
         try {
-            const result = await this.companyService.create(data, ipAddress, userAgent, userId);
+            const result = await this.companyService.create(data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not created");
             }
@@ -50,9 +49,7 @@ export class CompaniesController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-
-            const result = await this.companyService.update(Number(id), data as any, ipAddress, userAgent, userId);
+            const result = await this.companyService.update(Number(id), data as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             }
@@ -66,8 +63,7 @@ export class CompaniesController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.companyService.delete(id, ipAddress, userAgent, userId);
+            const result = await this.companyService.delete(id, req.body.data || {});
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Company not found");
             } else {
@@ -83,8 +79,7 @@ export class CompaniesController {
             if (!req.file) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The file field is required");
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const response = await this.companyService.uploadFile(req.file.path, ipAddress, userAgent, userId);
+            const response = await this.companyService.uploadFile(req.file.path, req.body.data || {});
             if (!response) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }
@@ -110,7 +105,7 @@ export class CompaniesController {
     }
     public async companyList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const result = await this.companyService.companyList();
+            const result = await this.companyService.companyList(req.query.search ? req.query.search.toLocaleString() : '');
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No companies found");
             }

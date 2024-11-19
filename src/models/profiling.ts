@@ -17,6 +17,7 @@ class Profiling extends Model {
   public department?: string;
   public designation?: string;
   public source?: string;
+  public product_name?: string;
 
   public readonly created_at!: Date;
   public readonly updated_at!: Date;
@@ -68,6 +69,15 @@ Profiling.init(
     },
     source: {
       type: DataTypes.STRING(100)
+    },
+    status: {
+      type: DataTypes.ENUM('pending', 'verified'),
+      allowNull: false,
+      defaultValue: 'pending'
+    },
+    product_name: {
+      type: DataTypes.STRING(100),
+      allowNull:true
     },
     created_at: {
       allowNull: false,

@@ -13,16 +13,16 @@ export class LeadService {
         return await this.leadRepository.show(id);
     }
 
-    async create(data: any, ipAdderss: string, userAgent: string, userId: number) {
-        const result = await this.leadRepository.create({...data, assigned_by: userId});
+    async create(data: any) {
+        const result = await this.leadRepository.create({...data, assigned_by: data.user.id});
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: result.id,
             action: ACTION.CREATE,
             data: data || {},
-            ip_address: ipAdderss,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Lead created successfully.'
         }
 
@@ -30,47 +30,47 @@ export class LeadService {
         return result;
     }
 
-    async update(id:number, data: any, ipAdderss: string, userAgent: string, userId: number) {
-        const result = await this.leadRepository.update(id, {...data, assigned_by: userId});
+    async update(id:number, data: any) {
+        const result = await this.leadRepository.update(id, {...data, assigned_by: data.user.id});
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: data || {},
-            ip_address: ipAdderss,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Lead updated successfully.'
         }
         await logsService.create(logData);
         return result;
     }
 
-    async delete(id: number | any, ipAdderss: string, userAgent: string, userId: number) {
+    async delete(id: number | any, data: any) {
         const result = await this.leadRepository.delete(id);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.DELETE,
             data: "Lead ID: " + id || {},
-            ip_address: ipAdderss,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Lead deleted successfully.'
         }
 
         await logsService.create(logData);
         return result;
     }
-    async uploadFile(filePath: string, ipAdderss: string, userAgent: string, userId: number) {
+    async uploadFile(filePath: string, data: any) {
         const response = await this.leadRepository.uploadFile(filePath);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             action: ACTION.UPLOAD,
             data: response || {},
-            ip_address: ipAdderss,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'File uploaded successfully.'
         }
         await logsService.create(logData);
