@@ -7,6 +7,6 @@ const authController = new AuthController()
 
 authRoutes.post('/register', authController.register);
 authRoutes.post('/login', authController.login);
-authRoutes.post('/refresh-token', CheckJwt.check, authController.refreshToken);
+authRoutes.post('/refresh-token', authController.refreshToken);
 
 export default authRoutes;

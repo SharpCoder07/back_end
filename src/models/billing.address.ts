@@ -1,5 +1,4 @@
 import { BelongsTo, Column, DataType, Default, ForeignKey, Model, Table } from 'sequelize-typescript';
-import { DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/database';
 import Company from './company';
 import { STATUS } from '../utils/enum.data';
