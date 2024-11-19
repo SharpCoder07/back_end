@@ -150,32 +150,20 @@ export class LeadRepository extends BaseRepository<Lead> {
                 const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'tags', 'source', 'status'];
                 applyFilters(filters, whereClause, allowedFilters);
             }
-            const totalRecords = await Lead.count();
-
-            const filteredRecords = await Lead.count({ where: whereClause,
-                include: [
-                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
-                ]
-             });
 
             const leads = await Lead.findAll({
                 where: whereClause,
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                attributes: { exclude: ['deletedAt'] },
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                     { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
                 ]
             });
 
-            return {
-                totalRecords,
-                filteredRecords,
-                leads,
-            };
+            return leads;
         } catch (error: any) {
             log.error("Error in fetching leads table", error);
             throw new Error(error.message);
