@@ -1,0 +1,65 @@
+import 'reflect-metadata';
+import { AllowNull, Column, DataType, HasMany, Model, Table } from "sequelize-typescript";
+import User from './user';
+import BillingAddress from './billing.address';
+import ShippingAddress from './shipping.address';
+
+@Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+export default class Customer extends Model {
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(250), field: "company" })
+    company!: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(40), field: "gst_no" })
+    gst_no!: string | null;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(14), field: "phone" })
+    phone!: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(100), field: "website" })
+    website!: string | null;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(50), field: "groups" })
+    groups!: string | null;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(10), field: "currency" })
+    currency!: string;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(250), field: "address" })
+    address!: string;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(60), field: "city" })
+    city!: string;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(60), field: "state" })
+    state!: string;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(10), field: "zipCode" })
+    zipCode!: string;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(60), field: "country" })
+    country!: string;
+
+    @AllowNull(false)
+    @Column({ type: DataType.ENUM('YES', 'NO'), field: "is_admin_company", defaultValue: 'NO' })
+    is_admin_company!: string;
+
+    @HasMany(() => User, { foreignKey: "company_id" })
+    users!: User[];
+
+    @HasMany(() => BillingAddress, { foreignKey: "company_id" })
+    billingaddresses!: BillingAddress[];
+
+    @HasMany(() => ShippingAddress, { foreignKey: "company_id" })
+    shippingaddresses!: ShippingAddress[];
+}

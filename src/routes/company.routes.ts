@@ -5,7 +5,6 @@ import  CompanyRepository  from "../repositories/company.repository";
 import multer from 'multer';
 import path from "path";
 import fs from 'fs';
-import { CheckJwt } from '../middlewares/checkjwt';
 
 const companyRoutes = Router();
 const companyRepository = new CompanyRepository();
