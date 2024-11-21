@@ -100,7 +100,7 @@ export class CustomerController {
             if (!req.file) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The file field is required");
             }
-            const response = await this.customerService.uploadFile(req.file.path, req.body.data || {});
+            const response = await this.customerService.uploadFile(req.file.path);
             if (!response) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }

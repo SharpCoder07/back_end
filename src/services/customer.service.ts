@@ -1,6 +1,7 @@
 import { CustomerRepository } from "../repositories/customer.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import * as fs from 'fs';
 
 const logsService = new SystemLogsService();
 
@@ -49,9 +50,9 @@ export class CustomerService {
         }
     }
 
-    public async uploadFile(path: string, data: any) {
+    public async uploadFile(path: string) {
         try {
-            return await this.customerRepository.uploadFile(path, data);
+            return await this.customerRepository.uploadFile(path);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
