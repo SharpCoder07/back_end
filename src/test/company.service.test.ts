@@ -1,4 +1,4 @@
-import { Company } from "../models/company";
+import  Company  from "../models/company";
 import CompanyService from "../services/company.service";
 import CompanyRepository from "../repositories/company.repository";
 import { UpdateCompanyDto } from "../dto/company/company.update.dto";
@@ -21,6 +21,9 @@ const dto: CreateCompanyDto = {
     currency: 'Test Currency',
     address: 'Test Address',
     source: 'Test Source',
+    ipAddress: undefined,
+    userAgent: undefined,
+    user: undefined
 };
 const updateDto: UpdateCompanyDto = {
     id: 1,
@@ -36,6 +39,11 @@ const updateDto: UpdateCompanyDto = {
     currency: 'Test Currency',
     address: 'Test Address',
     source: 'Test Source',
+    ipAddress: "127.0.0.1",
+    userAgent: undefined,
+    user: {
+        id:1
+    }
 };
 const metadata = {
     ipAddress: '127.0.0.1',
@@ -71,21 +79,20 @@ describe('CompanyService', () => {
     });
     describe('create', () => {
         it('should create a new company', async () => {
-            const {ipAddress, userAgent, userId} = metadata;
-            const result = await companyService.create(dto, ipAddress, userAgent, userId);
+            const result = await companyService.create(dto);
             expect(result).toEqual(dto);
         });
     })
     describe('update', () => {
         it('should update a company', async () => {
             const {ipAddress, userAgent, userId} = metadata;
-            const result = await companyService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId);
+            const result = await companyService.update(Number(updateDto.id), updateDto);
             expect(result).toEqual(updateDto);
         });
         describe('destroy', () => {
             it('should destroy a company', async () => {
                 const {ipAddress, userAgent, userId} = metadata;
-                const result = await companyService.delete(1, ipAddress, userAgent, userId);
+                const result = await companyService.delete(1, metadata);
                 expect(result).toEqual(1);
             });
         })
