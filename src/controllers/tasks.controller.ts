@@ -95,7 +95,7 @@ export class TasksController {
             if (!status) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
             }
-            const result = await this.taskService.changeStatus(id, status, req.body);
+            const result = await this.taskService.changeStatus(id, status, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
@@ -111,7 +111,7 @@ export class TasksController {
             if (!priority) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The priority field is required");
             }
-            const result = await this.taskService.changePriority(id, priority, req.body);
+            const result = await this.taskService.changePriority(id, priority, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
