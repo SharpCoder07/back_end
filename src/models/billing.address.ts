@@ -2,19 +2,6 @@ import { BelongsTo, Column, DataType, Default, ForeignKey, Model, Table } from '
 import { STATUS } from '../utils/enum.data';
 import Customer from './customer';
 
-interface BillingAddressAttributes {
-  id: number;
-  customer_id: number;
-  address: string;
-  city: string;
-  state: string;
-  country: string;
-  zipcode: string;
-  status: string;
-  createdAt?: Date;
-  updatedAt?: Date;
-}
-
 @Table({tableName: 'billing_addresses'})
 export default class BillingAddress extends Model{
   @ForeignKey(() => Customer)
@@ -41,5 +28,5 @@ export default class BillingAddress extends Model{
   status?:STATUS
 
   @BelongsTo(() => Customer, { onDelete: "no action", foreignKey: "customer_id" })
-  company!: Customer;
+  customer!: Customer;
 }

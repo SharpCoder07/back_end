@@ -28,5 +28,5 @@ export default class ShippingAddress extends Model{
   status?:STATUS
 
   @BelongsTo(() => Customer, { onDelete: "no action", foreignKey: "customer_id" })
-  company!: Customer;
+  customer!: Customer;
 }
