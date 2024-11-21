@@ -69,4 +69,23 @@ export class RolesRepository extends BaseRepository<Role>{
             throw new Error(error); 
         }
     }
+
+    public async delete(id: number | string): Promise<any>{
+        try{
+            const result = await Role.destroy(
+                {
+                    where: {id}
+                }
+            );
+            if(result){
+                return true
+            }else{
+                log.error(`Error in delete role. role id ${id} not found`);
+                throw new Error('Error in delete role. role id ${id} not found');
+            }
+        }catch(error: any){
+            log.error("Error in update role", error);
+            throw new Error(error); 
+        }
+    }
 }

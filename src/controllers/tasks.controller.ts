@@ -42,6 +42,7 @@ export class TasksController {
             }
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Task created successfully");
         } catch (error: Error | any) {
+            return error;
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
         }
     }
@@ -64,10 +65,11 @@ export class TasksController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const result = await this.taskService.destroy(id, req.body);
+            const result = await this.taskService.destroy(id, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
@@ -76,6 +78,7 @@ export class TasksController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
@@ -88,6 +91,7 @@ export class TasksController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
     public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
@@ -95,7 +99,7 @@ export class TasksController {
             if (!status) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
             }
-            const result = await this.taskService.changeStatus(id, status, req.body.data);
+            const result = await this.taskService.changeStatus(id, req.body.data || {});
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
@@ -104,6 +108,7 @@ export class TasksController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    
     public async changePriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
@@ -111,7 +116,7 @@ export class TasksController {
             if (!priority) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The priority field is required");
             }
-            const result = await this.taskService.changePriority(id, priority, req.body.data);
+            const result = await this.taskService.changePriority(id, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
