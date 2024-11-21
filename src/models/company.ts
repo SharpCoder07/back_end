@@ -65,9 +65,9 @@ export default class Company extends Model {
   @HasMany(() => User, { onDelete: "no action", foreignKey: "company_id" })
   users!: User[];
 
-  @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "company_id" })
-  billingaddresses!: BillingAddress[];  
+  // @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "company_id" })
+  // billingaddresses!: BillingAddress[];
   
-  @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "company_id" })
-  shippingaddresses!: ShippingAddress[];
+  // @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "company_id" })
+  // shippingaddresses!: ShippingAddress[];
 }

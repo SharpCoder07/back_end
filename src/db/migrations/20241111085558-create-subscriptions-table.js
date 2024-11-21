@@ -19,11 +19,11 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       },
-      company_id: {
+      customer_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: {
-          model: 'companies',
+          model: 'customers',
           key: 'id'
         },
         onDelete: 'CASCADE',

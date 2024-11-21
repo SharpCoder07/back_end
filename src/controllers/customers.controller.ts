@@ -1,0 +1,125 @@
+import { Request, Response } from "express";
+import { CustomerService } from "../services/customer.service";
+import { HttpStatusCode } from "../utils/http.status.code";
+import { SuccessResponse } from "../responses/success.response";
+import { ErrorResponse } from "../responses/error.response";
+import { plainToClass } from "class-transformer";
+import { validate } from "class-validator";
+import { CreateCustomerDto } from "../dto/customer/customer.create.dto";
+import { UpdateCustomerDto } from "../dto/customer/customer.update.dto";
+import { ValidationErrorResponse } from "../responses/validation.error.response";
+
+export class CustomerController {
+    protected customerService: CustomerService
+    constructor() {
+        this.customerService = new CustomerService();
+    }
+
+    public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const { search, limit, offset, sortBy, sortOrder, filter } = req.query || {};
+            const result = await this.customerService.index(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filter as any);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No customers found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Customers retrieved successfully");
+
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = Number(req.params.id);
+            const result = await this.customerService.show(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Customer not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Customer retrieved successfully");
+
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        const data = plainToClass(CreateCustomerDto, (req.body.data || {}));
+        const errors = await validate(data);
+        if (errors.length > 0) {
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+        }
+        try {
+            const result = await this.customerService.create(data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Customer not created");
+            }
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Customer created successfully");
+
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        const id = Number(req.params.id);
+        const data = req.body.data || {};
+        const dto = plainToClass(UpdateCustomerDto,{...data, id: id});
+        const errors = await validate(data);
+        if (errors.length > 0) {
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+        }
+        try {
+            const result = await this.customerService.update(id, dto);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Customer not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Customer updated successfully");
+
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = Number(req.params.id);
+            const result = await this.customerService.delete(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Customer not found");
+            } else {
+                return new SuccessResponse(res, HttpStatusCode.OK, result, "Customer deleted successfully");
+            }
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        try {
+            if (!req.file) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The file field is required");
+            }
+            const response = await this.customerService.uploadFile(req.file.path);
+            if (!response) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, response, "File uploaded successfully");
+        } catch (error: Error | any) {
+            console.error('Error during file upload:', error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+        public async customerList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+            try {
+                const result = await this.customerService.customerList();
+                if (!result) {
+                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No customers found");
+                }
+                return new SuccessResponse(res, HttpStatusCode.OK, result, "Customers retrieved successfully");
+            } catch (error: Error | any) {
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            }
+        }
+    }
+

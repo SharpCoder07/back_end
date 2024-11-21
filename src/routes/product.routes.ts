@@ -10,5 +10,6 @@ productRoutes.get('/products-by-category/:id', productsController.getProductsByC
 productRoutes.post("/products", productsController.create.bind(productsController));
 productRoutes.put("/products/:id", productsController.update.bind(productsController));
 productRoutes.delete("/products/:id", productsController.delete.bind(productsController));
+productRoutes.get('/products-upload', productsController.uploadFile.bind(productsController));
 
 export default productRoutes

@@ -56,8 +56,7 @@ export class TasksController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-
-            const result = await this.taskService.update(updateTaskDto.id, updateTaskDto);
+            const result = await this.taskService.update(id, updateTaskDto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }

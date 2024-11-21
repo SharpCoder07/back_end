@@ -9,11 +9,11 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      company_id: {
+      customer_id: {
         type: Sequelize.INTEGER,
 
         references: {
-          model: 'companies',
+          model: 'customers',
           key: 'id'
         },
 

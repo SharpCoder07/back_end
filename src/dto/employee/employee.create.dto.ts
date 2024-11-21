@@ -4,7 +4,7 @@ import { IsUnique } from '../../validators/unique.validation.helper';
 import { Employee }  from '../../models/employee';
 import  Designation  from '../../models/designation';
 import Department from '../../models/department';
-import Company from '../../models/company';
+import Customer from '../../models/customer';
 
 
 export class CreateEmployeeDto {
@@ -41,10 +41,10 @@ export class CreateEmployeeDto {
     @IsNumber()
     designation_id?: number;
 
-    @IsNotEmpty({ message: 'The company field is required.' })
-    @IsEntityExists(Company, { message: 'Company id is not valid.' })
+    @IsNotEmpty({ message: 'The customer field is required.' })
+    @IsEntityExists(Customer, { message: 'Customer id is not valid.' })
     @IsNumber()
-    company_id?: number;
+    customer_id?: number;
 
     @IsOptional()
     @IsString()

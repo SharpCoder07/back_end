@@ -1,8 +1,8 @@
 import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, IsNumber, IsDate } from 'class-validator';
 import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
-import Company from '../../models/company';
 import 'reflect-metadata';
 import { Type } from 'class-transformer';
+import Customer from '../../models/customer';
 
 export class CreateTaskDto {
   
@@ -38,8 +38,8 @@ export class CreateTaskDto {
 
   @IsOptional()
   @IsNumber()
-  @IsEntityExists(Company, { message: 'Company ID is not valid.' })
-  company_id?: number;
+  @IsEntityExists(Customer, { message: 'Customer ID is not valid.' })
+  customer_id?: number;
 
   @IsOptional()
   @IsString({ each: true })

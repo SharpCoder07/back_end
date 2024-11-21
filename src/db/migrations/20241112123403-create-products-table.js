@@ -50,7 +50,11 @@ module.exports = {
       },
       image: {
         allowNull:true,
-        type: Sequelize.STRING(255)
+        type: Sequelize.JSON
+      },
+      weight: {
+        allowNull: true,
+        type: Sequelize.STRING(10)
       },
       description: {
         allowNull: true,

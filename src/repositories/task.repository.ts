@@ -5,6 +5,7 @@ import { applyFilters } from "../utils/filters.helper";
 import Company from "../models/company";
 import TaskAssignee from "../models/task-assignee";
 import { log } from "../config/logger.config";
+import Customer from "../models/customer";
 
 export class TaskRepository extends BaseRepository<Task> {
 
@@ -17,7 +18,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 {
                     attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                     include: [
-                        { model: Company, as: 'company', attributes: ['id', 'company'] }
+                        { model: Customer, as: 'customer', attributes: ['id', 'company'] }
                     ]
                 });
             if (!result) {
@@ -36,7 +37,7 @@ export class TaskRepository extends BaseRepository<Task> {
             start_date: new Date(data.start_date),
             due_date: data.due_date ? new Date(data.due_date) : null,
             type: data.type,
-            company_id: data.company_id,
+            customer_id: data.customer_id,
             is_public: data.is_public,
             is_billable: data.is_billable,
             tags: data.tags,
@@ -131,7 +132,7 @@ export class TaskRepository extends BaseRepository<Task> {
                         { priority: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
                         { description: { [Op.like]: `%${search}%` } },
-                        { '$company.company$': { [Op.like]: `%${search}%` } },
+                        { '$customer.company$': { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
@@ -144,7 +145,7 @@ export class TaskRepository extends BaseRepository<Task> {
             const filteredRecords = await Task.count({
                 where: whereClause,
                 include: [
-                    { model: Company, as: 'company', attributes: ['id', 'company'] }
+                    { model: Customer, as: 'customer', attributes: ['id', 'company'] }
                 ]
             });
 
@@ -155,7 +156,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
-                    { model: Company, as: 'company', attributes: ['id', 'company'] }
+                    { model: Customer, as: 'customer', attributes: ['id', 'company'] }
                 ]
             });
 
