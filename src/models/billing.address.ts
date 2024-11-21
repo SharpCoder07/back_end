@@ -1,7 +1,6 @@
 import { BelongsTo, Column, DataType, Default, ForeignKey, Model, Table } from 'sequelize-typescript';
-import sequelize from '../config/database';
-import Company from './company';
 import { STATUS } from '../utils/enum.data';
+import Customer from './customer';
 
 interface BillingAddressAttributes {
   id: number;
@@ -18,7 +17,7 @@ interface BillingAddressAttributes {
 
 @Table({tableName: 'billing_addresses'})
 export default class BillingAddress extends Model{
-  @ForeignKey(() => Company)
+  @ForeignKey(() => Customer)
   @Column({type: DataType.INTEGER, allowNull: false, field: "customer_id"})
   customer_id?:number
 
@@ -41,57 +40,6 @@ export default class BillingAddress extends Model{
   @Column({type: DataType.ENUM(... Object.values(STATUS)), allowNull: true, field: "status"})
   status?:STATUS
 
-  @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "customer_id" })
-  company!: Company;
+  @BelongsTo(() => Customer, { onDelete: "no action", foreignKey: "customer_id" })
+  company!: Customer;
 }
-
-// BillingAddress.init({
-//   id: {
-//     type: DataTypes.INTEGER,
-//     autoIncrement: true,
-//     primaryKey: true,
-//   },
-//   customer_id: {
-//     type: DataTypes.INTEGER,
-//     allowNull: false,
-//   },
-//   address: {
-//     type: DataTypes.STRING,
-//     allowNull: false,
-//   },
-//   city: {
-//     type: DataTypes.STRING,
-//     allowNull: false,
-//   },
-//   state: {
-//     type: DataTypes.STRING,
-//     allowNull: false,
-//   },
-//   country: {
-//     type: DataTypes.STRING,
-//     allowNull: false,
-//   },
-//   zipcode: {
-//     type: DataTypes.STRING,
-//     allowNull: false,
-//   },
-//   status: {
-//     type: DataTypes.ENUM('active', 'inactive'),
-//     allowNull: false,
-//     defaultValue: 'active',
-//   },
-//   createdAt: {
-//     type: DataTypes.DATE,
-//     allowNull: false,
-//   },
-//   updatedAt: {
-//     type: DataTypes.DATE,
-//     allowNull: false,
-//   },
-// }, {
-//   sequelize,
-//   modelName: 'BillingAddress',
-//   tableName: 'billing_addresses',
-//   timestamps: true,
-//   paranoid: true,
-// });
