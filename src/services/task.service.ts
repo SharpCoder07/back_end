@@ -14,46 +14,46 @@ export class TaskService {
     public async show(id: number | any) {
         return await this.taskRepository.show(id);
     }
-    public async create(data: any, ipAddress:string, userAgent: string, userId: number) {
-        const result = await this.taskRepository.create({...data, created_by: userId});
+    public async create(data: any) {
+        const result = await this.taskRepository.create({...data, created_by: data.user.id});
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: result.id,
             action: ACTION.CREATE,
             data: data || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Task created successfully'
         }
         await logsService.create(logData);
         return result;
     }
-    public async update(id: number | any, data: any, ipAddress:string, userAgent: string, userId: number) {
+    public async update(id: number, data:any) {
         const result = await this.taskRepository.update(id, data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: data || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Task updated successfully'
         }
         await logsService.create(logData);
         return result;
     }
-    public async destroy(id: number | any, ipAddress:string, userAgent: string, userId: number) {
-        const result = await this.taskRepository.destroy(id);
+    public async destroy(id: number, data:any) {
+        const result = await this.taskRepository.destroy(id,);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.DELETE,
             data: "Task id: " + id || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Task deleted successfully'
         }
         await logsService.create(logData);
@@ -62,31 +62,31 @@ export class TaskService {
     public async taskTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.taskRepository.taskTable(search, limit, offset, sortBy, sortOrder, filters);
     }
-    public async changeStatus(id: number | any, status: string, ipAddress:string, userAgent: string, userId: number) {
+    public async changeStatus(id: number | any, status: string, data:any) {
         const result = await this.taskRepository.changeStatus(id, status);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: "Task id: " + id + "Status: " + status || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Task status changed to ' + status
         }
         await logsService.create(logData);
         return result;
     }
-    public async changePriority(id: number, priority: string, ipAddress:string, userAgent: string, userId: number) {
+    public async changePriority(id: number, priority: string, data:any) {
         const result = await this.taskRepository.changePriority(id, priority);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: "Task id: " + id + "Priority: " + priority || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Task priority changed to ' + priority
         }
         await logsService.create(logData);

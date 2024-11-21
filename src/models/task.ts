@@ -1,10 +1,11 @@
 import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/database';
 import Company from './company';
+import Customer from './customer';
 
 interface TaskAttributes {
   id: number;
-  company_id: number | null;
+  customer_id: number | null;
   type:string;
   is_public: boolean;
   is_billable: boolean;
@@ -25,7 +26,7 @@ interface TaskAttributes {
 
 export class Task extends Model<TaskAttributes> implements TaskAttributes {
   public id!: number;
-  public company_id!: number | null;
+  public customer_id!: number | null;
   public type!: string;
   public is_public!: boolean;
   public is_billable!: boolean;
@@ -50,7 +51,7 @@ Task.init(
       autoIncrement: true,
       primaryKey: true,
     },
-    company_id: {
+    customer_id: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
@@ -135,9 +136,9 @@ Task.init(
   }
 );
 
-Task.belongsTo(Company, {
-  foreignKey: 'company_id',
-  as: 'company',
+Task.belongsTo(Customer, {
+  foreignKey: 'customer_id',
+  as: 'customer',
 });
 
 export default Task;

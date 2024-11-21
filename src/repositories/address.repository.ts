@@ -10,10 +10,10 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
         super();
     }
 
-    public async showByCompanyId(companyId: number): Promise<T[] | null> {
+    public async showByCompanyId(customerId: number): Promise<T[] | null> {
         try {
             const whereOptions: WhereOptions = {
-                company_id: companyId
+                customer_id: customerId
             };
             const result = await this.model.findAll({
                 where: whereOptions,
