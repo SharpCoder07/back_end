@@ -54,15 +54,9 @@ export default class Customer extends Model {
     @Column({ type: DataType.ENUM('YES', 'NO'), field: "is_admin_company", defaultValue: 'NO' })
     is_admin_company!: string;
 
-    // @HasMany(() => BillingAddress, { foreignKey: "customer_id" })
-    // billingaddresses!: BillingAddress[];
-
-    // @HasMany(() => ShippingAddress, { foreignKey: "customer_id" })
-    // shippingaddresses!: ShippingAddress[];
-
     @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "customer_id" })
-  billingaddresses!: BillingAddress[];
+    billingaddresses!: BillingAddress[];
 
-  @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "customer_id" })
-  shippingaddresses!: ShippingAddress[];
+    @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "customer_id" })
+    shippingaddresses!: ShippingAddress[];
 }
