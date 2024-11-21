@@ -44,9 +44,8 @@ export class DepartmentsController {
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
         }
-        const { ipAddress, userAgent, userId } = req.metadata;
         try {
-            const result = await this.departmentService.create(departmentCreateDto, ipAddress, userAgent, userId);
+            const result = await this.departmentService.create(departmentCreateDto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not created");
             }
@@ -65,9 +64,8 @@ export class DepartmentsController {
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
         }
-        const { ipAddress, userAgent, userId } = req.metadata;
         try {
-            const result = await this.departmentService.update(departmentUpdateDto.id, departmentUpdateDto, ipAddress, userAgent, userId);
+            const result = await this.departmentService.update(id, departmentUpdateDto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }

@@ -45,9 +45,7 @@ export class DesignationsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-
-            const result = await this.designationService.create(designationCreateDto, ipAddress, userAgent, userId);
+            const result = await this.designationService.create(designationCreateDto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not created");
             }
@@ -66,8 +64,7 @@ export class DesignationsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.designationService.update(Number(designationUpdateDto.id), designationUpdateDto, ipAddress, userAgent, userId);
+            const result = await this.designationService.update(Number(designationUpdateDto.id), designationUpdateDto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not found");
             }
@@ -80,8 +77,7 @@ export class DesignationsController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.designationService.delete(id, ipAddress, userAgent, userId);
+            const result = await this.designationService.delete(id, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation not found");
             }

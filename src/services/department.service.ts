@@ -20,16 +20,16 @@ export class DepartmentService {
         return await this.departmentRepository.show(id);
     }
 
-    public async create(departmentCreateDto: any, ipAddress: string, userAgent: string, userId: number) {
-        const result = await this.departmentRepository.create(departmentCreateDto);
+    public async create(data:any) {
+        const result = await this.departmentRepository.create(data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: result.id,
             action: ACTION.CREATE,
             data: result || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Department created successfully'
         }
 
@@ -37,16 +37,16 @@ export class DepartmentService {
         return result;
     }
 
-    public async update(id: number | any, updateDto: DepartmentUpdateDto, ipAddress: string, userAgent: string, userId: number) {
-        const result = await this.departmentRepository.update(updateDto.id, updateDto);
+    public async update(id: number, data: any) {
+        const result = await this.departmentRepository.update(data.id, data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: result || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Department updated successfully'
         }
 
@@ -54,7 +54,7 @@ export class DepartmentService {
         return result;
     }
 
-    public async delete(id: number | any, ipAddress: string, userAgent: string, userId: number) {
+    public async delete(id: number , ipAddress: string, userAgent: string, userId: number) {
         const result = await this.departmentRepository.delete(id);
         const logData = {
             actioned_by: userId,
