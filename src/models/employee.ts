@@ -12,7 +12,7 @@ interface EmployeeAttributes {
     phone_no: string;
     department_id: number;
     designation_id: number;
-    company_id: number;
+    customer_id: number;
     gender: string;
     avatar: string;
     createdAt?: Date;
@@ -29,7 +29,7 @@ export class Employee extends Model<EmployeeAttributes, EmployeeCreationAttribut
     public phone_no!: string;
     public department_id!: number;
     public designation_id!: number;
-    public company_id!: number;
+    public customer_id!: number;
     public gender!: string;
     public avatar!: string;
     public readonly createdAt!: Date;
@@ -66,7 +66,7 @@ Employee.init({
         type: DataTypes.INTEGER,
         allowNull: false,
     },
-    company_id: {
+    customer_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
     },
@@ -88,7 +88,7 @@ Employee.init({
 
 Employee.belongsTo(Department, { as: 'department', foreignKey: 'department_id' });
 Employee.belongsTo(Designation, { as: 'designation', foreignKey: 'designation_id' });
-Employee.belongsTo(Company, { as: 'company', foreignKey: 'company_id' });
+Employee.belongsTo(Company, { as: 'company', foreignKey: 'customer_id' });
 
 
 export default Employee

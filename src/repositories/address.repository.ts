@@ -1,9 +1,9 @@
 import { BaseRepository } from "./base/base.repository";
-import { Model, ModelStatic, WhereOptions, where } from 'sequelize';
-import Company from "../models/company";
+import { Model, ModelStatic, WhereOptions } from 'sequelize';
 import { log } from "../config/logger.config";
 import BillingAddress from "../models/billing.address";
 import ShippingAddress from "../models/shipping.address";
+import Customer from "../models/customer";
 
 export class AddressRepository<T extends Model> extends BaseRepository<T> {
     constructor(private readonly model: ModelStatic<T>) {
@@ -19,13 +19,13 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
                 where: whereOptions,
                 include: [
                     {
-                        model: Company,
-                        as: 'company',
+                        model: Customer,
+                        as: 'customer',
                         attributes: ['id', 'company'],
                     },
                 ],
                 attributes: {
-                    exclude: ['company_id', 'createdAt', 'updatedAt', 'status']
+                    exclude: ['customer_id', 'createdAt', 'updatedAt', 'status']
                 }
             });
             return result;
