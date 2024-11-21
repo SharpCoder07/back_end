@@ -2,7 +2,7 @@ import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/database';
 import Designation from './designation';
 import Department from './department';
-import Company from './company';
+import Customer from './customer';
 
 interface EmployeeAttributes {
     id: number;
@@ -88,7 +88,7 @@ Employee.init({
 
 Employee.belongsTo(Department, { as: 'department', foreignKey: 'department_id' });
 Employee.belongsTo(Designation, { as: 'designation', foreignKey: 'designation_id' });
-Employee.belongsTo(Company, { as: 'company', foreignKey: 'customer_id' });
+Employee.belongsTo(Customer, { as: 'customer', foreignKey: 'customer_id' });
 
 
 export default Employee

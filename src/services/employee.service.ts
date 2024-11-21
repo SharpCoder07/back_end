@@ -1,5 +1,3 @@
-import { CreateEmployeeDto } from "../dto/employee/employee.create.dto";
-import { UpdateEmployeeDto } from "../dto/employee/employee.updpate.dto";
 import { EmployeeRepository } from "../repositories/employee.repository";
 import { SystemLogsService } from '../services/system.logs.services';
 import { ACTION } from '../utils/enum.data';
@@ -16,17 +14,17 @@ export class EmployeeService {
     public async show(id: number | any) {
         return this.employeeRepository.show(id);
     }
-    public async create(data: CreateEmployeeDto, ipAddress: string, userAgent: string, userId: number) {
+    public async create(data: any) {
         try {
             const result = await this.employeeRepository.create(data);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: result.id,
                 action: ACTION.CREATE,
                 data: data || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Employee created successfully'
             }
             await logsService.create(logData);
@@ -35,17 +33,17 @@ export class EmployeeService {
             throw new Error(error.message);
         }
     }
-    public async update(id: number | any, data: UpdateEmployeeDto, ipAddress: string, userAgent: string, userId: number) {
+    public async update(id: number | any, data: any) {
         try {
             const result = this.employeeRepository.update(id, data);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: id,
                 action: ACTION.UPDATE,
                 data: data || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Employee updated successfully'
             }
             await logsService.create(logData);
@@ -54,17 +52,17 @@ export class EmployeeService {
             throw new Error(error.message);
         }
     }
-    public async destroy(id: number | any, ipAddress: string, userAgent: string, userId: number) {
+    public async destroy(id: number, data:any) {
         try {
             const result = this.employeeRepository.delete(id);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: id,
                 action: ACTION.DELETE,
                 data: 'Employee id: ' + id || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Employee deleted successfully'
             }
             await logsService.create(logData);
