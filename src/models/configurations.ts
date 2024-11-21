@@ -3,7 +3,7 @@ import sequelize from '../config/database';
 
 interface ConfigurationsAttributes {
     id: number;
-    company_id?: number;
+    customer_id?: number;
     name: string;
     value: string;
     type: string;
@@ -16,7 +16,7 @@ interface ConfigurationsCreationAttributes extends Optional<ConfigurationsAttrib
 
 export class Configurations extends Model<ConfigurationsAttributes, ConfigurationsCreationAttributes> implements ConfigurationsAttributes {
     public id!: number;
-    public company_id?: number;
+    public customer_id?: number;
     public name!: string;
     public value!: string;
     public type!: string;
@@ -31,7 +31,7 @@ Configurations.init({
         autoIncrement: true,
         primaryKey: true,
     },
-    company_id: {
+    customer_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
     },

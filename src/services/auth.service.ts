@@ -119,7 +119,7 @@ export class AuthService {
         return jwt.sign({
             id: user.id,
             email: user.email
-        }, secret, { expiresIn: '30m' });
+        }, secret, { expiresIn: '1d' });
     }
 
     public async generateRefreshToken(user: User): Promise<any> {

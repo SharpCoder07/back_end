@@ -20,16 +20,16 @@ export class DesignationService {
 
     }
 
-    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async create(data: any) {
         const result = await this.designationRepository.create(data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: result.id,
             action: ACTION.CREATE,
             data: data || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Designation created successfully'
         }
         await logsService.create(logData);
@@ -38,32 +38,32 @@ export class DesignationService {
 
     }
 
-    public async update(id: number, designationUpdateDto: DesignationUpdateDto, ipAddress: string, userAgent: string, userId: number) {
-        const result = await this.designationRepository.update(id, designationUpdateDto);
+    public async update(id: number, data: any) {
+        const result = await this.designationRepository.update(id, data);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
-            data: designationUpdateDto || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            data: data || {},
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Designation updated successfully'
         }
         await logsService.create(logData);
         return result;
     }
 
-    public async delete(id: number | any, ipAddress: string, userAgent: string, userId: number) {
+    public async delete(id: number, data:any) {
         const result = await this.designationRepository.delete(id);
         const logData = {
-            actioned_by: userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
             data: 'Designation id: ' + id || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
+            ip_address: data.ipAddress,
+            user_agent: data.userAgent,
             message: 'Designation deleted successfully'
         }
         await logsService.create(logData);

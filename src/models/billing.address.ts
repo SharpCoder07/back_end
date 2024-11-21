@@ -5,7 +5,7 @@ import { STATUS } from '../utils/enum.data';
 
 interface BillingAddressAttributes {
   id: number;
-  company_id: number;
+  customer_id: number;
   address: string;
   city: string;
   state: string;
@@ -19,8 +19,8 @@ interface BillingAddressAttributes {
 @Table({tableName: 'billing_addresses'})
 export default class BillingAddress extends Model{
   @ForeignKey(() => Company)
-  @Column({type: DataType.INTEGER, allowNull: false, field: "company_id"})
-  company_id?:number
+  @Column({type: DataType.INTEGER, allowNull: false, field: "customer_id"})
+  customer_id?:number
 
   @Column({type: DataType.STRING(255), allowNull: false, field: "address"})
   public address!: string;
@@ -41,7 +41,7 @@ export default class BillingAddress extends Model{
   @Column({type: DataType.ENUM(... Object.values(STATUS)), allowNull: true, field: "status"})
   status?:STATUS
 
-  @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "company_id" })
+  @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "customer_id" })
   company!: Company;
 }
 
@@ -51,7 +51,7 @@ export default class BillingAddress extends Model{
 //     autoIncrement: true,
 //     primaryKey: true,
 //   },
-//   company_id: {
+//   customer_id: {
 //     type: DataTypes.INTEGER,
 //     allowNull: false,
 //   },

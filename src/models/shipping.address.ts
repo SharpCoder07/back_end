@@ -6,7 +6,7 @@ import { STATUS } from '../utils/enum.data';
 
 interface ShippingAddressAttributes {
   id: number;
-  company_id: number;
+  customer_id: number;
   address: string;
   city: string;
   state: string;
@@ -20,8 +20,8 @@ interface ShippingAddressAttributes {
 @Table({tableName: 'shipping_addresses'})
 export default class ShippingAddress extends Model{
   @ForeignKey(() => Company)
-  @Column({type: DataType.INTEGER, allowNull: false, field: "company_id"})
-  company_id?:number
+  @Column({type: DataType.INTEGER, allowNull: false, field: "customer_id"})
+  customer_id?:number
 
   @Column({type: DataType.STRING(255), allowNull: false, field: "address"})
   public address!: string;
@@ -42,6 +42,6 @@ export default class ShippingAddress extends Model{
   @Column({type: DataType.ENUM(... Object.values(STATUS)), allowNull: true, field: "status"})
   status?:STATUS
 
-  @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "company_id" })
+  @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "customer_id" })
   company!: Company;
 }

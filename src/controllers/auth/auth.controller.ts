@@ -4,7 +4,7 @@ import { validate, ValidationError } from "class-validator";
 import { RegisterDto } from "../../dto/auth/register.dto";
 import { UsersService } from "../../services/users.service";
 import { Request, Response } from 'express';
-import { classToPlain, plainToClass } from "class-transformer";
+import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../../responses/validation.error.response";
 import { SuccessResponse } from "../../responses/success.response";
 import { ErrorResponse } from "../../responses/error.response";

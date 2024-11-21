@@ -17,6 +17,7 @@ import BillingAddress from "../models/billing.address";
 import ShippingAddress from "../models/shipping.address";
 import Category from "../models/category";
 import Product from "../models/product";
+import Customer from "../models/customer";
 
 const database = new Sequelize({
     dialect: 'mysql',
@@ -24,6 +25,6 @@ const database = new Sequelize({
     username: config.DB_USERNAME || "root",
     password: config.DB_PASSWORD,
     storage: ':memory:',
-    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, BillingAddress, ShippingAddress, Category, Product],
+    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, BillingAddress, ShippingAddress, Category, Product, Customer],
 });
 export default database;

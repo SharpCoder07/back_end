@@ -4,9 +4,9 @@ import { IsCompanyExists } from '../../validators/company-exists.validators';
 
 export class CreateBillingDto {
     @IsNumber()
-    @IsNotEmpty({ message: 'The company id field is required.' })
-    @IsCompanyExists({ message: 'Invalid company ID, the company does not exist.' })
-    company_id!: number;
+    @IsNotEmpty({ message: 'The customer id field is required.' })
+    @IsCompanyExists({ message: 'Invalid customer ID, the customer does not exist.' })
+    customer_id!: number;
 
     @IsString()
     @IsNotEmpty({ message: 'The address field is required.' })

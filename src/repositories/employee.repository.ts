@@ -3,9 +3,9 @@ import { Employee } from '../models/employee';
 import { Op } from 'sequelize';
 import Designation from '../models/designation';
 import Department from '../models/department';
-import Company from '../models/company';
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
+import Customer from "../models/customer";
 export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id: number): Promise<Employee | any> {
         try {
@@ -23,8 +23,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                         attributes: ['id', 'name'],
                     },
                     {
-                        model: Company,
-                        as: 'company',
+                        model: Customer,
+                        as: 'customer',
                         attributes: ['id', 'company'],
                     }
                 ]
@@ -99,7 +99,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                             [Op.or]: [
                                 { '$department.name$': { [Op.like]: `%${search}%` } },
                                 { '$designation.name$': { [Op.like]: `%${search}%` } },
-                                { '$company.company$': { [Op.like]: `%${search}%` } }
+                                { '$customer.company$': { [Op.like]: `%${search}%` } }
                             ]
                         }
                     ]
@@ -127,8 +127,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                         attributes: ['id', 'name'],
                     },
                     {
-                        model: Company,
-                        as: 'company',
+                        model: Customer,
+                        as: 'customer',
                         attributes: ['id', 'company'],
                     }
                 ]
@@ -152,8 +152,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                         attributes: ['id', 'name'],
                     },
                     {
-                        model: Company,
-                        as: 'company',
+                        model: Customer,
+                        as: 'customer',
                         attributes: ['id', 'company'],
                     }
                 ]

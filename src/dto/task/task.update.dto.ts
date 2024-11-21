@@ -3,6 +3,7 @@ import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
 import Company from '../../models/company';
 import { Type } from 'class-transformer';
 import 'reflect-metadata';
+import Customer from '../../models/customer';
 
 
 export class UpdateTaskDto {
@@ -42,8 +43,8 @@ export class UpdateTaskDto {
 
   @IsOptional()
   @IsNumber()
-  @IsEntityExists(Company, { message: 'Company ID is not valid.' })
-  company_id?: number;
+  @IsEntityExists(Customer, { message: 'Customer ID is not valid.' })
+  customer_id?: number;
 
   @IsOptional()
   @IsString({ each: true })

@@ -2,8 +2,8 @@ import { IsNotEmpty, IsNumber, IsDate, Validate } from "class-validator";
 import { StartDateEndDateValidator } from "../../validators/startDateEndDateValidator";
 import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
 import Plan from "../../models/plan";
-import Company from "../../models/company";
 import { Type } from 'class-transformer';
+import Customer from "../../models/customer";
 
 export class CreateSubscriptionDto {
     @IsNotEmpty({ message: 'The plan id field is required.' })
@@ -11,10 +11,10 @@ export class CreateSubscriptionDto {
     @IsEntityExists(Plan, { message: 'The plan id is not valid.' })
     plan_id!: number;
 
-    @IsNotEmpty({ message: 'The company id field is required.' })
-    @IsNumber({}, { message: 'The company id must be a number.' })
-    @IsEntityExists(Company, { message: 'The company id is not valid.' })
-    company_id!: number;
+    @IsNotEmpty({ message: 'The customer id field is required.' })
+    @IsNumber({}, { message: 'The customer id must be a number.' })
+    @IsEntityExists(Customer, { message: 'The customer id is not valid.' })
+    customer_id!: number;
 
     @IsNotEmpty({ message: 'The start date field is required.' })
     @IsDate({ message: 'The start date must be a valid date.' })

@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, MinLength, IsArray, MaxLength, IsNumber  } from "class-validator";
 import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
-import  Company  from "../../models/company";
+import Customer from "../../models/customer";
 
 export class CreateConfigurationsDto {
     @IsNotEmpty({ message: 'The name field is required.' })
@@ -19,8 +19,8 @@ export class CreateConfigurationsDto {
     value?: Array<string>;
 
     @IsNumber()
-    @IsNotEmpty({ message: 'The company id field is required.' })
-    @IsEntityExists(Company, { message: 'Company id is not valid.' })
-    company_id?: number;
+    @IsNotEmpty({ message: 'The customer id field is required.' })
+    @IsEntityExists(Customer, { message: 'Customer id is not valid.' })
+    customer_id?: number;
 
 }

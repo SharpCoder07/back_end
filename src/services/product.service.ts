@@ -67,4 +67,11 @@ export class ProductService {
             throw new Error(error.message);
         }
     }
+    public async uploadFile(filePath: string, data: any) {
+        try {
+            return await this.productRepository.uploadFile(filePath, data);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }
