@@ -29,11 +29,7 @@ export class TaskService {
         await logsService.create(logData);
         return result;
     }
-<<<<<<< HEAD
-    public async update(id: number | any, data: any) {
-=======
     public async update(id: number, data:any) {
->>>>>>> 31ac58c434cc0640f06169d2e7af96b7d7d51f79
         const result = await this.taskRepository.update(id, data);
         const logData = {
             actioned_by: data.user.id,
@@ -48,13 +44,8 @@ export class TaskService {
         await logsService.create(logData);
         return result;
     }
-<<<<<<< HEAD
-    public async destroy(id: number | any, data: any) {
-        const result = await this.taskRepository.destroy(id);
-=======
     public async destroy(id: number, data:any) {
         const result = await this.taskRepository.destroy(id,);
->>>>>>> 31ac58c434cc0640f06169d2e7af96b7d7d51f79
         const logData = {
             actioned_by: data.user.id,
             type: this.module,
