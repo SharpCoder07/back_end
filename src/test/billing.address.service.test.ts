@@ -1,7 +1,7 @@
-import { BillingAddress } from "../models/billing.address";
+import  BillingAddress  from "../models/billing.address";
 import { AddressService } from "../services/address.service";
 import { AddressRepository } from "../repositories/address.repository";
-import { Company } from "../models/company";
+import  Company  from "../models/company";
 
 // Create instances of the service and repository
 const addressRepository = new AddressRepository(BillingAddress);
@@ -10,7 +10,7 @@ const addressService = new AddressService();  // Pass the repository instance to
 // Mock DTOs for creating and updating billing addresses
 const createDtoArray = [
     {
-        company_id: 1,
+        customer_id: 1,
         address: '123 Main St',
         city: 'New York',
         state: 'NY',
@@ -18,7 +18,7 @@ const createDtoArray = [
         zipcode: '100031',
     },
     {
-        company_id: 1,
+        customer_id: 1,
         address: '456 Elm St',
         city: 'Los Angeles',
         state: 'CA',

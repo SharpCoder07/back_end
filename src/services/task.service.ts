@@ -44,7 +44,7 @@ export class TaskService {
         await logsService.create(logData);
         return result;
     }
-    public async destroy(id: number, data:any) {
+    public async destroy(id: number | string, data:any) {
         const result = await this.taskRepository.destroy(id,);
         const logData = {
             actioned_by: data.user.id,
@@ -62,7 +62,7 @@ export class TaskService {
     public async taskTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.taskRepository.taskTable(search, limit, offset, sortBy, sortOrder, filters);
     }
-    public async changeStatus(id: number | any, data: any) {
+    public async changeStatus(id: number | string, data: any) {
         const result = await this.taskRepository.changeStatus(id, data.status);
         const logData = {
             actioned_by: data.user.id,
@@ -77,7 +77,7 @@ export class TaskService {
         await logsService.create(logData);
         return result;
     }
-    public async changePriority(id: number, data: any) {
+    public async changePriority(id: number | string, data: any) {
         const result = await this.taskRepository.changePriority(id, data.priority);
         const logData = {
             actioned_by: data.user.id,
