@@ -70,11 +70,11 @@ module.exports = {
         allowNull: true
       },
       designation: {
-        type: DataTypes.STRING(20),
+        type: DataTypes.STRING(30),
         allowNull: true
       },
       department: {
-        type: DataTypes.STRING(20),
+        type: DataTypes.STRING(30),
         allowNull: true
       },
       website: {
