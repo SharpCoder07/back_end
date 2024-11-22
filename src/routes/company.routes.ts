@@ -12,7 +12,7 @@ const companyService = new CompanyService(companyRepository);
 const companiesController = new CompaniesController(companyService);
 const storage = multer.diskStorage({
     destination: (req: any, file: any, cb: (arg0: null, arg1: string) => void) => {
-        const uploadPath = path.join(__dirname, '..', 'public', 'uploads/company');
+        const uploadPath = path.join(__dirname, '..', 'public', 'uploads/companies');
 
         if (!fs.existsSync(uploadPath)) {
             fs.mkdirSync(uploadPath, { recursive: true });

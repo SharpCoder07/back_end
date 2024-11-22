@@ -5,29 +5,21 @@ import { LeadRepository } from "../repositories/lead.repository";
 import multer from 'multer';
 import path from "path";
 import { CheckJwt } from "../middlewares/checkjwt";
+import configureMulter from "../utils/file.uploader.helper";
+import { metadata } from "../middlewares/metadata";
 
 const leadRoutes = Router();
 const leadRepository = new LeadRepository();
 const leaveService = new LeadService(leadRepository);
 const leadsController = new LeadsController(leaveService);
 
-const storage = multer.diskStorage({
-    destination: function (req: any, file: any, cb: (arg0: null, arg1: string) => void) {
-      cb(null, path.join(__dirname, '..', 'public', 'uploads'))
-    },
+const uploadLead = configureMulter('leads', 2 * 1024 * 1024, ['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel']);
 
-    filename: function (req: any, file: { originalname: any; }, cb: (arg0: null, arg1: any) => void) {
-      cb(null, file.originalname)
-    }
-});
-
-  const upload = multer({ storage: storage });
-
-leadRoutes.get('/lead',  leadsController.index.bind(leadsController));
-leadRoutes.get('/lead/:id', leadsController.show.bind(leadsController));
-leadRoutes.post('/lead', leadsController.create.bind(leadsController));
-leadRoutes.put('/lead/:id',  leadsController.update.bind(leadsController));
-leadRoutes.delete('/lead/:id',  leadsController.delete.bind(leadsController));
-leadRoutes.post('/lead/upload', upload.single('file'), leadsController.uploadFile.bind(leadsController));
+leadRoutes.get('/',  leadsController.index.bind(leadsController));
+leadRoutes.get('/:id', leadsController.show.bind(leadsController));
+leadRoutes.post('/', leadsController.create.bind(leadsController));
+leadRoutes.put('/:id',  leadsController.update.bind(leadsController));
+leadRoutes.delete('/:id',  leadsController.delete.bind(leadsController));
+leadRoutes.post('/upload', uploadLead.single('file'), metadata, CheckJwt.check, leadsController.uploadFile.bind(leadsController));
 
 export default leadRoutes
