@@ -68,7 +68,7 @@ export class TasksController {
 
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const id = Number(req.params.id);
+            const id =req.params.id;
             const result = await this.taskService.destroy(id, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
@@ -81,7 +81,7 @@ export class TasksController {
 
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const id = Number(req.params.id);
+            const id =req.params.id;
             const result = await this.taskService.show(id);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
@@ -94,7 +94,7 @@ export class TasksController {
 
     public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const id = Number(req.params.id);
+            const id =req.params.id;
             const status = req.body.status;
             if (!status) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
@@ -111,7 +111,7 @@ export class TasksController {
     
     public async changePriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const id = Number(req.params.id);
+            const id =req.params.id;
             const priority = req.body.priority;
             if (!priority) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The priority field is required");

@@ -105,7 +105,7 @@ export class TaskRepository extends BaseRepository<Task> {
         }
       }
 
-    public async destroy(id: number): Promise<number | any> {
+    public async destroy(id: number | string): Promise<number | any> {
         try {
             const result = await Task.destroy({ where: { id: id } });
             if (!result) {
@@ -170,7 +170,7 @@ export class TaskRepository extends BaseRepository<Task> {
             throw new Error(error.message);
         }
     }
-    public async changeStatus(id: number, status: string): Promise<number | any> {
+    public async changeStatus(id: number|string, status: string): Promise<number | any> {
         try {
             const result = await Task.findByPk(id);
             if (!result) {
@@ -183,7 +183,7 @@ export class TaskRepository extends BaseRepository<Task> {
             throw new Error(error.message);
         }
     }
-    public async changePriority(id: number, priority: string): Promise<number | any> {
+    public async changePriority(id: number | string, priority: string): Promise<number | any> {
         try {
             const result = await Task.findByPk(id);
             if (!result) {
