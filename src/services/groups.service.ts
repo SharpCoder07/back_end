@@ -16,17 +16,17 @@ export class GroupService {
     public async show(id: number | any) {
         return await this.groupsReposigory.show(id);
     }
-    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async create(data: any) {
         try {
             const result = await this.groupsReposigory.create(data);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: result.id || 0,
                 action: ACTION.CREATE,
                 data: data || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Group created successfully'
             }
             await logsService.create(logData);
@@ -35,17 +35,17 @@ export class GroupService {
             throw error;
         }
     }
-    public async update(id: number | any, data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async update(id: number | any, data: any) {
         try {
             const result = await this.groupsReposigory.update(id, data);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: id || 0,
                 action: ACTION.UPDATE,
                 data: data || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Group updated successfully'
             }
             await logsService.create(logData);
@@ -54,17 +54,17 @@ export class GroupService {
             throw error;
         }
     }
-    public async destroy(id: number | any, ipAddress: string, userAgent: string, userId: number) {
+    public async destroy(id: number | any, data:any) {
         try {
             const result = await this.groupsReposigory.delete(id);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: id || 0,
                 action: ACTION.DELETE,
                 data: 'Group id: ' + id || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Group deleted successfully'
             }
             await logsService.create(logData);

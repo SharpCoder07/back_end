@@ -37,8 +37,7 @@ export class SubscriptionController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.subscriptionService.create(createSubscriptionDto, ipAddress, userAgent, userId);
+            const result = await this.subscriptionService.create(createSubscriptionDto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription not created");
             }
@@ -56,8 +55,7 @@ export class SubscriptionController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.subscriptionService.update(id, data, ipAddress, userAgent, userId);
+            const result = await this.subscriptionService.update(id, data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription not found");
             }
@@ -82,8 +80,7 @@ export class SubscriptionController {
     public destroy = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const id = Number(req.params.id);
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.subscriptionService.delete(id, ipAddress, userAgent, userId);
+            const result = await this.subscriptionService.delete(id, req.body.data || {});
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription not found");
             }
