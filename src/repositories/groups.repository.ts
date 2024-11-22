@@ -92,6 +92,7 @@ export default class GroupRepository extends BaseRepository<Group> {
                 include: [{ model: CheckList, as: 'checklists', attributes: ['id', 'name'] }],
             });
         } catch (error: any) {
+            log.error("Error in fetching group with checklists", error);
             throw new Error(error.message);
         }
     }

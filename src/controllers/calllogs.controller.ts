@@ -31,8 +31,7 @@ export class CallLogsController {
     public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
         const data = req.body.data || {};
-        const { userId } = req.metadata;
-        const dto = plainToClass(CreateCallLogsDto, { ...data, called_by: userId });
+        const dto = plainToClass(CreateCallLogsDto, { ...data, called_by: data.user.id });
         const errors = await validate(dto);
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -51,8 +50,7 @@ export class CallLogsController {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const { userId } = req.metadata;
-            const dto = plainToClass(UpdateCallLogsDto, { ...data, id: id, called_by: userId });
+            const dto = plainToClass(UpdateCallLogsDto, { ...data, id: id, called_by: data.user.id });
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
