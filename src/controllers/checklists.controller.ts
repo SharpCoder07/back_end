@@ -49,11 +49,10 @@ export class CheckListController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.checklistService.create(dto, ipAddress, userAgent, userId);
+            const result = await this.checklistService.create(dto);
             return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Checklist created successfully");
         } catch (error:any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong' + error.message);
         }
     }
     public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
@@ -65,8 +64,7 @@ export class CheckListController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.checklistService.update(id, dto, ipAddress, userAgent, userId);
+            const result = await this.checklistService.update(id, dto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No checklist found");
             }
@@ -78,8 +76,7 @@ export class CheckListController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.checklistService.delete(id, ipAddress, userAgent, userId);
+            const result = await this.checklistService.delete(id, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No checklist found");
             }

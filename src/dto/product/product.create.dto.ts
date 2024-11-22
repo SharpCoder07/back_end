@@ -39,8 +39,8 @@ export class CreateProductDto {
 
     @IsOptional()
     @IsString()
-    @MaxLength(10, { message: "The sell price must be 10 characters long" })
-    sell_price!:string
+    @MaxLength(10, { message: "The selling price must be 10 characters long" })
+    selling_price!:string
 
     @IsOptional()
     @IsString()

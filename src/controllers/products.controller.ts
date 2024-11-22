@@ -81,7 +81,7 @@ export class ProductsController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
-            const product = await this.productService.delete(id);
+            const product = await this.productService.delete(id, req.body.data);
             if (!product) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Product not found');
             }

@@ -6,7 +6,7 @@ import { ACTION } from "../utils/enum.data";
 export class ProductService {
     public productRepository: ProductRepository;
     public logsService: SystemLogsService;
-    public module = "Product";
+    public module = "product";
 
     constructor() {
         this.productRepository = new ProductRepository();
@@ -31,7 +31,20 @@ export class ProductService {
 
     public async create(data: any) {
         try {
-            return await this.productRepository.create(data);
+            const result = await this.productRepository.create(data);
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.CREATE,
+                data: JSON.stringify(result) || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: "Product created successfully"
+            }
+
+            await this.logsService.create(logData);
+            return result;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -39,15 +52,41 @@ export class ProductService {
 
     public async update(id: number, data: any) {
         try {
-            return await this.productRepository.update(id, data);
+            const result =  await this.productRepository.update(id, data);
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: id,
+                action: ACTION.UPDATE,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: "Product updated successfully"
+            }
+
+            await this.logsService.create(logData);
+            return result;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
     }
 
-    public async delete(id: number) {
+    public async delete(id: number, data:any) {
         try {
-            return await this.productRepository.delete(id);
+            const result = await this.productRepository.delete(id);
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: id,
+                action: ACTION.DELETE,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: "Product deleted successfully"
+            }
+
+            await this.logsService.create(logData);
+            return result;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -69,7 +108,20 @@ export class ProductService {
     }
     public async uploadFile(filePath: string, data: any) {
         try {
-            return await this.productRepository.uploadFile(filePath, data);
+            const result = await this.productRepository.uploadFile(filePath, data);
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: data.id,
+                action: ACTION.UPLOAD,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: "File uploaded successfully"
+            }
+
+            await this.logsService.create(logData);
+            return result;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
