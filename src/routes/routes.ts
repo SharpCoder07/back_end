@@ -39,7 +39,7 @@ export default class Routes{
         this.app.use('/api/v1/user', CheckJwt.check, userRoutes);
         this.app.use('/api/v1/role', CheckJwt.check, roleRoutes);
         this.app.use('/api/v1', CheckJwt.check, proflingRoutes)
-        this.app.use('/api/v1', CheckJwt.check, leadRoutes)
+        this.app.use('/api/v1/lead', CheckJwt.check, leadRoutes)
         this.app.use('/api/v1', CheckJwt.check, locationRoutes)
         this.app.use('/api/v1', CheckJwt.check, companyRoutes)
         this.app.use('/api/v1', CheckJwt.check, addressRoutes)

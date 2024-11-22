@@ -5,7 +5,7 @@ import configureMulter from "../utils/file.uploader.helper";
 const customerRoutes = Router();
 const customersController = new CustomerController();
 
-const customerUpload = configureMulter('customer', 50 * 1024 * 1024, ['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel']);
+const customerUpload = configureMulter('customers', 50 * 1024 * 1024, ['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel']);
 const singleUpload = customerUpload.single('file');
 
 
