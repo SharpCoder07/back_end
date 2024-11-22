@@ -81,12 +81,12 @@ export class UpdateLeadDto {
 
     @IsString()
     @IsOptional()
-    @MaxLength(20, { message: 'The department must be less than 20 characters.' })
+    @MaxLength(30, { message: 'The department must be less than 30 characters.' })
     department?: string;
 
     @IsString()
     @IsOptional()
-    @MaxLength(20, { message: 'The designation must be less than 20 characters.' })
+    @MaxLength(30, { message: 'The designation must be less than 30 characters.' })
     designation?: string;
 
     

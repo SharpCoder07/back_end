@@ -10,8 +10,8 @@ export default class Subscription extends Model {
     id!: number;
 
     @AllowNull(false)
-    @Column({ type: DataType.INTEGER, field: "company_id" })
-    company_id!: number;
+    @Column({ type: DataType.INTEGER, field: "customer_id" })
+    customer_id!: number;
 
     @AllowNull(false)
     @ForeignKey(() => Plan)

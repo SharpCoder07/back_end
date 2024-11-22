@@ -38,11 +38,11 @@ export default class Product extends Model {
     display_price?: number;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(10), field: "sell_price" })
-    sell_price?: number;
+    @Column({ type: DataType.STRING(10), field: "selling_price" })
+    selling_price?: number;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING, field: "image" })
+    @Column({ type: DataType.JSON, field: "image" })
     image?: string;
 
     @AllowNull(true)
