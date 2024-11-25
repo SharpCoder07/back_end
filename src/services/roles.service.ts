@@ -17,7 +17,7 @@ export class RolesService{
         try {
             const roles = await this.rolesRepository.findAll();
             if(roles){
-                roles.map((role: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(RoleDao, role.get({plain: true})))
+                return roles.map((role: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(RoleDao, role.get({plain: true})))
             }else{
                 throw new NotFoundException("No roles");
             }
@@ -53,6 +53,14 @@ export class RolesService{
     public async update(id: number | string, attributes: UpdateRoleDto): Promise<Role | any> {
         try {
             return await this.rolesRepository.update(id, attributes);
+        } catch (error: any) {
+            throw new Error(error); 
+        }
+    }
+
+    public async delete(id: number | string): Promise<any> {
+        try {
+            return await this.rolesRepository.delete(id);
         } catch (error: any) {
             throw new Error(error); 
         }

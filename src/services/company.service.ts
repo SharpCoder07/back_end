@@ -75,7 +75,7 @@ export default class CompanyService {
             data: result || {},
             ip_address: data.ipAddress,
             user_agent: data.userAgent,
-            message: 'Company deleted successfully.'
+            message: 'File uploaded successfully.'
         }
 
         await logsService.create(logData);

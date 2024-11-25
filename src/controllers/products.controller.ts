@@ -81,7 +81,7 @@ export class ProductsController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
-            const product = await this.productService.delete(id);
+            const product = await this.productService.delete(id, req.body.data);
             if (!product) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Product not found');
             }
@@ -100,6 +100,20 @@ export class ProductsController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, products, 'Products retrieved successfully');
         } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+    public async uploadFile(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse  | any> {
+        try {
+            if(!req.file) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
+            }
+            const response = await this.productService.uploadFile(req.file.path, req.body.data || {});
+            if(!response) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
+            }
+            return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
+        } catch (error:any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

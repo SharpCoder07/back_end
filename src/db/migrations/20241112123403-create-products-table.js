@@ -44,13 +44,17 @@ module.exports = {
         allowNull:true,
         type: Sequelize.STRING(10)
       },
-      sell_price : {
+      selling_price : {
         allowNull:true,
         type: Sequelize.STRING(10)
       },
       image: {
         allowNull:true,
-        type: Sequelize.STRING(150)
+        type: Sequelize.JSON
+      },
+      weight: {
+        allowNull: true,
+        type: Sequelize.STRING(10)
       },
       description: {
         allowNull: true,

@@ -38,7 +38,6 @@ export class ProfilingService {
         return result;
     }
     public async update(id: number, data: any) {
-        console.log(data)
         const result = await this.repository.update(id, data);
         const logData = {
             actioned_by: data.user.id,
@@ -58,7 +57,7 @@ export class ProfilingService {
     public async delete(id: number, data: any) {
         const result = await this.repository.delete(id);
         const logData = {
-            actioned_by: data.userId,
+            actioned_by: data.user.id,
             type: this.module,
             type_id: id,
             action: ACTION.DELETE,

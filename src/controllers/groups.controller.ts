@@ -35,8 +35,7 @@ export class GroupsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.groupService.create(dto, ipAddress, userAgent, userId);
+            const result = await this.groupService.create(dto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Failed to create group');
             }
@@ -53,8 +52,7 @@ export class GroupsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const { IpAddress, UserAgent, UserId } = req.metadata;
-            const result = await this.groupService.update(dto.id, dto, IpAddress, UserAgent, UserId);
+            const result = await this.groupService.update(dto.id, dto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Failed to update group');
             }
@@ -66,8 +64,7 @@ export class GroupsController {
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const { IpAddress, UserAgent, UserId } = req.metadata;
-            const result = await this.groupService.destroy(id, IpAddress, UserAgent, UserId);
+            const result = await this.groupService.destroy(id, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Group not found');
             }

@@ -25,15 +25,15 @@ export class PlansService {
             throw error;
         }
     }
-    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async create(data: any) {
         try {
             const result = await this.plansRepository.create(data);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: result.id,
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 action: ACTION.CREATE,
                 data: data || {},
                 message: 'Plan created successfully'
@@ -44,15 +44,15 @@ export class PlansService {
             throw error;
         }
     }
-    public async update(id: number, data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async update(id: number, data: any) {
         try {
             const result = await this.plansRepository.update(id, data);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: id,
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 action: ACTION.UPDATE,
                 data: data || {},
                 message: 'Plan updated successfully'
@@ -63,15 +63,15 @@ export class PlansService {
             throw error;
         }
     }
-    public async destroy(id: number, ipAddress: string, userAgent: string, userId: number) {
+    public async destroy(id: number, data:any) {
         try {
             const result = await this.plansRepository.destroy(id);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: id,
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 action: ACTION.DELETE,
                 data: result || {},
                 message: 'Plan deleted successfully'

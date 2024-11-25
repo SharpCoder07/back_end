@@ -109,7 +109,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             }));
 
             await Lead.bulkCreate(data as any);
-            return data;
+            return [];
         } catch (error: Error | any) {
             log.error("Error in uploading excel file in leads", error);
             throw new Error(error.message);

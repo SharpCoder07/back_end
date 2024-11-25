@@ -18,17 +18,17 @@ export class SubscriptionService {
             return error
         }
     }
-    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async create(data: any) {
         try {
             const result = await this.subscriptionRepository.create(data);
             const logData = {
                 action: ACTION.CREATE,
                 data: data || {},
                 type: this.module,
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 type_id: result.id,
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 message: 'Subscription created successfully',
             }
             if (result) {
@@ -39,16 +39,16 @@ export class SubscriptionService {
             return error
         }
     }
-    public async update(id: number, data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async update(id: number, data: any) {
         try {
             const result = await this.subscriptionRepository.update(id, data);
             const logData = {
                 type: this.module,
                 action: ACTION.UPDATE,
                 data: result || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
-                actioned_by: userId,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                actioned_by: data.user.id,
                 type_id: id,
                 message: 'Subscription updated successfully',
             }
@@ -67,16 +67,16 @@ export class SubscriptionService {
             return error
         }
     }
-    public async delete(id: number, ipAddress: string, userAgent: string, userId: number) {
+    public async delete(id: number, data:any) {
         try {
             const result = await this.subscriptionRepository.delete(id);
             const logData = {
                 type: this.module,
                 action: ACTION.DELETE,
                 data: result || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
-                actioned_by: userId,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                actioned_by: data.user.id,
                 type_id: id,
                 message: 'Subscription deleted successfully',
             }

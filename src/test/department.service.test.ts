@@ -55,8 +55,7 @@ describe('DepartmentService', () => {
 
     describe('create', () => {
         it('should create a new department entry', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await departmentService.create(dto, ipAddress, userAgent, userId);
+            const result = await departmentService.create(dto);
             expect(result).toEqual(dto);
             expect(mockDepartmentCreate).toHaveBeenCalledWith(dto);
         });
@@ -64,8 +63,7 @@ describe('DepartmentService', () => {
 
     describe('update', () => {
         it('should update an existing department entry', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await departmentService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
+            const result = await departmentService.update(1, updateDto);
 
             // The result should now return the updated department object
             expect(result).toEqual(updateDto);
@@ -84,7 +82,7 @@ describe('DepartmentService', () => {
             // Mock findByPk to return null (designation not found)
             mockDepartmentFindByPk.mockResolvedValue(null);
             const { ipAddress, userAgent, userId } = metadata;
-            const result = await departmentService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
+            const result = await departmentService.update(updateDto.id, updateDto);
 
             // Should return null if no designation was found
             expect(result).toBeNull();
@@ -94,8 +92,7 @@ describe('DepartmentService', () => {
 
     describe('destroy', () => {
         it('should destroy an existing department entry', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await departmentService.delete(1, ipAddress, userAgent, userId);
+            const result = await departmentService.delete(1);
             expect(result).toEqual(1);
             expect(mockDepartmentDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });

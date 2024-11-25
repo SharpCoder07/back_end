@@ -13,17 +13,17 @@ export class CheckListService {
             throw error;
         }
     }
-    public async create(data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async create(data: any) {
         try {
             const result = await this.checklistRepository.create(data);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: result.id,
                 action: ACTION.CREATE,
                 data: data || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Checklist created successfully'
             }
             await logsService.create(logData);
@@ -33,17 +33,17 @@ export class CheckListService {
         }
     }
 
-    public async update(id: number, data: any, ipAddress: string, userAgent: string, userId: number) {
+    public async update(id: number, data: any) {
         try {
             const result = await this.checklistRepository.update(id, data);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: id,
                 action: ACTION.UPDATE,
                 data: data || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Checklist updated successfully'
             }
             await logsService.create(logData);
@@ -60,17 +60,17 @@ export class CheckListService {
             throw error;
         }
     }
-    public async delete(id: number, ipAddress: string, userAgent: string, userId: number) {
+    public async delete(id: number, data:any) {
         try {
             const result = await this.checklistRepository.delete(id);
             const logData = {
-                actioned_by: userId,
+                actioned_by: data.user.id,
                 type: this.module,
                 type_id: id,
                 action: ACTION.DELETE,
                 data: result || {},
-                ip_address: ipAddress,
-                user_agent: userAgent,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
                 message: 'Checklist deleted successfully'
             }
             await logsService.create(logData);

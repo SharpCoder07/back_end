@@ -93,6 +93,7 @@ export class LeadsController {
     }
     public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
+            console.log(req.body);
             if (!req.file) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
             }
@@ -101,7 +102,7 @@ export class LeadsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
             }
 
-            return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
+            return new SuccessResponse(res, HttpStatusCode.CREATED, [], "File uploaded successfully");
         } catch (error: Error | any) {
             console.error('Error during file upload:', error);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);

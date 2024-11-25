@@ -23,6 +23,7 @@ import planRoutes from "./plans.routes";
 import subscriptionRoutes from "./subscription.routes";
 import categoryRoutes from "./category.routes";
 import productRoutes from "./product.routes";
+import customerRoutes from "./customer.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -38,7 +39,7 @@ export default class Routes{
         this.app.use('/api/v1/user', CheckJwt.check, userRoutes);
         this.app.use('/api/v1/role', CheckJwt.check, roleRoutes);
         this.app.use('/api/v1', CheckJwt.check, proflingRoutes)
-        this.app.use('/api/v1', CheckJwt.check, leadRoutes)
+        this.app.use('/api/v1/lead', CheckJwt.check, leadRoutes)
         this.app.use('/api/v1', CheckJwt.check, locationRoutes)
         this.app.use('/api/v1', CheckJwt.check, companyRoutes)
         this.app.use('/api/v1', CheckJwt.check, addressRoutes)
@@ -56,5 +57,6 @@ export default class Routes{
         this.app.use('/api/v1', CheckJwt.check, subscriptionRoutes)
         this.app.use('/api/v1', CheckJwt.check, categoryRoutes)
         this.app.use('/api/v1', CheckJwt.check, productRoutes)
+        this.app.use('/api/v1', CheckJwt.check, customerRoutes)
     }
 }

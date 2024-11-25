@@ -121,4 +121,16 @@ export class ProductRepository extends BaseRepository<Product> {
             throw new Error(error.message);
         }
     }
+    public async uploadFile(filePath: string, data: any): Promise<Product | any> {
+        try {
+            const product = await Product.findByPk(data.id);
+            if(!product) {
+                return false;
+            }
+            return await Product.update({ image: filePath }, { where: { id: data.id } });
+        } catch (error: Error | any) {
+            log.error("Error to upload file", error);
+            throw new Error(error.message);
+        }
+    }
 }
