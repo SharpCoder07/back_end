@@ -5,7 +5,6 @@ import User from "./user";
 
 @Table({
     tableName: "task_user",
-    timestamps: false,
 })
 export default class TaskUser extends Model {
     @AllowNull(false)
