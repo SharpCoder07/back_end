@@ -1,10 +1,11 @@
 import 'reflect-metadata';
-import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table } from "sequelize-typescript";
+import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany } from "sequelize-typescript";
 import { Exclude } from "class-transformer";
 import { STATUS } from "../utils/enum.data";
 import Company from './company';
+import { Task } from './task';
 
-@Table({tableName: 'users'})
+@Table({tableName: 'users', timestamps: true})
 export default class User extends Model{
     @ForeignKey(() => Company)
     @Column({type: DataType.INTEGER, allowNull: false, field: "company_id"})
@@ -52,4 +53,7 @@ export default class User extends Model{
 
     @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "company_id" })
     company!: Company;
+
+    // @BelongsToMany(() => Task, { through: 'task_user', foreignKey: 'user_id', otherKey: 'task_id', as: 'tasks' })
+    // public tasks!: Task[];
 }
