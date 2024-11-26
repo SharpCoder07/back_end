@@ -88,7 +88,7 @@ export class TaskRepository extends BaseRepository<Task> {
         }
     }
 
-    public async assignTaskToUser(taskId: number, userIds: number[], type = ""): Promise<void> {
+    public async assignTaskToUser(taskId: number | string, userIds: number[], type = ""): Promise<void | any> {
         try {
             const assigneeData = userIds.map((userId) => ({
                 task_id: taskId,
@@ -100,9 +100,11 @@ export class TaskRepository extends BaseRepository<Task> {
 
                 // Then insert the new assignees
                 await TaskUser.bulkCreate(assigneeData);
+                return true;
             } else {
                 // On create, just bulk insert new assignees
                 await TaskUser.bulkCreate(assigneeData, { ignoreDuplicates: true });
+                return true;
             }
         } catch (error: any) {
             log.error('Error assigning task to users:', error);
