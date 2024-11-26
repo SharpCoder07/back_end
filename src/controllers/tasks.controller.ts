@@ -129,17 +129,17 @@ export class TasksController {
     public async assignTaskToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const taskId = req.params.id;
-            const userIds = req.body.data.assignee;
+            const userIds = req.body?.data?.assignee;
             if (!userIds) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assignee field is required");
             }
             const result = await this.taskService.assignTaskToUser(taskId, req.body.data);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not assigned");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, [], "Task assigned successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [],  error.message);
         }
     }
 }
