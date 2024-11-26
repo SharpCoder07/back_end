@@ -2,10 +2,10 @@ import { Task } from "../models/task";
 import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
-import Company from "../models/company";
-import TaskAssignee from "../models/task-assignee";
 import { log } from "../config/logger.config";
 import Customer from "../models/customer";
+import TaskUser from "../models/task.user";
+import User from "../models/user";
 
 export class TaskRepository extends BaseRepository<Task> {
 
@@ -16,9 +16,15 @@ export class TaskRepository extends BaseRepository<Task> {
         try {
             const result = await Task.findByPk(id,
                 {
-                    attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                     include: [
-                        { model: Customer, as: 'customer', attributes: ['id', 'company'] }
+                        { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                        { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+                        {
+                            model: User,
+                            as: 'users',
+                            attributes: ['id', 'name'],
+                            through: { attributes: [] }
+                        }
                     ]
                 });
             if (!result) {
@@ -45,12 +51,15 @@ export class TaskRepository extends BaseRepository<Task> {
             description: data.description,
             priority: data.priority,
             status: data.status,
-            created_by: data.created_by ? data.created_by : 1,
+            created_by: data.created_by,
           };
 
           const result = await Task.create(taskData);
 
           if (data.assignees?.length) {
+            console.log(data, '==================');
+            console.log(data.assignees);
+            console.log(result.id, '==========================');
             await this.assignTaskToUser(result.id, data.assignees);
           }
 
@@ -86,18 +95,18 @@ export class TaskRepository extends BaseRepository<Task> {
         try {
           const assigneeData = userIds.map((userId) => ({
             task_id: taskId,
-            assignee_id: userId,
+            user_id: userId,
           }));
-
+          console.log(assigneeData, '====================');
           if (type === "update") {
             // Delete existing assignments first
-            await TaskAssignee.destroy({ where: { task_id: taskId } });
+            await TaskUser.destroy({ where: { task_id: taskId } });
 
             // Then insert the new assignees
-            await TaskAssignee.bulkCreate(assigneeData);
+            await TaskUser.bulkCreate(assigneeData);
           } else {
             // On create, just bulk insert new assignees
-            await TaskAssignee.bulkCreate(assigneeData, { ignoreDuplicates: true });
+            await TaskUser.bulkCreate(assigneeData, { ignoreDuplicates: true });
           }
         } catch (error:any) {
           log.error('Error assigning task to users:', error);

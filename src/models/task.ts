@@ -1,144 +1,68 @@
-import { Model, DataTypes, Optional } from 'sequelize';
-import sequelize from '../config/database';
-import Company from './company';
-import Customer from './customer';
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany, BelongsToMany } from 'sequelize-typescript';
+import  Customer  from './customer';
+import  User  from './user';
 
-interface TaskAttributes {
-  id: number;
-  customer_id: number | null;
-  type:string;
-  is_public: boolean;
-  is_billable: boolean;
-  attachment: string | null;
-  subject: string;
-  start_date: Date;
-  due_date: Date | null;
-  priority:string;
-  tags: string[] | null;
-  description: string | null;
-  status:string;
-  created_by:number;
-  createdAt?: Date;
-  updatedAt?: Date;
-  deletedAt?: Date;
-}
-
-
-export class Task extends Model<TaskAttributes> implements TaskAttributes {
+@Table({ tableName: 'tasks', paranoid: true, timestamps: false, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+export class Task extends Model<Task> {
+  
+  @Column({ type: DataType.INTEGER, autoIncrement: true, primaryKey: true })
   public id!: number;
+
+  @ForeignKey(() => Customer)
+  @Column({ type: DataType.INTEGER, allowNull: true })
   public customer_id!: number | null;
+
+  @Column({ type: DataType.ENUM('public', 'billable'), allowNull: true })
   public type!: string;
+
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
   public is_public!: boolean;
+
+  @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
   public is_billable!: boolean;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
   public attachment!: string | null;
+
+  @Column({ type: DataType.STRING(150), allowNull: false })
   public subject!: string;
+
+  @Column({ type: DataType.DATE, allowNull: false })
   public start_date!: Date;
+
+  @Column({ type: DataType.DATE, allowNull: true })
   public due_date!: Date | null;
+
+  @Column({ type: DataType.ENUM('low', 'medium', 'high', 'urgent'), allowNull: false })
   public priority!: string;
+
+  @Column({ type: DataType.JSON, allowNull: true })
   public tags!: string[] | null;
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
   public description!: string | null;
+
+  @Column({ type: DataType.STRING(50), allowNull: false, defaultValue: 'not_started' })
   public status!: string;
+
+  @Column({ type: DataType.INTEGER, allowNull: false })
   public created_by!: number;
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
-  public readonly deletedAt!: Date;
+
+  @Column({ type: DataType.DATE, allowNull: false, defaultValue: DataType.NOW })
+  public createdAt!: Date;
+
+  @Column({ type: DataType.DATE, allowNull: false, defaultValue: DataType.NOW })
+  public updatedAt!: Date;
+
+  @Column({ type: DataType.DATE, allowNull: true })
+  public deletedAt!: Date;
+
+  @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
+  public customer!: Customer;
+
+  @BelongsTo(() => User, { foreignKey: 'created_by', as: 'createdBy' })
+  public createdBy!: User;
+
+  @BelongsToMany(() => User, { through: 'task_user', foreignKey: 'task_id', otherKey: 'user_id', as: 'users' })
+  public users!: User[];
 }
-
-Task.init(
-  {
-    id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
-    },
-    customer_id: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-      references: {
-        model: Company,
-        key: 'id',
-      },
-      onDelete: 'CASCADE',
-      onUpdate: 'CASCADE',
-    },
-    is_public: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: false,
-    },
-    is_billable: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: false,
-    },
-    type: {
-      type: DataTypes.ENUM('public', 'billable'),
-      allowNull: true,
-    },
-    attachment: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
-    },
-    subject: {
-      type: DataTypes.STRING(150),
-      allowNull: false,
-    },
-    start_date: {
-      type: DataTypes.DATE,
-      allowNull: false,
-    },
-    due_date: {
-      type: DataTypes.DATE,
-      allowNull: true,
-    },
-    priority: {
-      type: DataTypes.ENUM('low', 'medium', 'high', 'urgent'),
-      allowNull: false,
-    },
-    tags: {
-      type: DataTypes.JSON,
-      allowNull: true,
-    },
-    description: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
-    },
-    status: {
-      type: DataTypes.STRING(50),
-      allowNull: false,
-      defaultValue: 'not_started',
-    },
-    created_by: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-    },
-    deletedAt: {
-      type: DataTypes.DATE,
-      allowNull: true,
-    },
-  },
-  {
-    sequelize,
-    modelName: 'Task',
-    tableName: 'tasks',
-    paranoid: true,
-    timestamps: true,
-  }
-);
-
-Task.belongsTo(Customer, {
-  foreignKey: 'customer_id',
-  as: 'customer',
-});
-
-export default Task;
