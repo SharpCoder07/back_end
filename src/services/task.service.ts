@@ -15,7 +15,7 @@ export class TaskService {
         return await this.taskRepository.show(id);
     }
     public async create(data: any) {
-        const result = await this.taskRepository.create({...data, created_by: data.user.id});
+        const result = await this.taskRepository.create({ ...data, created_by: data.user.id });
         const logData = {
             actioned_by: data.user.id,
             type: this.module,
@@ -29,7 +29,7 @@ export class TaskService {
         await logsService.create(logData);
         return result;
     }
-    public async update(id: number, data:any) {
+    public async update(id: number, data: any) {
         const result = await this.taskRepository.update(id, data);
         const logData = {
             actioned_by: data.user.id,
@@ -44,7 +44,7 @@ export class TaskService {
         await logsService.create(logData);
         return result;
     }
-    public async destroy(id: number | string, data:any) {
+    public async destroy(id: number | string, data: any) {
         const result = await this.taskRepository.destroy(id,);
         const logData = {
             actioned_by: data.user.id,
@@ -91,5 +91,28 @@ export class TaskService {
         }
         await logsService.create(logData);
         return result;
+    }
+
+    public async assignTaskToUser(taskId: number | string, data: any) {
+        try {
+            const result = await this.taskRepository.assignTaskToUser(taskId, data.assignee, 'update');
+            if (!result) {
+                return false;
+            }
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: taskId,
+                action: ACTION.UPDATE,
+                data: "Task id: " + taskId + " Assignee: " + data.assignee || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: "Task " + taskId + " assigned to " + data.assignee
+            }
+            await logsService.create(logData);
+            return true;
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
     }
 }
