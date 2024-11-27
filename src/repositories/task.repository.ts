@@ -6,12 +6,20 @@ import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import TaskUser from "../models/task.user";
 import User from "../models/user";
+import { fn, col } from 'sequelize';
 
+
+const STATUSES = [
+    'not_started',
+    'in_progress',
+    'completed',
+    'on_hold',
+    'canceled',
+    'awaiting_feedback',
+    'testing',
+];
 export class TaskRepository extends BaseRepository<Task> {
 
-    constructor() {
-        super();
-    }
     public async show(id: number): Promise<Task | any> {
         try {
             const result = await Task.findByPk(id,
@@ -217,6 +225,24 @@ export class TaskRepository extends BaseRepository<Task> {
             return affectedCount;
         } catch (error: any) {
             log.error('Change Priority Task Error:', error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async taskStatusCounter(): Promise<number | any> {
+        try {
+            const results = await Task.findAll({
+                attributes: ['status', [fn('COUNT', col('status')), 'status_count']],
+                group: ['status'],
+                raw: true,
+            });
+
+            return STATUSES.map(status => ({
+                status,
+                status_count: (results.find(result => result.status === status) as any)?.status_count || 0,
+            }));
+        } catch (error: any) {
+            log.error('Task Counter Error:', error);
             throw new Error(error.message);
         }
     }

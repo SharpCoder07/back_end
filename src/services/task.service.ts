@@ -115,4 +115,7 @@ export class TaskService {
             throw new Error(error.message);
         }
     }
+    public async taskStatusCounter() {
+        return await this.taskRepository.taskStatusCounter();
+    }
 }
