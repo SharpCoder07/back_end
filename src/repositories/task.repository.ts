@@ -231,15 +231,15 @@ export class TaskRepository extends BaseRepository<Task> {
 
     public async taskStatusCounter(): Promise<number | any> {
         try {
-            const results = await Task.findAll({
-                attributes: ['status', [fn('COUNT', col('status')), 'status_count']],
+            const result = await Task.findAll({
+                attributes: ['status', [fn('COUNT', col('status')), 'count']],
                 group: ['status'],
                 raw: true,
             });
 
             return STATUSES.map(status => ({
                 status,
-                status_count: (results.find(result => result.status === status) as any)?.status_count || 0,
+                count: (result.find(result => result.status === status) as any)?.count || 0,
             }));
         } catch (error: any) {
             log.error('Task Counter Error:', error);
