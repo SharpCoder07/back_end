@@ -142,4 +142,16 @@ export class TasksController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [],  error.message);
         }
     }
+
+    public async taskStatusCounter(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> {
+        try {
+            const result = await this.taskService.taskStatusCounter();
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Task counter retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
