@@ -81,8 +81,8 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
     }
     public async show(id: number): Promise<CallLogs | any> {
         try {
-            const result = await CallLogs.findByPk(id, { 
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+            const result = await CallLogs.findAll({
+                where: { type_id: id },
                 include: [
                     { model: User, as: 'calledBy', attributes: ['id', 'name'] }
                 ]
