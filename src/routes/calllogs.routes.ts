@@ -9,6 +9,6 @@ callLogsRoutes.post("/call-logs", callLogsController.create.bind(callLogsControl
 callLogsRoutes.put("/call-logs/:id", callLogsController.update.bind(callLogsController));
 callLogsRoutes.get("/call-logs/:id", callLogsController.show.bind(callLogsController));
 callLogsRoutes.delete("/call-logs/:id", callLogsController.destroy.bind(callLogsController));
-callLogsRoutes.get("/call-logs/:type/:id", callLogsController.findByModule.bind(callLogsController));
+callLogsRoutes.get("/call-logs/:type/:id", callLogsController.findByTypeAndTypeId.bind(callLogsController));
 
 export default callLogsRoutes;

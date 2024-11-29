@@ -82,7 +82,7 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
     public async show(id: number): Promise<CallLogs | any> {
         try {
             const result = await CallLogs.findAll({
-                where: { type_id: id },
+                where: { id: id },
                 include: [
                     { model: User, as: 'calledBy', attributes: ['id', 'name'] }
                 ]
@@ -108,9 +108,9 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
             throw new Error(error.message);
         }
     }
-    public async indexByType(type: string, id: number): Promise<CallLogs | any> {
+    public async findByTypeAndTypeId(type: string, id: number): Promise<CallLogs | any> {
         try {
-            const result = await CallLogs.findAll({ where: { type: type, called_by: id } });
+            const result = await CallLogs.findAll({ where: { type: type, type_id: id } });
             if (!result) {
                 return false;
             }

@@ -90,14 +90,14 @@ export class CallLogsController {
         }
     }
 
-    public async findByModule(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async findByTypeAndTypeId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const type = req.params.type as 'profilings' | 'leads';
             if (!type || !['profilings', 'leads'].includes(type)) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid type");
             }
             const id = Number(req.params.id);
-            const result = await this.callLogsService.findByModule(type, id);
+            const result = await this.callLogsService.findByTypeAndTypeId(type, id);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No call logs found");
             }
