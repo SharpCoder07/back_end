@@ -81,12 +81,15 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
     }
     public async show(id: number): Promise<CallLogs | any> {
         try {
-            const result = await CallLogs.findAll({
-                where: { id: id },
+            const result = await CallLogs.findByPk(id, {
                 include: [
-                    { model: User, as: 'calledBy', attributes: ['id', 'name'] }
+                    {
+                        model: User,
+                        as: 'calledBy',
+                        attributes: ['id', 'name']
+                    }
                 ]
-            });
+            })
             if (!result) {
                 return false;
             }
@@ -110,7 +113,15 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
     }
     public async findByTypeAndTypeId(type: string, id: number): Promise<CallLogs | any> {
         try {
-            const result = await CallLogs.findAll({ where: { type: type, type_id: id } });
+            const result = await CallLogs.findAll({ where: { type: type, type_id: id },
+                include: [
+                    {
+                        model: User,
+                        as: 'calledBy',
+                        attributes: ['id', 'name']
+                    }
+                ]
+            });
             if (!result) {
                 return false;
             }
@@ -120,5 +131,4 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
             throw new Error(error.message);
         }
     }
-    
 }
