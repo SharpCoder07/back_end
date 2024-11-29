@@ -42,9 +42,9 @@ export class CallLogsService {
             throw new Error(error.message);
         }
     }
-    public async findByModule(type: string, id: number): Promise<any> {
+    public async findByTypeAndTypeId(type: string, id: number): Promise<any> {
         try {
-            return await this.repository.indexByType(type, id);
+            return await this.repository.findByTypeAndTypeId(type, id);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
