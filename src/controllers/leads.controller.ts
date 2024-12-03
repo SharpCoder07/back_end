@@ -10,7 +10,10 @@ import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 
 export class LeadsController {
-    constructor(protected leadService: LeadService) { }
+    protected leadService: LeadService
+    constructor() {
+        this.leadService = new LeadService();
+     }
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
