@@ -101,9 +101,9 @@ export class TasksController {
             }
             const result = await this.taskService.changeStatus(id, req.body.data || {});
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Status already changed");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Taks not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "Task status changed successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Task status changed successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -118,9 +118,9 @@ export class TasksController {
             }
             const result = await this.taskService.changePriority(id, req.body.data);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Priority already changed");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "Task priority changed successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Task priority changed successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

@@ -108,4 +108,20 @@ export class LeadsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    public async assignLeadToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const leadId = parseInt(req.params.id);
+            const userId = req.body?.data?.assigned_to;
+            if (!userId) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
+            }
+            const result = await this.leadService.assignLeadToUser(leadId, req.body.data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not assigned");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Lead assigned successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

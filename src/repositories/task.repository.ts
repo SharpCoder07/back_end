@@ -201,12 +201,11 @@ export class TaskRepository extends BaseRepository<Task> {
     }
     public async changeStatus(id: number | string, status: string): Promise<number | any> {
         try {
-            const result = await Task.findByPk(id);
-            if (!result) {
-                return null;
+            const task = await Task.findByPk(id);
+            if (!task) {
+                return false;
             }
-            const [affectedCount] = await Task.update({ status: status }, { where: { id: id } });
-            return affectedCount;
+           return await task.update({ status: status });
         } catch (error: any) {
             log.error('Change Status Task Error:', error);
             throw new Error(error.message);
@@ -214,15 +213,12 @@ export class TaskRepository extends BaseRepository<Task> {
     }
     public async changePriority(id: number | string, priority: string): Promise<number | any> {
         try {
-            const result = await Task.findByPk(id);
-            if (!result) {
-                return null;
+            const task = await Task.findByPk(id);
+            if (!task) {
+                return false;
             }
-            const [affectedCount] = await Task.update({ priority: priority }, { where: { id: id } });
-            if (!affectedCount) {
-                return null;
-            }
-            return affectedCount;
+            return await task.update({ priority: priority });
+            
         } catch (error: any) {
             log.error('Change Priority Task Error:', error);
             throw new Error(error.message);
