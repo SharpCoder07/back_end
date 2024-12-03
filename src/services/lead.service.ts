@@ -79,4 +79,8 @@ export class LeadService {
     async getLeadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
        return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder,filters );
     }
+
+    public async assignLeadToUser(leadId: number, data: any) {
+        return await this.leadRepository.assignLeadToUser(leadId, data);
+    }
 }
