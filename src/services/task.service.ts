@@ -69,10 +69,10 @@ export class TaskService {
             type: this.module,
             type_id: id,
             action: ACTION.UPDATE,
-            data: "Task id: " + id + "Status: " + status || {},
+            data: "Task id: " + id + "Status: " + data.status || {},
             ip_address: data.ipAddress,
             user_agent: data.userAgent,
-            message: 'Task status changed to ' + status
+            message: 'Task status changed to ' + data.status
         }
         await logsService.create(logData);
         return result;

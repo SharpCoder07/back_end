@@ -95,13 +95,13 @@ export class TasksController {
     public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = req.params.id;
-            const status = req.body.status;
+            const status = req.body.data.status;
             if (!status) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
             }
             const result = await this.taskService.changeStatus(id, req.body.data || {});
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
+                return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Status already changed");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Task status changed successfully");
         } catch (error: Error | any) {
@@ -112,13 +112,13 @@ export class TasksController {
     public async changePriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = req.params.id;
-            const priority = req.body.priority;
+            const priority = req.body.data.priority;
             if (!priority) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The priority field is required");
             }
             const result = await this.taskService.changePriority(id, req.body.data);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
+                return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Priority already changed");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Task priority changed successfully");
         } catch (error: Error | any) {
