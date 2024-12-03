@@ -175,7 +175,7 @@ export class ProfilingService {
                 data: result || {},
                 ip_address: data.ipAddress,
                 user_agent: data.userAgent,
-                message: `Profiling id: ${id} assigned to ${data.assigned_to}`
+                message: `Profiling id: ${id} assigned to ${data.assigned_to}` + 'by ' + data.assigned_by
             });
             return result;
         } catch (error: any) {

@@ -96,7 +96,7 @@ export class LeadService {
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Lead assigned to ' + data.assigned_to
+                    message: 'Lead assigned to ' + data.assigned_to + 'by ' + data.assigned_by
                 }
                 await logsService.create(logData);
             }
