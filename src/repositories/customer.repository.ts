@@ -3,6 +3,8 @@ import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
 import * as path from 'path';
+import BillingAddress from "../models/billing.address";
+import ShippingAddress from "../models/shipping.address";
 
 export interface RowData {
     company: string,
@@ -20,7 +22,7 @@ export interface RowData {
 export class CustomerRepository extends BaseRepository<Customer> {
     public async findAll( search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[]> {
         try {
-            return await Customer.findAll({ order: [["id", "DESC"]] });
+            return await Customer.findAll({ order: [["id", "DESC"]], include: [BillingAddress, ShippingAddress] });
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -28,7 +30,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async show(id: number): Promise<Customer | any> {
         try {
-           const customer = await Customer.findByPk(id);
+           const customer = await Customer.findByPk(id, { include: [BillingAddress, ShippingAddress] });
            if (!customer) {
             return false;
            }

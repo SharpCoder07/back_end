@@ -6,12 +6,26 @@ export class AddressService {
     private billingRepository = new AddressRepository(BillingAddress);
     private shippingRepository = new AddressRepository(ShippingAddress);
 
-    public async show(type: 'billing' | 'shipping', companyId: number) {
+    public async show(type: 'billing' | 'shipping', id: number) {
         try {
             if (type === 'billing') {
-                return await this.billingRepository.showByCompanyId(companyId);
+                return await this.billingRepository.get(id);
             } else if (type === 'shipping') {
-                return await this.shippingRepository.showByCompanyId(companyId);
+                return await this.shippingRepository.get(id);
+            } else {
+                throw new Error(`Invalid address type: ${type}`);
+            }
+        } catch (error: Error | any) {
+            throw new Error(`Error fetching ${type} address : ${error.message}`);
+        }
+    }
+    
+    public async getByCompanyId(type: 'billing' | 'shipping', companyId: number) {
+        try {
+            if (type === 'billing') {
+                return await this.billingRepository.getByCompanyId(companyId);
+            } else if (type === 'shipping') {
+                return await this.shippingRepository.getByCompanyId(companyId);
             } else {
                 throw new Error(`Invalid address type: ${type}`);
             }
@@ -19,14 +33,13 @@ export class AddressService {
             throw new Error(`Error fetching ${type} address for company ID ${companyId}: ${error.message}`);
         }
     }
-    
 
     public async create(type: 'billing' | 'shipping', data: any) {
         try {
             if (type === 'billing') {
-                return await this.billingRepository.bulkCreate(data);
+                return await this.billingRepository.create(data);
             } else if (type === 'shipping') {
-                return await this.shippingRepository.bulkCreate(data);
+                return await this.shippingRepository.create(data);
             }
         } catch (error: Error | any) {
             throw new Error(`Error creating ${type} address: ${error.message}`);
@@ -36,9 +49,9 @@ export class AddressService {
     public async update(type: 'billing' | 'shipping', data: any) {
         try {
             if (type === 'billing') {
-                return await this.billingRepository.update(data);
+                return await this.billingRepository.update(data.id, data);
             } else if (type === 'shipping') {
-                return await this.shippingRepository.update(data);
+                return await this.shippingRepository.update(data.id, data);
             }
         } catch (error: Error | any) {
             throw new Error(`Error updating ${type} address: ${error.message}`);
