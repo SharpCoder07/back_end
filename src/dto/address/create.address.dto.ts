@@ -1,14 +1,11 @@
-import { IsNotEmpty, Min, IsString, MaxLength, IsNumber, isNotEmpty  } from "class-validator";
+import { IsNotEmpty, IsString, MaxLength, IsNumber, Min, MinLength  } from "class-validator";
+import { IsCompanyExists } from '../../validators/company-exists.validators';
 import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
 import Customer from "../../models/customer";
 
-export class UpdateBillingDto {
-    @IsNumber()
-    @IsNotEmpty()
-    id!: number;
 
-    @IsNumber()
-    @IsNotEmpty()
+export class CreateAddressDto {
+    @IsNotEmpty({ message: 'The customer id field is required.' })
     @IsEntityExists(Customer, { message: 'Invalid customer ID, the customer does not exist.' })
     customer_id!: number;
 
@@ -32,8 +29,9 @@ export class UpdateBillingDto {
     @MaxLength(50)
     country!: string;
 
-    @IsNumber()
+    @IsString({ message: 'The zipcode must be a string.' })
     @IsNotEmpty({ message: 'The zipcode field is required.' })
-    @Min(6, { message: 'The zipcode must be a 6-digit number.' })
+    @MinLength(6, { message: 'The zipcode must be a 6-digit number.' })
+    @MaxLength(6, { message: 'The zipcode must be at most 6 characters long.' })
     zipcode!: string;
 }
