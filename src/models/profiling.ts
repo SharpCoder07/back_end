@@ -18,6 +18,8 @@ class Profiling extends Model {
   public designation?: string;
   public source?: string;
   public product_name?: string;
+  public assigned_to?: number;
+  public assigned_by?: number;
 
   public readonly created_at!: Date;
   public readonly updated_at!: Date;
@@ -78,6 +80,12 @@ Profiling.init(
     product_name: {
       type: DataTypes.STRING(100),
       allowNull:true
+    },
+    assigned_to: {
+      type: DataTypes.INTEGER
+    },
+    assigned_by: {
+      type: DataTypes.INTEGER
     },
     created_at: {
       allowNull: false,

@@ -101,9 +101,9 @@ export class TasksController {
             }
             const result = await this.taskService.changeStatus(id, req.body.data || {});
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Status already updated");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Taks not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "Task status changed successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Task status changed successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -112,7 +112,7 @@ export class TasksController {
     public async changePriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = req.params.id;
-            const priority = req.body.priority;
+            const priority = req.body.data.priority;
             if (!priority) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The priority field is required");
             }
@@ -120,7 +120,7 @@ export class TasksController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "Task priority changed successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Task priority changed successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

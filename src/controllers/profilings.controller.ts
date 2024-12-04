@@ -130,4 +130,20 @@ export class ProfilingsController {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
+   public async assignProfilingToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+      try {
+         const id = Number(req.params.id);
+         const userIds = req.body?.data?.assigned_to;
+         if (!userIds) {
+            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
+         }
+         const result = await this.profilingService.assignProfilingToUser(id, req.body.data);
+         if (!result) {
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not assigned");
+         }
+         return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling assigned successfully");
+      } catch (error: Error | any) {
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+      }
+   }
 }
