@@ -201,6 +201,7 @@ export class TaskRepository extends BaseRepository<Task> {
     }
     public async changeStatus(id: number | string, status: string): Promise<number | any> {
         try {
+            console.log(id, status, "================");
             const result = await Task.findByPk(id);
             if (!result) {
                 return null;

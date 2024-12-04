@@ -64,17 +64,18 @@ export class TaskService {
     }
     public async changeStatus(id: number | string, data: any) {
         const result = await this.taskRepository.changeStatus(id, data.status);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: "Task id: " + id + "Status: " + status || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Task status changed to ' + status
-        }
-        await logsService.create(logData);
+        console.log(result, "==========")
+        // const logData = {
+        //     actioned_by: data.user.id,
+        //     type: this.module,
+        //     type_id: id,
+        //     action: ACTION.UPDATE,
+        //     data: "Task id: " + id + "Status: " + status || {},
+        //     ip_address: data.ipAddress,
+        //     user_agent: data.userAgent,
+        //     message: 'Task status changed to ' + status
+        // }
+        // await logsService.create(logData);
         return result;
     }
     public async changePriority(id: number | string, data: any) {

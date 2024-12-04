@@ -95,13 +95,13 @@ export class TasksController {
     public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = req.params.id;
-            const status = req.body.status;
+            const status = req.body.data.status;
             if (!status) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
             }
             const result = await this.taskService.changeStatus(id, req.body.data || {});
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Status already updated");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Task status changed successfully");
         } catch (error: Error | any) {
