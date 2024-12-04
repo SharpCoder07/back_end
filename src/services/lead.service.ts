@@ -6,8 +6,10 @@ import { ACTION } from "../utils/enum.data";
 const logsService = new SystemLogsService();
 export class LeadService {
     private module = 'lead';
-
-    constructor(private leadRepository: LeadRepository) { }
+    private leadRepository: LeadRepository
+    constructor() {
+        this.leadRepository = new LeadRepository();
+     }
 
     async show(id: number) {
         return await this.leadRepository.show(id);
@@ -78,5 +80,29 @@ export class LeadService {
     }
     async getLeadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
        return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder,filters );
+    }
+
+    public async assignLeadToUser(leadId: number, data: any) {
+        try {
+            const result = await this.leadRepository.assignLeadToUser(leadId, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: leadId,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Lead assigned to ' + data.assigned_to + 'by ' + data.assigned_by
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+           throw new Error(error.message);
+        }
     }
 }

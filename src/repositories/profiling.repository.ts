@@ -170,4 +170,16 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
+
+    public async assignProfilingToUser(id: number, data: any) {
+        try {
+            const result = await Profiling.findByPk(id);
+            if (!result) return false;
+            data.assigned_by = data.user.id;
+            return await result.update(data);
+        } catch (error:any) {
+            log.error('Assign Profiling To User Error:', error);
+            throw new Error(error.message);
+        }
+    }
 }

@@ -31,8 +31,7 @@ export class CallLogsController {
     public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
         const data = req.body.data || {};
-        const { userId } = req.metadata;
-        const dto = plainToClass(CreateCallLogsDto, { ...data, called_by: userId });
+        const dto = plainToClass(CreateCallLogsDto, { ...data, called_by: data.user.id });
         const errors = await validate(dto);
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -51,8 +50,7 @@ export class CallLogsController {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const { userId } = req.metadata;
-            const dto = plainToClass(UpdateCallLogsDto, { ...data, id: id, called_by: userId });
+            const dto = plainToClass(UpdateCallLogsDto, { ...data, id: id, called_by: data.user.id });
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -92,14 +90,14 @@ export class CallLogsController {
         }
     }
 
-    public async findByModule(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async findByTypeAndTypeId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const type = req.params.type as 'profilings' | 'leads';
             if (!type || !['profilings', 'leads'].includes(type)) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid type");
             }
             const id = Number(req.params.id);
-            const result = await this.callLogsService.findByModule(type, id);
+            const result = await this.callLogsService.findByTypeAndTypeId(type, id);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No call logs found");
             }

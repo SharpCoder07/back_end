@@ -73,6 +73,14 @@ module.exports = {
         allowNull: false,
         defaultValue: 'pending'
       },
+      assigned_to: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      assigned_by: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
       created_at: {
         type: Sequelize.DATE,
         allowNull: true,

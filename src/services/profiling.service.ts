@@ -9,7 +9,7 @@ export class ProfilingService {
     private readonly module = 'profiling';
     protected productService = new ProductService();
     protected logsService: SystemLogsService
-    protected leadService = new LeadService(new LeadRepository());
+    protected leadService = new LeadService();
     protected repository: ProfilingRepository;
 
     constructor() {
@@ -161,5 +161,26 @@ export class ProfilingService {
             }
         };
         await this.leadService.create(leadData);
+    }
+
+    public async assignProfilingToUser(id: number, data: any) {
+        try {
+            const result = await this.repository.assignProfilingToUser(id, data);
+            if (!result) return null;
+            await this.logsService.create({
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.UPDATE,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: `Profiling id: ${id} assigned to ${data.assigned_to}` + 'by ' + data.assigned_by
+            });
+            return result;
+        } catch (error: any) {
+            log.error("Error in assignProfilingToUser:", error);
+            throw new Error(error.message);
+        }
     }
 }

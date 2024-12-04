@@ -169,4 +169,18 @@ export class LeadRepository extends BaseRepository<Lead> {
             throw new Error(error.message);
         }
     }
+
+    public async assignLeadToUser(leadId: number, data: any) {
+        try {
+            const lead = await Lead.findByPk(leadId);
+            if (!lead) {
+                return false;
+            }
+            data.assigned_by = data.user.id;
+            return await lead.update(data);
+        } catch (error: any) {
+            log.error("Error in assigning lead to user", error);
+            throw new Error(error.message);
+        }
+    }
 }

@@ -12,5 +12,7 @@ taskRoutes.put('/task/:id', tasksController.update.bind(tasksController));
 taskRoutes.delete('/task/:id', tasksController.destroy.bind(tasksController));
 taskRoutes.post('/change-status/:id', tasksController.changeStatus.bind(tasksController));
 taskRoutes.post('/change-priority/:id', tasksController.changePriority.bind(tasksController));
+taskRoutes.post('/assign/:id', tasksController.assignTaskToUser.bind(tasksController));
+taskRoutes.get('/task-count', tasksController.taskStatusCounter.bind(tasksController));
 
 export default taskRoutes;
