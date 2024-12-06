@@ -8,10 +8,11 @@ export function DateWithTime(options = {}) {
       ...options,
       get(this: any) {
         const rawDate = this.getDataValue(propertyName) as Date;
-        return rawDate ? moment(rawDate).format("YYYY-MM-DD HH:mm") : null;
+        return rawDate ? moment.utc(rawDate).format("YYYY-MM-DD HH:mm") : null;
       },
       set(this: any, value: string | Date) {
-        this.setDataValue(propertyName, new Date(value));
+        const parsedDate = moment.utc(value, "YYYY-MM-DD HH:mm").toDate();
+        this.setDataValue(propertyName, parsedDate);
       },
     })(target, propertyName);
   };
