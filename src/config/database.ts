@@ -27,6 +27,7 @@ const database = new Sequelize({
     username: config.DB_USERNAME || "root",
     password: config.DB_PASSWORD,
     storage: ':memory:',
+    timezone: "+05:30",
     models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser],
 });
 export default database;
