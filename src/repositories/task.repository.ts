@@ -17,6 +17,7 @@ const STATUSES = [
     'canceled',
     'awaiting_feedback',
     'testing',
+    'total'
 ];
 export class TaskRepository extends BaseRepository<Task> {
 
@@ -228,15 +229,27 @@ export class TaskRepository extends BaseRepository<Task> {
     public async taskStatusCounter(): Promise<number | any> {
         try {
             const result = await Task.findAll({
-                attributes: ['status', [fn('COUNT', col('status')), 'count']],
+                attributes: [
+                    'status',
+                    [fn('COUNT', col('status')), 'count'],
+                ],
                 group: ['status'],
                 raw: true,
             });
-
-            return STATUSES.map(status => ({
-                status,
-                count: (result.find(result => result.status === status) as any)?.count || 0,
-            }));
+    
+            const totalCount = await Task.count();
+    
+            const statusCounts = STATUSES.map(status => {
+                if (status === 'total') {
+                    return { status, count: totalCount };
+                }
+                return {
+                    status,
+                    count: (result.find(res => res.status === status) as any)?.count || 0,
+                };
+            });
+    
+            return statusCounts;
         } catch (error: any) {
             log.error('Task Counter Error:', error);
             throw new Error(error.message);

@@ -1,8 +1,9 @@
 import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany, BelongsToMany } from 'sequelize-typescript';
 import  Customer  from './customer';
 import  User  from './user';
+import { DateWithTime } from '../utils/date.with.time';
 
-@Table({ tableName: 'tasks', paranoid: true, timestamps: false, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'tasks', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export class Task extends Model<Task> {
   
   @Column({ type: DataType.INTEGER, autoIncrement: true, primaryKey: true })
@@ -27,10 +28,10 @@ export class Task extends Model<Task> {
   @Column({ type: DataType.STRING(150), allowNull: false })
   public subject!: string;
 
-  @Column({ type: DataType.DATE, allowNull: false })
+  @DateWithTime({allowNull: false})
   public start_date!: Date;
 
-  @Column({ type: DataType.DATE, allowNull: true })
+  @DateWithTime({allowNull: true})
   public due_date!: Date | null;
 
   @Column({ type: DataType.ENUM('low', 'medium', 'high', 'urgent'), allowNull: false })
