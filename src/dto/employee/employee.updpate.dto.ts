@@ -31,8 +31,8 @@ export class UpdateEmployeeDto {
     @MinLength(10, { message: 'The phone number must be at least 10 characters.' })
     @MaxLength(10, { message: 'The phone number must be less than 10 characters.' })
     @Matches(/^[0-9]+$/, { message: 'The phone number must contain only digits.' })
-    @IsUnique(Employee, 'phone_no', { message: 'The phone no has already been taken.' })
-    phone_no?: string;
+    @IsUnique(Employee, 'phone', { message: 'The phone no has already been taken.' })
+    phone?: string;
    
     @IsNotEmpty({ message: 'The department field is required.' })
     @IsInt()

@@ -5,6 +5,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import BillingAddress from "../models/billing.address";
 import ShippingAddress from "../models/shipping.address";
+import Employee from "../models/employee";
+import Department from "../models/department";
+import Designation from "../models/designation";
 
 export interface RowData {
     company: string,
@@ -22,7 +25,7 @@ export interface RowData {
 export class CustomerRepository extends BaseRepository<Customer> {
     public async findAll( search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[]> {
         try {
-            return await Customer.findAll({ order: [["id", "DESC"]], include: [BillingAddress, ShippingAddress] });
+            return await Customer.findAll({ order: [["id", "DESC"]], include: [BillingAddress, ShippingAddress, Employee] });
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -30,7 +33,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async show(id: number): Promise<Customer | any> {
         try {
-           const customer = await Customer.findByPk(id, { include: [BillingAddress, ShippingAddress] });
+           const customer = await Customer.findByPk(id, { include: [BillingAddress, ShippingAddress, {model: Employee, include: [Designation, Department]}] });
            if (!customer) {
             return false;
            }

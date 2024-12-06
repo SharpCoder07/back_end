@@ -28,22 +28,19 @@ export class CreateEmployeeDto {
     @MinLength(10, { message: 'The phone number must be at least 10 characters.' })
     @MaxLength(10, { message: 'The phone number must be less than 10 characters.' })
     @Matches(/^[0-9]+$/, { message: 'The phone number must contain only digits.' })
-    @IsUnique(Employee, 'phone_no', { message: 'The phone no has already been taken.' })
-    phone_no?: string;
+    @IsUnique(Employee, 'phone', { message: 'The phone no has already been taken.' })
+    phone?: string;
    
     @IsNotEmpty({ message: 'The department field is required.' })
-    @IsNumber()
     @IsEntityExists(Department, { message: 'Department id is not valid.' })
     department_id?: number;
 
     @IsNotEmpty({ message: 'The designation field is required.' })
     @IsEntityExists(Designation, { message: 'Designation id is not valid.' })
-    @IsNumber()
     designation_id?: number;
 
     @IsNotEmpty({ message: 'The customer field is required.' })
     @IsEntityExists(Customer, { message: 'Customer id is not valid.' })
-    @IsNumber()
     customer_id?: number;
 
     @IsOptional()

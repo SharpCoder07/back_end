@@ -20,6 +20,9 @@ import Product from "../models/product";
 import Customer from "../models/customer";
 import { Task } from "../models/task";
 import TaskUser from "../models/task.user";
+import Employee from "../models/employee";
+import Department from "../models/department";
+import Designation from "../models/designation";
 
 const database = new Sequelize({
     dialect: 'mysql',
@@ -27,6 +30,6 @@ const database = new Sequelize({
     username: config.DB_USERNAME || "root",
     password: config.DB_PASSWORD,
     storage: ':memory:',
-    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser],
+    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation],
 });
 export default database;

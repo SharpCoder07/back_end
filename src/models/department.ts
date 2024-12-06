@@ -1,43 +1,30 @@
-import { Model, DataTypes, Optional } from 'sequelize';
-import sequelize from '../config/database';
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  HasMany,
+} from "sequelize-typescript";
+import Employee from "./employee";
+import Designation from "./designation";
 
-interface DepartmentAttributes {
-    id: number;
-    name: string;
-    description: string;
-    createdAt?: Date;
-    updatedAt?: Date;
-}
-
-interface DepartmentCreationAttributes extends Optional<DepartmentAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
-
-export class Department extends Model<DepartmentAttributes, DepartmentCreationAttributes> implements DepartmentAttributes {
-    public id!: number;
+@Table({ tableName: "departments" }) 
+export default class Department extends Model {
+    @Column({
+        type: DataType.STRING,
+        allowNull: false,
+    })
     public name!: string;
+
+    @Column({
+        type: DataType.STRING,
+        allowNull: true,
+    })
     public description!: string;
-    public readonly createdAt!: Date;
-    public readonly updatedAt!: Date;
+
+    @HasMany(() => Employee)
+    employees!: Employee[];
+
+    @HasMany(() => Designation)
+    designations!: Designation[];
 }
-
-Department.init({
-    id: {
-        type: DataTypes.INTEGER,
-        autoIncrement: true,
-        primaryKey: true,
-    },
-    name: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    description: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    }
-}, {
-    sequelize,
-    tableName: 'departments',
-    timestamps: true,
-    paranoid: true
-})
-
-export default Department

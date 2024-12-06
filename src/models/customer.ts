@@ -3,6 +3,7 @@ import { AllowNull, Column, DataType, HasMany, Model, Table } from "sequelize-ty
 import User from './user';
 import BillingAddress from './billing.address';
 import ShippingAddress from './shipping.address';
+import Employee from './employee';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -58,5 +59,8 @@ export default class Customer extends Model {
     billingaddresses!: BillingAddress[];
 
     @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "customer_id" })
-    shippingaddresses!: ShippingAddress[];
+    shippingaddresses!: ShippingAddress[];    
+    
+    @HasMany(() => Employee, { onDelete: "no action", foreignKey: "customer_id" })
+    employees!: Employee[];
 }

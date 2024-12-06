@@ -1,94 +1,119 @@
-import { Model, DataTypes, Optional } from 'sequelize';
-import sequelize from '../config/database';
+import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany, Index } from "sequelize-typescript";
 import Designation from './designation';
 import Department from './department';
 import Customer from './customer';
 
-interface EmployeeAttributes {
-    id: number;
-    first_name: string;
-    last_name: string;
-    email: string;
-    phone_no: string;
-    department_id: number;
-    designation_id: number;
-    customer_id: number;
-    gender: string;
-    avatar: string;
-    createdAt?: Date;
-    updatedAt?: Date;
+// interface EmployeeAttributes {
+//     id: number;
+//     first_name: string;
+//     last_name: string;
+//     email: string;
+//     phone_no: string;
+//     department_id: number;
+//     designation_id: number;
+//     customer_id: number;
+//     gender: string;
+//     avatar: string;
+//     createdAt?: Date;
+//     updatedAt?: Date;
+// }
+
+// interface EmployeeCreationAttributes extends Optional<EmployeeAttributes, 'id' | 'createdAt' | 'updatedAt'> { }
+@Table({tableName: 'employees', timestamps: true})
+export class Employee extends Model{
+
+    @ForeignKey(() => Customer)
+    @Column({type: DataType.INTEGER, allowNull: false, field: "customer_id"})
+    customer_id?:number
+
+    @Length({ min: 3, max: 60 })
+    @Column({type: DataType.STRING(60), allowNull: false, field: "first_name"})
+    first_name?:string
+
+    @Length({ min: 3, max: 60 })
+    @Column({type: DataType.STRING(60), allowNull: true, field: "last_name"})
+    last_name?:string
+
+    @Column({type: DataType.STRING(60), unique: true, field: "email"})
+    email?:string
+
+    @Length({ min: 10, max: 16 })
+    @Column({type: DataType.STRING(16), unique: true, allowNull: false, field: "phone"})
+    phone?:string
+
+    @Column({type: DataType.STRING(200), allowNull: true, field: "avatar"})
+    avatar?:string  
+
+    @ForeignKey(() => Department)
+    @Column({type: DataType.INTEGER, allowNull: true, field: "department_id"})
+    department_id?:number
+
+    @ForeignKey(() => Designation)
+    @Column({type: DataType.INTEGER, allowNull: true, field: "designation_id"})
+    designation_id?:number
+
+    @BelongsTo(() => Department, { onDelete: "no action", foreignKey: "department_id"})
+    department!: Department;
+
+    @BelongsTo(() => Designation, { onDelete: "no action", foreignKey: "designation_id" })
+    designation!: Designation;   
+    
+    @BelongsTo(() => Customer, { onDelete: "no action", foreignKey: "customer_id" })
+    customer!: Customer;
+
 }
 
-interface EmployeeCreationAttributes extends Optional<EmployeeAttributes, 'id' | 'createdAt' | 'updatedAt'> { }
+// Employee.init({
+//     id: {
+//         type: DataTypes.INTEGER,
+//         autoIncrement: true,
+//         primaryKey: true,
+//     },
+//     first_name: {
+//         type: DataTypes.STRING,
+//         allowNull: false,
+//     },
+//     last_name: {
+//         type: DataTypes.STRING,
+//         allowNull: false,
+//     },
+//     email: {
+//         type: DataTypes.STRING,
+//         allowNull: false,
+//     },
+//     phone_no: {
+//         type: DataTypes.STRING,
+//         allowNull: false,
+//     },
+//     department_id: {
+//         type: DataTypes.INTEGER,
+//         allowNull: false,
+//     },
+//     designation_id: {
+//         type: DataTypes.INTEGER,
+//         allowNull: false,
+//     },
+//     customer_id: {
+//         type: DataTypes.INTEGER,
+//         allowNull: false,
+//     },
+//     gender: {
+//         type: DataTypes.STRING,
+//         allowNull: false,
+//     },
+//     avatar: {
+//         type: DataTypes.STRING,
+//         allowNull: true,
+//     },
+// },
+//     {
+//         sequelize,
+//         tableName: 'employees',
+//         timestamps: true,
+//         paranoid: true
+//     })
 
-export class Employee extends Model<EmployeeAttributes, EmployeeCreationAttributes> implements EmployeeAttributes {
-    public id!: number;
-    public first_name!: string;
-    public last_name!: string;
-    public email!: string;
-    public phone_no!: string;
-    public department_id!: number;
-    public designation_id!: number;
-    public customer_id!: number;
-    public gender!: string;
-    public avatar!: string;
-    public readonly createdAt!: Date;
-    public readonly updatedAt!: Date;
-}
-
-Employee.init({
-    id: {
-        type: DataTypes.INTEGER,
-        autoIncrement: true,
-        primaryKey: true,
-    },
-    first_name: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    last_name: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    email: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    phone_no: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    department_id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-    },
-    designation_id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-    },
-    customer_id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-    },
-    gender: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    avatar: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    },
-},
-    {
-        sequelize,
-        tableName: 'employees',
-        timestamps: true,
-        paranoid: true
-    })
-
-Employee.belongsTo(Department, { as: 'department', foreignKey: 'department_id' });
-Employee.belongsTo(Designation, { as: 'designation', foreignKey: 'designation_id' });
-Employee.belongsTo(Customer, { as: 'customer', foreignKey: 'customer_id' });
-
-
+// Employee.belongsTo(Department, { as: 'department', foreignKey: 'department_id' });
+// Employee.belongsTo(Designation, { as: 'designation', foreignKey: 'designation_id' });
+// Employee.belongsTo(Customer, { as: 'customer', foreignKey: 'customer_id' });
 export default Employee
