@@ -54,6 +54,6 @@ export default class User extends Model{
     @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "company_id" })
     company!: Company;
 
-    // @BelongsToMany(() => Task, { through: 'task_user', foreignKey: 'user_id', otherKey: 'task_id', as: 'tasks' })
-    // public tasks!: Task[];
+    @BelongsToMany(() => Task, { through: 'task_user', foreignKey: 'user_id', otherKey: 'task_id', as: 'tasks' })
+    public tasks!: Task[];
 }

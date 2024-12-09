@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsOptional, IsString, IsNumber, MinLength, MaxLength } from 'class-validator';
 import { IsUnique } from '../../validators/unique.validation.helper';
-import { Designation } from '../../models/designation';
+import Designation from '../../models/designation';
 import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
 
 export class DesignationUpdateDto {

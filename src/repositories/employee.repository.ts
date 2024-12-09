@@ -92,7 +92,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                         { first_name: { [Op.like]: `%${search}%` } },
                         { last_name: { [Op.like]: `%${search}%` } },
                         { email: { [Op.like]: `%${search}%` } },
-                        { phone_no: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
                         { gender: { [Op.like]: `%${search}%` } },
                         // Search within related models
                         {

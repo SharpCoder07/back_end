@@ -49,13 +49,12 @@ module.exports = {
         type: Sequelize.STRING(50),
         allowNull: true,
       },
-
       email: {
         type: Sequelize.STRING(100),
         allowNull: false,
         unique: true,
       },
-      phone_no: {
+      phone: {
         type: Sequelize.STRING(14),
         allowNull: false,
         unique: true,
@@ -63,7 +62,7 @@ module.exports = {
       is_contact_person: {
         type: Sequelize.BOOLEAN,
         allowNull: false,
-        defaultValue: true
+        defaultValue: false
       },
       avatar: {
         type: Sequelize.STRING(255),

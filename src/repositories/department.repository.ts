@@ -1,13 +1,14 @@
-import { Department } from "../models/department";
+import Department from "../models/department";
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
+import Designation from "../models/designation";
 
 export class DepartmentRepository extends BaseRepository<Department> {
     public async index(): Promise<Department[]> {
         try {
-            const result = await Department.findAll();
+            const result = await Department.findAll({ include: [Designation] });
             return result;
         } catch (error: Error | any) {
             log.error("Error in fetching departments", error);
@@ -20,6 +21,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
         try {
             const result = await Department.findByPk(id, {
                 attributes: ['id', 'name', 'description'],
+                include: [Designation]
             });
             return result;
         } catch (error: Error | any) {
@@ -44,7 +46,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
 
             await Department.update(updateData, { where: { id }, returning: false });
 
-            const department = await Department.findByPk(id);
+            const department = await Department.findByPk(id, {include: [Designation]});
             return department;
         } catch (error: Error | any) {
             log.error("Error in updating department", error);
@@ -82,7 +84,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
                 }
                 : {};
             if (filters) {
-                const allowedFilters = ['name', 'description', 'status'];
+                const allowedFilters = ['name', 'status'];
                 applyFilters(filters, whereClause, allowedFilters);
             }
 
@@ -96,6 +98,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
                 limit,
                 offset,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [Designation]
             });
 
             return {
@@ -113,7 +116,11 @@ export class DepartmentRepository extends BaseRepository<Department> {
     public async departmentList(): Promise<Department[]> {
         try {
             const result = await Department.findAll({
-                attributes: ['id', 'name']
+                attributes: ['id', 'name'],
+                include: [{
+                    model: Designation,
+                    attributes: ['id', 'name'],
+                },]
             });
             return result;
         } catch (error: Error | any) {
