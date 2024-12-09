@@ -35,7 +35,6 @@ export class UpdateEmployeeDto {
     phone?: string;
    
     @IsNotEmpty({ message: 'The department field is required.' })
-    @IsInt()
     @IsEntityExists(Department, { message: 'Department id is not valid.' })
     department_id?: number;
 

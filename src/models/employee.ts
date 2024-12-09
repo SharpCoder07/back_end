@@ -2,6 +2,7 @@ import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey
 import Designation from './designation';
 import Department from './department';
 import Customer from './customer';
+import { GENDER } from "../utils/enum.data";
 
 // interface EmployeeAttributes {
 //     id: number;
@@ -52,6 +53,9 @@ export class Employee extends Model{
     @Column({type: DataType.INTEGER, allowNull: true, field: "designation_id"})
     designation_id?:number
 
+    @Column({type: DataType.ENUM(... Object.values(GENDER)), allowNull: true  , field: "gender"})
+    gender?:GENDER
+    
     @BelongsTo(() => Department, { onDelete: "no action", foreignKey: "department_id"})
     department!: Department;
 
