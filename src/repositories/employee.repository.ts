@@ -45,7 +45,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             if (!result) {
                 return false;
             }
-            return result;
+            console.log(result)
+            return this.show(result.id);
         } catch (error: Error | any) {
             log.error('Create Employee Error:', error);
             throw new Error(error.message);
@@ -53,11 +54,9 @@ export class EmployeeRepository extends BaseRepository<Employee> {
     }
     public async update(id: number, data: any): Promise<Employee | any> {
         try {
-            const employee = await Employee.findByPk(id);
-            if (!employee) {
-                return false;
-            }
-            return await Employee.update(data, { where: { id: id } });
+            await Employee.update(data, { where: { id: id } });
+            const employee = await this.show(id);
+            return  employee;
 
         } catch (error: Error | any) {
             log.error('Update Employee Error:', error);

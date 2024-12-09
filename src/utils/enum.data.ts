@@ -12,3 +12,8 @@ export enum DECISION {
     YES = 'yes',
     NO = 'no'
 }
+export enum GENDER {
+    MALE = 'male',
+    FEMALE = 'female',
+    OTHER = 'other'
+}
