@@ -16,6 +16,10 @@ module.exports = {
         type: DataTypes.STRING(50),
         allowNull: false
       },
+      label: {
+        type: DataTypes.STRING(60),
+        allowNull: true
+      },
       parent_id: {
         type: DataTypes.INTEGER,
         allowNull: true,
