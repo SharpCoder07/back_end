@@ -21,7 +21,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             ]
         });
         let parsedModule: any = [];
-        modules.forEach((module: any) => {
+        modules ?? [].forEach((module: any) => {
             parsedModule.push({
                 ...module.dataValues,
                 child: module.dataValues.child.map((child: any) => child.name)
@@ -36,7 +36,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
     public async show(id:number): Promise<Module | null> {
         try {
             const result = await Module.findByPk(id, {
-                attributes: ['id', 'name', 'parent_id', 'status'],
+                attributes: ['id', 'name', 'parent_id', 'label', 'status'],
                 include: [
                     {
                         model: Module,
