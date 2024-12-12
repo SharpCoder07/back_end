@@ -1,4 +1,4 @@
-import Lead from "../models/lead";
+import { Lead } from "../models/lead";
 import { LeadRepository } from "../repositories/lead.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
