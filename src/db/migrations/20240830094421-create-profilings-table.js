@@ -28,7 +28,7 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: false,
       },
-      phone_no: {
+      phone: {
         type: Sequelize.STRING(14),
         allowNull: true
       },
@@ -85,17 +85,17 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: true
       },
-      created_at: {
+      createdAt: {
         type: Sequelize.DATE,
         allowNull: true,
         defaultValue: Sequelize.NOW
       },
-      updated_at: {
+      updatedAt: {
         type: Sequelize.DATE,
         allowNull: true,
         defaultValue: Sequelize.NOW
       },
-      deleted_at: {
+      deletedAt: {
         type: Sequelize.DATE,
         allowNull: true
       }

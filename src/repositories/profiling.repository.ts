@@ -1,4 +1,4 @@
-import Profiling from "../models/profiling";
+import { Profiling } from "../models/profiling";
 import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
@@ -39,7 +39,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
 
     async create(data: Profiling): Promise<Profiling> {
         try {
-            return await Profiling.create({ ...data });
+            return await Profiling.create(data);
         } catch (error: Error | any) {
             log.error('Create Profiling Error:', error);
             throw new Error(error.message);
