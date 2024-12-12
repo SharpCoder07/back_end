@@ -20,6 +20,7 @@ class Profiling extends Model {
   public product_name?: string;
   public assigned_to?: number;
   public assigned_by?: number;
+  public zipcode?: string;
 
   public readonly created_at!: Date;
   public readonly updated_at!: Date;
@@ -86,6 +87,9 @@ Profiling.init(
     },
     assigned_by: {
       type: DataTypes.INTEGER
+    },
+    zipcode: {
+      type: DataTypes.STRING(10)
     },
     created_at: {
       allowNull: false,

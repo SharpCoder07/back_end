@@ -45,8 +45,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             if (!result) {
                 return false;
             }
-            console.log(result)
-            return this.show(result.id);
+            return result;
         } catch (error: Error | any) {
             log.error('Create Employee Error:', error);
             throw new Error(error.message);
@@ -54,9 +53,11 @@ export class EmployeeRepository extends BaseRepository<Employee> {
     }
     public async update(id: number, data: any): Promise<Employee | any> {
         try {
-            await Employee.update(data, { where: { id: id } });
-            const employee = await this.show(id);
-            return  employee;
+            const result = await Employee.findByPk(id);
+            if (!result) {
+                return false;
+            }
+            return await Employee.update(data, { where: { id: id } });
 
         } catch (error: Error | any) {
             log.error('Update Employee Error:', error);
@@ -93,7 +94,6 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                         { email: { [Op.like]: `%${search}%` } },
                         { phone: { [Op.like]: `%${search}%` } },
                         { gender: { [Op.like]: `%${search}%` } },
-                        // Search within related models
                         {
                             [Op.or]: [
                                 { '$department.name$': { [Op.like]: `%${search}%` } },

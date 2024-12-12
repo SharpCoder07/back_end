@@ -21,6 +21,7 @@ export interface RowData {
     designation?: string;
     source?: string;
     product_name?: string;
+    zipcode?: string;
 }
 export class ProfilingRepository extends BaseRepository<Profiling> {
     async show(id: number): Promise<Profiling | any> {
@@ -93,7 +94,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 department: row[9] as string,
                 designation: row[10] as string,
                 source: row[11] as string,
-                product_name: row[12] as string
+                product_name: row[12] as string,
+                zipcode: row[13] as string
             }));
 
             await Profiling.bulkCreate(data as any);
