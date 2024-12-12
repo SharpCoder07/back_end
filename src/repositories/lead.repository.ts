@@ -1,5 +1,5 @@
 import { BaseRepository } from "./base/base.repository";
-import Lead from "../models/lead";
+import { Lead } from "../models/lead";
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -25,6 +25,8 @@ export interface RowData {
     website?: string;
     source?: string;
     lastContact?: string;
+    assignedTo?: string;
+    assignedBy?: string;
 }
 
 
