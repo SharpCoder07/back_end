@@ -6,6 +6,7 @@
   "scripts": {
     "clean": "rm -rf dist",
     "test": "jest",
+    "test:watch": "jest --watch",
     "build": "tsc --project ./tsconfig.json",
     "start": "npm run clean && npm run build && node dist/app.js",
     "start:dev": "nodemon src/app.ts --watch",
