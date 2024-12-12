@@ -16,18 +16,20 @@ export class ModuleRepository extends BaseRepository<Module | any> {
                 {
                     model: Module,
                     as: 'child',
-                    attributes: ['name'],
-                }
-            ]
+                    attributes: [ 'name'],
+                },
+            ],
+            order: [['name', 'ASC']],
         });
+        console.log('modules', modules);
         let parsedModule: any = [];
-        modules ?? [].forEach((module: any) => {
+        modules.forEach((module: any) => {
             parsedModule.push({
                 ...module.dataValues,
-                child: module.dataValues.child.map((child: any) => child.name)
+                child: (module.dataValues.child).map((child: any) => child.name),
             })
         });
-        return parsedModule;
+        return modules;
        } catch (error: Error | any) {
         log.error("Error in fetching module", error);
         throw new Error(error.message);
@@ -60,6 +62,30 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             return result;
         } catch (error: Error | any) {
             log.error("Error in creating module", error);
+            throw new Error(error.message);
+        }
+    }
+    public async update(id:number, data:any): Promise<Module | any> {
+        try {
+            const module = await Module.findByPk(id);
+            if (!module) {
+                return false;
+            }
+            return await module.update(data, { where: { id }, returning: true });
+        } catch (error: Error | any) {
+            log.error("Error in updating module", error);
+            throw new Error(error.message);
+        }
+    }
+    public async destroy(id:number): Promise<Module | any> {
+        try {
+            const module = await Module.findByPk(id);
+            if (!module) {
+                return false;
+            }
+            return await Module.destroy({ where: { id } });
+        } catch (error: Error | any) {
+            log.error("Error in deleting module", error);
             throw new Error(error.message);
         }
     }
