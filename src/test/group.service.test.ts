@@ -7,16 +7,22 @@ import CheckList from "../models/checklist";
 import SystemLogs from "../models/system.logs";
 
 const groupService = new GroupService();
-let createDto: CreateGroupDto = {
+let createDto = {
     name: "test group",
     description: "test description",
     label: "test label",
+    user : {
+        id: 1
+    }
 };
-let updateDto: UpdateGroupDto = {
+let updateDto = {
     id: 1,
     label: "test label",
     name: "test group",
     description: "test description",
+    user: {
+        id: 1
+    }
 };
 const metadata = {
     ipAddress: '127.0.0.1',
@@ -49,8 +55,7 @@ describe("GroupService", () => {
 
     describe('create', () => {
         it('should create a new group', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await groupService.create(createDto, ipAddress, userAgent, userId);
+            const result = await groupService.create(createDto);
             expect(result).toEqual({ id: 1, ...createDto });
             expect(mockGroupCreate).toHaveBeenCalledWith(createDto);
             expect(mockSystemLogsCreate).toHaveBeenCalledWith({
@@ -69,16 +74,20 @@ describe("GroupService", () => {
     describe('update', () => {
         it('should update a group', async () => {
             const { ipAddress, userAgent, userId } = metadata;
-            const result = await groupService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
+            const result = await groupService.update(updateDto.id, updateDto);
             expect(result).toEqual([1]);
             expect(mockGroupUpdate).toHaveBeenCalledWith({ ...updateDto }, { where: { id: updateDto.id } });
         });
     });
 
     describe('destroy', () => {
+        const logData = {
+            user: {
+                id: 1
+            }
+        }
         it('should delete a group by ID', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await groupService.destroy(updateDto.id, ipAddress, userAgent, userId);
+            const result = await groupService.destroy(updateDto.id, logData);
             expect(result).toEqual(1);
             expect(mockGroupDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });
