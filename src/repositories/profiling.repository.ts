@@ -26,7 +26,20 @@ export interface RowData {
 export class ProfilingRepository extends BaseRepository<Profiling> {
     async show(id: number): Promise<Profiling | any> {
         try {
-            const result = await Profiling.findByPk(id);
+            const result = await Profiling.findByPk(id, {
+                include: [
+                    {
+                        model: Profiling,
+                        as: 'assignedTo',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: Profiling,
+                        as: 'assignedBy',
+                        attributes: ['id', 'name']
+                    },
+                ]
+            });
             if (!result) {
                 return false;
             }
@@ -37,8 +50,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         }
     }
 
-    async create(data: Profiling): Promise<Profiling> {
+    async create(data: any): Promise<Profiling> {
         try {
+            data.assigned_by = data.user?.id;
             return await Profiling.create(data);
         } catch (error: Error | any) {
             log.error('Create Profiling Error:', error);

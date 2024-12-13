@@ -118,10 +118,10 @@ import User from './user';
 
 @Table({
   tableName: 'profilings',
-  paranoid: true,
+  paranoid: true, // Enables soft deletes
   defaultScope: {
     attributes: {
-      exclude: ['createdAt', 'updatedAt', 'deletedAt']
+      exclude: ['createdAt', 'updatedAt', 'deletedAt'] // Exclude timestamps by default
     }
   }
 })
@@ -211,13 +211,15 @@ export class Profiling extends Model<Profiling> {
 
   @ForeignKey(() => User)
   @Column({
-    type: DataType.INTEGER
+    type: DataType.INTEGER,
+    allowNull: true
   })
   public assigned_to?: number;
 
   @ForeignKey(() => User)
   @Column({
-    type: DataType.INTEGER
+    type: DataType.INTEGER,
+    allowNull: true
   })
   public assigned_by?: number;
 
@@ -226,10 +228,9 @@ export class Profiling extends Model<Profiling> {
   })
   public zipcode?: string;
 
-  @BelongsTo(() => User)
-  assignedBy!: User;
+  @BelongsTo(() => User, { as: 'assignedTo', foreignKey: 'assigned_to' })
+  assignedTo?: User;
 
-  @BelongsTo(() => User)
-  assignedTo!: User;
+  @BelongsTo(() => User, { as: 'assignedBy', foreignKey: 'assigned_by' })
+  assignedBy?: User;
 }
-
