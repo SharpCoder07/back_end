@@ -121,7 +121,7 @@ import User from './user';
   paranoid: true, // Enables soft deletes
   defaultScope: {
     attributes: {
-      exclude: ['createdAt', 'updatedAt', 'deletedAt'] // Exclude timestamps by default
+      exclude: ['createdAt', 'updatedAt', 'deletedAt', 'assigned_to', 'assigned_by'] // Exclude timestamps by default
     }
   }
 })

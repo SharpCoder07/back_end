@@ -6,6 +6,7 @@ import * as path from 'path';
 import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
+import User from "../models/user";
 
 export interface RowData {
     name?: string;
@@ -29,12 +30,12 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const result = await Profiling.findByPk(id, {
                 include: [
                     {
-                        model: Profiling,
+                        model: User,
                         as: 'assignedTo',
                         attributes: ['id', 'name']
                     },
                     {
-                        model: Profiling,
+                        model: User,
                         as: 'assignedBy',
                         attributes: ['id', 'name']
                     },
@@ -154,14 +155,25 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             }
             const totalRecords = await Profiling.count();
 
-            const filteredRecords = await Profiling.count({ where: whereClause });
+            const filteredRecords = await Profiling.count({ where: whereClause, include: [{ model: User, as: 'assignedTo', attributes: ['id', 'name'] }] });
 
             const data = await Profiling.findAll({
                 where: whereClause,
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['created_at', 'updated_at', 'deleted_at'] },
+                include: [
+                    {
+                        model: User,
+                        as: 'assignedTo',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: User,
+                        as: 'assignedBy',
+                        attributes: ['id', 'name']
+                    },
+                ]
             });
             
 
