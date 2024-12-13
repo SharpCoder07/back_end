@@ -138,7 +138,6 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
                     {
                         model: Department,
