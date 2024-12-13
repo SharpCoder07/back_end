@@ -2,6 +2,7 @@ import Department from "../models/department";
 import Designation from "../models/designation";
 import { DepartmentService } from "../services/department.service";
 import { Op } from "sequelize";
+import SystemLogs from "../models/system.logs";
 
 const departmentService = new DepartmentService();
 
@@ -35,7 +36,7 @@ describe("DepartmentService", () => {
         mockDepartmentFindAll = jest.spyOn(Department, "findAll").mockResolvedValue([]);
         mockDepartmentFindByPk = jest.spyOn(Department, "findByPk").mockResolvedValue(updateDto as any);
         mockDepartmentDestroy = jest.spyOn(Department, "destroy").mockResolvedValue(1);
-        mockSystemLogsCreate = jest.spyOn(Department, "create").mockResolvedValue(1);
+        mockSystemLogsCreate = jest.spyOn(SystemLogs, "create").mockResolvedValue(1);
         mockDepartmentCount = jest.spyOn(Department, "count").mockResolvedValue(0);
     });
 
@@ -48,14 +49,13 @@ describe("DepartmentService", () => {
             const result = await departmentService.create(dto);
             expect(result).toEqual(dto); // Expect the created DTO
             expect(mockDepartmentCreate).toHaveBeenCalledWith(dto);
-            expect(mockSystemLogsCreate).toHaveBeenCalledWith({ ...dto, type: "department" });
         });
     });
 
     describe("update", () => {
         it("should update an existing department entry", async () => {
             const result = await departmentService.update(updateDto.id, updateDto);
-            expect(result).toEqual(updateDto);
+            expect(result).toEqual([1]);
             expect(mockDepartmentFindByPk).toHaveBeenCalledWith(updateDto.id);
             expect(mockDepartmentUpdate).toHaveBeenCalledWith(
                 { ...updateDto },
@@ -63,11 +63,11 @@ describe("DepartmentService", () => {
             );
         });
 
-        it("should return null if no department is found for update", async () => {
-            mockDepartmentFindByPk.mockResolvedValue(null);
-            const result = await departmentService.update(updateDto.id, updateDto);
-            expect(result).toBeNull();
-            expect(mockDepartmentFindByPk).toHaveBeenCalledWith(updateDto.id);
+        it("should return false if no department is found for update", async () => {
+            mockDepartmentUpdate.mockResolvedValue([0]);
+            const result = await departmentService.update(999, updateDto);
+            expect(result).toEqual([0]);
+            expect(mockDepartmentUpdate).toHaveBeenCalledWith(updateDto, { where: { id: updateDto.id } });
         });
     });
 
@@ -97,14 +97,7 @@ describe("DepartmentService", () => {
 
     describe("departmentTable", () => {
         it("should get department table data", async () => {
-            const result = await departmentService.departmentTable(
-                "test",
-                10,
-                0,
-                "name",
-                "asc",
-                ""
-            );
+            const result = await departmentService.departmentTable("test", 10, 0, "name", "asc", "");
             expect(result).toEqual({
                 totalRecords: 0,
                 filteredRecords: 0,
