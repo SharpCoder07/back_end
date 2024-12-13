@@ -3,6 +3,7 @@ import { BaseRepository } from "./base/base.repository";
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
+import Department from "../models/department";
 
 export class DesignationRepository extends BaseRepository<Designation> {
     public async index(): Promise<Designation[]> {
@@ -18,18 +19,26 @@ export class DesignationRepository extends BaseRepository<Designation> {
     public async show(id: number): Promise<Designation | any> {
         try {
             const result = await Designation.findByPk(id, {
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
-            });
-            return result;
+                include: [
+                    {
+                        model: Department,
+                        as: 'department',
+                        attributes: ['id', 'name'],
+                    }
+                ]
+            }); return result;
         } catch (error: Error | any) {
             log.error('Fetch Designation Error:', error);
             throw new Error(error.message);
         }
     }
 
-    public async create(data: any): Promise<Designation> {
+    public async create(data: any): Promise<Designation | any> {
         try {
             const result = await Designation.create(data);
+            if (!result) {
+                return false;
+            }
             return result;
         } catch (error: Error | any) {
             log.error('Create Designation Error:', error);
@@ -37,15 +46,14 @@ export class DesignationRepository extends BaseRepository<Designation> {
         }
     }
 
-    public async update(id: number | any, data: Partial<Designation>): Promise<Designation | any> {
+    public async update(id: number, data: any): Promise<Designation | any> {
         try {
-            // Destructure to remove the `id` field from the data
-            const { id: _, ...updateData } = data;
+            const result = await Designation.findByPk(id);
+            if (!result) {
+                return false;
+            }
+            return await result.update(data);
 
-            await Designation.update(updateData, { where: { id }, returning: false });
-
-            const designation = await Designation.findByPk(id);
-            return designation;
         } catch (error: Error | any) {
             log.error('Update Designation Error:', error);
             throw new Error(error.message);
@@ -54,8 +62,11 @@ export class DesignationRepository extends BaseRepository<Designation> {
 
     public async delete(id: number): Promise<Designation | any> {
         try {
-            const result = await Designation.destroy({ where: { id: id } });
-            return result;
+            const result = Designation.findByPk(id);
+            if (!result) {
+                return false;
+            }
+            return await Designation.destroy({ where: { id: id } });
         } catch (error: Error | any) {
             log.error('Delete Designation Error:', error);
             throw new Error(error.message);
@@ -78,14 +89,20 @@ export class DesignationRepository extends BaseRepository<Designation> {
             }
             const totalRecords = await Designation.count();
 
-            const filteredRecords = await Designation.count({ where: whereClause });
+            const filteredRecords = await Designation.count({ where: whereClause, include: { model: Department, as: 'department', attributes: ['id', 'name'] } });
 
             const designation = await Designation.findAll({
                 where: whereClause,
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                include: [
+                    {
+                        model: Department,
+                        as: 'department',
+                        attributes: ['id', 'name'],
+                    },
+                ]
             });
 
             return {
