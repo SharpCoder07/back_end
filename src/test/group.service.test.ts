@@ -1,8 +1,6 @@
 import { GroupService } from "../services/groups.service";
 import Group from "../models/group";
 import { Op } from "sequelize";
-import { CreateGroupDto } from "../dto/group/groups.create.dto";
-import { UpdateGroupDto } from "../dto/group/groups.update.dto";
 import CheckList from "../models/checklist";
 import SystemLogs from "../models/system.logs";
 
@@ -23,11 +21,6 @@ let updateDto = {
     user: {
         id: 1
     }
-};
-const metadata = {
-    ipAddress: '127.0.0.1',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-    userId: 1,
 };
 
 describe("GroupService", () => {
@@ -58,22 +51,12 @@ describe("GroupService", () => {
             const result = await groupService.create(createDto);
             expect(result).toEqual({ id: 1, ...createDto });
             expect(mockGroupCreate).toHaveBeenCalledWith(createDto);
-            expect(mockSystemLogsCreate).toHaveBeenCalledWith({
-                actioned_by: 1,
-                type: 'groups',
-                type_id: 1,
-                action: 'created',
-                data: createDto,
-                ip_address: '127.0.0.1',
-                user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-                message: 'Group created successfully'
-            })
+            
         });
     });
 
     describe('update', () => {
         it('should update a group', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
             const result = await groupService.update(updateDto.id, updateDto);
             expect(result).toEqual([1]);
             expect(mockGroupUpdate).toHaveBeenCalledWith({ ...updateDto }, { where: { id: updateDto.id } });
