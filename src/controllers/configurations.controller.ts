@@ -56,7 +56,7 @@ export class ConfigurationsController {
             if (!result) {
                 return res.status(HttpStatusCode.NOT_FOUND).json({ status: false, message: "Unable to create configuration", data: {} });
             }
-            return res.status(HttpStatusCode.CREATED).json({ status: true, message: "Configuration created successfully", data: {} });
+            return res.status(HttpStatusCode.CREATED).json({ status: true, data: result, message: "Configuration created successfully", });
         } catch (error: Error | any) {
             return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({ status: false, message: error.message, data: {} });
         }

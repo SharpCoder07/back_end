@@ -26,6 +26,7 @@ import Designation from "../models/designation";
 import { Lead } from "../models/lead";
 import { Module } from "../models/module";
 import { Profiling } from "../models/profiling";
+import { Configurations } from "../models/configurations";
 
 const database = new Sequelize({
     dialect: 'mysql',
@@ -34,6 +35,6 @@ const database = new Sequelize({
     password: config.DB_PASSWORD,
     storage: ':memory:',
     timezone: "+05:30",
-    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling],
+    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations],
 });
 export default database;
