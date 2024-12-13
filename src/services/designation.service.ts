@@ -7,8 +7,11 @@ const logsService = new SystemLogsService();
 
 export class DesignationService {
     private module = 'department'
+    protected designationRepository: DesignationRepository
 
-    constructor(private readonly designationRepository: DesignationRepository) { }
+    constructor() {
+        this.designationRepository = new DesignationRepository();
+    }
 
     public async index() {
         return await this.designationRepository.index();
@@ -21,53 +24,77 @@ export class DesignationService {
     }
 
     public async create(data: any) {
-        const result = await this.designationRepository.create(data);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: result.id,
-            action: ACTION.CREATE,
-            data: data || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Designation created successfully'
-        }
-        await logsService.create(logData);
+        try {
+            const result = await this.designationRepository.create(data);
+            if (!result) {
+                return false;
+            }
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.CREATE,
+                data: data || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: 'Designation created successfully'
+            }
+            await logsService.create(logData);
 
-        return result;
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
 
     }
 
     public async update(id: number, data: any) {
-        const result = await this.designationRepository.update(id, data);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: data || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Designation updated successfully'
+        try {
+            const result = await this.designationRepository.update(id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Designation updated successfully'
+                }
+                await logsService.create(logData);
+            }
+
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
 
-    public async delete(id: number, data:any) {
-        const result = await this.designationRepository.delete(id);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: 'Designation id: ' + id || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Designation deleted successfully'
+    public async delete(id: number, data: any) {
+        try {
+            const result = await this.designationRepository.delete(id);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: 'Designation id: ' + id || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Designation deleted successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
     public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.designationRepository.designationTable(search, limit, offset, sortBy, sortOrder, filters);

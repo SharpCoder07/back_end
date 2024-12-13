@@ -72,41 +72,41 @@ import { Model, DataType, Column, Table } from 'sequelize-typescript';
     }
 })
 export class Configurations extends Model<Configurations> {
-        @Column({
-            type: DataType.INTEGER,
-            primaryKey: true,
-            autoIncrement: true
-        })
-        id!: number;
+    @Column({
+        type: DataType.INTEGER,
+        primaryKey: true,
+        autoIncrement: true
+    })
+    id!: number;
 
-        @Column({
-            type: DataType.INTEGER,
-            allowNull: false
-        })
-        customer_id?: number;
+    @Column({
+        type: DataType.INTEGER,
+        allowNull: false
+    })
+    customer_id?: number;
 
-        @Column({
-            type: DataType.STRING,
-            allowNull: false
-        })
-        name!: string;
+    @Column({
+        type: DataType.STRING,
+        allowNull: false
+    })
+    name!: string;
 
-        @Column({
-            type: DataType.JSON,
-            allowNull: false
-        })
-        value!: string;
+    @Column({
+        type: DataType.JSON,
+        allowNull: false
+    })
+    value!: string;
 
-        @Column({
-            type: DataType.STRING,
-            allowNull: false
-        })
-        type!: string;
+    @Column({
+        type: DataType.STRING,
+        allowNull: false
+    })
+    type!: string;
 
-        @Column({
-            type: DataType.ENUM('active', 'inactive'),
-            allowNull: false,
-            defaultValue: 'active'
-        })
-        status!: string;
+    @Column({
+        type: DataType.ENUM('active', 'inactive'),
+        allowNull: false,
+        defaultValue: 'active'
+    })
+    status!: string;
 }

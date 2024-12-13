@@ -20,7 +20,7 @@ import { GENDER } from "../utils/enum.data";
 // }
 
 // interface EmployeeCreationAttributes extends Optional<EmployeeAttributes, 'id' | 'createdAt' | 'updatedAt'> { }
-@Table({tableName: 'employees', timestamps: true})
+@Table({tableName: 'employees', paranoid: true, defaultScope: { attributes: { exclude: ['customer_id', 'department_id', 'designation_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 export class Employee extends Model{
 
     @ForeignKey(() => Customer)
