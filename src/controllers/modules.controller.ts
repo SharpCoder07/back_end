@@ -22,7 +22,7 @@ export class ModulesController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, modules, "Modules retrieved successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something not found');
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something not found. ' + error.message);
         }
     }
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {

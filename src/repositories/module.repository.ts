@@ -5,37 +5,37 @@ import { log } from "../config/logger.config";
 
 export class ModuleRepository extends BaseRepository<Module | any> {
     public async index(): Promise<Module[]> {
-       try {
-        let modules = await Module.findAll({
-            where: {
-                status: 'active',
-                parent_id: { [Op.is]: null } as any
-            },
-            attributes: ['name'],
-            include: [
-                {
-                    model: Module,
-                    as: 'child',
-                    attributes: [ 'name'],
+        try {
+            let modules = await Module.findAll({
+                where: {
+                    status: 'active',
+                    parent_id: { [Op.ne]: null } as any
                 },
-            ],
-            order: [['name', 'ASC']],
-        });
-        console.log('modules', modules);
-        let parsedModule: any = [];
-        modules.forEach((module: any) => {
-            parsedModule.push({
-                ...module.dataValues,
-                child: (module.dataValues.child).map((child: any) => child.name),
-            })
-        });
-        return modules;
-       } catch (error: Error | any) {
-        log.error("Error in fetching module", error);
-        throw new Error(error.message);
-       }
+                attributes: ['name'],
+                include: [
+                    {
+                        model: Module,
+                        as: 'child',
+                        attributes: ['name'],
+                    },
+                ],
+                order: [['name', 'ASC']],
+            });
+            console.log('modules', modules);
+            let parsedModule: any = [];
+            modules.forEach((module: any) => {
+                parsedModule.push({
+                    ...module.dataValues,
+                    child: (module.dataValues.child).map((child: any) => child.name),
+                })
+            });
+            return modules;
+        } catch (error: Error | any) {
+            log.error("Error in fetching module", error);
+            throw new Error(error.message);
+        }
     }
-    public async show(id:number): Promise<Module | null> {
+    public async show(id: number): Promise<Module | null> {
         try {
             const result = await Module.findByPk(id, {
                 attributes: ['id', 'name', 'parent_id', 'label', 'status'],
@@ -56,7 +56,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             throw new Error(error.message);
         }
     }
-    public async create(data:any): Promise<Module> {
+    public async create(data: any): Promise<Module> {
         try {
             const result = await Module.create(data);
             return result;
@@ -65,7 +65,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             throw new Error(error.message);
         }
     }
-    public async update(id:number, data:any): Promise<Module | any> {
+    public async update(id: number, data: any): Promise<Module | any> {
         try {
             const module = await Module.findByPk(id);
             if (!module) {
@@ -77,7 +77,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             throw new Error(error.message);
         }
     }
-    public async destroy(id:number): Promise<Module | any> {
+    public async destroy(id: number): Promise<Module | any> {
         try {
             const module = await Module.findByPk(id);
             if (!module) {
