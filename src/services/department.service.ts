@@ -1,4 +1,3 @@
-import { DepartmentUpdateDto } from "../dto/department/department.update.dto";
 import { DepartmentRepository } from "../repositories/department.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
@@ -7,10 +6,10 @@ const logsService = new SystemLogsService();
 
 export class DepartmentService {
     private module = 'department'
-    destroy(arg0: number) {
-        throw new Error("Method not implemented.");
+    protected departmentRepository: DepartmentRepository
+    constructor() {
+        this.departmentRepository = new DepartmentRepository();
     }
-    constructor(private readonly departmentRepository: DepartmentRepository) { }
 
     public async index() {
         return await this.departmentRepository.index();
@@ -20,54 +19,76 @@ export class DepartmentService {
         return await this.departmentRepository.show(id);
     }
 
-    public async create(data:any) {
-        const result = await this.departmentRepository.create(data);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: result.id,
-            action: ACTION.CREATE,
-            data: result || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Department created successfully'
+    public async create(data: any) {
+        try {
+            const result = await this.departmentRepository.create(data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: result.id,
+                    action: ACTION.CREATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Department created successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
         }
-
-        await logsService.create(logData);
-        return result;
     }
 
     public async update(id: number, data: any) {
-        const result = await this.departmentRepository.update(data.id, data);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: result || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Department updated successfully'
+        try {
+            const result = await this.departmentRepository.update(data.id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Department updated successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
         }
-
-        await logsService.create(logData);
-        return result;
     }
 
-    public async delete(id: number , ipAddress: string, userAgent: string, userId: number) {
-        const result = await this.departmentRepository.delete(id);
-        const logData = {
-            actioned_by: userId,
-            type: this.module,
-            type_id: id,
-            action: ACTION.DELETE,
-            data: 'Department id: ' + id || {},
-            ip_address: ipAddress,
-            user_agent: userAgent,
-            message: 'Department deleted successfully'
+    public async delete(id: number, data: any) {
+        try {
+            const result = await this.departmentRepository.delete(id);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.DELETE,
+                    data: result || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Department deleted successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
 
     public async departmentTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {

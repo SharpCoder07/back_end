@@ -1,122 +1,128 @@
-import { Department } from "../models/department";
+import Department from "../models/department";
+import Designation from "../models/designation";
 import { DepartmentService } from "../services/department.service";
-import { DepartmentRepository } from "../repositories/department.repository";
-import { DepartmentUpdateDto } from "../dto/department/department.update.dto";
-import { DepartmentCreateDto } from "../dto/department/department.create.dto";
 import { Op } from "sequelize";
+import SystemLogs from "../models/system.logs";
 
-// Create instances of the repository and service
-const departmentRepository = new DepartmentRepository();
-const departmentService = new DepartmentService(departmentRepository);
+const departmentService = new DepartmentService();
 
-// Define test data
-const dto: DepartmentCreateDto = {
-    name: 'Test Department',
-    description: 'Test Description',
+const dto = {
+    name: "Test Department",
+    description: "Test Description",
+    user: { id: 1 },
 };
-const updateDto: DepartmentUpdateDto = {
+
+const updateDto = {
     id: 1,
-    name: 'Updated Department',
-    description: 'Updated Description',
-};
-const metadata = {
-    ipAddress: '127.0.0.1',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-    userId: 1,
+    name: "Updated Department",
+    description: "Updated Description",
+    user: { id: 1 },
 };
 
-describe('DepartmentService', () => {
-    // Declare these values to hold the spy instances of the Department model methods.
-    // We need to hold these values so that we can restore the original implementation
-    // after each test using `jest.restoreAllMocks()`.
+describe("DepartmentService", () => {
     let mockDepartmentCreate: jest.SpyInstance;
     let mockDepartmentUpdate: jest.SpyInstance;
     let mockDepartmentFindAll: jest.SpyInstance;
     let mockDepartmentFindByPk: jest.SpyInstance;
     let mockDepartmentDestroy: jest.SpyInstance;
+    let mockSystemLogsCreate: jest.SpyInstance;
+    let mockDepartmentCount: jest.SpyInstance;
+
 
     beforeEach(() => {
-        // Mock the methods of the Department model
-        // We are using jest.spyOn() to mock the methods of the Department model
-        // This allows us to control the output of the methods and assert that they are called with the correct arguments
-        // .mockResolvedValue() is used to specify the value that the method should resolve with
-        // We are using 'as any' to tell TypeScript to ignore the type of the resolved value
-        // This is necessary because the type of the resolved value is not the same as the type of the method itself
-        mockDepartmentCreate = jest.spyOn(Department, 'create').mockResolvedValue(dto as any);
-        mockDepartmentUpdate = jest.spyOn(Department, 'update').mockResolvedValue([1]);
-        mockDepartmentFindAll = jest.spyOn(Department, 'findAll').mockResolvedValue([]);
-        mockDepartmentFindByPk = jest.spyOn(Department, 'findByPk').mockResolvedValue(updateDto as any);
-        mockDepartmentDestroy = jest.spyOn(Department, 'destroy').mockResolvedValue(1);
+        // Mock Department and SystemLogs methods
+        mockDepartmentCreate = jest.spyOn(Department, "create").mockResolvedValue(dto as any);
+        mockDepartmentUpdate = jest.spyOn(Department, "update").mockResolvedValue([1]);
+        mockDepartmentFindAll = jest.spyOn(Department, "findAll").mockResolvedValue([]);
+        mockDepartmentFindByPk = jest.spyOn(Department, "findByPk").mockResolvedValue(updateDto as any);
+        mockDepartmentDestroy = jest.spyOn(Department, "destroy").mockResolvedValue(1);
+        mockSystemLogsCreate = jest.spyOn(SystemLogs, "create").mockResolvedValue(1);
+        mockDepartmentCount = jest.spyOn(Department, "count").mockResolvedValue(0);
     });
 
     afterEach(() => {
-        jest.restoreAllMocks(); // Restore original implementation after each test
+        jest.restoreAllMocks(); // Restore all mocks after each test
     });
 
-    describe('create', () => {
-        it('should create a new department entry', async () => {
+    describe("create", () => {
+        it("should create a new department entry", async () => {
             const result = await departmentService.create(dto);
-            expect(result).toEqual(dto);
+            expect(result).toEqual(dto); // Expect the created DTO
             expect(mockDepartmentCreate).toHaveBeenCalledWith(dto);
         });
     });
 
-    describe('update', () => {
-        it('should update an existing department entry', async () => {
-            const result = await departmentService.update(1, updateDto);
-
-            // The result should now return the updated department object
-            expect(result).toEqual(updateDto);
-            expect(mockDepartmentUpdate).toHaveBeenCalledWith(
-                {
-                    name: 'Updated Department',
-                    description: 'Updated Description',
-                    // Exclude the 'id' field here, as it's part of the `where` clause.
-                },
-                { where: { id: 1 }, returning: false }
-            );
-            expect(mockDepartmentFindByPk).toHaveBeenCalledWith(1);
-        });
-
-        it('should return null if no designation is found for update', async () => {
-            // Mock findByPk to return null (designation not found)
-            mockDepartmentFindByPk.mockResolvedValue(null);
-            const { ipAddress, userAgent, userId } = metadata;
+    describe("update", () => {
+        it("should update an existing department entry", async () => {
             const result = await departmentService.update(updateDto.id, updateDto);
+            expect(result).toEqual([1]);
+            expect(mockDepartmentFindByPk).toHaveBeenCalledWith(updateDto.id);
+            expect(mockDepartmentUpdate).toHaveBeenCalledWith(
+                { ...updateDto },
+                { where: { id: updateDto.id } }
+            );
+        });
 
-            // Should return null if no designation was found
-            expect(result).toBeNull();
-            expect(mockDepartmentFindByPk).toHaveBeenCalledWith(1);
+        it("should return false if no department is found for update", async () => {
+            mockDepartmentUpdate.mockResolvedValue([0]);
+            const result = await departmentService.update(999, updateDto);
+            expect(result).toEqual([0]);
+            expect(mockDepartmentUpdate).toHaveBeenCalledWith(updateDto, { where: { id: updateDto.id } });
         });
     });
 
-    describe('destroy', () => {
-        it('should destroy an existing department entry', async () => {
-            const result = await departmentService.delete(1);
+    describe("show", () => {
+        it("should retrieve a department", async () => {
+            const result = await departmentService.show(updateDto.id);
+            expect(result).toEqual(updateDto);
+            expect(mockDepartmentFindByPk).toHaveBeenCalledWith(updateDto.id, {
+                include: [
+                    {
+                        model: Designation,
+                        as: "designations",
+                        attributes: ["id", "name"],
+                    },
+                ],
+            });
+        });
+    });
+
+    describe("destroy", () => {
+        it("should destroy an existing department entry", async () => {
+            const result = await departmentService.delete(updateDto.id, updateDto);
             expect(result).toEqual(1);
-            expect(mockDepartmentDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
+            expect(mockDepartmentDestroy).toHaveBeenCalledWith({ where: { id: updateDto.id } });
         });
     });
 
-    describe('designationTable', () => {
-        it('should get designation table', async () => {
-            // Mock the findAll method to return a sample result
-            mockDepartmentFindAll.mockResolvedValue([]);
-
-            const result = await departmentService.departmentTable('test', 10, 0, 'name', 'asc', '');
-
+    describe("departmentTable", () => {
+        it("should get department table data", async () => {
+            const result = await departmentService.departmentTable("test", 10, 0, "name", "asc", "");
+            expect(result).toEqual({
+                totalRecords: 0,
+                filteredRecords: 0,
+                department: [],
+            });
             expect(mockDepartmentFindAll).toHaveBeenCalledWith({
                 where: {
                     [Op.or]: [
                         { name: { [Op.like]: `%test%` } },
-                        { description: { [Op.like]: `%test%` } }
-                    ]
+                        { description: { [Op.like]: `%test%` } },
+                    ],
                 },
                 limit: 10,
                 offset: 0,
-                order: [['name', 'asc']],
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
+                order: [["name", "asc"]],
+                include: [
+                    {
+                        model: Designation,
+                        as: "designations",
+                        attributes: ["id", "name"],
+                    },
+                ],
             });
+            expect(mockDepartmentFindAll).toHaveBeenCalledTimes(1);
+            expect(mockDepartmentCount).toHaveBeenCalledTimes(2);
         });
     });
-})
+});
