@@ -9,7 +9,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             let modules = await Module.findAll({
                 where: {
                     status: 'active',
-                    parent_id: { [Op.ne]: null } as any
+                    // parent_id: { [Op.is]: null }
                 },
                 attributes: ['name'],
                 include: [
@@ -22,13 +22,13 @@ export class ModuleRepository extends BaseRepository<Module | any> {
                 order: [['name', 'ASC']],
             });
             console.log('modules', modules);
-            let parsedModule: any = [];
-            modules.forEach((module: any) => {
-                parsedModule.push({
-                    ...module.dataValues,
-                    child: (module.dataValues.child).map((child: any) => child.name),
-                })
-            });
+            // let parsedModule: any = [];
+            // modules.forEach((module: any) => {
+            //     parsedModule.push({
+            //         ...module.dataValues,
+            //         child: (module.dataValues.child || []).map((child: any) => child.name),
+            //     })
+            // });
             return modules;
         } catch (error: Error | any) {
             log.error("Error in fetching module", error);

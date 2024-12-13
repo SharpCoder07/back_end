@@ -10,7 +10,11 @@ import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 
 export class DepartmentsController {
-    constructor(private readonly departmentService: DepartmentService) { }
+    protected module = 'department'
+    protected departmentService: DepartmentService;
+    constructor() {
+        this.departmentService = new DepartmentService();
+    }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
@@ -78,8 +82,7 @@ export class DepartmentsController {
 
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { ipAddress, userAgent, userId } = req.metadata;
-            const result = await this.departmentService.delete(Number(req.params.id), ipAddress, userAgent, userId);
+            const result = await this.departmentService.delete(Number(req.params.id), req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Department not found");
             }

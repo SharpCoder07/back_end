@@ -20,9 +20,17 @@ export class DepartmentRepository extends BaseRepository<Department> {
     public async show(id: number): Promise<Department | any> {
         try {
             const result = await Department.findByPk(id, {
-                attributes: ['id', 'name', 'description'],
-                include: [Designation]
+                include: [
+                    {
+                        model: Designation,
+                        as: 'designations',
+                        attributes: ['id', 'name'],
+                    }
+                ]
             });
+            if (!result) {
+                return false;
+            }
             return result;
         } catch (error: Error | any) {
             log.error("Error in fetching department", error);
@@ -30,9 +38,12 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async create(departmentCreateDto: any): Promise<Department> {
+    public async create(departmentCreateDto: any): Promise<Department | any> {
         try {
             const result = await Department.create(departmentCreateDto);
+            if (!result) {
+                return false;
+            }
             return result;
         } catch (error: Error | any) {
             log.error("Error in creating department", error);
@@ -40,14 +51,14 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async update(id: number | any, departmentUpdateDto: any): Promise<Department | any> {
+    public async update(id: number | any, data: any): Promise<Department | any> {
         try {
-            const { id: _, ...updateData } = departmentUpdateDto;
+            const result = Department.findByPk(id);
+            if (!result) {
+                return false;
+            }
 
-            await Department.update(updateData, { where: { id }, returning: false });
-
-            const department = await Department.findByPk(id, {include: [Designation]});
-            return department;
+            return await Department.update(data, { where: { id } });
         } catch (error: Error | any) {
             log.error("Error in updating department", error);
             throw new Error(error.message);
@@ -56,8 +67,11 @@ export class DepartmentRepository extends BaseRepository<Department> {
 
     public async delete(id: number): Promise<Department | any> {
         try {
-            const result = await Department.destroy({ where: { id: id } });
-            return result;
+            const result = await Department.findByPk(id);
+            if (!result) {
+                return false;
+            }
+            return await Department.destroy({ where: { id: id } });
         } catch (error: Error | any) {
             log.error("Error in deleting department", error);
             throw new Error(error.message);
@@ -97,8 +111,11 @@ export class DepartmentRepository extends BaseRepository<Department> {
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
-                include: [Designation]
+                include: [{
+                    model: Designation,
+                    as: 'designations',
+                    attributes: ['id', 'name'],
+                }]
             });
 
             return {
@@ -106,7 +123,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
                 filteredRecords,
                 department,
             };
-        } catch (error:any) {
+        } catch (error: any) {
             log.error("Error in fetching departments", error);
             throw new Error(error.message);
         }

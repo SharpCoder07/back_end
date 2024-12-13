@@ -51,6 +51,7 @@ describe('EmployeeService', () => {
     let mockEmployeeFindAll: jest.SpyInstance;
     let mockEmployeeFindByPk: jest.SpyInstance;
     let mockEmployeeDestroy: jest.SpyInstance;
+    let mockEmployeeCount: jest.SpyInstance;
 
     beforeEach(() => {
         mockEmployeeCreate = jest.spyOn(Employee, 'create').mockResolvedValue(updateDto);
@@ -59,6 +60,7 @@ describe('EmployeeService', () => {
         mockEmployeeFindByPk = jest.spyOn(Employee, 'findByPk').mockResolvedValue(updateDto as any);
         mockEmployeeDestroy = jest.spyOn(Employee, 'destroy').mockResolvedValue([0] as any);
         jest.spyOn(SystemLogs, 'create').mockResolvedValue({ id: 1 } as SystemLogs);
+        mockEmployeeCount = jest.spyOn(Employee, 'count').mockResolvedValue(0);
 
     });
 
@@ -82,10 +84,10 @@ describe('EmployeeService', () => {
 
     describe('update', () => {
         it('should update an existing employee', async () => {
-            const req = { body: { data:updateDto } } as unknown as Request;
+            const req = { body: { data: updateDto } } as unknown as Request;
             const result = await employeeService.update(updateDto.id, updateDto);
             expect(result).toEqual([1]);
-            expect(mockEmployeeUpdate).toHaveBeenCalledWith(updateDto,  { where : { id: updateDto.id }} );
+            expect(mockEmployeeUpdate).toHaveBeenCalledWith(updateDto, { where: { id: updateDto.id } });
         });
     });
 
@@ -101,49 +103,38 @@ describe('EmployeeService', () => {
 
     describe('findAll', () => {
         it('should return all employees', async () => {
-            const result = await employeeService.employeeTable( '', 10, 0, 'name', 'asc', '');
-            expect(result).toEqual([]);
+            const result = await employeeService.employeeTable('', 10, 0, 'name', 'asc', '');
+            expect(result).toEqual({
+                totalRecords: 0,
+                filteredRecords: 0,
+                employees: []
+            });
+
             expect(mockEmployeeFindAll).toHaveBeenCalledWith({
-                where: {
-                    [Op.or]: [
-                        { first_name: { [Op.like]: `%test%` } },
-                        { last_name: { [Op.like]: `%test%` } },
-                        { email: { [Op.like]: `%test%` } },
-                        { phone_no: { [Op.like]: `%test%` } },
-                        { gender: { [Op.like]: `%test%` } },
-                        {
-                            [Op.or]: [
-                                { '$department.name$': { [Op.like]: `%test%` } },
-                                { '$designation.name$': { [Op.like]: `%test%` } },
-                                { '$company.company$': { [Op.like]: `%test%` } }
-                            ]
-                        }
-                    ]
-                },
+                where: {}, // Empty where clause when search term is empty
                 limit: 10,
                 offset: 0,
-                order: [['name', 'asc']],
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                order: [["name", "asc"]],
                 include: [
                     {
                         model: Department,
-                        as: 'department',
-                        attributes: ['id', 'name'],
+                        as: "department",
+                        attributes: ["id", "name"],
                     },
                     {
                         model: Designation,
-                        as: 'designation',
-                        attributes: ['id', 'name'],
+                        as: "designation",
+                        attributes: ["id", "name"],
                     },
                     {
                         model: Customer,
-                        as: 'customer',
-                        attributes: ['id', 'company'],
-                    }
-                ]
+                        as: "customer",
+                        attributes: ["id", "company"],
+                    },
+                ],
             });
-            expect(Employee.count).toHaveBeenCalledWith({ where: {} });
-
+            expect(mockEmployeeFindAll).toHaveBeenCalledTimes(1);
+            expect(mockEmployeeCount).toHaveBeenCalledTimes(2);
         });
     });
 

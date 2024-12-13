@@ -1,13 +1,9 @@
 import { Router } from "express";
 import { DepartmentsController } from "../controllers/departments.controller"
-import { DepartmentService } from "../services/department.service";
-import { DepartmentRepository } from "../repositories/department.repository";
 import { CheckJwt } from '../middlewares/checkjwt';
 
 const departmentRoutes = Router();
-const departmentRepository = new DepartmentRepository();
-const departmentService = new DepartmentService(departmentRepository);
-const departmentsController  = new DepartmentsController(departmentService);
+const departmentsController  = new DepartmentsController();
 
 departmentRoutes.get('/department', departmentsController.index.bind(departmentsController));
 departmentRoutes.get('/department/:id', departmentsController.show.bind(departmentsController));

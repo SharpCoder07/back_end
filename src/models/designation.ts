@@ -8,7 +8,7 @@ import {
 } from "sequelize-typescript";
 import Department from "./department";
 
-@Table({ tableName: "designations" }) // Replace "designations" with the actual table name
+@Table({ tableName: "designations", paranoid: true, defaultScope: { attributes: { exclude: ["department_id","createdAt", "updatedAt", "deletedAt"] } } })
 export default class Designation extends Model {
     @Column({
         type: DataType.STRING,

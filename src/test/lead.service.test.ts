@@ -1,14 +1,12 @@
-import Lead from '../models/lead';
+import { Lead } from '../models/lead';
 import { LeadService } from '../services/lead.service';
-import { LeadRepository } from '../repositories/lead.repository';
 import { UpdateLeadDto } from '../dto/lead/lead.update.dto';
 import { CreateLeadDto } from '../dto/lead/lead.create.dto';
 import { Op } from "sequelize";
 import User from '../models/user';
 
 
-const leadRepository = new LeadRepository();
-const leadService = new LeadService(leadRepository);
+const leadService = new LeadService();
 const dto: CreateLeadDto = {
     name: 'Test Lead',
     email: 'Test Email',
@@ -27,7 +25,8 @@ const dto: CreateLeadDto = {
     state: 'Test State',
     country: 'Test Country',
     assigned_to: 1,
-    assigned_by: 1
+    assigned_by: 1,
+    product_id: 1
 };
 const updateDto: UpdateLeadDto = {
     id: 1,
@@ -48,7 +47,8 @@ const updateDto: UpdateLeadDto = {
     state: 'Updated State',
     country: 'Updated Country',
     assigned_to: 1,
-    assigned_by: 1
+    assigned_by: 1,
+    product_id: 1
 };
 const metadata = {
     ipAddress: '127.0.0.1',
@@ -57,9 +57,6 @@ const metadata = {
 };
 
 describe('LeadService', () => {
-    // Declare these values to hold the spy instances of the Lead model methods.
-    // We need to hold these values so that we can restore the original implementation
-    // after each test using `jest.restoreAllMocks()`.
     let mockLeadCreate: jest.SpyInstance;
     let mockLeadUpdate: jest.SpyInstance;
     let mockLeadFindAll: jest.SpyInstance;
@@ -67,12 +64,6 @@ describe('LeadService', () => {
     let mockLeadDestroy: jest.SpyInstance;
 
     beforeEach(() => {
-        // Mock the methods of the Lead model
-        // We are using jest.spyOn() to mock the methods of the Lead model
-        // This allows us to control the output of the methods and assert that they are called with the correct arguments
-        // .mockResolvedValue() is used to specify the value that the method should resolve with
-        // We are using 'as any' to tell TypeScript to ignore the type of the resolved value
-        // This is necessary because the type of the resolved value is not the same as the type of the method itself
         mockLeadCreate = jest.spyOn(Lead, 'create').mockResolvedValue(dto as any);
         mockLeadUpdate = jest.spyOn(Lead, 'update').mockResolvedValue(updateDto as any);
         mockLeadFindAll = jest.spyOn(Lead, 'findAll').mockResolvedValue([]);

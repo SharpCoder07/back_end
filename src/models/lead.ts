@@ -168,7 +168,12 @@ import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from
 import User from "./user";
 @Table({
   tableName: 'leads',
-  paranoid: true
+  paranoid: true,
+  defaultScope: {
+    attributes: {
+      exclude: ['createdAt', 'updatedAt', 'deletedAt', 'assigned_by', 'assigned_to']
+    }
+  }
 })
 export class Lead extends Model<Lead> {
   @Column({
