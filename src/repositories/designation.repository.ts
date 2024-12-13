@@ -52,7 +52,7 @@ export class DesignationRepository extends BaseRepository<Designation> {
             if (!result) {
                 return false;
             }
-            return await result.update(data);
+            return await Designation.update(data, { where: { id: id } });
 
         } catch (error: Error | any) {
             log.error('Update Designation Error:', error);

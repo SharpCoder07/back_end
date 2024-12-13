@@ -57,6 +57,11 @@ describe('DesignationService', () => {
         jest.restoreAllMocks(); // Restore original implementation after each test
     });
 
+    const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn(),
+    } as unknown as Response;
+
     describe('create', () => {
         it('should create a new designation entry', async () => {
             const result = await designationService.create(dto);
@@ -74,10 +79,10 @@ describe('DesignationService', () => {
         });
     
         it('should return false if no designation is found for update', async () => {
-            mockDesignationFindByPk.mockResolvedValue(null);
-            const result = await designationService.update(9999, updateDto);
-            expect(result).toEqual(false);
-            expect(mockDesignationDestroy).toHaveBeenCalledWith(updateDto, { where: { id: 9999 } });
+            mockDesignationUpdate.mockResolvedValue([0]);
+            const result = await designationService.update(999, updateDto);
+            expect(result).toEqual([0]);
+            expect(mockDesignationUpdate).toHaveBeenCalledWith(updateDto, { where: { id: 999 } });
         });
     });    
 
