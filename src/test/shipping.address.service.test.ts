@@ -1,51 +1,30 @@
-import { ShippingAddress } from "../models/shipping.address";
+import  ShippingAddress  from "../models/shipping.address";
 import { AddressService } from "../services/address.service";
 import { AddressRepository } from "../repositories/address.repository";
-import { Company } from "../models/company";
+import  Company  from "../models/company";
+import Customer from "../models/customer";
 
 const addressRepository = new AddressRepository(ShippingAddress);
 const addressService = new AddressService();  // Pass the repository instance to the service
 
-// Mock DTOs for creating and updating shipping addresses
-const createDtoArray = [
-    {
+const createDto =  {
         company_id: 1,
         address: '123 Main St',
         city: 'New York',
         state: 'NY',
         country: 'USA',
         zipcode: '100031',
-    },
-    {
-        company_id: 1,
-        address: '456 Elm St',
-        city: 'Los Angeles',
-        state: 'CA',
-        country: 'USA',
-        zipcode: '900021',
-    },
-];
+    };
 
-const updateDtoArray = [
-    {
+const updateDto = {
         id: 1,
-        company_id: 1,
+        customer_id: 1,
         address: '123 Main St',
         city: 'New York',
         state: 'NY',
         country: 'USA',
         zipcode: '100031',
-    },
-    {
-        id: 2,
-        company_id: 1,
-        address: '456 Elm St',
-        city: 'Los Angeles',
-        state: 'CA',
-        country: 'USA',
-        zipcode: '900021',
-    },
-];
+    };
 
 describe('AddressService', () => {
     let mockAddressCreate: jest.SpyInstance;
@@ -55,54 +34,45 @@ describe('AddressService', () => {
     let mockAddressFindByPk: jest.SpyInstance;
 
     beforeEach(() => {
-        mockAddressCreate = jest.spyOn(ShippingAddress, 'bulkCreate').mockResolvedValue(createDtoArray as any);
-        mockAddressUpdate = jest.spyOn(ShippingAddress, 'update').mockResolvedValue([updateDtoArray] as any);
-        mockAddressFindAll = jest.spyOn(ShippingAddress, 'findAll').mockResolvedValue(updateDtoArray as any);
+        mockAddressCreate = jest.spyOn(ShippingAddress, 'bulkCreate').mockResolvedValue(createDto as any);
+        mockAddressUpdate = jest.spyOn(ShippingAddress, 'update').mockResolvedValue([updateDto] as any);
+        mockAddressFindAll = jest.spyOn(ShippingAddress, 'findAll').mockResolvedValue(updateDto as any);
         mockAddressDestroy = jest.spyOn(ShippingAddress, 'destroy').mockResolvedValue(1);
-        mockAddressFindByPk = jest.spyOn(ShippingAddress, 'findByPk').mockResolvedValue(updateDtoArray as any);
+        mockAddressFindByPk = jest.spyOn(ShippingAddress, 'findByPk').mockResolvedValue(updateDto as any);
 
     });
     afterEach(() => {
         jest.restoreAllMocks();
     });
 
-    // Test case for creating shipping addresses
     describe('create', () => {
         it('should create multiple shipping addresses', async () => {
-            // Call the create method with the payload
-            const result = await addressService.create('shipping', createDtoArray);
-
-            // Verify that the service method was called with the expected arguments
-            expect(mockAddressCreate).toHaveBeenCalledWith(createDtoArray);
-            expect(result).toEqual(createDtoArray);
+            const result = await addressService.create('shipping', createDto);
+            expect(result).toEqual(createDto);
+            expect(mockAddressCreate).toHaveBeenCalledWith(createDto);
         });
     });
 
-    // Test case for updating shipping addresses
     describe('update', () => {
         it('should update an existing department entry', async () => {
-            const result = await addressService.update('shipping', updateDtoArray);
-            expect(result).toEqual(true);
-
-            for (const item of updateDtoArray) {
-                expect(mockAddressUpdate).toHaveBeenCalledWith(item, { where: { id: item.id } });
-            }
+            const result = await addressService.update('shipping', updateDto);
+            expect(result).toEqual(updateDto);
+            expect(mockAddressUpdate).toHaveBeenCalledWith({ ...updateDto }, { where: { id: updateDto.id } });
         });
     });
 
-    // Test case for showing a shipping address
     describe('show', () => {
         it('should show a shipping address by ID', async () => {
             const result = await addressService.show('shipping', 1);
-            expect(result).toEqual(updateDtoArray);
+            expect(result).toEqual(updateDto);
 
             expect(mockAddressFindAll).toHaveBeenCalledWith({
-                where: { company_id: 1 },
-                attributes: { exclude: ['company_id', 'createdAt', 'updatedAt', 'status'] },
+                where: { id: 1 },
+                attributes: { exclude: ['customer_id', 'createdAt', 'updatedAt', 'status'] },
                 include: [
                     {
-                        model: Company,
-                        as: 'company',
+                        model: Customer,
+                        as: 'customer',
                         attributes: ['id', 'company'],
                     },
                 ],
