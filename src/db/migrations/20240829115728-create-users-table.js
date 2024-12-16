@@ -20,7 +20,7 @@ module.exports = {
         company_id:{
           allowNull: false,
           type: Sequelize.INTEGER,
-          // references: { model: 'companies', key: 'id' }
+          references: { model: 'companies', key: 'id' }
         },
         name: {
           allowNull: false,

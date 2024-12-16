@@ -13,6 +13,7 @@
     "serve": "node dist/app.js",
     "migration:create": "npx sequelize-cli migration:create --name",
     "migrate": "npx sequelize-cli db:migrate",
+    "seed": "npx sequelize-cli db:seed:all",
     "migration:rollback": "npx sequelize-cli db:migrate:undo",
     "migration:rollback:all:to": "npx sequelize-cli db:migrate:undo:all --to",
     "migration:rollback:all": "npx sequelize-cli db:migrate:undo:all",
