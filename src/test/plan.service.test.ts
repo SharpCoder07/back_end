@@ -10,7 +10,10 @@ let createDto = {
     name: "test plan",
     description: "test description",
     label: "test label",
-    checklists: [{ id: 1 }, { id: 2 }]
+    checklists: [{ id: 1 }, { id: 2 }],
+    user: {
+        id: 1
+    }
 
 };
 let updateDto = {
@@ -18,15 +21,13 @@ let updateDto = {
     name: "test plan",
     description: "test description",
     label: "test label",
-    checklists: [{ id: 1 }, { id: 2 }]
+    checklists: [{ id: 1 }, { id: 2 }],
+    user: {
+        id: 1
+    }
 
 };
 
-let metaData = {
-    ipAddress: '127.0.0.1',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-    userId: 1
-};
 
 describe('PlanService', () => {
     let mockPlanCreate: jest.SpyInstance;
@@ -58,8 +59,7 @@ describe('PlanService', () => {
     describe('create', () => {
         it('should create a new plan', async () => {
             const transaction = await Plan.sequelize?.transaction();
-            const { ipAddress, userAgent, userId } = metaData;
-            const result = await planService.create(createDto, ipAddress, userAgent, userId);
+            const result = await planService.create(createDto);
             expect(result).toEqual(false);
             expect(mockPlanCreate).toHaveBeenCalledWith(createDto, { transaction });
         });
@@ -68,15 +68,13 @@ describe('PlanService', () => {
     describe('update', () => {
         it('should return false for non-existent ID', async () => {
             mockPlanFindByPk.mockReturnValue(null);
-            const { ipAddress, userAgent, userId } = metaData;
-            const result = await planService.update(999, updateDto, ipAddress, userAgent, userId);
+            const result = await planService.update(999, updateDto);
             expect(result).toBe(false);
             expect(mockPlanUpdate).not.toHaveBeenCalled();
           });
 
           it('should update a plan', async () => {
-            const { ipAddress, userAgent, userId } = metaData;
-            const result = await planService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
+            const result = await planService.update(updateDto.id, updateDto);
             expect(result).toEqual([1]);
             expect(mockPlanUpdate).toHaveBeenCalledWith(updateDto, { where: { id: updateDto.id } });
         });
@@ -86,9 +84,8 @@ describe('PlanService', () => {
             expect(mockPlanCheckListDestroy).toHaveBeenCalledWith({ where: { plan_id: updateDto.id } });
         });
           it('should update plan with checklists', async () => {
-            const data = { checklists: [{ id: 2 }] };
-            const { ipAddress, userAgent, userId } = metaData;
-            await planService.update(updateDto.id, data, ipAddress, userAgent, userId);
+            const data = { checklists: [{ id: 2 }], user: { id: 1 } };
+            await planService.update(updateDto.id, data);
             const updatedPlanCheckList = await PlanCheckList.bulkCreate([{ plan_id: updateDto.id, checklist_id: 2 }]);
             if(!updatedPlanCheckList) return false;
             expect(updatedPlanCheckList).toBe(1);
@@ -98,8 +95,7 @@ describe('PlanService', () => {
 
     describe('destroy', () => {
         it('should delete a plan', async () => {
-            const { ipAddress, userAgent, userId } = metaData;
-            const result = await planService.destroy(updateDto.id, ipAddress, userAgent, userId);
+            const result = await planService.destroy(updateDto.id, updateDto);
             expect(result).toEqual(1);
             expect(mockPlanDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });
