@@ -10,7 +10,10 @@ import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 
 export class DesignationsController {
-    constructor(private designationService: DesignationService) { }
+    protected designationService: DesignationService;
+    constructor() {
+        this.designationService = new DesignationService();
+     }
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {

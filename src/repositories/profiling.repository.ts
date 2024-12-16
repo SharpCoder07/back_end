@@ -1,4 +1,4 @@
-import Profiling from "../models/profiling";
+import { Profiling } from "../models/profiling";
 import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
 import * as fs from 'fs';
@@ -6,6 +6,7 @@ import * as path from 'path';
 import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
+import User from "../models/user";
 
 export interface RowData {
     name?: string;
@@ -21,11 +22,25 @@ export interface RowData {
     designation?: string;
     source?: string;
     product_name?: string;
+    zipcode?: string;
 }
 export class ProfilingRepository extends BaseRepository<Profiling> {
     async show(id: number): Promise<Profiling | any> {
         try {
-            const result = await Profiling.findByPk(id);
+            const result = await Profiling.findByPk(id, {
+                include: [
+                    {
+                        model: User,
+                        as: 'assignedTo',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: User,
+                        as: 'assignedBy',
+                        attributes: ['id', 'name']
+                    },
+                ]
+            });
             if (!result) {
                 return false;
             }
@@ -36,9 +51,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         }
     }
 
-    async create(data: Profiling): Promise<Profiling> {
+    async create(data: any): Promise<Profiling> {
         try {
-            return await Profiling.create({ ...data });
+            data.assigned_by = data.user?.id;
+            return await Profiling.create(data);
         } catch (error: Error | any) {
             log.error('Create Profiling Error:', error);
             throw new Error(error.message);
@@ -93,7 +109,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 department: row[9] as string,
                 designation: row[10] as string,
                 source: row[11] as string,
-                product_name: row[12] as string
+                product_name: row[12] as string,
+                zipcode: row[13] as string
             }));
 
             await Profiling.bulkCreate(data as any);
@@ -138,14 +155,25 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             }
             const totalRecords = await Profiling.count();
 
-            const filteredRecords = await Profiling.count({ where: whereClause });
+            const filteredRecords = await Profiling.count({ where: whereClause, include: [{ model: User, as: 'assignedTo', attributes: ['id', 'name'] }] });
 
             const data = await Profiling.findAll({
                 where: whereClause,
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['created_at', 'updated_at', 'deleted_at'] },
+                include: [
+                    {
+                        model: User,
+                        as: 'assignedTo',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: User,
+                        as: 'assignedBy',
+                        attributes: ['id', 'name']
+                    },
+                ]
             });
             
 

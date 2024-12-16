@@ -22,7 +22,7 @@ export class ModulesController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, modules, "Modules retrieved successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something not found');
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something not found. ' + error.message);
         }
     }
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
@@ -50,6 +50,38 @@ export class ModulesController {
                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Module not created");
             }
             return new SuccessResponse(res, HttpStatusCode.CREATED, createdModule, "Module created successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, error.message);
+        }
+    }
+
+    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        try {
+            const data = req.body.data || {};
+            const id = Number(req.params.id);
+            const module = plainToClass(ModuleCreateDto, data);
+            const errors = await validate(module);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const updatedModule = await this.moduleService.update(id, module);
+            if (!updatedModule) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Module not updated");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, updatedModule, "Module updated successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, error.message);
+        }
+    }
+
+    public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = Number(req.params.id);
+            const deletedModule = await this.moduleService.destroy(id);
+            if (!deletedModule) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Module not deleted");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, deletedModule, "Module deleted successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, error.message);
         }

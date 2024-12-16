@@ -6,9 +6,7 @@ import { CheckJwt } from '../middlewares/checkjwt';
 
 const designationRoutes = Router();
 
-const designationRepository = new DesignationRepository();
-const designationService = new DesignationService(designationRepository);
-const designationsController = new DesignationsController(designationService);
+const designationsController = new DesignationsController();
 
 designationRoutes.get("/designation",  designationsController.index.bind(designationsController));
 designationRoutes.get("/designation/:id",  designationsController.show.bind(designationsController));

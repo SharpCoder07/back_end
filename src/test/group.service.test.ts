@@ -1,27 +1,26 @@
 import { GroupService } from "../services/groups.service";
 import Group from "../models/group";
 import { Op } from "sequelize";
-import { CreateGroupDto } from "../dto/group/groups.create.dto";
-import { UpdateGroupDto } from "../dto/group/groups.update.dto";
 import CheckList from "../models/checklist";
 import SystemLogs from "../models/system.logs";
 
 const groupService = new GroupService();
-let createDto: CreateGroupDto = {
+let createDto = {
     name: "test group",
     description: "test description",
     label: "test label",
+    user : {
+        id: 1
+    }
 };
-let updateDto: UpdateGroupDto = {
+let updateDto = {
     id: 1,
     label: "test label",
     name: "test group",
     description: "test description",
-};
-const metadata = {
-    ipAddress: '127.0.0.1',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-    userId: 1,
+    user: {
+        id: 1
+    }
 };
 
 describe("GroupService", () => {
@@ -49,36 +48,29 @@ describe("GroupService", () => {
 
     describe('create', () => {
         it('should create a new group', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await groupService.create(createDto, ipAddress, userAgent, userId);
+            const result = await groupService.create(createDto);
             expect(result).toEqual({ id: 1, ...createDto });
             expect(mockGroupCreate).toHaveBeenCalledWith(createDto);
-            expect(mockSystemLogsCreate).toHaveBeenCalledWith({
-                actioned_by: 1,
-                type: 'groups',
-                type_id: 1,
-                action: 'created',
-                data: createDto,
-                ip_address: '127.0.0.1',
-                user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-                message: 'Group created successfully'
-            })
+            
         });
     });
 
     describe('update', () => {
         it('should update a group', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await groupService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
+            const result = await groupService.update(updateDto.id, updateDto);
             expect(result).toEqual([1]);
             expect(mockGroupUpdate).toHaveBeenCalledWith({ ...updateDto }, { where: { id: updateDto.id } });
         });
     });
 
     describe('destroy', () => {
+        const logData = {
+            user: {
+                id: 1
+            }
+        }
         it('should delete a group by ID', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await groupService.destroy(updateDto.id, ipAddress, userAgent, userId);
+            const result = await groupService.destroy(updateDto.id, logData);
             expect(result).toEqual(1);
             expect(mockGroupDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });

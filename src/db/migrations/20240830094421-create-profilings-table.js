@@ -2,7 +2,7 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up(queryInterface, Sequelize) {
     /**
      * Add altering commands here.
      *
@@ -16,7 +16,7 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true
       },
-      product_name : {
+      product_name: {
         type: Sequelize.STRING(255),
         allowNull: true
       },
@@ -28,7 +28,7 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: false,
       },
-      phone_no: {
+      phone: {
         type: Sequelize.STRING(14),
         allowNull: true
       },
@@ -52,6 +52,10 @@ module.exports = {
         type: Sequelize.STRING(50),
         allowNull: true
       },
+      zipcode: {
+        type: DataTypes.STRING(10),
+        allowNull: true
+      },
       company: {
         type: Sequelize.STRING(50),
         allowNull: true
@@ -68,6 +72,10 @@ module.exports = {
         type: Sequelize.STRING(30),
         allowNull: true
       },
+      zipcode: {
+        type: Sequelize.STRING(10),
+        allowNull: true
+      },
       status: {
         type: Sequelize.ENUM('pending', 'verified', 'unverified'),
         allowNull: false,
@@ -75,23 +83,35 @@ module.exports = {
       },
       assigned_to: {
         type: Sequelize.INTEGER,
-        allowNull: true
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
       },
       assigned_by: {
         type: Sequelize.INTEGER,
-        allowNull: true
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
       },
-      created_at: {
+      createdAt: {
         type: Sequelize.DATE,
         allowNull: true,
         defaultValue: Sequelize.NOW
       },
-      updated_at: {
+      updatedAt: {
         type: Sequelize.DATE,
         allowNull: true,
         defaultValue: Sequelize.NOW
       },
-      deleted_at: {
+      deletedAt: {
         type: Sequelize.DATE,
         allowNull: true
       }
@@ -99,7 +119,7 @@ module.exports = {
 
   },
 
-  async down (queryInterface, Sequelize) {
-     await queryInterface.dropTable('profilings');
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('profilings');
   }
 };
