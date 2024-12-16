@@ -2,7 +2,7 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up(queryInterface, Sequelize) {
     /**
      * Add altering commands here.
      *
@@ -16,7 +16,7 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true
       },
-      product_name : {
+      product_name: {
         type: Sequelize.STRING(255),
         allowNull: true
       },
@@ -50,6 +50,10 @@ module.exports = {
       },
       country: {
         type: Sequelize.STRING(50),
+        allowNull: true
+      },
+      zipcode: {
+        type: DataTypes.STRING(10),
         allowNull: true
       },
       company: {
@@ -115,7 +119,7 @@ module.exports = {
 
   },
 
-  async down (queryInterface, Sequelize) {
-     await queryInterface.dropTable('profilings');
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('profilings');
   }
 };

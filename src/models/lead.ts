@@ -183,7 +183,7 @@ export class Lead extends Model<Lead> {
   })
   id!: number;
 
-  @AllowNull(false)
+  @AllowNull(true)
   @Column({
     type: DataType.INTEGER,
     field: 'product_id',

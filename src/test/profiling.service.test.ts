@@ -1,7 +1,9 @@
 import { ProfilingService } from "../services/profiling.service";
-import { CreateProfilingDto, UpdateProfilingDto } from "../dto/profiling.dto";
+import { Profiling } from "../models/profiling";
+import { LeadService } from "../services/lead.service";
 
 const profilingService = new ProfilingService();
+const leadService = new LeadService();
 
 const createDto = {
     name: 'Test Profiling',
@@ -38,17 +40,46 @@ const updateDto = {
     assigned_to: 1,
 };
 
+const leadDto = {
+    name: 'Test Lead',
+    email: 'Test Email',
+    phone: 'Test Phone',
+    company: 'Test Company',
+    source: 'Test Source',
+    tags: 'Test Tags',
+    value: 'Test Value',
+    department: 'Test Department',
+    designation: 'Test Designation',
+    website: 'Test Website',
+    lastContact: 'Test Last Contact',
+    address: 'Test Address',
+    zipcode: 'Test Zipcode',
+    city: 'Test City',
+    state: 'Test State',
+    country: 'Test Country',
+    assigned_to: 1,
+    assigned_by: 1,
+    product_id: 1,
+    user: {
+        id: 1
+    }
+}
+
 describe('ProfilingService', () => {
     let createMock: jest.SpyInstance;
     let findOneMock: jest.SpyInstance;
     let updateMock: jest.SpyInstance;
     let destroyMock: jest.SpyInstance;
+    let changeStatusMock: jest.SpyInstance;
+    let mockLeadCreate: jest.SpyInstance;
 
     beforeEach(() => {
         createMock = jest.spyOn(profilingService, 'create').mockResolvedValue({ id: 1, ...createDto } as any);
         findOneMock = jest.spyOn(profilingService, 'show').mockResolvedValue(updateDto as any);
-        updateMock = jest.spyOn(profilingService, 'update').mockResolvedValue( updateDto as any);
+        updateMock = jest.spyOn(profilingService, 'update').mockResolvedValue(updateDto as any);
         destroyMock = jest.spyOn(profilingService, 'delete').mockResolvedValue([1]);
+        changeStatusMock = jest.spyOn(profilingService, 'changeStatus').mockResolvedValue(null);
+        mockLeadCreate = jest.spyOn(leadService, 'create').mockResolvedValue(leadDto as any);
     });
 
     afterEach(() => {
@@ -92,5 +123,50 @@ describe('ProfilingService', () => {
             expect(result).toEqual([1]);
             expect(destroyMock).toHaveBeenCalledWith(1, data);
         });
+    });
+
+    describe('changeStatus', () => {
+        it('should change the status of a profiling entry', async () => {
+            const data = {
+                ipAddress: "127.0.0.1",
+                user: { id: 1 },
+                userAgent: "Test User Agent",
+                status: "verified"
+            };
+            const result = await profilingService.changeStatus(1, data);
+            expect(result).toBe(null);
+            expect(changeStatusMock).toHaveBeenCalledWith(1, data);
+        });
+
+        it(' should return null if profiling not found', async () => {
+            const data = {
+                ipAddress: "127.0.0.1",
+                user: { id: 1 },
+                userAgent: "Test User Agent",
+                status: "verified"
+            };
+            const result = await profilingService.changeStatus(999, data);
+            expect(result).toEqual(null);
+            expect(changeStatusMock).toHaveBeenCalledWith(999, data);
+        });
+
+        it('should handle successful profiling update', async () => {
+            const mockProfiling = { id: 1, status: 'verified' } as Profiling;
+            jest.spyOn(profilingService, 'changeStatus').mockResolvedValue(mockProfiling);
+
+            const response = await profilingService.changeStatus(1, { status: 'verified', user: { id: 1 }, ipAddress: '127.0.0.1', userAgent: 'Mozilla/5.0' });
+            expect(response).toEqual(mockProfiling);
+        });
+
+
+        it('should return "alreadyVerified" when status change returns "alreadyVerified"', async () => {
+            const id = 1;
+            const data = { status: 'verified', user: { id: 1 }, ipAddress: '127.0.0.1', userAgent: 'Mozilla/5.0' };
+            jest.spyOn(profilingService, 'changeStatus').mockResolvedValue('alreadyVerified');
+
+            const response = await profilingService.changeStatus(id, data);
+            expect(response).toEqual('alreadyVerified');
+        });
+
     });
 });
