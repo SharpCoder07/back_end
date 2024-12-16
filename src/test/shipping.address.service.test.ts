@@ -34,7 +34,7 @@ describe('AddressService', () => {
     let mockAddressFindByPk: jest.SpyInstance;
 
     beforeEach(() => {
-        mockAddressCreate = jest.spyOn(ShippingAddress, 'bulkCreate').mockResolvedValue(createDto as any);
+        mockAddressCreate = jest.spyOn(ShippingAddress, 'create').mockResolvedValue(createDto as any);
         mockAddressUpdate = jest.spyOn(ShippingAddress, 'update').mockResolvedValue([updateDto] as any);
         mockAddressFindAll = jest.spyOn(ShippingAddress, 'findAll').mockResolvedValue(updateDto as any);
         mockAddressDestroy = jest.spyOn(ShippingAddress, 'destroy').mockResolvedValue(1);
@@ -49,6 +49,7 @@ describe('AddressService', () => {
         it('should create multiple shipping addresses', async () => {
             const result = await addressService.create('shipping', createDto);
             expect(result).toEqual(createDto);
+
             expect(mockAddressCreate).toHaveBeenCalledWith(createDto);
         });
     });
