@@ -37,7 +37,6 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
                     { model: User, as: 'calledBy', attributes: ['id', 'name'] }
                 ]

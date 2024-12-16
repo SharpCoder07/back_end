@@ -23,7 +23,7 @@ interface CompanyAttributes {
   createdAt?: Date;
   updatedAt?: Date;
 }
-@Table({tableName: 'companies'})
+@Table({tableName: 'companies', defaultScope: {attributes: {exclude: ['createdAt', 'updatedAt', 'updatedAt']}}})
 export default class Company extends Model {
   @Column({type: DataType.STRING(250), field: "company"})
   public company!: string;

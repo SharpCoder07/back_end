@@ -4,12 +4,14 @@ import { UpdateCompanyDto } from "../dto/company/company.update.dto";
 import { CreateCompanyDto } from "../dto/company/company.create.dto";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
-import { ParamsDictionary } from "express-serve-static-core";
 const logsService = new SystemLogsService();
 
 export default class CompanyService {
     private module = 'company'
-    constructor(private companyRepository: CompanyRepository) { }
+    private companyRepository: CompanyRepository
+    constructor() {
+        this.companyRepository = new CompanyRepository();
+    }
 
     public async show(id: number): Promise<Company> {
         return await this.companyRepository.show(id);
