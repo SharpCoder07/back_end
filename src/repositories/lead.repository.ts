@@ -74,8 +74,11 @@ export class LeadRepository extends BaseRepository<Lead> {
     }
     async delete(id: number): Promise<number | any> {
         try {
-            const deletedLead = await Lead.destroy({ where: { id } });
-            return deletedLead;
+            const result = await Lead.findByPk(id);
+            if (!result) {
+                return false;
+            }
+            return await Lead.destroy({ where: { id } });
         } catch (error: Error | any) {
             log.error("Error in deleting leads", error);
             throw new Error(error.message);
@@ -117,7 +120,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             throw new Error(error.message);
         }
     }
-    public async leadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Lead[] | any> {
+    public async leadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
@@ -158,7 +161,6 @@ export class LeadRepository extends BaseRepository<Lead> {
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['deletedAt'] },
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                     { model: User, as: 'assignedBy', attributes: ['id', 'name'] }

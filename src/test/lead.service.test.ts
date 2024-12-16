@@ -1,13 +1,13 @@
 import { Lead } from '../models/lead';
 import { LeadService } from '../services/lead.service';
-import { UpdateLeadDto } from '../dto/lead/lead.update.dto';
-import { CreateLeadDto } from '../dto/lead/lead.create.dto';
 import { Op } from "sequelize";
 import User from '../models/user';
+import SystemLogs from '../models/system.logs';
+import { mock } from 'node:test';
 
 
 const leadService = new LeadService();
-const dto: CreateLeadDto = {
+const dto = {
     name: 'Test Lead',
     email: 'Test Email',
     phone: 'Test Phone',
@@ -26,9 +26,12 @@ const dto: CreateLeadDto = {
     country: 'Test Country',
     assigned_to: 1,
     assigned_by: 1,
-    product_id: 1
+    product_id: 1,
+    user: {
+        id: 1
+    }
 };
-const updateDto: UpdateLeadDto = {
+const updateDto = {
     id: 1,
     name: 'Updated Lead',
     email: 'Updated Email',
@@ -48,12 +51,10 @@ const updateDto: UpdateLeadDto = {
     country: 'Updated Country',
     assigned_to: 1,
     assigned_by: 1,
-    product_id: 1
-};
-const metadata = {
-    ipAddress: '127.0.0.1',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-    userId: 1,
+    product_id: 1,
+    user: {
+        id: 1
+    }
 };
 
 describe('LeadService', () => {
@@ -62,6 +63,7 @@ describe('LeadService', () => {
     let mockLeadFindAll: jest.SpyInstance;
     let mockLeadFindByPk: jest.SpyInstance;
     let mockLeadDestroy: jest.SpyInstance;
+    let mockSystemLogsCreate: jest.SpyInstance;
 
     beforeEach(() => {
         mockLeadCreate = jest.spyOn(Lead, 'create').mockResolvedValue(dto as any);
@@ -69,6 +71,7 @@ describe('LeadService', () => {
         mockLeadFindAll = jest.spyOn(Lead, 'findAll').mockResolvedValue([]);
         mockLeadFindByPk = jest.spyOn(Lead, 'findByPk').mockResolvedValue(updateDto as any);
         mockLeadDestroy = jest.spyOn(Lead, 'destroy').mockResolvedValue(1);
+        mockSystemLogsCreate = jest.spyOn(SystemLogs, 'create').mockResolvedValue(1);
     });
 
     afterEach(() => {
@@ -77,8 +80,7 @@ describe('LeadService', () => {
 
     describe('create', () => {
         it('should create a new lead entry', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await leadService.create(dto, ipAddress, userAgent, userId);
+            const result = await leadService.create(dto);
             expect(result).toEqual(dto);
             expect(mockLeadCreate).toHaveBeenCalledWith(dto);
         });
@@ -86,40 +88,39 @@ describe('LeadService', () => {
 
     describe('update', () => {
         it('should update an existing lead entry', async () => {
-            // Exclude 'id' from the update data
-            const { id: _, ...updateData } = updateDto;
-
-            // Mock implementation should return the updated lead
             mockLeadUpdate.mockResolvedValue(updateDto);
-            const { ipAddress, userAgent, userId } = metadata;
-
-            const result = await leadService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId);
-
-            // The result should now return the updated lead object
+            const result = await leadService.update(Number(updateDto.id), updateDto);
             expect(result).toEqual(updateDto);
-
-            // Verify the update call was made correctly
             expect(mockLeadFindByPk).toHaveBeenCalledWith(updateDto.id);
         });
     });
 
     describe('destroy', () => {
         it('should destroy an existing lead entry', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-
-            const result = await leadService.delete(1, ipAddress, userAgent, userId);
+            const result = await leadService.delete(1, updateDto);
             expect(result).toEqual(1);
             expect(mockLeadDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });
     });
 
+    describe('show', () => {
+        it('should retrieve a lead', async () => {
+            const result = await leadService.show(1);
+            expect(result).toEqual(updateDto);
+            expect(mockLeadFindByPk).toHaveBeenCalledWith(updateDto.id, {
+                include: [
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
+                ]
+            });
+        });
+    });
+
     describe('getLeadTable', () => {
         it('should get lead table', async () => {
-            // Mock the findAll method to return a sample result
             mockLeadFindAll.mockResolvedValue([]);
-
             const result = await leadService.getLeadTable('test', 10, 0, 'name', 'asc', '');
-
+            expect(result).toEqual([]);
             expect(mockLeadFindAll).toHaveBeenCalledWith({
                 where: {
                     [Op.or]: [
@@ -149,7 +150,6 @@ describe('LeadService', () => {
                 limit: 10,
                 offset: 0,
                 order: [['name', 'asc']],
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                     { model: User, as: 'assignedBy', attributes: ['id', 'name'] }

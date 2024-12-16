@@ -77,14 +77,14 @@ describe('DesignationService', () => {
             expect(mockDesignationUpdate).toHaveBeenCalledWith(updateDto, { where: { id: updateDto.id } });
             expect(mockDesignationFindByPk).toHaveBeenCalledWith(1);
         });
-    
+
         it('should return false if no designation is found for update', async () => {
             mockDesignationUpdate.mockResolvedValue([0]);
             const result = await designationService.update(999, updateDto);
             expect(result).toEqual([0]);
             expect(mockDesignationUpdate).toHaveBeenCalledWith(updateDto, { where: { id: 999 } });
         });
-    });    
+    });
 
     describe('designationTable', () => {
         it('should get designation table', async () => {
@@ -126,4 +126,19 @@ describe('DesignationService', () => {
         });
     });
 
+    describe('show', () => {
+        it('should retrieve a designation', async () => {
+            const result = await designationService.show(1);
+            expect(result).toEqual(updateDto);
+            expect(mockDesignationFindByPk).toHaveBeenCalledWith(1, {
+                include: [
+                    {
+                        model: Department,
+                        as: 'department',
+                        attributes: ['id', 'name'],
+                    }
+                ]
+            });
+        });
+    });
 });

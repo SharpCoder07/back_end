@@ -9,77 +9,107 @@ export class LeadService {
     private leadRepository: LeadRepository
     constructor() {
         this.leadRepository = new LeadRepository();
-     }
+    }
 
     async show(id: number) {
         return await this.leadRepository.show(id);
     }
 
     async create(data: any) {
-        const result = await this.leadRepository.create({...data, assigned_by: data.user.id});
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: result.id,
-            action: ACTION.CREATE,
-            data: data || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Lead created successfully.'
+        try {
+            const result = await this.leadRepository.create({ ...data, assigned_by: data.user.id });
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: result.id,
+                    action: ACTION.CREATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Lead created successfully.'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-
-        await logsService.create(logData);
-        return result;
     }
 
-    async update(id:number, data: any) {
-        const result = await this.leadRepository.update(id, {...data, assigned_by: data.user.id});
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: data || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Lead updated successfully.'
+    async update(id: number, data: any) {
+        try {
+            const result = await this.leadRepository.update(id, { ...data, assigned_by: data.user.id });
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Lead updated successfully.'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
 
     async delete(id: number | any, data: any) {
-        const result = await this.leadRepository.delete(id);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.DELETE,
-            data: "Lead ID: " + id || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Lead deleted successfully.'
+        try {
+            const result = await this.leadRepository.delete(id);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.DELETE,
+                    data: 'Lead id: ' + id || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Lead deleted successfully.'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-
-        await logsService.create(logData);
-        return result;
     }
     async uploadFile(filePath: string, data: any) {
+       try {
         const response = await this.leadRepository.uploadFile(filePath);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            action: ACTION.UPLOAD,
-            data: response || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'File uploaded successfully.'
+        if (!response) {
+            return false;
+        } else {
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                action: ACTION.UPLOAD,
+                data: response || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: 'File uploaded successfully.'
+            }
+            await logsService.create(logData);
         }
-        await logsService.create(logData);
         return response;
+       } catch (error: any) {
+        throw new Error(error.message);
+       }
     }
     async getLeadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-       return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder,filters );
+        return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder, filters);
     }
 
     public async assignLeadToUser(leadId: number, data: any) {
@@ -102,7 +132,7 @@ export class LeadService {
             }
             return result;
         } catch (error: any) {
-           throw new Error(error.message);
+            throw new Error(error.message);
         }
     }
 }
