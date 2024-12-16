@@ -1,4 +1,3 @@
-import { LeadRepository } from "../repositories/lead.repository";
 import { ProfilingRepository } from "../repositories/profiling.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
@@ -22,69 +21,99 @@ export class ProfilingService {
         return await this.repository.show(id);
     }
     public async create(data: any) {
-        const result = await this.repository.create(data);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: result.id,
-            action: ACTION.CREATE,
-            data: data || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Profiling created successfully.'
-        }
+        try {
+            const result = await this.repository.create(data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: result.id,
+                    action: ACTION.CREATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Profiling created successfully.'
+                }
 
-        await this.logsService.create(logData);
-        return result;
+                await this.logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
     }
     public async update(id: number, data: any) {
-        const result = await this.repository.update(id, data);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: data || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Profiling updated successfully.'
-        }
+        try {
+            const result = await this.repository.update(id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Profiling id: ' + id + ' updated successfully.'
+                }
+                await this.logsService.create(logData);
 
-        await this.logsService.create(logData);
-        return result;
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
 
     }
     public async delete(id: number, data: any) {
-        const result = await this.repository.delete(id);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.DELETE,
-            data: result || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Profiling id: ' + id + ' deleted successfully.'
+        try {
+            const result = await this.repository.delete(id);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.DELETE,
+                    data: result || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Profiling id: ' + id + ' deleted successfully.'
+                }
+                await this.logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-
-        await this.logsService.create(logData);
-        return result;
 
     }
     public async uploadFile(filePath: string, data: any) {
-        const result = await this.repository.uploadFile(filePath);
-        const logData = {
-            actioned_by: data.userId,
-            type: this.module,
-            action: ACTION.UPLOAD,
-            data: result || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Profiling file uploaded successfully.'
+        try {
+            const result = await this.repository.uploadFile(filePath);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    action: ACTION.UPLOAD,
+                    data: result || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'File uploaded successfully.'
+                }
+                await this.logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-
-        await this.logsService.create(logData);
-        return result;
     }
     public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
         return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters, type);
@@ -146,14 +175,14 @@ export class ProfilingService {
             designation: result.designation,
             website: null,
             address: result.address,
-            zipcode: null,
+            zipcode: result.zipcode,
             city: result.city,
             state: result.state,
             country: result.country,
             source: result.source,
             assigned_to: null,
             assigned_by: null,
-            product_id: product.id,
+            product_id: product.id || null,
             ipAddress: data.ipAddress,
             userAgent: data.userAgent,
             user: {
