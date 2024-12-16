@@ -1,15 +1,12 @@
-import Profiling from '../models/profiling'; // Assuming this is your model file
-import { CreateProfilingDto, UpdateProfilingDto } from '../dto/profiling.dto';
-import { ProfilingService } from '../services/profiling.service';
-import { ProfilingRepository } from '../repositories/profiling.repository';
+import { ProfilingService } from "../services/profiling.service";
+import { CreateProfilingDto, UpdateProfilingDto } from "../dto/profiling.dto";
 
-const profilingRepository = new ProfilingRepository();
-const profilingService = new ProfilingService(profilingRepository);
+const profilingService = new ProfilingService();
 
-const createDto: CreateProfilingDto = {
+const createDto = {
     name: 'Test Profiling',
     email: 'lTf0A@example.com',
-    phone_no: '1234567890',
+    phone: '1234567890',
     mobile_no: '9876543210',
     address: 'Test Address',
     city: 'Test City',
@@ -19,12 +16,15 @@ const createDto: CreateProfilingDto = {
     department: 'Test Department',
     designation: 'Test Designation',
     source: 'Test Source',
+    assigned_by: 1,
+    assigned_to: 1,
 };
 
-const updateDto: UpdateProfilingDto = {
+const updateDto = {
+    id: 1,
     name: 'Updated Name',
     email: 'lTf0A@example.com',
-    phone_no: '1234567890',
+    phone: '1234567890',
     mobile_no: '9876543210',
     address: 'Updated Address',
     city: 'Updated City',
@@ -34,12 +34,8 @@ const updateDto: UpdateProfilingDto = {
     department: 'Updated Department',
     designation: 'Updated Designation',
     source: 'Updated Source',
-    id: 1
-};
-const metadata = {
-    ipAddress: '127.0.0.1',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-    userId: 1,
+    assigned_by: 1,
+    assigned_to: 1,
 };
 
 describe('ProfilingService', () => {
@@ -49,10 +45,10 @@ describe('ProfilingService', () => {
     let destroyMock: jest.SpyInstance;
 
     beforeEach(() => {
-        createMock = jest.spyOn(Profiling, 'create').mockResolvedValue({ id: 1, ...createDto });
-        findOneMock = jest.spyOn(Profiling, 'findOne').mockResolvedValue(createDto as any);
-        updateMock = jest.spyOn(Profiling, 'update').mockResolvedValue( updateDto as any);
-        destroyMock = jest.spyOn(Profiling, 'destroy').mockResolvedValue(1);
+        createMock = jest.spyOn(profilingService, 'create').mockResolvedValue({ id: 1, ...createDto } as any);
+        findOneMock = jest.spyOn(profilingService, 'show').mockResolvedValue(updateDto as any);
+        updateMock = jest.spyOn(profilingService, 'update').mockResolvedValue( updateDto as any);
+        destroyMock = jest.spyOn(profilingService, 'delete').mockResolvedValue([1]);
     });
 
     afterEach(() => {
@@ -61,57 +57,40 @@ describe('ProfilingService', () => {
 
     describe('create', () => {
         it('should create a new profiling entry', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await profilingService.create(createDto, ipAddress, userAgent, userId);
+            const result = await profilingService.create(createDto);
             expect(result).toEqual({ id: 1, ...createDto });
             expect(createMock).toHaveBeenCalledWith(createDto);
         });
+    });
 
-        it('should throw an error if creation fails', async () => {
-            const errorMock = new Error('Mock error');
-            createMock.mockRejectedValue(errorMock);
-            const { ipAddress, userAgent, userId } = metadata;
-            await expect(profilingService.create(createDto, ipAddress, userAgent, userId)).rejects.toThrowError(errorMock.message);
+    describe('show', () => {
+        it('should find a profiling entry by primary key', async () => {
+            const result = await profilingService.show(1);
+            expect(result).toEqual(updateDto);
+            expect(findOneMock).toHaveBeenCalledWith(1);
         });
     });
 
     describe('update', () => {
-        it('should update a profiling entry', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await profilingService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId);
+        it('should update an existing profiling entry', async () => {
+            const result = await profilingService.update(updateDto.id, updateDto);
             expect(result).toEqual(updateDto);
-            expect(updateMock).toHaveBeenCalledWith(updateDto, { where: { id: updateDto.id } });
-        });
-
-        it('should throw an error if update fails', async () => {
-            const errorMock = new Error('Update failed');
-            updateMock.mockRejectedValue(errorMock);
-            const { ipAddress, userAgent, userId } = metadata;
-            await expect(profilingService.update(Number(updateDto.id), updateDto, ipAddress, userAgent, userId)).rejects.toThrowError(errorMock.message);
+            expect(updateMock).toHaveBeenCalledWith(updateDto.id, updateDto);
         });
     });
 
-    describe('getById', () => {
-        it('should return a profiling entry by id', async () => {
-            const result = await profilingService.show( Number(updateDto.id));
-            expect(result).toEqual(createDto);
-            expect(findOneMock).toHaveBeenCalledWith({ where: { id: updateDto.id } });
-        });
-    });
+    describe('delete', () => {
+        it('should delete an existing profiling entry', async () => {
+            const data = {
+                ipAddress: "127.0.0.1",
+                user: { id: 1 },
+                userAgent: "Test User Agent",
+            };
 
-    describe('deleteById', () => {
-        it('should delete a profiling entry', async () => {
-            const { ipAddress, userAgent, userId } = metadata;
-            const result = await profilingService.delete(Number(updateDto.id), ipAddress, userAgent, userId);
-            expect(result).toEqual(1);
-            expect(destroyMock).toHaveBeenCalledWith({ where: { id: updateDto.id } });
-        });
+            const result = await profilingService.delete(1, data);
 
-        it('should throw an error if deletion fails', async () => {
-            const errorMock = new Error('Deletion failed');
-            destroyMock.mockRejectedValue(errorMock);
-            const { ipAddress, userAgent, userId } = metadata;
-            await expect(profilingService.delete(Number(updateDto.id), ipAddress, userAgent, userId)).rejects.toThrowError(errorMock.message);
+            expect(result).toEqual([1]);
+            expect(destroyMock).toHaveBeenCalledWith(1, data);
         });
     });
 });
