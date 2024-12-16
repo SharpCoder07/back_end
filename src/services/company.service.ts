@@ -9,7 +9,10 @@ const logsService = new SystemLogsService();
 
 export default class CompanyService {
     private module = 'company'
-    constructor(private companyRepository: CompanyRepository) { }
+    private companyRepository: CompanyRepository
+    constructor() {
+        this.companyRepository = new CompanyRepository();
+    }
 
     public async show(id: number): Promise<Company> {
         return await this.companyRepository.show(id);

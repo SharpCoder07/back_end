@@ -10,7 +10,10 @@ import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 
 export class CompaniesController {
-    constructor(private companyService: CompanyService) { }
+    private companyService: CompanyService
+    constructor() {
+        this.companyService = new CompanyService();
+     }
 
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
