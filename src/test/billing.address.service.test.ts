@@ -1,10 +1,8 @@
 import  BillingAddress  from "../models/billing.address";
 import { AddressService } from "../services/address.service";
-import { AddressRepository } from "../repositories/address.repository";
 import Customer from "../models/customer";
 
-const addressRepository = new AddressRepository(BillingAddress);
-const addressService = new AddressService();  // Pass the repository instance to the service
+const addressService = new AddressService();
 
 const createDto = {
         customer_id: 1,
