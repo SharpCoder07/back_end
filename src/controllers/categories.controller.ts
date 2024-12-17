@@ -88,4 +88,15 @@ export class CategoriesController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    public categoryList: (req: Request, res: Response) => Promise<SuccessResponse | ErrorResponse> = async (req: Request, res: Response) => {
+        try {
+            const categories = await this.categoryService.categoryList();
+            if (!categories) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Categories not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, categories, "Categories retrieved successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
