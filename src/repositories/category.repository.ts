@@ -59,7 +59,7 @@ export class CategoryRepository extends BaseRepository<Category> {
     }
     public async categoryList(): Promise<Category | any> {
         try {
-            const category = await Category.findAll({ attributes: ['id', 'name'] });
+            const category = await Category.findAll({ attributes: ['id', 'name'], where: { status: 'active' } });
             if (!category) {
                 return false;
             }
