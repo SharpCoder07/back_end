@@ -46,6 +46,11 @@ export default class Product extends Model {
     image?: string;
 
     @AllowNull(true)
+    @Length({ max:10 })
+    @Column({ type: DataType.STRING(10), field: "weight" })
+    weight?: string;
+
+    @AllowNull(true)
     @Length({ max: 255 })
     @Column({ type: DataType.STRING(255), field: "description" })
     description?: string;

@@ -46,6 +46,11 @@ export class CreateProductDto {
 
     @IsOptional()
     @IsString()
+    @MaxLength(10, { message: "The weight must be 10 characters long." })
+    weight!:string
+
+    @IsOptional()
+    @IsString()
     @MaxLength(255, { message: "The descrption must be 255 characters long." })
     description!:string
 
