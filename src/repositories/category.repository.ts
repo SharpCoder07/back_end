@@ -57,4 +57,16 @@ export class CategoryRepository extends BaseRepository<Category> {
             throw new Error(error);
         }
     }
+    public async categoryList(): Promise<Category | any> {
+        try {
+            const category = await Category.findAll({ attributes: ['id', 'name'], where: { status: 'active' } });
+            if (!category) {
+                return false;
+            }
+            return category;
+        } catch (error: any) {
+            log.error("Error to fetch data from category by id", error);
+            throw new Error(error);
+        }
+    }
 }

@@ -47,4 +47,11 @@ export class CategoryService {
             throw new Error(error);
         }
     }
+    public async categoryList() {
+        try {
+            return await this.categoryRepository.categoryList();
+        } catch (error:any) {
+            throw new Error(error);
+        }
+    }
 }

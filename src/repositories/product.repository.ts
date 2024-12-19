@@ -25,6 +25,13 @@ export class ProductRepository extends BaseRepository<Product> {
                 order,
                 limit,
                 offset,
+                include: [
+                    {
+                        model: Category,
+                        as: 'category',
+                        attributes: ['id', 'name']
+                    }
+                ]
             });
             return {
                 data: products,
