@@ -60,10 +60,19 @@ module.exports = {
         allowNull: true,
         type: Sequelize.STRING(255)
       },
+      tags: {
+        allowNull: true,
+        type: Sequelize.STRING(255)
+      },
+      in_stock: {
+        allowNull: true,
+        type: Sequelize.BOOLEAN,
+        defaultValue: true
+      },
       status: {
         allowNull: false,
-        type: Sequelize.ENUM('active', 'inactive'),
-        defaultValue: 'active'
+        type: Sequelize.ENUM('drafted', 'published'),
+        defaultValue: 'drafted'
       },
       createdAt: {
         allowNull: false,
