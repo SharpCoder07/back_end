@@ -1,4 +1,4 @@
-import { IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsBoolean, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
 import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
 import Category from "../../models/category";
 
@@ -53,5 +53,14 @@ export class CreateProductDto {
     @IsString()
     @MaxLength(255, { message: "The descrption must be 255 characters long." })
     description!:string
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(255, { message: "The tags must be 255 characters long." })
+    tags!:string
+
+    @IsOptional()
+    @IsBoolean()
+    in_stock!:boolean
 
 }

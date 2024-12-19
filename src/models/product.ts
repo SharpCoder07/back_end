@@ -14,9 +14,9 @@ export default class Product extends Model {
     @Column({ type: DataType.INTEGER, field: "category_id" })
     category_id!: number;
 
-    @IsIn([['product', 'service']])
+    @IsIn([['drafted', 'published']])
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('product', 'service'), field: "type" })
+    @Column({ type: DataType.ENUM('drafted', 'published'), field: "type" })
     type!: string;
 
     @AllowNull(false)
@@ -54,6 +54,14 @@ export default class Product extends Model {
     @Length({ max: 255 })
     @Column({ type: DataType.STRING(255), field: "description" })
     description?: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.BOOLEAN, field: "in_stock" })
+    in_stock?: boolean;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: "tags" })
+    tags?: string;
 
     // Define the relationship with Category
     @BelongsTo(() => Category)
