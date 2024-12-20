@@ -63,7 +63,7 @@ export class ProductsController {
         try {
             const id = parseInt(req.params.id);
             const data = req.body.data || {};
-            const productDto = plainToClass(UpdateProductDto, data);
+            const productDto = plainToClass(UpdateProductDto, {...data, id:id});
             const errors = await validate(productDto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);

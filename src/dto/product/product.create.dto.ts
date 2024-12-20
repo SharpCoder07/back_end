@@ -18,7 +18,6 @@ export class CreateProductDto {
     @IsNotEmpty({ message: "The type field is required"})
     type!:string
 
-    @IsNumber()
     @IsNotEmpty({ message: "The quantity field is required "})
     quantity!:number
 
@@ -43,8 +42,12 @@ export class CreateProductDto {
     selling_price!:string
 
     @IsOptional()
-    @IsString()
     image!:string
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(10, { message: "The weight must be 10 characters long." })
+    weight!:string
 
     @IsOptional()
     @IsString()

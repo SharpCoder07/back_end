@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo, Default, IsIn } from "sequelize-typescript";
 import Category from "./category";
 
-@Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['category_id','createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Product extends Model {
     @AllowNull(false)
     @Length({ min: 1, max: 50 })
@@ -44,6 +44,11 @@ export default class Product extends Model {
     @AllowNull(true)
     @Column({ type: DataType.JSON, field: "image" })
     image?: string;
+
+    @AllowNull(true)
+    @Length({ max:10 })
+    @Column({ type: DataType.STRING(10), field: "weight" })
+    weight?: string;
 
     @AllowNull(true)
     @Length({ max: 255 })

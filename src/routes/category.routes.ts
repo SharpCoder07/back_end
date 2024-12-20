@@ -9,5 +9,6 @@ categoryRoutes.get('/categories/:id', categoriesController.show.bind(categoriesC
 categoryRoutes.post('/categories', categoriesController.create.bind(categoriesController));
 categoryRoutes.put('/categories/:id', categoriesController.update.bind(categoriesController));
 categoryRoutes.delete('/categories/:id', categoriesController.delete.bind(categoriesController));
+categoryRoutes.get('/categories-list', categoriesController.categoryList.bind(categoriesController));
 
 export default categoryRoutes

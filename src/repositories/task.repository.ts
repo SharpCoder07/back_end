@@ -177,7 +177,6 @@ export class TaskRepository extends BaseRepository<Task> {
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
                     { model: Customer, as: 'customer', attributes: ['id', 'company'] },
                     { model: User, as: 'createdBy', attributes: ['id', 'name'] },

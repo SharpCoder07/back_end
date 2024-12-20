@@ -7,9 +7,7 @@ import path from "path";
 import fs from 'fs';
 
 const companyRoutes = Router();
-const companyRepository = new CompanyRepository();
-const companyService = new CompanyService(companyRepository);
-const companiesController = new CompaniesController(companyService);
+const companiesController = new CompaniesController();
 const storage = multer.diskStorage({
     destination: (req: any, file: any, cb: (arg0: null, arg1: string) => void) => {
         const uploadPath = path.join(__dirname, '..', 'public', 'uploads/companies');
