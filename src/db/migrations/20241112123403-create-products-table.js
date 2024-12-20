@@ -62,7 +62,7 @@ module.exports = {
       },
       tags: {
         allowNull: true,
-        type: Sequelize.STRING(255)
+        type: Sequelize.JSON(255)
       },
       in_stock: {
         allowNull: true,

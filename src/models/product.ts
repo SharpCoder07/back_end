@@ -59,8 +59,8 @@ export default class Product extends Model {
     in_stock?: boolean;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(255), field: "tags" })
-    tags?: string;
+    @Column({ type: DataType.JSON, field: "tags" })
+    tags?: string[] | null;
 
     // Define the relationship with Category
     @BelongsTo(() => Category)
