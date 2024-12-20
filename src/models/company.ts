@@ -5,6 +5,7 @@ import ShippingAddress from './shipping.address';
 import { DataTypes } from 'sequelize';
 import User from './user';
 import { DECISION } from '../utils/enum.data';
+import { Expose } from 'class-transformer';
 
 interface CompanyAttributes {
   id: number;
@@ -25,8 +26,17 @@ interface CompanyAttributes {
 }
 @Table({tableName: 'companies'})
 export default class Company extends Model {
-  @Column({type: DataType.STRING(250), field: "company"})
-  public company!: string;
+  @Expose()
+  @Column({
+    type: DataType.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
+    allowNull: false,
+  })
+  id!: number; 
+
+  @Column({type: DataType.STRING(250), field: "name"})
+  public name!: string;
 
   @Column({type: DataType.STRING(40), field: "gst_no"})
   public gst_no!: string | null;
@@ -62,7 +72,7 @@ export default class Company extends Model {
   @Column({type: DataType.ENUM(... Object.values(DECISION)), allowNull: false, field: "is_admin_company"})
   is_admin_company?:DECISION
 
-  @HasMany(() => User, { onDelete: "no action", foreignKey: "company_id" })
+  @HasMany(() => User, { onDelete: "NO ACTION", foreignKey: "company_id" })
   users!: User[];
 
   // @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "company_id" })

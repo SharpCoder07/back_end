@@ -1,5 +1,4 @@
-import { plainToClass } from "class-transformer";
-import { UserDao } from "../dao/user.dao";
+import { plainToInstance } from "class-transformer";
 import { CreateUserDto } from "../dto/users/create.user.dto";
 import User from "../models/user";
 import { UsersRepository } from "../repositories/users.repository";
@@ -18,10 +17,19 @@ export class UsersService{
 
     public async getAll(attributes?: any[]): Promise<User[] | any>{
         try {
-            const users = await this.usersRepository.get();
-            if (users.length > 0) {
-                const usersDao = users.map((user: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(UserDao, user.get({plain: true})));
-                return usersDao;
+            const response = await this.usersRepository.get();
+console.log('Raw Sequelize response:', response);
+console.log('Plain objects:', response.map((user: User) => user.get({ plain: true })));
+
+
+
+            if (response.length > 0) {
+                const users = response.map(
+                    (user: User) => plainToInstance(User, user.get({ plain: true }), {
+                        enableCircularCheck: true
+                    })
+                );
+                return users;
             }else{
                 throw new NotFoundException("No users");
             }
@@ -40,7 +48,7 @@ export class UsersService{
             attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
             const user = await this.usersRepository.store(attributes);
             if (user) {
-                return plainToClass(UserDao, user.get({ plain: true }));
+                return plainToInstance(User, user, {excludeExtraneousValues: true});
             } else {
                 throw new NotFoundException("Some error occured");
             }

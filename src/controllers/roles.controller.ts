@@ -23,13 +23,11 @@ export class RolesController {
      * @param res 
      * @returns 
      */
-    public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+    public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
             const roles = await this.rolesService.getAll();
             if (roles.length > 0) {
                 return new SuccessResponse(res, HttpStatusCode.OK, roles, 'Role list');
-            } else {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No roles found");
             }
         } catch (error: any) {
             console.log(error);

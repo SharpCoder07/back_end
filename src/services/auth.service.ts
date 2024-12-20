@@ -8,7 +8,6 @@ import User from "../models/user";
 import { UsersService } from "./users.service";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { UserDao } from "../dao/user.dao";
 import { SystemLogsService } from "../services/system.logs.services";
 
 /**
