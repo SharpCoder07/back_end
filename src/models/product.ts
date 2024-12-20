@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo, Default, IsIn } from "sequelize-typescript";
+import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo } from "sequelize-typescript";
 import Category from "./category";
 
 @Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['category_id','createdAt', 'updatedAt', 'deletedAt'] } } })
@@ -14,7 +14,6 @@ export default class Product extends Model {
     @Column({ type: DataType.INTEGER, field: "category_id" })
     category_id!: number;
 
-    @IsIn([['drafted', 'published']])
     @AllowNull(false)
     @Column({ type: DataType.ENUM('drafted', 'published'), field: "type" })
     type!: string;
