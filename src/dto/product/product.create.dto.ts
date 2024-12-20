@@ -55,7 +55,6 @@ export class CreateProductDto {
     description!:string
 
     @IsOptional()
-    @IsString()
     @MaxLength(255, { message: "The tags must be 255 characters long." })
     tags!:string
 
