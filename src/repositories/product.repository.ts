@@ -141,11 +141,21 @@ export class ProductRepository extends BaseRepository<Product> {
         }
     }
 
-    public async checkSku(sku: string): Promise<Product | any> {
+    public async checkSku(sku: string): Promise<string> {
         try {
-            return await Product.findOne({ where: { sku } });
+            let product = await Product.findOne({ where: { sku } });
+            if (!product) {
+                const latestRecord = await Product.findOne({
+                    order: [['id', 'DESC']],
+                });
+                const newSku = `${sku}-${latestRecord ? latestRecord.id + 1 : 1}`;
+                return newSku;
+            } else {
+                const newSku = `${sku}-${product.id}`;
+                return newSku;
+            }
         } catch (error: Error | any) {
-            log.error("Error to check sku", error);
+            log.error("Error to check SKU", error);
             throw new Error(error.message);
         }
     }
