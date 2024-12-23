@@ -25,9 +25,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
 
     public async show(id: number): Promise<Company | any> {
         try {
-            return await Company.findByPk(id, {
-                include: [BillingAddress, ShippingAddress, ]
-            });
+            return await Company.findByPk(id);
         } catch (error: Error | any) {
             log.error("Error in fetching company", error);
             throw new Error(error.message);
@@ -125,8 +123,6 @@ export default class CompanyRepository extends BaseRepository<Company> {
                 order,
                 // limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
-                include: [BillingAddress]
             });
             return companies
         } catch (error:any) {

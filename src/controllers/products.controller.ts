@@ -63,7 +63,7 @@ export class ProductsController {
         try {
             const id = parseInt(req.params.id);
             const data = req.body.data || {};
-            const productDto = plainToClass(UpdateProductDto, data);
+            const productDto = plainToClass(UpdateProductDto, {...data, id:id});
             const errors = await validate(productDto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -114,6 +114,18 @@ export class ProductsController {
             }
             return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
         } catch (error:any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+    checkSku: (req: Request, res: Response) => Promise<SuccessResponse | ErrorResponse> = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const sku = req.params.sku;
+            const result = await this.productService.checkSku(sku);
+            if (result) {
+                return new ErrorResponse(res, HttpStatusCode.OK, [], "Sku already exists");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Sku is available");
+        } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

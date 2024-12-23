@@ -15,82 +15,122 @@ export class TaskService {
         return await this.taskRepository.show(id);
     }
     public async create(data: any) {
-        const result = await this.taskRepository.create({ ...data, created_by: data.user.id });
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: result.id,
-            action: ACTION.CREATE,
-            data: data || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Task created successfully'
+        try {
+            const result = await this.taskRepository.create({ ...data, created_by: data.user.id });
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: result.id,
+                    action: ACTION.CREATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Task created successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
     public async update(id: number, data: any) {
-        const result = await this.taskRepository.update(id, data);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: data || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Task updated successfully'
+        try {
+            const result = await this.taskRepository.update(id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Task updated successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
     public async destroy(id: number | string, data: any) {
-        const result = await this.taskRepository.destroy(id,);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.DELETE,
-            data: "Task id: " + id || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Task deleted successfully'
+        try {
+            const result = await this.taskRepository.destroy(id,);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.DELETE,
+                    data: "Task id: " + id || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Task deleted successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
     public async taskTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         return await this.taskRepository.taskTable(search, limit, offset, sortBy, sortOrder, filters);
     }
     public async changeStatus(id: number | string, data: any) {
-        const result = await this.taskRepository.changeStatus(id, data.status);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: "Task id: " + id + "Status: " + data.status || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Task status changed to ' + data.status
+        try {
+            const result = await this.taskRepository.changeStatus(id, data.status);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: "Task id: " + id + "Status: " + data.status || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Task status changed to ' + data.status
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
     public async changePriority(id: number | string, data: any) {
-        const result = await this.taskRepository.changePriority(id, data.priority);
-        const logData = {
-            actioned_by: data.user.id,
-            type: this.module,
-            type_id: id,
-            action: ACTION.UPDATE,
-            data: "Task id: " + id + "Priority: " + data.priority || {},
-            ip_address: data.ipAddress,
-            user_agent: data.userAgent,
-            message: 'Task priority changed to ' + data.priority
+        try {
+            const result = await this.taskRepository.changePriority(id, data.priority);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: "Task id: " + id + "Priority: " + data.priority || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Task priority changed to ' + data.priority
+                }
+                await logsService.create(logData);
+                return result;
+            }
+        } catch (error: any) {
+            throw new Error(error.message);
         }
-        await logsService.create(logData);
-        return result;
     }
 
     public async assignTaskToUser(taskId: number | string, data: any) {

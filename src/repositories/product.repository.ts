@@ -25,6 +25,13 @@ export class ProductRepository extends BaseRepository<Product> {
                 order,
                 limit,
                 offset,
+                include: [
+                    {
+                        model: Category,
+                        as: 'category',
+                        attributes: ['id', 'name']
+                    }
+                ]
             });
             return {
                 data: products,
@@ -130,6 +137,15 @@ export class ProductRepository extends BaseRepository<Product> {
             return await Product.update({ image: filePath }, { where: { id: data.id } });
         } catch (error: Error | any) {
             log.error("Error to upload file", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async checkSku(sku: string): Promise<Product | any> {
+        try {
+            return await Product.findOne({ where: { sku } });
+        } catch (error: Error | any) {
+            log.error("Error to check sku", error);
             throw new Error(error.message);
         }
     }

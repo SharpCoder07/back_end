@@ -1,4 +1,4 @@
-import Configurations from "../models/configurations";
+import { Configurations } from "../models/configurations";
 import { ConfigurationService } from "../services/configurations.service";
 import { ConfigurationRepository } from "../repositories/configurations.repository";
 import { UpdateConfigurationsDto } from "../dto/configuration/configurations.update.dto";
@@ -28,6 +28,7 @@ describe('ConfigurationsService', () => {
     let mockConfigurationsFindByPk: jest.SpyInstance;
     let mockConfigurationsDestroy: jest.SpyInstance;
     let mockConfigurationsFindOne: jest.SpyInstance;
+    let mockConfigurationsCount: jest.SpyInstance;
 
     beforeEach(() => {
         mockConfigurationsCreate = jest.spyOn(Configurations, 'create').mockResolvedValue(dto as any);
@@ -36,6 +37,7 @@ describe('ConfigurationsService', () => {
         mockConfigurationsFindByPk = jest.spyOn(Configurations, 'findByPk').mockResolvedValue(updateDto as any);
         mockConfigurationsDestroy = jest.spyOn(Configurations, 'destroy').mockResolvedValue(1);
         mockConfigurationsFindOne = jest.spyOn(Configurations, 'findOne').mockResolvedValue(updateDto as any);
+        mockConfigurationsCount = jest.spyOn(Configurations, 'count').mockResolvedValue(0);
     });
 
     afterEach(() => {
@@ -59,13 +61,8 @@ describe('ConfigurationsService', () => {
 
     describe('update', () => {
         it('should update a configuration', async () => {
-            // Call the update method
             const result = await configurationsService.update(updateDto.id, updateDto);
-
-            // Expect the result to be the updatedDto
             expect(result).toEqual(updateDto);
-
-            // Verify the update call was made correctly
             expect(mockConfigurationsUpdate).toHaveBeenCalledWith(updateDto,
                 { where: { id: 1 } }
             );
@@ -86,7 +83,11 @@ describe('ConfigurationsService', () => {
             mockConfigurationsFindAll.mockResolvedValue([]);
 
             const result = await configurationsService.configurationTable('test', 10, 0, 'name', 'asc', '');
-
+            expect(result).toEqual({
+                configuration: [],
+                filteredRecords: 0,
+                totalRecords: 0
+            });
             expect(mockConfigurationsFindAll).toHaveBeenCalledWith({
                 where: {
                     [Op.or]: [
@@ -100,6 +101,7 @@ describe('ConfigurationsService', () => {
                 offset: 0,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
             });
+            expect(mockConfigurationsCount).toHaveBeenCalledTimes(2);
         });
     });
 });

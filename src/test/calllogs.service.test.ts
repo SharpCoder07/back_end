@@ -71,7 +71,6 @@ describe('CallLogsService', () => {
             const result = await callLogsService.show(updateDto.id);
             expect(result).toEqual(updateDto);
             expect(mockCallLogsFindByPk).toHaveBeenCalledWith(updateDto.id, {
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [{ model: User, as: 'calledBy', attributes: ['id', 'name'] }]
             });
         });
@@ -109,7 +108,6 @@ describe('CallLogsService', () => {
                 limit: 10,
                 offset: 0,
                 order: [['name', 'asc']],
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [{ model: User, as: 'calledBy', attributes: ['id', 'name'] }]
             });
 

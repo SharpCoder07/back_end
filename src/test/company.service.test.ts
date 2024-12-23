@@ -1,10 +1,10 @@
-import  Company  from "../models/company";
+import Company from "../models/company";
 import CompanyService from "../services/company.service";
 import CompanyRepository from "../repositories/company.repository";
 import { UpdateCompanyDto } from "../dto/company/company.update.dto";
 import { CreateCompanyDto } from "../dto/company/company.create.dto";
 import { Op } from "sequelize";
-
+import SystemLogs from "../models/system.logs";
 
 const companyRepository = new CompanyRepository();
 const companyService = new CompanyService(companyRepository);
@@ -23,7 +23,9 @@ const dto: CreateCompanyDto = {
     source: 'Test Source',
     ipAddress: undefined,
     userAgent: undefined,
-    user: undefined
+    user: {
+        id: 1
+    }
 };
 const updateDto: UpdateCompanyDto = {
     id: 1,
@@ -42,7 +44,7 @@ const updateDto: UpdateCompanyDto = {
     ipAddress: "127.0.0.1",
     userAgent: undefined,
     user: {
-        id:1
+        id: 1
     }
 };
 const metadata = {
@@ -52,27 +54,20 @@ const metadata = {
 };
 
 describe('CompanyService', () => {
-    // Declare these values to hold the spy instances of the Company model methods.
-    // We need to hold these values so that we can restore the original implementation
-    // after each test using `jest.restoreAllMocks()`.
     let mockCompanyCreate: jest.SpyInstance;
     let mockCompanyUpdate: jest.SpyInstance;
     let mockCompanyFindAll: jest.SpyInstance;
     let mockCompanyFindByPk: jest.SpyInstance;
     let mockCompanyDestroy: jest.SpyInstance;
+    let mockSystemLogsCreate: jest.SpyInstance;
 
     beforeEach(() => {
-        // Mock the methods of the Company model
-        // We are using jest.spyOn() to mock the methods of the Company model
-        // This allows us to control the output of the methods and assert that they are called with the correct arguments
-        // .mockResolvedValue() is used to specify the value that the method should resolve with
-        // We are using 'as any' to tell TypeScript to ignore the type of the resolved value
-        // This is necessary because the type of the resolved value is not the same as the type of the method itself
         mockCompanyCreate = jest.spyOn(Company, 'create').mockResolvedValue(dto as any);
         mockCompanyUpdate = jest.spyOn(Company, 'update').mockResolvedValue([1]);
         mockCompanyFindAll = jest.spyOn(Company, 'findAll').mockResolvedValue([]);
         mockCompanyFindByPk = jest.spyOn(Company, 'findByPk').mockResolvedValue(updateDto as any);
         mockCompanyDestroy = jest.spyOn(Company, 'destroy').mockResolvedValue(1);
+        mockSystemLogsCreate = jest.spyOn(SystemLogs, 'create').mockResolvedValue(0);
     });
     afterEach(() => {
         jest.restoreAllMocks(); // Restore original implementation after each test
@@ -81,30 +76,29 @@ describe('CompanyService', () => {
         it('should create a new company', async () => {
             const result = await companyService.create(dto);
             expect(result).toEqual(dto);
+            expect(mockCompanyCreate).toHaveBeenCalledWith(dto);
         });
     })
     describe('update', () => {
         it('should update a company', async () => {
-            const {ipAddress, userAgent, userId} = metadata;
             const result = await companyService.update(Number(updateDto.id), updateDto);
             expect(result).toEqual(updateDto);
+            expect(mockCompanyUpdate).toHaveBeenCalledWith({ ...updateDto }, { where: { id: updateDto.id } });
         });
         describe('destroy', () => {
             it('should destroy a company', async () => {
-                const {ipAddress, userAgent, userId} = metadata;
-                const result = await companyService.delete(1, metadata);
+                const result = await companyService.delete(1, updateDto);
                 expect(result).toEqual(1);
+                expect(mockCompanyDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
             });
         })
 
     })
-        describe('getCompanyTable', () => {
+    describe('getCompanyTable', () => {
         it('should get company table', async () => {
-            // Mock the findAll method to return a sample result
             mockCompanyFindAll.mockResolvedValue([]);
-    
             const result = await companyService.companyTable('test', 10, 0, 'name', 'asc', '');
-    
+            expect(result).toEqual([]);
             expect(mockCompanyFindAll).toHaveBeenCalledWith({
                 where: {
                     [Op.or]: [
@@ -124,8 +118,14 @@ describe('CompanyService', () => {
                 limit: 10,
                 offset: 0,
                 order: [['name', 'asc']],
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
             });
         });
-    });    
+    });
+    describe('show', () => {
+        it('should show a company', async () => {
+            const result = await companyService.show(1);
+            expect(result).toEqual(updateDto);
+            expect(mockCompanyFindByPk).toHaveBeenCalledWith(1);
+        });
+    });
 })

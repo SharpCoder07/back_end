@@ -1,30 +1,30 @@
 import { CheckListService } from "../services/checklists.service";
 import { Op } from "sequelize";
-import { CheckListCreateDto } from "../dto/checklist/checklists.create.dto";
-import { CheckListsUpdateDto } from "../dto/checklist/checklists.update.dto";
 import  CheckList  from "../models/checklist";
 import Group from "../models/group";
 import SystemLogs from "../models/system.logs";
 
 let checklistService = new CheckListService();
-let createDto: CheckListCreateDto = {
+let createDto = {
     name: "test checklist",
     description: "test description",
     label: "test label",
     group_id: 1,
+    user : {
+        id: 1
+    }
 };
-let updateDto: CheckListsUpdateDto = {
+let updateDto = {
     id: 1,
     name: "test checklist",
     description: "test description",
     label: "test label",
     group_id: 1,
+    user : {
+        id: 1
+    }
 };
-let metData = {
-    ipAddress: '127.0.0.1',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-    userId: 1
-}
+
 describe('CheckListService', () => {
     let mockCheckListCreate: jest.SpyInstance;
     let mockCheckListUpdate: jest.SpyInstance;
@@ -52,8 +52,7 @@ describe('CheckListService', () => {
 
     describe('create', () => {
         it('should create a new checklist', async () => {
-            const { ipAddress, userAgent, userId } = metData;
-            const result = await checklistService.create(createDto, ipAddress, userAgent, userId);
+            const result = await checklistService.create(createDto);
             expect(result).toEqual(false);
             expect(mockCheckListCreate).toHaveBeenCalledWith(createDto);
         });
@@ -61,8 +60,7 @@ describe('CheckListService', () => {
 
     describe('update', () => {
         it('should update an existing checklist', async () => {
-            const { ipAddress, userAgent, userId } = metData;
-            const result = await checklistService.update(updateDto.id, updateDto, ipAddress, userAgent, userId);
+            const result = await checklistService.update(updateDto.id, updateDto);
             expect(result).toEqual([1]);
             expect(mockCheckListUpdate).toHaveBeenCalledWith({ ...updateDto }, { where: { id: updateDto.id } });
         });
@@ -70,8 +68,7 @@ describe('CheckListService', () => {
 
     describe('destroy', () => {
         it('should delete an existing checklist', async () => {
-            const { ipAddress, userAgent, userId } = metData;
-            const result = await checklistService.delete(updateDto.id, ipAddress, userAgent, userId);
+            const result = await checklistService.delete(updateDto.id, updateDto);
             expect(result).toEqual(1);
             expect(mockCheckListDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });

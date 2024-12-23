@@ -1,4 +1,4 @@
-import { IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsBoolean, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
 import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
 import Category from "../../models/category";
 
@@ -18,7 +18,6 @@ export class CreateProductDto {
     @IsNotEmpty({ message: "The type field is required"})
     type!:string
 
-    @IsNumber()
     @IsNotEmpty({ message: "The quantity field is required "})
     quantity!:number
 
@@ -43,12 +42,24 @@ export class CreateProductDto {
     selling_price!:string
 
     @IsOptional()
-    @IsString()
     image!:string
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(10, { message: "The weight must be 10 characters long." })
+    weight!:string
 
     @IsOptional()
     @IsString()
     @MaxLength(255, { message: "The descrption must be 255 characters long." })
     description!:string
+
+    @IsOptional()
+    @IsString({ each: true })
+    tags!:string[]
+
+    @IsOptional()
+    @IsBoolean()
+    in_stock!:boolean
 
 }
