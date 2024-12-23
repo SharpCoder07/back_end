@@ -62,6 +62,9 @@ export default class Product extends Model {
     @Column({ type: DataType.JSON, field: "tags" })
     tags?: string[] | null;
 
+    @AllowNull(true)
+    @Column({ type: DataType.ENUM('drafted', 'published'), field: "status" })
+    status?: string;
     // Define the relationship with Category
     @BelongsTo(() => Category)
     category!: Category;

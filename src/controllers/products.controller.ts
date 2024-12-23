@@ -117,4 +117,16 @@ export class ProductsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    checkSku: (req: Request, res: Response) => Promise<SuccessResponse | ErrorResponse> = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const sku = req.params.sku;
+            const result = await this.productService.checkSku(sku);
+            if (result) {
+                return new ErrorResponse(res, HttpStatusCode.OK, [], "Sku already exists");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Sku is available");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

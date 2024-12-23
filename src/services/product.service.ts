@@ -126,4 +126,8 @@ export class ProductService {
             throw new Error(error.message);
         }
     }
+
+    public checkSku(sku: string) {
+        return this.productRepository.checkSku(sku);
+    }
 }
