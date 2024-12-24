@@ -29,6 +29,7 @@ module.exports = {
       },
       sku: {
         allowNull: false,
+        unique: true,
         type: Sequelize.STRING(50)
       },
       type: {
