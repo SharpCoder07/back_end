@@ -96,4 +96,16 @@ export default class GroupRepository extends BaseRepository<Group> {
             throw new Error(error.message);
         }
     }
+
+    public async groupList(): Promise< Group[] | any > {
+        try {
+            return await Group.findAll({
+                where: { status: 'active' },
+                attributes: ['id', 'name'],
+            });
+        } catch (error: any) {
+            log.error("Error in fetching group list", error);
+            throw new Error(error.message);
+        }
+    }
 }
