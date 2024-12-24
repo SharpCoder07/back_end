@@ -3,7 +3,6 @@ import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
 import  Group  from '../../models/group';
 
 export class CheckListCreateDto {
-    @IsNumber()
     @IsNotEmpty({ message: 'The group id field is required' })
     @IsEntityExists(Group, { message: 'The group id does not exist' })
     group_id!: number
