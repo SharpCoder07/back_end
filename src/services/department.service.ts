@@ -91,8 +91,8 @@ export class DepartmentService {
         }
     }
 
-    public async departmentTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.departmentRepository.departmentTable(search, limit, offset, sortBy, sortOrder, filters);
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        return await this.departmentRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
     }
 
     public async departmentList() {

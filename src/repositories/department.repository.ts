@@ -78,7 +78,7 @@ export class DepartmentRepository extends BaseRepository<Department> {
         }
     }
 
-    public async departmentTable(
+    public async findAll(
         search: string,
         limit: number,
         offset: number,

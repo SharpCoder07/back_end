@@ -83,7 +83,7 @@ export class EmployeeService {
             throw new Error(error.message);
         }
     }
-    public async employeeTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return this.employeeRepository.employeeTable(search, limit, offset, sortBy, sortOrder, filters);
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        return this.employeeRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
     }
 }

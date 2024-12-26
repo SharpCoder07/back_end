@@ -18,7 +18,7 @@ export class SystemLogsController {
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
-            const systemLogs = await this.systemLogsService.systemLogsTable(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string);
+            const systemLogs = await this.systemLogsService.findAll(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string);
             if (!systemLogs) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
             }

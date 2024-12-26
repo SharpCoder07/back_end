@@ -92,11 +92,11 @@ export class ConfigurationsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async getConfigurationTable(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async findAll(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search, limit, offset, sortBy, sortOrder } = req.body || {};
             const filters = req.query.filters || {};
-            const result = await this.configurationService.configurationTable(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
+            const result = await this.configurationService.findAll(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
 
             if (!result) {
                return new   ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No configuration found");
