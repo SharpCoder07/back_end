@@ -18,7 +18,7 @@ export class DepartmentsController {
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
-            const result = await this.departmentService.departmentTable(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filters as any);
+            const result = await this.departmentService.findAll(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No departments found");
             }

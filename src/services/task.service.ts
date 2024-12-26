@@ -83,8 +83,8 @@ export class TaskService {
             throw new Error(error.message);
         }
     }
-    public async taskTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.taskRepository.taskTable(search, limit, offset, sortBy, sortOrder, filters);
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        return await this.taskRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
     }
     public async changeStatus(id: number | string, data: any) {
         try {

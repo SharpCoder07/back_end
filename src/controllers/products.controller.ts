@@ -17,7 +17,7 @@ export class ProductsController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
+            const { search = '', limit = '50', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
             const products = await this.productService.index(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string);
             if (!products) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Products not found');
@@ -114,6 +114,21 @@ export class ProductsController {
             }
             return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
         } catch (error:any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+    checkSku: (req: Request, res: Response) => Promise<SuccessResponse | ErrorResponse> = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const {sku} = req.params;
+            if (!sku) {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Sku is required");
+            }
+            const result = await this.productService.checkSku(sku);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.OK, [], "Sku already exists");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Sku is available");
+        } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

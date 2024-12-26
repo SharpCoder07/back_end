@@ -13,7 +13,7 @@ export class PlansService {
     }
     public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
         try {
-            return await this.plansRepository.planTable(search, limit, offset, sortBy, sortOrder);
+            return await this.plansRepository.findAll(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
             throw error;
         }

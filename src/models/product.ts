@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo, Default, IsIn } from "sequelize-typescript";
+import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo } from "sequelize-typescript";
 import Category from "./category";
 
 @Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['category_id','createdAt', 'updatedAt', 'deletedAt'] } } })
@@ -14,9 +14,8 @@ export default class Product extends Model {
     @Column({ type: DataType.INTEGER, field: "category_id" })
     category_id!: number;
 
-    @IsIn([['product', 'service']])
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('product', 'service'), field: "type" })
+    @Column({ type: DataType.ENUM('drafted', 'published'), field: "type" })
     type!: string;
 
     @AllowNull(false)
@@ -25,7 +24,7 @@ export default class Product extends Model {
 
     @AllowNull(false)
     @Length({ max: 50 })
-    @Column({ type: DataType.STRING(50), field: "sku" })
+    @Column({ type: DataType.STRING(50), field: "sku", unique: true })
     sku!: string;
 
     @AllowNull(false)
@@ -55,6 +54,17 @@ export default class Product extends Model {
     @Column({ type: DataType.STRING(255), field: "description" })
     description?: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.BOOLEAN, field: "in_stock" })
+    in_stock?: boolean;
+
+    @AllowNull(true)
+    @Column({ type: DataType.JSON, field: "tags" })
+    tags?: string[] | null;
+
+    @AllowNull(true)
+    @Column({ type: DataType.ENUM('drafted', 'published'), field: "status" })
+    status?: string;
     // Define the relationship with Category
     @BelongsTo(() => Category)
     category!: Category;

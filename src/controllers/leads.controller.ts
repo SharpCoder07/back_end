@@ -19,7 +19,7 @@ export class LeadsController {
         try {
             const { search = '', limit = '100', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
 
-            const result = await this.leadService.getLeadTable(search as string, limit ? parseInt(limit as string,) : 100, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
+            const result = await this.leadService.findAll(search as string, limit ? parseInt(limit as string,) : 100, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Leads not found', "");
             }

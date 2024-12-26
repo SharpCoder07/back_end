@@ -7,7 +7,7 @@ import CheckList from "../models/checklist";
 
 
 export class PlansRepository extends BaseRepository<Plan> {
-    public async planTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Plan[] | any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Plan[] | any> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 

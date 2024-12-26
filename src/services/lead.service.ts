@@ -108,8 +108,8 @@ export class LeadService {
         throw new Error(error.message);
        }
     }
-    async getLeadTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.leadRepository.leadTable(search, limit, offset, sortBy, sortOrder, filters);
+    async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        return await this.leadRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
     }
 
     public async assignLeadToUser(leadId: number, data: any) {

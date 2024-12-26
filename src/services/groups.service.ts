@@ -80,4 +80,12 @@ export class GroupService {
             throw new Error(error.message);
         }
     }
+
+    public async groupList() {
+        try {
+            return await this.groupsReposigory.groupList();
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
+    }
 }

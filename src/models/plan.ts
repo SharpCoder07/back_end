@@ -27,6 +27,10 @@ export default class Plan extends Model {
     price!: string;
 
     @AllowNull(true)
+    @Column({ type: DataType.INTEGER, field: "level" })
+    level!: string;
+
+    @AllowNull(true)
     @Column({ type: DataType.ENUM('monthly', '3 monthly', '6 monthly', 'yearly'), field: "billing_cycle" })
     billing_cycle!: string;
 
