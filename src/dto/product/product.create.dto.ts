@@ -1,6 +1,8 @@
 import { IsBoolean, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
 import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
 import Category from "../../models/category";
+import { IsUnique } from "../../validators/unique.validation.helper";
+import Product from "../../models/product";
 
 export class CreateProductDto {
     @IsNotEmpty({message: "The name field is required"})
@@ -24,6 +26,7 @@ export class CreateProductDto {
     @IsString()
     @MaxLength(50, { message: "The sku must be 50 characters long" })
     @IsNotEmpty({ message: "The sku field is required" })
+    @IsUnique(Product, "sku", { message: "The sku must be unique"})
     sku!:string
 
     @IsString()
