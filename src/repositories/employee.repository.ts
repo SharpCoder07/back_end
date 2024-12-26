@@ -76,7 +76,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             throw new Error(error.message);
         }
     }
-    public async employeeTable(
+    public async findAll(
         search: string,
         limit: number,
         offset: number,

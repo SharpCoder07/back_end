@@ -6,7 +6,7 @@ import User from "../models/user";
 
 export class CallLogsRepository extends BaseRepository<CallLogs> {
 
-    public async callLogsTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 

@@ -7,7 +7,7 @@ export class CallLogsService {
     }
     public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
         try {
-            return await this.repository.callLogsTable(search, limit, offset, sortBy, sortOrder);
+            return await this.repository.findAll(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

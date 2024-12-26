@@ -30,7 +30,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 
-companyRoutes.get('/company', companiesController.companyTable.bind(companiesController));
+companyRoutes.get('/company', companiesController.findAll.bind(companiesController));
 companyRoutes.get('/company/:id', companiesController.show.bind(companiesController));
 companyRoutes.post('/company', companiesController.create.bind(companiesController));
 companyRoutes.put('/company/:id', companiesController.update.bind(companiesController));
