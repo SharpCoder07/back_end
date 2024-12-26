@@ -108,7 +108,8 @@ export class PlansRepository extends BaseRepository<Plan> {
                 await PlanCheckList.bulkCreate(planChecklistData, { transaction });
             }
             await transaction?.commit();
-            return await Plan.update(data, { where: { id: id } });
+            await Plan.update(data, { where: { id: id } });
+            return result;
         } catch (error: Error | any) {
             await transaction?.rollback();
             log.error("Error in updating plan", error);
