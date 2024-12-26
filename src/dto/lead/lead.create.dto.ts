@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber  } from "class-validator";
-import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
+import { IsExists } from "../../validators/exists.validator";
 import  User  from "../../models/user";
 
 export class CreateLeadDto {
@@ -89,12 +89,12 @@ export class CreateLeadDto {
     status?: string;
 
     @IsNumber()
-    @IsEntityExists(User, { message: 'The assigned user id is not valid.' })
+    @IsExists(User, { message: 'The assigned user id is not valid.' })
     @IsOptional()
     assigned_to!: number;
 
     @IsNumber()
-    @IsEntityExists(User, { message: 'The assigned by id is not valid.' })
+    @IsExists(User, { message: 'The assigned by id is not valid.' })
     @IsOptional()
     assigned_by!: number;
 

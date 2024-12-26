@@ -20,28 +20,34 @@ export class PermissionRepository extends BaseRepository<Permission>{
         try{
             return await Permission.findByPk(id, {include: [User, Role]} );
         }catch(error: Error | any){
-            log.error("Error in get permissions", error)
+            log.error("Error in get permission", error)
             throw new Error(error.message);
         }
     }
-    public async store(attributes: CreatePermissionDto): Promise<Permission | Error>{
+    public async store(attributes: CreatePermissionDto): Promise<Permission | Error | any>{
         try{
-            const permission: Permission = await Permission.create({attributes});
-            return permission;
+            return await Permission.create({...attributes});
         }catch(error: Error | any){
-            log.error("Error in get permissions", error)
+            log.error("Error in create permission", error)
             throw new Error(error.message);
         }
     }
 
     public async update(id: number | string, attributes: UpdatePermissionDto): Promise<Permission | Error | any>{
         try{
-            await Permission.update({attributes}, {where: {id}});
+            await Permission.update({...attributes}, {where: {id}});
             return await this.findById(id);
         }catch(error: Error | any){
-            log.error("Error in get permissions", error)
+            log.error("Error in update permission", error)
             throw new Error(error.message);
         }
     }
-
+    public async destroy(id: number | string): Promise<number | any> {
+        try {
+            const result = await Permission.destroy({ where: { id: id } });
+        } catch (error: any) {
+            log.error('Error in delete permission:', error);
+            throw new Error(error.message);
+        }
+    }
 } 

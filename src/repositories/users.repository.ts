@@ -26,14 +26,9 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async store(attributes: CreateUserDto): Promise<User | any>{
         try{
-            const user: User = await User.create(
+            return await User.create(
                 {... attributes}
             );
-            if(!user){
-                log.error("Unable to store user");
-                throw new Error("Unable to store user");
-            }
-            return user;
         }catch(error: any){
             log.error("Error in store user", error);
             throw new Error(error); 

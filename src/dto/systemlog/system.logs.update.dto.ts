@@ -1,17 +1,17 @@
 import { MaxLength, IsNotEmpty, IsString, IsOptional, IsIP, IsNumber } from "class-validator";
-import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
+import { IsExists } from "../../validators/exists.validator";
 import  User  from "../../models/user";
 import  SystemLogs  from "../../models/system.logs";
 
 export class UpdateSystemLogsDto {
     @IsNotEmpty({ message: 'The id field is required.' })
     @IsNumber()
-    @IsEntityExists(SystemLogs, { message: 'The id is not valid.' })
+    @IsExists(SystemLogs, { message: 'The id is not valid.' })
     id!: number;
 
     @IsNotEmpty({ message: 'The action by field is required.' })
     @IsNumber()
-    @IsEntityExists(User, { message: 'The action by id is not valid.' })
+    @IsExists(User, { message: 'The action by id is not valid.' })
     actioned_by!: number;
 
     @IsNotEmpty({ message: 'The data field is required.' })

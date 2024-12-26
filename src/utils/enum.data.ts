@@ -18,7 +18,7 @@ export enum GENDER {
     OTHER = 'other'
 }
 
-export enum PERMISSION {
+export enum PERMISSIONS {
     READ = 'read',
     WRITE = 'write',
     EDIT = 'edit',

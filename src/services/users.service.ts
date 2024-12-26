@@ -7,6 +7,7 @@ import { UpdateUserDto } from "../dto/users/update.user.dto";
 import { BadRequestException } from "../exceptions/errors/bad.request.exception";
 import bcrypt from "bcrypt";
 import config from "../config/config";
+import { UserDto } from "../dto/users/user.dto";
 
 export class UsersService{
     private readonly usersRepository: UsersRepository;
@@ -18,15 +19,11 @@ export class UsersService{
     public async getAll(attributes?: any[]): Promise<User[] | any>{
         try {
             const response = await this.usersRepository.get();
-console.log('Raw Sequelize response:', response);
-console.log('Plain objects:', response.map((user: User) => user.get({ plain: true })));
-
-
-
             if (response.length > 0) {
                 const users = response.map(
-                    (user: User) => plainToInstance(User, user.get({ plain: true }), {
-                        enableCircularCheck: true
+                    (user: User) => plainToInstance(UserDto, user.get({ plain: true }), {
+                        enableCircularCheck: true,
+                        // excludeExtraneousValues: true
                     })
                 );
                 return users;
@@ -48,7 +45,7 @@ console.log('Plain objects:', response.map((user: User) => user.get({ plain: tru
             attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
             const user = await this.usersRepository.store(attributes);
             if (user) {
-                return plainToInstance(User, user, {excludeExtraneousValues: true});
+                return plainToInstance(UserDto, user, {excludeExtraneousValues: true});
             } else {
                 throw new NotFoundException("Some error occured");
             }
@@ -59,7 +56,8 @@ console.log('Plain objects:', response.map((user: User) => user.get({ plain: tru
 
     public async getById(id: number | string): Promise<User | any>{
         try {
-            return await this.usersRepository.getById(id);
+            const user = await this.usersRepository.getById(id);
+            return plainToInstance(UserDto, user.get({ plain: true }));
         } catch (error: any) {
             throw new Error(error); 
         }

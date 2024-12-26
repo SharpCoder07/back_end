@@ -1,11 +1,11 @@
 import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsNumber, IsIn } from 'class-validator';
-import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
+import { IsExists } from '../../validators/exists.validator';
 import  Plan  from '../../models/plan';
 
 export class UpdatePlansDto {
     @IsNumber()
     @IsNotEmpty({ message: 'The ID is required' })
-    @IsEntityExists(Plan, { message: 'The plan id does not exist' })
+    @IsExists(Plan, { message: 'The plan id does not exist' })
     id!: number
 
     @IsString()

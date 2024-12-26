@@ -101,5 +101,24 @@ export class PermissionsController {
         }catch(error: any){
             console.log(error);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
-        }    }
+        }
+    }
+    /**
+     * 
+     * @param req 
+     * @param res 
+     * @returns 
+     */
+    public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = req.params.id;
+            const result = await this.permissionsService.destroy(id, req.body.data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Permission not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Permission deleted successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

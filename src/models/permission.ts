@@ -1,6 +1,8 @@
 import 'reflect-metadata';
-import {BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table } from "sequelize-typescript";
+import {BelongsTo, BelongsToMany, Column, DataType, Default, ForeignKey, Length, Model, Table } from "sequelize-typescript";
 import { Module } from './module';
+import User from './user';
+import Role from './role';
 
 @Table({tableName: 'permissions', timestamps: true})
 export default class Permission extends Model{
@@ -14,4 +16,10 @@ export default class Permission extends Model{
 
     @BelongsTo(() => Module, { onDelete: "no action", foreignKey: "module_id" })
     module!: Module;
+
+    @BelongsToMany(() => User, { through: 'user_permission', foreignKey: 'permission_id', otherKey: 'user_id', as: 'users' })
+    public users!: User[];
+
+    @BelongsToMany(() => Role, { through: 'role_permission', foreignKey: 'permission_id', otherKey: 'role_id', as: 'roles' })
+    public roles!: Role[];
 }

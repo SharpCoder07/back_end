@@ -1,7 +1,7 @@
 import { IsNotEmpty, IsOptional, IsString, MinLength, MaxLength, IsNumber } from 'class-validator';
-import { IsUnique } from '../../validators/unique.validation.helper';
+import { IsUnique } from '../../validators/unique.validator';
 import Designation from '../../models/designation';
-import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
+import { IsExists } from '../../validators/exists.validator';
 import Department from '../../models/department';
 
 export class DesignationCreateDto {
@@ -14,7 +14,7 @@ export class DesignationCreateDto {
 
     @IsOptional()
     @IsNumber()
-    @IsEntityExists(Department, { message: 'Department id is not valid.' })
+    @IsExists(Department, { message: 'Department id is not valid.' })
     department_id?: number;
 
     @IsOptional()

@@ -1,12 +1,11 @@
 import { IsNotEmpty, IsString, MaxLength, IsNumber, Min, MinLength  } from "class-validator";
-import { IsCompanyExists } from '../../validators/company-exists.validators';
-import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
+import { IsExists } from "../../validators/exists.validator";
 import Customer from "../../models/customer";
 
 
 export class CreateAddressDto {
     @IsNotEmpty({ message: 'The customer id field is required.' })
-    @IsEntityExists(Customer, { message: 'Invalid customer ID, the customer does not exist.' })
+    @IsExists(Customer, { message: 'Invalid customer ID, the customer does not exist.' })
     customer_id!: number;
 
     @IsString()

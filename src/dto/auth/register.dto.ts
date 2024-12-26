@@ -1,6 +1,6 @@
 import { Type } from "class-transformer";
 import { IsArray, IsEmail, IsNotEmpty, IsString, Length, ValidateNested } from "class-validator";
-import { IsUnique } from "../../validators/unique.validation.helper";
+import { IsUnique } from "../../validators/unique.validator";
 import  User from "../../models/user";
 
 export class RegisterDto {

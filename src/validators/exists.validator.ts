@@ -2,7 +2,7 @@ import { registerDecorator, ValidationOptions, ValidatorConstraint, ValidatorCon
 import { Model } from 'sequelize';
 
 @ValidatorConstraint({ async: true })
-export class IsEntityExistsConstraint implements ValidatorConstraintInterface {
+export class IsExistsConstraint implements ValidatorConstraintInterface {
     async validate(id: number, args: any) {
         const [model] = args.constraints;
         const entity = await model.findByPk(id);
@@ -14,14 +14,14 @@ export class IsEntityExistsConstraint implements ValidatorConstraintInterface {
     }
 }
 
-export function IsEntityExists<T extends Model>(model: { new (): T }, validationOptions?: ValidationOptions) {
+export function IsExists<T extends Model>(model: { new (): T }, validationOptions?: ValidationOptions) {
     return function (object: Object, propertyName: string) {
         registerDecorator({
             target: object.constructor,
             propertyName: propertyName,
             options: validationOptions,
             constraints: [model],
-            validator: IsEntityExistsConstraint,
+            validator: IsExistsConstraint,
         });
     };
 }
