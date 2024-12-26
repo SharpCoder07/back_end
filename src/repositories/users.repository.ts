@@ -24,7 +24,7 @@ export class UsersRepository extends BaseRepository<User>{
         }
     }
 
-    public async store(attributes: CreateUserDto): Promise<User | any>{
+    public async store(attributes: any): Promise<User | any>{
         try{
             return await User.create(
                 {... attributes}
@@ -72,7 +72,7 @@ export class UsersRepository extends BaseRepository<User>{
         }
     }
 
-    public async update(id: number | string, attributes: UpdateUserDto): Promise<User> {
+    public async update(id: number | string, attributes: any): Promise<User> {
         try{
             await User.update(
                 {

@@ -73,6 +73,7 @@ export class UsersService{
 
     public async update(id: number | string, attributes: UpdateUserDto): Promise<User | any> {
         try {
+            console.log("all attribs" , attributes);
             return await this.usersRepository.update(id, attributes);
         } catch (error: any) {
             throw new Error(error); 
