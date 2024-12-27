@@ -82,4 +82,12 @@ export class PlansService {
             throw error;
         }
     }
+
+    public async getSubscriptionPlans() {
+        try {
+            return await this.plansRepository.getSubscriptionPlans();
+        } catch (error: Error | any) {
+            throw error;
+        }
+    }
 }

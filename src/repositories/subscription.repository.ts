@@ -83,7 +83,7 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
     }
     public async show(id: number): Promise<Subscription | any> {
         try {
-            const result = await Subscription.findByPk(id);
+            const result = await Subscription.findByPk(id, { include: [{ model: Plan, as: 'plan', attributes: ['id', 'name'] }] });
             if (!result) return false;
             return result
         } catch (error) {
