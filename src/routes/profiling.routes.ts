@@ -2,6 +2,8 @@ import { Router } from "express";
 import { ProfilingsController } from '../controllers/profilings.controller';
 import multer from "multer";
 import path from "path";
+import { metadata } from "../middlewares/metadata";
+import { CheckJwt } from "../middlewares/checkjwt";
 
 const profilingRoutes = Router();
 
@@ -24,7 +26,7 @@ profilingRoutes.get('/profiling/:id', profilingsController.show.bind(profilingsC
 profilingRoutes.post('/profiling', profilingsController.create.bind(profilingsController));
 profilingRoutes.put('/profiling/:id', profilingsController.update.bind(profilingsController));
 profilingRoutes.delete('/profiling/:id', profilingsController.delete.bind(profilingsController));
-profilingRoutes.post('/profiling/upload', upload.single('file'), profilingsController.uploadFile.bind(profilingsController));
+profilingRoutes.post('/profiling/upload', upload.single('file'),  metadata, CheckJwt.check, profilingsController.uploadFile.bind(profilingsController));
 profilingRoutes.get('/profiling-change-status/:id', profilingsController.changeStatus.bind(profilingsController));
 profilingRoutes.post('/profiling/assign/:id', profilingsController.assignProfilingToUser.bind(profilingsController));
 

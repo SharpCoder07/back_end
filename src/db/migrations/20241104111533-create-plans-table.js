@@ -25,7 +25,12 @@ module.exports = {
         type: Sequelize.STRING(20),
         allowNull: true
       },
-      billing_cycle: {
+      is_billing_cycle: {
+        type: Sequelize.BOOLEAN,
+        allowNull: true,
+        defaultValue: false
+      },
+      duration: {
         type: Sequelize.ENUM('monthly', '3 monthly', '6 monthly', 'yearly'),
         allowNull: true,
       },

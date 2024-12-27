@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsToMany, Column, DataType, Length, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsToMany, Column, DataType, Default, Length, Model, Table } from "sequelize-typescript";
 import CheckList from './checklist';
 import PlanCheckList from './plan.checklist';
 
@@ -31,8 +31,13 @@ export default class Plan extends Model {
     level!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.ENUM('monthly', '3 monthly', '6 monthly', 'yearly'), field: "billing_cycle" })
-    billing_cycle!: string;
+    @Column({ type: DataType.ENUM('monthly', '3 monthly', '6 monthly', 'yearly'), field: "duration" })
+    duration!: string;
+
+    @AllowNull(true)
+    @Default(false)
+    @Column({ type: DataType.BOOLEAN, field: "is_billing_cycle" })
+    is_billing_cycle!: boolean;
 
     @AllowNull(false)
     @Column({ type: DataType.ENUM('active', 'inactive'), field: "status",  defaultValue: 'active' })

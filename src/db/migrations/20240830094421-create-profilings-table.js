@@ -53,7 +53,7 @@ module.exports = {
         allowNull: true
       },
       zipcode: {
-        type: DataTypes.STRING(10),
+        type: Sequelize.STRING(10),
         allowNull: true
       },
       company: {
