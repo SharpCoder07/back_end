@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn } from 'class-validator';
+import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn, IsBoolean } from 'class-validator';
 export class CreatePlansDto {
     @IsString()
     @IsOptional()
@@ -25,5 +25,9 @@ export class CreatePlansDto {
     @IsOptional()
     @IsString()
     @IsIn(['monthly', '3 monthly', '6 monthly','yearly'], { message: 'The billing cycle must be monthly, 3 monthly, 6 monthly or yearly.' })
-    billing_cycle?: string
+    duration?: string
+
+    @IsBoolean()
+    @IsOptional()
+    is_billing_cycle?: boolean
 }
