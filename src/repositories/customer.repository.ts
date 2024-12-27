@@ -8,6 +8,8 @@ import ShippingAddress from "../models/shipping.address";
 import Employee from "../models/employee";
 import Department from "../models/department";
 import Designation from "../models/designation";
+import Subscription from "../models/subscription";
+import Plan from "../models/plan";
 
 export interface RowData {
     company: string,
@@ -23,9 +25,9 @@ export interface RowData {
     zipcode: string,
 }
 export class CustomerRepository extends BaseRepository<Customer> {
-    public async findAll( search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[]> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[]> {
         try {
-            return await Customer.findAll({ order: [["id", "DESC"]], include: [BillingAddress, ShippingAddress, Employee] });
+            return await Customer.findAll({ order: [["id", "DESC"]], include: [BillingAddress, ShippingAddress, Employee, Subscription] });
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -33,11 +35,33 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async show(id: number): Promise<Customer | any> {
         try {
-           const customer = await Customer.findByPk(id, { include: [BillingAddress, ShippingAddress, {model: Employee, include: [Designation, Department]}] });
-           if (!customer) {
-            return false;
-           }
-           return customer;
+            const customer = await Customer.findByPk(id,
+                {
+                    include:
+                        [
+                            BillingAddress,
+                            ShippingAddress,
+                            {
+                                model: Employee,
+                                include: [
+                                    Designation, Department
+                                ]
+                            },
+                            {
+                                model: Subscription,
+                                include: [
+                                    {
+                                        model: Plan,
+                                        attributes: ['id', 'name'],
+                                    },
+                                ],
+
+                            }]
+                });
+            if (!customer) {
+                return false;
+            }
+            return customer;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -45,11 +69,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async create(data: any): Promise<Customer | any> {
         try {
-           const customer = await Customer.create(data);
-           if (!customer) {
-            return false;
-           }
-           return customer;
+            const customer = await Customer.create(data);
+            if (!customer) {
+                return false;
+            }
+            return customer;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -58,9 +82,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
     public async update(id: number, data: any): Promise<Customer | any> {
         try {
             const customer = await Customer.findByPk(id);
-           if (!customer) {
-            return false;
-           }
+            if (!customer) {
+                return false;
+            }
             return await Customer.update(data, { where: { id } });
         } catch (error: Error | any) {
             throw new Error(error.message);
@@ -70,9 +94,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
     public async delete(id: number): Promise<Customer | any> {
         try {
             const customer = await Customer.findByPk(id);
-           if (!customer) {
-            return false;
-           }
+            if (!customer) {
+                return false;
+            }
             return await Customer.destroy({ where: { id } });
         } catch (error: Error | any) {
             throw new Error(error.message);
@@ -91,18 +115,18 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const sheet = workbook.Sheets[sheetName];
             const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
-                company     : row[0] as string,
-                gst_no      : row[1] as string,
-                phone       : row[2] as string,
-                website     : row[3] as string,
-                groups      : row[4] as string,
-                currency    : row[5] as string,
-                address     : row[6] as string,
-                city        : row[7] as string,
-                state       : row[8] as string,
-                country     : row[9] as string,
-                zipcode     : row[10] as string,
-                source      : row[11] as string,
+                company: row[0] as string,
+                gst_no: row[1] as string,
+                phone: row[2] as string,
+                website: row[3] as string,
+                groups: row[4] as string,
+                currency: row[5] as string,
+                address: row[6] as string,
+                city: row[7] as string,
+                state: row[8] as string,
+                country: row[9] as string,
+                zipcode: row[10] as string,
+                source: row[11] as string,
             }));
 
             await Customer.bulkCreate(data as any);

@@ -1,9 +1,7 @@
-// startDateEndDateValidator.ts
-
 import { ValidatorConstraint, ValidatorConstraintInterface, ValidationArguments } from "class-validator";
 
-@ValidatorConstraint({ name: "startDateEndDateValidator", async: false })
-export class StartDateEndDateValidator implements ValidatorConstraintInterface {
+@ValidatorConstraint({ name: "EnddateStartDate", async: false })
+export class EnddateStartDate implements ValidatorConstraintInterface {
   validate(endDate: Date, args: ValidationArguments) {
     const startDate = (args.object as any).start_date;
     return endDate >= startDate;

@@ -93,7 +93,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             throw new Error(error.message);
         }
     }
-    public async companyTable( search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any): Promise<Company[]> {
+    public async findAll( search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any): Promise<Company[]> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 

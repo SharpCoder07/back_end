@@ -51,7 +51,6 @@ export default class CheckListRepository extends BaseRepository<CheckList> {
     public async show(id: number): Promise<CheckList | any> {
         try {
             const result = await CheckList.findByPk(id, {
-                attributes: ['id', 'group_id', 'label', 'name', 'description'],
                 include: [
                     {
                         model: Group,

@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsOptional, IsString, IsInt, MinLength, MaxLength, IsIn, Matches, IsNumber } from 'class-validator';
-import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
-import { IsUnique } from '../../validators/unique.validation.helper';
+import { IsExists } from '../../validators/exists.validator';
+import { IsUnique } from '../../validators/unique.validator';
 import  Employee  from '../../models/employee';
 import  Designation  from '../../models/designation';
 import Department from '../../models/department';
@@ -35,15 +35,15 @@ export class UpdateEmployeeDto {
     phone?: string;
    
     @IsNotEmpty({ message: 'The department field is required.' })
-    @IsEntityExists(Department, { message: 'Department id is not valid.' })
+    @IsExists(Department, { message: 'Department id is not valid.' })
     department_id?: number;
 
     @IsNotEmpty({ message: 'The designation field is required.' })
-    @IsEntityExists(Designation, { message: 'Designation id is not valid.' })
+    @IsExists(Designation, { message: 'Designation id is not valid.' })
     designation_id?: number;
 
     @IsNotEmpty({ message: 'The customer field is required.' })
-    @IsEntityExists(Customer, { message: 'Customer id is not valid.' })
+    @IsExists(Customer, { message: 'Customer id is not valid.' })
     @IsInt()
     customer_id?: number;
 

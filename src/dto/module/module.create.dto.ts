@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsOptional, IsString, MinLength, MaxLength } from 'class-validator';
-import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
+import { IsExists } from '../../validators/exists.validator';
 import { Module } from '../../models/module';
 
 export class ModuleCreateDto {
@@ -13,6 +13,6 @@ export class ModuleCreateDto {
     label?: string;
 
     @IsOptional()
-    @IsEntityExists(Module, { message: 'Module id is not valid.' })
+    @IsExists(Module, { message: 'Module id is not valid.' })
     parent_id?: number;
 }

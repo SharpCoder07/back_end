@@ -24,11 +24,7 @@ module.exports = {
         parent_id: null,
         status: 'active',
       },
-      {
-        name: 'Create Lead',
-        parent_id: 2,
-        status: 'active',
-      },
+
     ], {});
   },
 

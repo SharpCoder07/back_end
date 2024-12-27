@@ -13,7 +13,7 @@ export class PlansService {
     }
     public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
         try {
-            return await this.plansRepository.planTable(search, limit, offset, sortBy, sortOrder);
+            return await this.plansRepository.findAll(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
             throw error;
         }
@@ -78,6 +78,14 @@ export class PlansService {
             }
             await logsService.create(logData);
             return result;
+        } catch (error: Error | any) {
+            throw error;
+        }
+    }
+
+    public async getSubscriptionPlans() {
+        try {
+            return await this.plansRepository.getSubscriptionPlans();
         } catch (error: Error | any) {
             throw error;
         }

@@ -134,7 +134,7 @@ export class TaskRepository extends BaseRepository<Task> {
             throw new Error(error.message);
         }
     }
-    public async taskTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; task: any[]; }> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; task: any[]; }> {
 
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];

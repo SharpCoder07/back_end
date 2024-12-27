@@ -1,27 +1,43 @@
 import 'reflect-metadata';
 import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany } from "sequelize-typescript";
-import { Exclude } from "class-transformer";
+import { Exclude, Expose } from "class-transformer";
 import { STATUS } from "../utils/enum.data";
 import Company from './company';
 import { Task } from './task';
+import Role from './role';
+import Permission from './permission';
 
 @Table({tableName: 'users', timestamps: true})
 export default class User extends Model{
+    @Expose()
+    @Column({
+        type: DataType.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false,
+    })
+    id!: number; 
+    
+    @Expose()
     @ForeignKey(() => Company)
     @Column({type: DataType.INTEGER, allowNull: false, field: "company_id"})
     company_id?:number
 
+    @Expose()
     @Length({ min: 3, max: 60 })
     @Column({type: DataType.STRING(60), allowNull: false, field: "name"})
     name?:string
 
+    @Expose()
     @Column({type: DataType.STRING(60), unique: true, field: "email"})
     email?:string
 
+    @Expose()
     @Length({ min: 10, max: 16 })
     @Column({type: DataType.STRING(16), unique: true, allowNull: false, field: "phone"})
     phone?:string
 
+    @Expose()
     @Column({type: DataType.STRING(200), allowNull: true, field: "avatar"})
     avatar?:string  
 
@@ -29,6 +45,7 @@ export default class User extends Model{
     @Column({type: DataType.STRING(100), allowNull: false, field: "password"})
     password?:string
 
+    @Exclude()
     @Column({type: DataType.INTEGER(), allowNull: true, field: "otp"})
     otp?:string
 
@@ -36,6 +53,7 @@ export default class User extends Model{
     @Column({type: DataType.STRING(100), allowNull: true, field: "remember_token"})
     remember_token?:string    
 
+    @Expose()
     @Default(STATUS.INACTIVE)
     @Column({type: DataType.ENUM(... Object.values(STATUS)), allowNull: true, field: "status"})
     status?:STATUS
@@ -44,16 +62,25 @@ export default class User extends Model{
     @Column({type: DataType.STRING(100), allowNull: true, field: "verification_code"})
     verification_code?:string 
 
+    @Expose()
     @Default(false)
     @Column({type: DataType.BOOLEAN, field: "is_verified"})
     is_verified?:boolean
 
+    @Exclude()
     @Column({type: DataType.DATE, allowNull: true, field: "verifiedAt"})
     verifiedAt?:Date
 
-    @BelongsTo(() => Company, { onDelete: "no action", foreignKey: "company_id" })
+    @Expose()
+    @BelongsTo(() => Company, { onDelete: "NO ACTION", foreignKey: "company_id" })
     company!: Company;
 
     @BelongsToMany(() => Task, { through: 'task_user', foreignKey: 'user_id', otherKey: 'task_id', as: 'tasks' })
     public tasks!: Task[];
+
+    @BelongsToMany(() => Role, { through: 'user_role', foreignKey: 'user_id', otherKey: 'role_id', as: 'roles' })
+    public roles!: Role[];
+
+    @BelongsToMany(() => Permission, { through: 'user_permission', foreignKey: 'user_id', otherKey: 'permission_id', as: 'permissions' })
+    public permissions!: Permission[];
 }

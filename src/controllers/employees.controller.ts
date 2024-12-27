@@ -76,10 +76,10 @@ export class EmployeesController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async employeeTable(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async findAll(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search = '', limit, offset, sortBy, sortOrder, filters } = req.query || {};
-            const result = await this.employeeService.employeeTable(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as string, sortOrder as any, filters as any);
+            const result = await this.employeeService.findAll(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as string, sortOrder as any, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No employees found");
             }

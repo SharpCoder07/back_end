@@ -1,0 +1,48 @@
+import { Expose, Type, Exclude } from 'class-transformer';
+import { CompanyDto } from '../company/company.dto';
+import { STATUS } from '../../utils/enum.data';
+
+export class UserDto {
+    @Expose()
+    id!: number;
+
+    @Expose()
+    company_id?:number
+
+    @Expose()
+    name?:string
+
+    @Expose()
+    email?:string
+
+    @Expose()
+    phone?:string
+
+    @Expose()
+    avatar?:string  
+
+    @Exclude()
+    password?:string
+
+    @Exclude()
+    otp?:string
+
+    @Exclude()
+    remember_token?:string    
+
+    @Expose()
+    status?:STATUS
+
+    @Exclude()
+    verification_code?:string 
+
+    @Expose()
+    is_verified?:boolean
+
+    @Exclude()
+    verifiedAt?:Date
+
+    @Expose()
+    @Type(() => CompanyDto)
+    company?: CompanyDto;
+}

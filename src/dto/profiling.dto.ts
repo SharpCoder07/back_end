@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min, MaxLength, IsIn } from "class-validator";
-import { IsEntityExists } from "../validators/validate-entity-exists.helper";
+import { IsExists } from "../validators/exists.validator";
 import User from "../models/user";
 
 export class CreateProfilingDto {
@@ -69,13 +69,12 @@ export class CreateProfilingDto {
     @MaxLength(6, { message: 'The zipcode must be less than 6 characters.' })
     zipcode?: string;
 
-    @IsEntityExists(User, { message: 'The assigned to id is not valid.' })
+    @IsExists(User, { message: 'The assigned to id is not valid.' })
     @IsNotEmpty({ message: 'The assigned to field is required.' })
     @IsNumber()
     assigned_to!: number
 
-    // @IsEntityExists(User, { message: 'The assigned by id is not valid.' })
-    // @IsNumber()
+    @IsNumber()
     assigned_by!: number
 }
 

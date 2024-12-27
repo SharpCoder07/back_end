@@ -1,11 +1,11 @@
 import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsNumber } from 'class-validator';
-import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
+import { IsExists } from '../../validators/exists.validator';
 import  Group  from '../../models/group';
 
 export class UpdateGroupDto {
     @IsNumber()
     @IsNotEmpty({ message: 'The ID is required' })
-    @IsEntityExists(Group, { message: 'The group id does not exist' })
+    @IsExists(Group, { message: 'The group id does not exist' })
     id!: number
 
     @IsString()

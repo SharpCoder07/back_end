@@ -35,9 +35,9 @@ export class SystemLogsService {
             throw new Error(error.message);
         }
     }
-    public async systemLogsTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<SystemLogs> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<SystemLogs> {
         try {
-            return await this.systemLogsRepository.systemLogsTable(search, limit, offset, sortBy, sortOrder);
+            return await this.systemLogsRepository.findAll(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

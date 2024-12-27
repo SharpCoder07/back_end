@@ -1,11 +1,10 @@
 import { IsNotEmpty, IsString, MaxLength, IsOptional, MinLength, IsNumber } from 'class-validator';
-import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
+import { IsExists } from '../../validators/exists.validator';
 import  Group  from '../../models/group';
 
 export class CheckListCreateDto {
-    @IsNumber()
     @IsNotEmpty({ message: 'The group id field is required' })
-    @IsEntityExists(Group, { message: 'The group id does not exist' })
+    @IsExists(Group, { message: 'The group id does not exist' })
     group_id!: number
 
     @IsString()

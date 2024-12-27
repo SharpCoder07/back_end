@@ -10,7 +10,6 @@ import { SuccessResponse } from "../../responses/success.response";
 import { ErrorResponse } from "../../responses/error.response";
 import { LoginDto } from "../../dto/auth/login.dto";
 import { AuthService } from "../../services/auth.service";
-import { UserDao } from "../../dao/user.dao";
 import { HttpStatusCode } from "../../utils/http.status.code";
 import { log } from "../../config/logger.config";
 

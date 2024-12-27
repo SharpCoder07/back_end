@@ -52,7 +52,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
         }
     }
 
-    public async configurationTable(search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
+    public async findAll(search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
             const whereClause = search

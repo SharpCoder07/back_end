@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsNumber, IsString, MaxLength, IsIn, IsOptional } from 'class-validator';
-import { IsEntityExists } from '../../validators/validate-entity-exists.helper';
+import { IsExists } from '../../validators/exists.validator';
 import User  from '../../models/user';
 export class CreateCallLogsDto {
     @IsNotEmpty({ message: 'The type field is required.' })
@@ -37,6 +37,6 @@ export class CreateCallLogsDto {
 
     @IsNumber()
     @IsOptional()
-    @IsEntityExists(User, { message: 'The called by field is not valid.' })
+    @IsExists(User, { message: 'The called by field is not valid.' })
     called_by!:number
 }

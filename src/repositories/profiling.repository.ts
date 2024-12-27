@@ -11,7 +11,7 @@ import User from "../models/user";
 export interface RowData {
     name?: string;
     email?: string;
-    phone_no?: string;
+    phone?: string;
     mobile_no?: string;
     address?: string;
     city?: string;
@@ -99,7 +99,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
                 name: row[0] as string,
                 email: row[1] as string,
-                phone_no: row[2] as string,
+                phone: row[2] as string,
                 mobile_no: row[3] as string,
                 address: row[4] as string,
                 city: row[5] as string,

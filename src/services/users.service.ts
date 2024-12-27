@@ -1,5 +1,4 @@
-import { plainToClass } from "class-transformer";
-import { UserDao } from "../dao/user.dao";
+import { plainToInstance } from "class-transformer";
 import { CreateUserDto } from "../dto/users/create.user.dto";
 import User from "../models/user";
 import { UsersRepository } from "../repositories/users.repository";
@@ -8,6 +7,7 @@ import { UpdateUserDto } from "../dto/users/update.user.dto";
 import { BadRequestException } from "../exceptions/errors/bad.request.exception";
 import bcrypt from "bcrypt";
 import config from "../config/config";
+import { UserDto } from "../dto/users/user.dto";
 
 export class UsersService{
     private readonly usersRepository: UsersRepository;
@@ -18,10 +18,15 @@ export class UsersService{
 
     public async getAll(attributes?: any[]): Promise<User[] | any>{
         try {
-            const users = await this.usersRepository.get();
-            if (users.length > 0) {
-                const usersDao = users.map((user: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(UserDao, user.get({plain: true})));
-                return usersDao;
+            const response = await this.usersRepository.get();
+            if (response.length > 0) {
+                const users = response.map(
+                    (user: User) => plainToInstance(UserDto, user.get({ plain: true }), {
+                        enableCircularCheck: true,
+                        // excludeExtraneousValues: true
+                    })
+                );
+                return users;
             }else{
                 throw new NotFoundException("No users");
             }
@@ -40,7 +45,7 @@ export class UsersService{
             attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
             const user = await this.usersRepository.store(attributes);
             if (user) {
-                return plainToClass(UserDao, user.get({ plain: true }));
+                return plainToInstance(UserDto, user, {excludeExtraneousValues: true});
             } else {
                 throw new NotFoundException("Some error occured");
             }
@@ -51,7 +56,8 @@ export class UsersService{
 
     public async getById(id: number | string): Promise<User | any>{
         try {
-            return await this.usersRepository.getById(id);
+            const user = await this.usersRepository.getById(id);
+            return plainToInstance(UserDto, user.get({ plain: true }));
         } catch (error: any) {
             throw new Error(error); 
         }
@@ -67,6 +73,7 @@ export class UsersService{
 
     public async update(id: number | string, attributes: UpdateUserDto): Promise<User | any> {
         try {
+            console.log("all attribs" , attributes);
             return await this.usersRepository.update(id, attributes);
         } catch (error: any) {
             throw new Error(error); 

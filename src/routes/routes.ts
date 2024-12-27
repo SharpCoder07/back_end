@@ -24,6 +24,7 @@ import subscriptionRoutes from "./subscription.routes";
 import categoryRoutes from "./category.routes";
 import productRoutes from "./product.routes";
 import customerRoutes from "./customer.routes";
+import permissionRoutes from "./permission.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -38,6 +39,7 @@ export default class Routes{
         this.app.use('/api/v1/auth', authRoutes);
         this.app.use('/api/v1/user', CheckJwt.check, userRoutes);
         this.app.use('/api/v1/role', CheckJwt.check, roleRoutes);
+        this.app.use('/api/v1/permission', CheckJwt.check, permissionRoutes);
         this.app.use('/api/v1', CheckJwt.check, proflingRoutes)
         this.app.use('/api/v1/lead', CheckJwt.check, leadRoutes)
         this.app.use('/api/v1', CheckJwt.check, locationRoutes)

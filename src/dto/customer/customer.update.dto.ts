@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, MaxLength } from "class-validator";
-import { IsValidGST } from "../../validators/validate.gstno";
+import { IsValidGST } from "../../validators/gst.validator";
 import { CreateCustomerDto } from "./customer.create.dto";
 import { BaseDto } from "../base.dto";
 

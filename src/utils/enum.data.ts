@@ -17,3 +17,12 @@ export enum GENDER {
     FEMALE = 'female',
     OTHER = 'other'
 }
+
+export enum PERMISSIONS {
+    READ = 'read',
+    WRITE = 'write',
+    EDIT = 'edit',
+    DELETE = 'delete',
+    VIEW = 'view',
+    UPLOAD = 'upload',
+}

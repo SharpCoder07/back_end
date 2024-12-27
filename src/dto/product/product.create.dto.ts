@@ -1,8 +1,8 @@
+import { IsExists } from "../../validators/exists.validator";
 import { IsBoolean, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from "class-validator";
-import { IsEntityExists } from "../../validators/validate-entity-exists.helper";
 import Category from "../../models/category";
-import { IsUnique } from "../../validators/unique.validation.helper";
 import Product from "../../models/product";
+import { IsUnique } from "../../validators/unique.validator";
 
 export class CreateProductDto {
     @IsNotEmpty({message: "The name field is required"})
@@ -12,7 +12,7 @@ export class CreateProductDto {
 
     @IsNumber()
     @IsNotEmpty({ message: "The category field is required"})
-    @IsEntityExists(Category, { message: "The category id is not valid"})
+    @IsExists(Category, { message: "The category id is not valid"})
     category_id!:number
 
     @IsString()

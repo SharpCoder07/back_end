@@ -10,5 +10,6 @@ groupRoutes.post('/groups', groupsController.create.bind(groupsController));
 groupRoutes.put('/groups/:id', groupsController.update.bind(groupsController));
 groupRoutes.delete('/groups/:id', groupsController.destroy.bind(groupsController));
 groupRoutes.get('/groups-with-checklists', groupsController.getGroupsWithChecklists.bind(groupsController));
+groupRoutes.get('/groups-list', groupsController.groupList.bind(groupsController));
 
 export default groupRoutes

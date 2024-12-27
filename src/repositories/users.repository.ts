@@ -8,7 +8,15 @@ import { BaseRepository } from "./base.repository";
 export class UsersRepository extends BaseRepository<User>{
     public async get(attributes?: any[]): Promise<User[] | any>{
         try{
-            const users = await User.findAll({ include: [Company] });
+            const users = await User.findAll({ 
+                include: [
+                    {
+                        model: Company, 
+                        as: 'company',
+                        attributes: ['id', 'name']
+                    }
+                ] 
+            });
             return users;
         }catch(error: any){
             log.error("Error in fetching users", error);
@@ -16,16 +24,11 @@ export class UsersRepository extends BaseRepository<User>{
         }
     }
 
-    public async store(attributes: CreateUserDto): Promise<User | any>{
+    public async store(attributes: any): Promise<User | any>{
         try{
-            const user: User = await User.create(
+            return await User.create(
                 {... attributes}
             );
-            if(!user){
-                log.error("Unable to store user");
-                throw new Error("Unable to store user");
-            }
-            return user;
         }catch(error: any){
             log.error("Error in store user", error);
             throw new Error(error); 
@@ -34,7 +37,14 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async getById(id: number | string): Promise<User | any>{
         try{
-            const user: User | any =  await User.findByPk(id, { include: [Company] });
+            const user: User | any =  await User.findByPk(id, { 
+                include: [
+                    {
+                        model: Company, 
+                        attributes: ['id', 'name']
+                    }
+                ] 
+            });
             if(!user){
                 log.error("Unable to fetch user by id");
                 throw new Error("Unable to fetch user by id");
@@ -48,14 +58,21 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async getByEmail(email: string): Promise<User | any>{
         try{
-            return await User.findOne({where: { email: email, status: 'active'}});
+            return await User.findOne({where: { email: email, status: 'active'}, 
+                include: [
+                    {
+                        model: Company, 
+                        attributes: ['id', 'name']
+                    }
+                ] 
+            });
         }catch(error: any){
             log.error("Error in fetch user by email:", error);
             throw new Error(error); 
         }
     }
 
-    public async update(id: number | string, attributes: UpdateUserDto): Promise<User> {
+    public async update(id: number | string, attributes: any): Promise<User> {
         try{
             await User.update(
                 {

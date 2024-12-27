@@ -17,7 +17,7 @@ export class PlansController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
+            const { search = '', limit = '50', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
             const plans = await this.plansService.index(search as string, Number(limit), Number(offset), sortBy as string, sortOrder as string);
             if (!plans) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plans not found');
@@ -83,6 +83,18 @@ export class PlansController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
             }
             return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Plan deleted successfully');
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
+        }
+    }
+
+    public async getSubscriptionPlans(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const plans = await this.plansService.getSubscriptionPlans();
+            if (!plans) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Subscription plans not found');
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Subscription plans retrieved successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
