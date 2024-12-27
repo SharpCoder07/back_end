@@ -96,7 +96,6 @@ export class LeadsController {
     }
     public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            console.log(req.body);
             if (!req.file) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
             }
