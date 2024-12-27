@@ -134,7 +134,7 @@ public async getSubscriptionPlans() {
     try {
         // Fetch all plans with checklists and their associated groups
         const plans = await Plan.findAll({
-            attributes: ['id', 'name'],
+            attributes: ['id', 'name', 'is_billing_cycle', 'duration'],
             include: [
                 {
                     model: CheckList,
@@ -182,6 +182,8 @@ public async getSubscriptionPlans() {
             return {
                 id: plan.id,
                 name: plan.name,
+                is_billing_cycle: plan.is_billing_cycle,
+                duration: plan.duration,
                 groups,
             };
         });
