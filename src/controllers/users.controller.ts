@@ -3,7 +3,7 @@ import { SuccessResponse } from "../responses/success.response";
 import { UsersService } from "../services/users.service";
 import { Request, Response } from 'express';
 import { HttpStatusCode } from "../utils/http.status.code";
-import { plainToClass } from "class-transformer";
+import { plainToClass, plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 import { CreateUserDto } from "../dto/users/create.user.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
@@ -88,11 +88,16 @@ export class UsersController {
      */
     public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try{
-            const errors = await validate(plainToClass(UpdateUserDto, req.body.data || {}));
+            const userId = req.params.id;
+            const data = req.body.data;
+            const updateUserDtoArray = plainToInstance(UpdateUserDto, { ...req.body.data, id: userId }); 
+            console.log("dto array", updateUserDtoArray)
+            const updateUserDto = updateUserDtoArray;
+            const errors = await validate(updateUserDto);            
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const user = await this.usersService.update(req.params.id, req.body.data || {});
+            const user = await this.usersService.update(userId, updateUserDto[0]);
             if(user){
                 return new SuccessResponse(res, HttpStatusCode.OK, user, 'User updated successfully.');
             }else{
@@ -101,5 +106,6 @@ export class UsersController {
         }catch(error: any){
             console.log(error);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
-        }    }
+        }    
+    }
 }

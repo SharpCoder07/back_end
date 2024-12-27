@@ -1,34 +1,84 @@
+    // import { registerDecorator, ValidationArguments, ValidationOptions, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
+    // import { Op } from 'sequelize';
+    // import { Model, ModelCtor } from 'sequelize-typescript';
+
+    // @ValidatorConstraint({ async: true })
+    // export class IsUniqueConstraint implements ValidatorConstraintInterface {
+
+    //     async validate(value: any, args: ValidationArguments) {
+    //         const [model, field, id] = args.constraints as [ModelCtor<Model<any, any>>, string, number | string ];
+    //         const object = args.object as { [key: number | string]: any  };
+    //         console.log("object", object)
+    //         if (value == null) {
+    //             return true;
+    //         }
+    //         const whereCondition: Record<string, any> = { [field]: value };
+
+    //         if (object?.[id]) {
+    //             whereCondition.id = { [Op.ne]: object[id] };
+    //         }   
+
+    //             console.log("whereCondition", { [Op.ne]: object[id] })
+
+    //         const existingRecord = await model.findOne({
+    //             where: whereCondition
+    //         });
+
+    //         return !existingRecord;
+    //     }
+
+    //     defaultMessage(args: ValidationArguments) {
+    //         return `The ${args.property} has already been taken.`;
+    //     }
+    // }
+
+    // export function IsUnique(model: ModelCtor<Model<any, any>>, field: string, id?: number | string, validationOptions?: ValidationOptions) {
+    //     return function (object: Object, propertyName: string) {
+    //         registerDecorator({
+    //             target: object.constructor,
+    //             propertyName: propertyName,
+    //             options: validationOptions,
+    //             constraints: [model, field, id],
+    //             validator: IsUniqueConstraint,
+    //         });
+    //     };
+    // }
+
+
+
+
+
+
+
 import { registerDecorator, ValidationArguments, ValidationOptions, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
-import { Model, ModelCtor, Op } from 'sequelize';
+import { Op } from 'sequelize';
+import { Model, ModelCtor } from 'sequelize-typescript';
 
 @ValidatorConstraint({ async: true })
 export class IsUniqueConstraint implements ValidatorConstraintInterface {
-
     async validate(value: any, args: ValidationArguments) {
-        const [model, field] = args.constraints as [ModelCtor<Model>, string];  // Use ModelCtor for compatibility
-        const object = args.object as any;
-        const id = object.id;
+        const [model, field, id] = args.constraints as [ModelCtor<Model<any, any>>, string, number | string ];
+        const object = args.object as { [key: number | string]: any };
 
-        if (!value) {
+        if (value == null) {
             return true;
         }
 
-        let existingRecord;
+        const whereCondition: Record<string, any> = { [field]: value };
 
-        if (id) {
-            existingRecord = await model.findOne({
-                where: {
-                    [field]: value,
-                    id: { [Op.ne]: id }
-                }
-            });
-        } else {
-            existingRecord = await model.findOne({
-                where: { [field]: value }
-            });
+        if (object[id]) {
+            whereCondition.id = { [Op.ne]: object[id] };
         }
 
-        return !existingRecord;
+        try {
+            const existingRecord = await model.findOne({
+                where: whereCondition
+            });
+            return !existingRecord;
+        } catch (error) {
+            console.error("Error querying the database:", error);
+            return false;
+        }
     }
 
     defaultMessage(args: ValidationArguments) {
@@ -36,13 +86,13 @@ export class IsUniqueConstraint implements ValidatorConstraintInterface {
     }
 }
 
-export function IsUnique(model: ModelCtor<Model>, field: string, validationOptions?: ValidationOptions) {
+export function IsUnique(model: ModelCtor<Model<any, any>>, field: string, id?: number | string, validationOptions?: ValidationOptions) {
     return function (object: Object, propertyName: string) {
         registerDecorator({
             target: object.constructor,
             propertyName: propertyName,
             options: validationOptions,
-            constraints: [model, field],
+            constraints: [model, field, id],
             validator: IsUniqueConstraint,
         });
     };

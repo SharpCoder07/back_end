@@ -13,7 +13,7 @@ export class CreateUserDto implements Partial<UserDto>{
 
     @IsEmail()
     @IsNotEmpty({ message: 'Please enter the email' })
-    @IsUnique(User, 'email', { message: 'The email has already been taken.' })
+    @IsUnique(User, 'email', 'id', { message: 'The email has already been taken.' })
     email!: string;
 
     @IsString({ message: 'Please enter the valid phone no' })
@@ -21,7 +21,7 @@ export class CreateUserDto implements Partial<UserDto>{
         message: 'Phone number must be 10 digits minimum'
     })
     @IsNotEmpty({ message: 'Please enter the phone no' })
-    @IsUnique(User, 'phone', { message: 'The phone no has already been taken.' })
+    @IsUnique(User, 'phone', 'id', { message: 'The phone no has already been taken.' })
     phone!: string;
 
     @Length(6, 16, {

@@ -26,7 +26,7 @@ export class CreateProductDto {
     @IsString()
     @MaxLength(50, { message: "The sku must be 50 characters long" })
     @IsNotEmpty({ message: "The sku field is required" })
-    @IsUnique(Product, "sku", { message: "The sku must be unique"})
+    @IsUnique(Product, "sku", 'id', { message: "The sku must be unique"})
     sku!:string
 
     @IsString()

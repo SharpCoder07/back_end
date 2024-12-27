@@ -24,14 +24,14 @@ export class UpdateEmployeeDto {
     @IsNotEmpty({ message: 'The email field is required.' })
     @IsString()
     @MaxLength(100, { message: 'The email must be less than 100 characters.' })
-    @IsUnique(Employee, 'email', { message: 'The email has already been taken.' })
+    @IsUnique(Employee, 'email', 'id', { message: 'The email has already been taken.' })
     email?: string;
 
     @IsNotEmpty({message: 'The phone number field is required.'})
     @MinLength(10, { message: 'The phone number must be at least 10 characters.' })
     @MaxLength(10, { message: 'The phone number must be less than 10 characters.' })
     @Matches(/^[0-9]+$/, { message: 'The phone number must contain only digits.' })
-    @IsUnique(Employee, 'phone', { message: 'The phone no has already been taken.' })
+    @IsUnique(Employee, 'phone', 'id', { message: 'The phone no has already been taken.' })
     phone?: string;
    
     @IsNotEmpty({ message: 'The department field is required.' })
