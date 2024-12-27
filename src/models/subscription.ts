@@ -1,7 +1,8 @@
 import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import Plan from './plan';
-@Table({ tableName: 'subscriptions', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+import { DateWithTime } from '../utils/date.with.time';
+@Table({ tableName: 'subscriptions', paranoid: true, defaultScope: { attributes: { exclude: ['plan_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
 export default class Subscription extends Model {
     @AllowNull(false)
@@ -17,12 +18,10 @@ export default class Subscription extends Model {
     @Column({ type: DataType.INTEGER, field: "plan_id" })
     plan_id!: number;
 
-    @AllowNull(false)
-    @Column({ type: DataType.DATE, field: "start_date" })
+    @DateWithTime({allowNull: false})
     start_date!: Date;
 
-    @AllowNull(false)
-    @Column({ type: DataType.DATE, field: "end_date" })
+    @DateWithTime({allowNull: false})
     end_date!: Date;
 
     @AllowNull(false)

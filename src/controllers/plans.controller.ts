@@ -87,4 +87,16 @@ export class PlansController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
     }
+
+    public async getSubscriptionPlans(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const plans = await this.plansService.getSubscriptionPlans();
+            if (!plans) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Subscription plans not found');
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Subscription plans retrieved successfully');
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
+        }
+    }
 }
