@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn, IsBoolean } from 'class-validator';
+import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn, IsBoolean, ValidateIf } from 'class-validator';
 export class CreatePlansDto {
     @IsString()
     @IsOptional()
@@ -18,12 +18,14 @@ export class CreatePlansDto {
 
     @IsString()
     @IsOptional()
+    @ValidateIf(o => o.is_billing_cycle)
     @MaxLength(20, { message: 'The price must be at most 20 characters long' })
     price?: string
 
     @IsString()
     @IsOptional()
     @IsString()
+    @ValidateIf(o => o.is_billing_cycle)
     @IsIn(['monthly', '3 monthly', '6 monthly','yearly'], { message: 'The billing cycle must be monthly, 3 monthly, 6 monthly or yearly.' })
     duration?: string
 
