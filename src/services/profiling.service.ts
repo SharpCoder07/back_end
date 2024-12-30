@@ -95,7 +95,7 @@ export class ProfilingService {
     }
     public async uploadFile(filePath: string, data: any) {
         try {
-            const result = await this.repository.uploadFile(filePath);
+            const result = await this.repository.uploadFile(filePath, data);
             if (!result) {
                 return false;
             } else {

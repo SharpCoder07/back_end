@@ -74,7 +74,7 @@ export class CreateProfilingDto {
     @IsNumber()
     assigned_to!: number
 
-    @IsNumber()
+    // @IsNumber()
     assigned_by!: number
 }
 
