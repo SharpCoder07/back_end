@@ -23,6 +23,7 @@ export interface RowData {
     source?: string;
     product_name?: string;
     zipcode?: string;
+    status?: string;
 }
 export class ProfilingRepository extends BaseRepository<Profiling> {
     async show(id: number): Promise<Profiling | any> {
@@ -85,9 +86,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    async uploadFile(filePath: string): Promise<any> {
+    async uploadFile(filePath: string, requestData:any): Promise<any> {
         try {
-            const absolutePath = path.resolve(filePath);
+            const absolutePath = path.resolve(filePath,);
             if (!fs.existsSync(absolutePath)) {
                 throw new Error(`File not found: ${absolutePath}`);
             }
@@ -96,6 +97,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const sheetName = workbook.SheetNames[0];
             const sheet = workbook.Sheets[sheetName];
             const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
+            console.log('requestData', requestData);
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
                 name: row[0] as string,
                 email: row[1] as string,
@@ -108,9 +110,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 company: row[8] as string,
                 department: row[9] as string,
                 designation: row[10] as string,
-                source: row[11] as string,
+                source: row[11] as string || requestData?.source,
                 product_name: row[12] as string,
-                zipcode: row[13] as string
+                zipcode: row[13] as string,
+                status: requestData?.status,
             }));
 
             await Profiling.bulkCreate(data as any);
