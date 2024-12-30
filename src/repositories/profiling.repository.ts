@@ -97,7 +97,6 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const sheetName = workbook.SheetNames[0];
             const sheet = workbook.Sheets[sheetName];
             const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
-            console.log('requestData', requestData);
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
                 name: row[0] as string,
                 email: row[1] as string,
