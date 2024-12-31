@@ -55,7 +55,7 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
         try {
             const result = await Subscription.create(data);
             if (!result) return false;
-            return result
+            return this.show(result.id)
         } catch (error) {
             log.error("Error in creating subscription", error);
             return error
