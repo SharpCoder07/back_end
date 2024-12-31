@@ -16,7 +16,8 @@ export class TicketsController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const tickets = await this.ticketService.index();
+            const limit:number = Number(req.query.limit) || 50;
+            const tickets = await this.ticketService.index(limit);
             if (!tickets) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Tickets not found");
             }
@@ -87,14 +88,22 @@ export class TicketsController {
         }
     }
 
-    public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async changeStatusOrPriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const ticket = await this.ticketService.changeStatus(id, req.body.data);
+            const data = req.body.data || {};
+            const field = req.params.field;
+            if (field !== "status" && field !== "priority") {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid field");
+            }
+            if (!data[field]) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], `The ${field} is required`);
+            }
+            const ticket = await this.ticketService.changeStatusOrPriority(id, data, field);
             if (!ticket) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, ticket, "Ticket status changed successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Ticket ${field} changed successfully`);
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

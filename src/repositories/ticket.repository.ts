@@ -8,7 +8,7 @@ import CheckList from "../models/checklist";
 import User from "../models/user";
 
 export class TicketRepository extends BaseRepository<Ticket> {
-    public async index(): Promise<Ticket[] | any> {
+    public async findAll(limit: number): Promise<Ticket[] | any> {
         try {
             const result = await Ticket.findAll({
                 order: [["createdAt", "DESC"]],
@@ -39,7 +39,8 @@ export class TicketRepository extends BaseRepository<Ticket> {
                         as : 'assignedBy',
                         attributes: ['id', 'name'],
                     },
-                ]
+                ],
+                limit: limit
             });
             if (!result) {
                 return false;
@@ -132,9 +133,10 @@ export class TicketRepository extends BaseRepository<Ticket> {
         }
     }
 
-    public async changeStatus(id: number, status: string): Promise<Ticket | any> {
+    public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<Ticket | any> {
         try {
-            const result = await Ticket.update({ status: status }, { where: { id: id } });
+            const result = await Ticket.update({ field: data[field] }, { where: { id: id } });
+
             if (!result) {
                 return false;
             }

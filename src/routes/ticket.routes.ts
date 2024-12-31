@@ -10,7 +10,7 @@ ticketRoutes.get('/:id', ticketsController.show.bind(ticketsController));
 ticketRoutes.post('/', ticketsController.create.bind(ticketsController));
 ticketRoutes.put('/:id', ticketsController.update.bind(ticketsController));
 ticketRoutes.delete('/:id', ticketsController.delete.bind(ticketsController));
-ticketRoutes.post('/change-status/:id', ticketsController.changeStatus.bind(ticketsController));
+ticketRoutes.post('/change/:field/:id', ticketsController.changeStatusOrPriority.bind(ticketsController));
 // ticketRoutes.post('/change-priority/:id', ticketsController.changePriority.bind(ticketsController));
 // ticketRoutes.post('/change-assignee/:id', ticketsController.changeAssignee.bind(ticketsController));
 

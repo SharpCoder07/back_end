@@ -12,9 +12,9 @@ export class TicketService {
         this.ticketRepository = new TicketRepository();
     }
 
-    public async index() {
+    public async index( limit:number ) {
         try {
-            return this.ticketRepository.index();
+            return this.ticketRepository.findAll( limit );
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -99,9 +99,9 @@ export class TicketService {
         }
     }
 
-    public async changeStatus(id: number, data: any) {
+    public async changeStatusOrPriority(id: number, data: any, field: string) {
         try {
-            const result = await this.ticketRepository.changeStatus(id, data.status);
+            const result = await this.ticketRepository.changeStatusOrPriority(id, data, field);
             if (!result) {
                 return false;
             } else {

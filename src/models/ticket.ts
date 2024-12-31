@@ -45,7 +45,7 @@ export class Ticket extends Model {
     status!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('high', 'medium', 'low', 'urgent'), field: "priority",  defaultValue: 'open' })
+    @Column({ type: DataType.ENUM('high', 'medium', 'low', 'urgent'), field: "priority",  defaultValue: 'low' })
     priority!: string;
 
     @AllowNull(true)
