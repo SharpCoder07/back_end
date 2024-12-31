@@ -1,11 +1,15 @@
+import { Exclude } from "class-transformer";
 import User from "../../models/user";
 import { IsUnique } from "../../validators/unique.validator";
 import { IsEmail, IsNotEmpty, IsString, Length } from "class-validator";
+import { BaseDto } from "../base.dto";
 
-export class UpdateUserDto{
-    id: number | string;
+export class UpdateUserDto extends BaseDto{
+    @IsNotEmpty({ message: 'The id field is required.' })
+    id?: number | string;
 
     constructor(id: number | string) {
+        super();
         this.id = id;
     }
 
@@ -28,4 +32,7 @@ export class UpdateUserDto{
     @IsNotEmpty({ message: 'Please enter the phone no' })
     @IsUnique(User, 'phone', 'id', { message: 'The phone no has already been taken.' })
     phone!: string;
+
+    @Exclude()
+    password!: string;
 }

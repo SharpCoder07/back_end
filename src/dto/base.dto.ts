@@ -6,5 +6,5 @@ export class BaseDto{
 
     public userAgent: any;
 
-    public user: any;
+    public user!: {id: number | string, email: string, iat: number, exp: number};
 }

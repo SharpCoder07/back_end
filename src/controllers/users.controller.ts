@@ -86,26 +86,22 @@ export class UsersController {
      * @param res 
      * @returns 
      */
-    public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
-        try{
-            const userId = req.params.id;
-            const data = req.body.data;
-            const updateUserDtoArray = plainToInstance(UpdateUserDto, { ...req.body.data, id: userId }); 
-            console.log("dto array", updateUserDtoArray)
-            const updateUserDto = updateUserDtoArray;
-            const errors = await validate(updateUserDto);            
-            if (errors.length > 0) {
-                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
-            }
-            const user = await this.usersService.update(userId, updateUserDto[0]);
-            if(user){
-                return new SuccessResponse(res, HttpStatusCode.OK, user, 'User updated successfully.');
-            }else{
-                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
-            }
-        }catch(error: any){
-            console.log(error);
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
-        }    
-    }
+        public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+            try{
+                const updateUserDto = plainToInstance(UpdateUserDto, { ...req.body.data, id: req.params.id }) as unknown as UpdateUserDto; 
+                const errors = await validate(updateUserDto);            
+                if (errors.length > 0) {
+                    return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+                }
+                const user = await this.usersService.update(req.params.id, updateUserDto);
+                if(user){
+                    return new SuccessResponse(res, HttpStatusCode.OK, user, 'User updated successfully.');
+                }else{
+                    return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
+                }
+            }catch(error: any){
+                console.log(error);
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
+            }    
+        }
 }

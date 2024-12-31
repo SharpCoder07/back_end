@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { log } from "../config/logger.config";
 import { CreateUserDto } from "../dto/users/create.user.dto";
 import { UpdateUserDto } from "../dto/users/update.user.dto";
@@ -74,7 +75,21 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async update(id: number | string, attributes: any): Promise<User> {
         try{
-            await User.update(
+            console.log("req body attribs", id);
+            const existingUser = await User.findOne({
+                where: {
+                    [Op.or]: [
+                        { email: attributes.email, id: { [Op.ne]: id } },
+                        { phone: attributes.phone, id: { [Op.ne]: id } },
+                    ],
+                },
+            });
+            console.log("existing user", existingUser)
+            if (existingUser) {
+                log.error("Error in update user", existingUser);
+                throw new Error("An unknown error due to email or phone is already in use!"); 
+            }
+            const result = await User.update(
                 {
                     ...attributes
                 },
@@ -82,7 +97,13 @@ export class UsersRepository extends BaseRepository<User>{
                     where: {id}
                 }
             );
-            return await this.getById(id);
+            console.log("response result", result);
+            if(result){
+                return await this.getById(id);
+            }else{
+                log.error("Error in update user. An unknown error!");
+                throw new Error("An unknown error!");
+            }
         }catch(error: any){
             log.error("Error in update user", error);
             throw new Error(error);

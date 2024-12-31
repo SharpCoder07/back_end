@@ -78,6 +78,7 @@ export class TaskRepository extends BaseRepository<Task> {
 
     public async update(id: number, data: any): Promise<Task | any> {
         try {
+            console.log("taks update", data)
             const [rowsUpdated] = await Task.update(data, { where: { id } });
 
             if (!rowsUpdated) return null;
