@@ -10,6 +10,7 @@ import Department from "../models/department";
 import Designation from "../models/designation";
 import Subscription from "../models/subscription";
 import Plan from "../models/plan";
+import { Ticket } from "../models/ticket";
 
 export interface RowData {
     company: string,
@@ -56,7 +57,14 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                     },
                                 ],
 
-                            }]
+                            },
+                            {
+                                model: Ticket,
+                                attributes: ['id', 'description', 'priority', 'status', 'createdAt'],
+                                order: [['createdAt', 'DESC']],
+                                limit: 5
+                            }
+                        ]
                 });
             if (!customer) {
                 return false;
