@@ -148,8 +148,6 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 : {};
             if (type === 'verified') {
                 whereClause.status = 'verified';
-            } else {
-                whereClause.status = 'pending';
             }
             if (filters) {
                 const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
