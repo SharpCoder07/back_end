@@ -5,6 +5,7 @@ import BillingAddress from './billing.address';
 import ShippingAddress from './shipping.address';
 import Employee from './employee';
 import Subscription from './subscription';
+import { Ticket } from './ticket';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -66,5 +67,8 @@ export default class Customer extends Model {
     employees!: Employee[];
 
     @HasMany(() => Subscription, { onDelete: "no action", foreignKey: "customer_id" })
-    subscriptions!: Employee[];
+    subscriptions!: Subscription[];
+
+    @HasMany(() => Ticket, { onDelete: "no action", foreignKey: "customer_id" })
+    tickets!: Ticket[];
 }

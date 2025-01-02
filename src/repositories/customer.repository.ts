@@ -10,6 +10,9 @@ import Department from "../models/department";
 import Designation from "../models/designation";
 import Subscription from "../models/subscription";
 import Plan from "../models/plan";
+import { Ticket } from "../models/ticket";
+import  User  from "../models/user";
+import  CheckList  from "../models/checklist";
 
 export interface RowData {
     company: string,
@@ -56,7 +59,37 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                     },
                                 ],
 
-                            }]
+                            },
+                            {
+                                model: Ticket,
+                                attributes: ['id', 'description', 'priority', 'status', 'createdAt'],
+                                order: [['createdAt', 'DESC']],
+                                include: [
+                                    {
+                                        model: User,
+                                        as: 'assignedTo',
+                                        attributes: ['id', 'name'],
+                                    },
+                                    {
+                                        model: User,
+                                        as: 'assignedBy',
+                                        attributes: ['id', 'name'],
+                                    },
+                                    {
+                                        model: Employee,
+                                        attributes: ['id', 'first_name', 'last_name'],
+                                    },
+                                    {
+                                        model: CheckList,
+                                        attributes: ['id', 'name'],
+                                    },
+                                    {
+                                        model: Plan,
+                                        attributes: ['id', 'name'],
+                                    }
+                                ]
+                            }
+                        ]
                 });
             if (!customer) {
                 return false;

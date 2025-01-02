@@ -1,0 +1,92 @@
+'use strict';
+
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up (queryInterface, Sequelize) {
+    await queryInterface.createTable('tickets', {
+      id: {
+        type: Sequelize.INTEGER,
+        primaryKey: true,
+        autoIncrement: true
+      },
+      plan_id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'plans',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      customer_id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'customers',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      checklist_id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'checklists',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      employee_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'employees',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      description: {
+        type: Sequelize.STRING(255),
+        allowNull: false
+      },
+      document: {
+        type: Sequelize.STRING(255),
+        allowNull: true
+      },
+      status: {
+        type: Sequelize.ENUM('open', 'closed', 'disputed', 'reopened'),
+        allowNull: false,
+        defaultValue: 'open'
+      },
+      priority: {
+        type: Sequelize.ENUM('low', 'medium', 'high', 'urgent'),
+        allowNull: false,
+        defaultValue: 'low'
+      },
+      assigned_to: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      assigned_by: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      createdAt: {
+        allowNull: false,
+        type: Sequelize.DATE
+      },
+      updatedAt: {
+        allowNull: false,
+        type: Sequelize.DATE
+      },
+      deletedAt: {
+        allowNull: true,
+        type: Sequelize.DATE
+      }
+    });
+  },
+
+  async down (queryInterface, Sequelize) {
+    await queryInterface.dropTable('tickets');
+  }
+};
