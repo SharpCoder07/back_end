@@ -135,8 +135,9 @@ export class TicketRepository extends BaseRepository<Ticket> {
 
     public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<Ticket | any> {
         try {
-            const result = await Ticket.update({ field: data[field] }, { where: { id: id } });
+            const updateData = { [field]: data[field] };
 
+            const result = await Ticket.update(updateData, { where: { id } });
             if (!result) {
                 return false;
             }

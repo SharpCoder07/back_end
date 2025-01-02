@@ -110,7 +110,7 @@ export class TicketService {
                     type: this.module,
                     type_id: id,
                     action: ACTION.UPDATE,
-                    data: "Ticket id: " + id + "Status: " + data.status || {},
+                    data: "Ticket id: " + id + field +   + data.status || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
                     message: 'Ticket status changed to ' + data.status
