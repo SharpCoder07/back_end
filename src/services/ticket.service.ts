@@ -82,7 +82,7 @@ export class TicketService {
                 return false;
             } else {
                 const logData = {
-                    actioned_by: id,
+                    actioned_by: data.user.id,
                     type: this.module,
                     type_id: id,
                     action: ACTION.DELETE,
