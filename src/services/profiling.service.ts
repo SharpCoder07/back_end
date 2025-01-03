@@ -168,7 +168,7 @@ export class ProfilingService {
         const leadData = {
             name: result.name,
             email: result.email,
-            phone: result.phone_no,
+            phone: result.phone,
             company: result.company,
             value: null,
             department: result.department,
