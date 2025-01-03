@@ -1,9 +1,12 @@
-import { IsEmail, IsNotEmpty, IsString, Length } from "class-validator";
+import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
 import { UserDto } from "./user.dto";
 import { IsUnique } from "../../validators/unique.validator";
 import User from "../../models/user";
+import { BaseDto } from "../base.dto";
+import Role from "../../models/role";
+import Permission from "../../models/permission";
 
-export class CreateUserDto implements Partial<UserDto>{
+export class CreateUserDto extends BaseDto implements Partial<UserDto>{
     @IsNotEmpty({ message: 'Please enter the name' })
     @IsString({ message: 'Please enter the valid name' })
     name!: string;    
@@ -29,4 +32,12 @@ export class CreateUserDto implements Partial<UserDto>{
     })
     @IsNotEmpty({ message: 'Please enter the password' })
     password!: string;
+
+    @IsArray({ message: 'Roles must be an array' })
+    @IsOptional()
+    roles?: Role[]
+
+    @IsArray({ message: 'Permissions must be an array' })
+    @IsOptional()
+    permissions?: Permission[]
 }

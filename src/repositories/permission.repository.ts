@@ -9,7 +9,7 @@ import { BaseRepository } from "./base.repository";
 export class PermissionRepository extends BaseRepository<Permission>{
     public async findAll(attributes?: Permission[]): Promise<Permission[] | Error | any>{
         try{
-            return await Permission.findAll( {include: [User, Role]} );
+            return await Permission.findAll( {include: [{model: User, attributes: ['id', 'name']}, {model: Role, attributes: ['id', 'name']}]} );
         }catch(error: Error | any){
             log.error("Error in get permissions", error)
             throw new Error(error.message);
@@ -24,7 +24,7 @@ export class PermissionRepository extends BaseRepository<Permission>{
             throw new Error(error.message);
         }
     }
-    public async store(attributes: CreatePermissionDto): Promise<Permission | Error | any>{
+    public async store(attributes: any): Promise<Permission | Error | any>{
         try{
             return await Permission.create({...attributes});
         }catch(error: Error | any){
@@ -33,8 +33,9 @@ export class PermissionRepository extends BaseRepository<Permission>{
         }
     }
 
-    public async update(id: number | string, attributes: UpdatePermissionDto): Promise<Permission | Error | any>{
+    public async update(id: number | string, attributes: any): Promise<Permission | Error | any>{
         try{
+            console.log("attributes", attributes)
             await Permission.update({...attributes}, {where: {id}});
             return await this.findById(id);
         }catch(error: Error | any){
@@ -44,7 +45,7 @@ export class PermissionRepository extends BaseRepository<Permission>{
     }
     public async destroy(id: number | string): Promise<number | any> {
         try {
-            const result = await Permission.destroy({ where: { id: id } });
+            return await Permission.destroy({ where: { id } });
         } catch (error: any) {
             log.error('Error in delete permission:', error);
             throw new Error(error.message);

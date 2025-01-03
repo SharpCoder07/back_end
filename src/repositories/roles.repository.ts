@@ -15,7 +15,7 @@ export class RolesRepository extends BaseRepository<Role>{
         }
     }
 
-    public async create(attributes: CreateRoleDto): Promise<Role | any>{
+    public async create(attributes: any): Promise<Role | any>{
         try{
 
             const role: Role = await Role.create(
@@ -24,6 +24,9 @@ export class RolesRepository extends BaseRepository<Role>{
             if(!role){
                 log.error("Unable to store role");
                 throw new Error("Unable to store role");
+            }
+            if(attributes.permissions){
+                await role.$set('permissions', attributes.permissions)
             }
             return role;
         }catch(error: any){
@@ -55,14 +58,25 @@ export class RolesRepository extends BaseRepository<Role>{
         }
     }
 
-    public async update(id: number | string, attributes: UpdateRoleDto): Promise<Role | any>{
+    public async update(id: number | string, attributes: any): Promise<Role | any>{
         try{
-            await Role.update(
+            const role = await this.findById(id);
+            if(!role){
+                throw new Error('Role not found');
+            }
+            const result = await Role.update(
                 {... attributes}, 
                 {
                     where: {id}
                 }
             );
+            if(result){
+                if(attributes.permissions){
+                    await role.$set('permissions', attributes.permissions)
+                }
+            }else{
+                log.error("Error in update role. An unknown error!");
+                throw new Error("An unknown error!");            }
             return await this.findById(id);
         }catch(error: any){
             log.error("Error in update role", error);

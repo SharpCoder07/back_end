@@ -54,6 +54,7 @@ export class AuthService {
     public async login(attributes: LoginDto): Promise<any> {
         try {
             const user = await this.usersService.getByEmail(attributes.email);
+            console.log("user", user)
             if (user) {
                 const passwordMatch = await this.isPasswordMatch(attributes.password, user.password);
                 if (passwordMatch) {
@@ -70,6 +71,8 @@ export class AuthService {
                     return {
                         id: user.id,
                         email: user.email,
+                        company_id: user.company.id,
+                        company_name: user.company.name,
                         token: await this.generateAccessToken(user),
                         refreshToken: await this.generateRefreshToken(user),
                     };
@@ -117,7 +120,9 @@ export class AuthService {
         const secret: string | any = process.env.JWT_ACCESS_TOKEN_SECRET_KEY;
         return jwt.sign({
             id: user.id,
-            email: user.email
+            email: user.email,
+            company_id: user.company.id,
+            company_name: user.company.name,
         }, secret, { expiresIn: '1d' });
     }
 
@@ -125,7 +130,9 @@ export class AuthService {
         const secret: string | any = process.env.JWT_REFRESH_TOKEN_SECRET_KEY;
         return jwt.sign({
             id: user.id,
-            email: user.email
+            email: user.email,
+            company_id: user.company.id,
+            company_name: user.company.name,
         }, secret, { expiresIn: '7d' });
     }
     

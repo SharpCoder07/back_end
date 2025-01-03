@@ -1,9 +1,8 @@
-import { plainToClass } from "class-transformer";
+import { plainToClass, plainToInstance } from "class-transformer";
 import { CreateRoleDto } from "../dto/roles/create.role.dto";
 import { UpdateRoleDto } from "../dto/roles/update.role.dto";
 import Role from "../models/role";
 import { RolesRepository } from "../repositories/roles.repository";
-import { RoleDao } from "../dao/role.dao";
 import { NotFoundException } from "../exceptions/errors/not.found.exception";
 
 export class RolesService{
@@ -17,7 +16,7 @@ export class RolesService{
         try {
             const roles = await this.rolesRepository.findAll();
             if(roles){
-                return roles.map((role: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(RoleDao, role.get({plain: true})))
+                return roles.map((role: { get: (arg0: { plain: boolean; }) => any; }) => plainToInstance(Role, role.get({plain: true})))
             }else{
                 throw new NotFoundException("No roles");
             }

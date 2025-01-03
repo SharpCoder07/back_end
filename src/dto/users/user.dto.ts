@@ -1,8 +1,9 @@
 import { Expose, Type, Exclude } from 'class-transformer';
 import { CompanyDto } from '../company/company.dto';
 import { STATUS } from '../../utils/enum.data';
+import { BaseDto } from '../base.dto';
 
-export class UserDto {
+export class UserDto extends BaseDto{
     @Expose()
     id!: number;
 

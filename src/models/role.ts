@@ -13,9 +13,9 @@ export default class Role extends Model{
     @Column({type: DataType.STRING(60), allowNull: false, field: "name"})
     name?:string
 
-    @BelongsToMany(() => User, { through: 'role_permission', foreignKey: 'role_id', otherKey: 'user_id', as: 'users' })
+    @BelongsToMany(() => User, { through: 'role_permission', foreignKey: 'role_id', otherKey: 'user_id', as: 'users', timestamps: false })
     public users!: User[];
 
-    @BelongsToMany(() => Permission, { through: 'role_permission', foreignKey: 'role_id', otherKey: 'permission_id', as: 'permissions' })
+    @BelongsToMany(() => Permission, { through: 'role_permission', foreignKey: 'role_id', otherKey: 'permission_id', as: 'permissions', timestamps: false })
     public permissions!: Permission[];
 }
