@@ -27,7 +27,7 @@ profilingRoutes.post('/profiling', profilingsController.create.bind(profilingsCo
 profilingRoutes.put('/profiling/:id', profilingsController.update.bind(profilingsController));
 profilingRoutes.delete('/profiling/:id', profilingsController.delete.bind(profilingsController));
 profilingRoutes.post('/profiling/upload', upload.single('file'),  metadata, CheckJwt.check, profilingsController.uploadFile.bind(profilingsController));
-profilingRoutes.get('/profiling-change-status/:id', profilingsController.changeStatus.bind(profilingsController));
+profilingRoutes.post('/profiling-change-status/:id', profilingsController.changeStatus.bind(profilingsController));
 profilingRoutes.post('/profiling/assign/:id', profilingsController.assignProfilingToUser.bind(profilingsController));
 
 export default profilingRoutes;

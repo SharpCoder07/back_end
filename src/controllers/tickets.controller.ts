@@ -8,6 +8,7 @@ import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 import { CreateTicketDto } from "../dto/ticket/ticket.create.dto";
 import { UpdateTicketDto } from "../dto/ticket/ticket.update.dto";
+import { ChangeStatusPriorityDto } from "../dto/ticket/change.status.priority.dto";
 
 export class TicketsController {
     protected ticketService: TicketService
@@ -88,7 +89,7 @@ export class TicketsController {
         }
     }
 
-    public async changeStatusOrPriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async changeStatusOrPriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
@@ -96,8 +97,10 @@ export class TicketsController {
             if (field !== "status" && field !== "priority") {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid field");
             }
-            if (!data[field]) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], `The ${field} is required`);
+            const dto = plainToClass(ChangeStatusPriorityDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const ticket = await this.ticketService.changeStatusOrPriority(id, data, field);
             if (!ticket) {
@@ -106,6 +109,25 @@ export class TicketsController {
             return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Ticket ${field} changed successfully`);
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async changeAssignee(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = Number(req.params.id) || 0;
+            const assignee_to = req.body.data.assignee || 0;
+            if (assignee_to === 0) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assignee field is required");
+            }
+            const ticket = await this.ticketService.assign(id, req.body.data);
+            if (!ticket) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Ticket assigned successfully`);
+
+        } catch (error:any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+
         }
     }
 }

@@ -33,8 +33,8 @@ export class CreateTicketDto {
     @MaxLength(255, { message: 'The document must be at most 255 characters long' })
     document?: string;
 
-    @IsNotEmpty()
     @IsString()
+    @IsOptional()
     @IsIn(['open', 'closed', 'disputed', 'reopened'], { message: 'The status must be open, closed, disputed or reopened.' })
     status!: string;
 

@@ -135,4 +135,28 @@ export class LeadService {
             throw new Error(error.message);
         }
     }
+
+    public async changeStatus(leadId: number, data: any) {
+        try {
+            const result = await this.leadRepository.changeStatus(leadId, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: leadId,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Lead status changed to ' + data.status
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            throw new Error(error.message);
+        }
+    }
 }
