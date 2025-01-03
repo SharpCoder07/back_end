@@ -188,9 +188,9 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
-    public async changeStatus(leadId: number, data: any) {
+    public async changeStatus(id: number, data: any) {
         try {
-            const lead = await Lead.findByPk(leadId);
+            const lead = await Lead.findByPk(id);
             if (!lead) {
                 return false;
             }

@@ -133,6 +133,10 @@ export class LeadsController {
             const status = req.body.data.status;
             if (!status) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
+            } else {
+                if (status !== 'open' && status !== 'closed' && status !== 'converted' && status !== 'lost') {
+                    return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], " The status must be open, converted or closed or lost");
+                }
             }
             const result = await this.leadService.changeStatus(leadId, req.body.data);
             if (!result) {
