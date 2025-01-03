@@ -122,4 +122,28 @@ export class TicketService {
             throw new Error(error.message);
         }
     }
+
+    public async assign(id:number, data:any) {
+        try {
+            const result = this.ticketRepository.update(id, data);
+            if (!result) {
+                return false
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Ticket assigned successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result
+        } catch (error:any) {
+            throw new Error(error.message)
+        }
+    }
 }

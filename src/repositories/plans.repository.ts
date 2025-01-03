@@ -151,6 +151,7 @@ public async getSubscriptionPlans(id: number) {
                     ],
                 },
             ],
+            order: [['id', 'DESC']],
         });
 
         // Transform the data to group checklists under their respective groups
