@@ -126,4 +126,21 @@ export class LeadsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const leadId = parseInt(req.params.id);
+            const status = req.body.data.status;
+            if (!status) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
+            }
+            const result = await this.leadService.changeStatus(leadId, req.body.data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Lead status changed successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

@@ -187,4 +187,17 @@ export class LeadRepository extends BaseRepository<Lead> {
             throw new Error(error.message);
         }
     }
+
+    public async changeStatus(leadId: number, data: any) {
+        try {
+            const lead = await Lead.findByPk(leadId);
+            if (!lead) {
+                return false;
+            }
+            return await lead.update(data);
+        } catch (error: any) {
+            log.error("Error in changing lead status", error);
+            throw new Error(error.message);
+        }
+    }
 }

@@ -96,6 +96,8 @@ export class TicketRepository extends BaseRepository<Ticket> {
 
     public async create(data: any): Promise<Ticket | any> {
         try {
+            const assignedBy = data.user?.id;
+            data.assigned_by = assignedBy;
             const result = await Ticket.create(data);
             if (!result) {
                 return false;
@@ -109,6 +111,8 @@ export class TicketRepository extends BaseRepository<Ticket> {
 
     public async update(id: number, data: any): Promise<Ticket | any> {
         try {
+            const assignedBy = data.user?.id;
+            data.assigned_by = assignedBy;
             const result = await Ticket.update(data, { where: { id: id } });
             if (!result) {
                 return false;
