@@ -43,6 +43,10 @@ export default class Plan extends Model {
     @Column({ type: DataType.ENUM('active', 'inactive'), field: "status",  defaultValue: 'active' })
     status!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.INTEGER, field: "no_of_tickets", defaultValue: 0 })
+    no_of_tickets!: number;
+
     @BelongsToMany(() => CheckList, () => PlanCheckList, 'plan_id', 'checklist_id')
     checklists!: CheckList[]
 }
