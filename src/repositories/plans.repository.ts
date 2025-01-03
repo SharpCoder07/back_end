@@ -1,7 +1,7 @@
 import Plan from "../models/plan";
 import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
-import { Op } from "sequelize";
+import { Op, where } from 'sequelize';
 import PlanCheckList from "../models/plan.checklist";
 import CheckList from "../models/checklist";
 import Group from "../models/group";
@@ -47,7 +47,8 @@ export class PlansRepository extends BaseRepository<Plan> {
 
     public async show(id: number): Promise<Plan | any> {
         try {
-            const result = await Plan.findByPk(id, {
+            const result = await Plan.findOne({
+                where: { id, status: 'active' },
                 include: [
                     {
                         model: CheckList, as: 'checklists', attributes: ['id', 'name'], through: { attributes: [] }
@@ -130,11 +131,11 @@ export class PlansRepository extends BaseRepository<Plan> {
     }
 
 
-public async getSubscriptionPlans() {
+public async getSubscriptionPlans(id: number) {
     try {
-        // Fetch all plans with checklists and their associated groups
         const plans = await Plan.findAll({
             attributes: ['id', 'name', 'is_billing_cycle', 'duration'],
+            where: id ? { id } : undefined,
             include: [
                 {
                     model: CheckList,
@@ -150,6 +151,7 @@ public async getSubscriptionPlans() {
                     ],
                 },
             ],
+            order: [['id', 'DESC']],
         });
 
         // Transform the data to group checklists under their respective groups
@@ -194,6 +196,5 @@ public async getSubscriptionPlans() {
         throw error;
     }
 }
-
     
 }

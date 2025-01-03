@@ -83,9 +83,9 @@ export class PlansService {
         }
     }
 
-    public async getSubscriptionPlans() {
+    public async getSubscriptionPlans(id: number) {
         try {
-            return await this.plansRepository.getSubscriptionPlans();
+            return await this.plansRepository.getSubscriptionPlans(id);
         } catch (error: Error | any) {
             throw error;
         }
