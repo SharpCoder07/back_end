@@ -8,12 +8,17 @@ import { BadRequestException } from "../exceptions/errors/bad.request.exception"
 import bcrypt from "bcrypt";
 import config from "../config/config";
 import { UserDto } from "../dto/users/user.dto";
+import { ACTION } from "../utils/enum.data";
+import { SystemLogsService } from "./system.logs.services";
 
 export class UsersService{
+    private module = 'user'
     private readonly usersRepository: UsersRepository;
+    protected logService: SystemLogsService;
 
     constructor(){
         this.usersRepository = new UsersRepository();
+        this.logService = new SystemLogsService();
     }
 
     public async getAll(attributes?: any[]): Promise<User[] | any>{
@@ -23,7 +28,6 @@ export class UsersService{
                 const users = response.map(
                     (user: User) => plainToInstance(UserDto, user.get({ plain: true }), {
                         enableCircularCheck: true,
-                        // excludeExtraneousValues: true
                     })
                 );
                 return users;
@@ -45,6 +49,18 @@ export class UsersService{
             attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
             const user = await this.usersRepository.store(attributes);
             if (user) {
+                const logData = {
+                    actioned_by: attributes.user.id ?? 0,
+                    type: this.module,
+                    type_id: user.id,
+                    action: ACTION.CREATE,
+                    data: attributes || {},
+                    ip_address: attributes.ipAddress,
+                    user_agent: attributes.userAgent,
+                    message: 'User created successfully'
+                };
+                await this.logService.create(logData);
+
                 return plainToInstance(UserDto, user, {excludeExtraneousValues: true});
             } else {
                 throw new NotFoundException("Some error occured");
@@ -74,6 +90,17 @@ export class UsersService{
     public async update(id: number | string, attributes: UpdateUserDto): Promise<User | any> {
         try {
             const user = await this.usersRepository.update(id, attributes);
+            const logData = {
+                actioned_by: attributes.user.id,
+                type: this.module,
+                type_id: user.id,
+                action: ACTION.UPDATE,
+                data: attributes || {},
+                ip_address: attributes.ipAddress,
+                user_agent: attributes.userAgent,
+                message: 'User updated successfully'
+            };
+            await this.logService.create(logData);
             return plainToInstance(UserDto, user.get({ plain: true }));
         } catch (error: any) {
             throw new Error(error); 

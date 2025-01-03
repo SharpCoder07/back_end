@@ -16,7 +16,6 @@ export class ValidationErrorResponse{
     }
 
     public toJsonResponse = (): any => {
-        
         return this.res.status(this.status_code).json({success: false, data: [], errors: this.customValidationError(this.errors), message: this.message});
     }
 

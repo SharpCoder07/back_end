@@ -17,9 +17,9 @@ export default class Permission extends Model{
     @BelongsTo(() => Module, { onDelete: "no action", foreignKey: "module_id" })
     module!: Module;
 
-    @BelongsToMany(() => User, { through: 'user_permission', foreignKey: 'permission_id', otherKey: 'user_id', as: 'users' })
+    @BelongsToMany(() => User, { through: 'user_permission', foreignKey: 'permission_id', otherKey: 'user_id', as: 'users', timestamps: false })
     public users!: User[];
 
-    @BelongsToMany(() => Role, { through: 'role_permission', foreignKey: 'permission_id', otherKey: 'role_id', as: 'roles' })
+    @BelongsToMany(() => Role, { through: 'role_permission', foreignKey: 'permission_id', otherKey: 'role_id', as: 'roles', timestamps: false })
     public roles!: Role[];
 }

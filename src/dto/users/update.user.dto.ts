@@ -1,8 +1,10 @@
 import { Exclude } from "class-transformer";
 import User from "../../models/user";
 import { IsUnique } from "../../validators/unique.validator";
-import { IsEmail, IsNotEmpty, IsString, Length } from "class-validator";
+import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
 import { BaseDto } from "../base.dto";
+import Role from "../../models/role";
+import Permission from "../../models/permission";
 
 export class UpdateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'The id field is required.' })
@@ -35,4 +37,12 @@ export class UpdateUserDto extends BaseDto{
 
     @Exclude()
     password!: string;
+
+    @IsArray({ message: 'Roles must be an array' })
+    @IsOptional()
+    roles?: Role[]
+
+    @IsArray({ message: 'Permissions must be an array' })
+    @IsOptional()
+    permissions?: Permission[]
 }

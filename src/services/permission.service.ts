@@ -33,17 +33,17 @@ export class PermissionService{
     public async store(attributes: CreatePermissionDto): Promise<Permission | any> {
         try {
             const result = await this.permissionsRepository.store(attributes);
-            // const logData = {
-            //     actioned_by: attributes.user.id,
-            //     type: this.module,
-            //     type_id: result.id,
-            //     action: ACTION.CREATE,
-            //     data: attributes || {},
-            //     ip_address: attributes.ipAddress,
-            //     user_agent: attributes.userAgent,
-            //     message: 'Task created successfully'
-            // };
-            // await this.logService.create(logData);
+            const logData = {
+                actioned_by: attributes.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.CREATE,
+                data: attributes || {},
+                ip_address: attributes.ipAddress,
+                user_agent: attributes.userAgent,
+                message: 'Permission created successfully'
+            };
+            await this.logService.create(logData);
             return result;
         } catch (error: any) {
             throw new Error(error); 
@@ -61,17 +61,17 @@ export class PermissionService{
     public async update(id: number | string, attributes: UpdatePermissionDto): Promise<Permission | any> {
         try {
             const result = await this.permissionsRepository.update(id, attributes);
-            // const logData = {
-            //     actioned_by: attributes.user.id,
-            //     type: this.module,
-            //     type_id: id,
-            //     action: ACTION.DELETE,
-            //     data: "Permission id: " + id || {},
-            //     ip_address: attributes.ipAddress,
-            //     user_agent: attributes.userAgent,
-            //     message: 'Permission updatec successfully'
-            // }
-            // await this.logService.create(logData);
+            const logData = {
+                actioned_by: attributes.user.id,
+                type: this.module,
+                type_id: id,
+                action: ACTION.UPDATE,
+                data: "Permission id: " + id || {},
+                ip_address: attributes.ipAddress,
+                user_agent: attributes.userAgent,
+                message: 'Permission updated successfully'
+            }
+            await this.logService.create(logData);
             return result;
         } catch (error: any) {
             throw new Error(error); 

@@ -78,9 +78,9 @@ export default class User extends Model{
     @BelongsToMany(() => Task, { through: 'task_user', foreignKey: 'user_id', otherKey: 'task_id', as: 'tasks' })
     public tasks!: Task[];
 
-    @BelongsToMany(() => Role, { through: 'user_role', foreignKey: 'user_id', otherKey: 'role_id', as: 'roles' })
+    @BelongsToMany(() => Role, { through: 'user_role', foreignKey: 'user_id', otherKey: 'role_id', as: 'roles', timestamps: false })
     public roles!: Role[];
 
-    @BelongsToMany(() => Permission, { through: 'user_permission', foreignKey: 'user_id', otherKey: 'permission_id', as: 'permissions' })
+    @BelongsToMany(() => Permission, { through: 'user_permission', foreignKey: 'user_id', otherKey: 'permission_id', as: 'permissions', timestamps: false })
     public permissions!: Permission[];
 }

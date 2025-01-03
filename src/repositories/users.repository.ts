@@ -5,6 +5,9 @@ import { UpdateUserDto } from "../dto/users/update.user.dto";
 import Company from "../models/company";
 import User from "../models/user";
 import { BaseRepository } from "./base.repository";
+import Role from "../models/role";
+import Permission from "../models/permission";
+import { Module } from "module";
 
 export class UsersRepository extends BaseRepository<User>{
     public async get(attributes?: any[]): Promise<User[] | any>{
@@ -14,6 +17,10 @@ export class UsersRepository extends BaseRepository<User>{
                     {
                         model: Company, 
                         as: 'company',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: Role, 
                         attributes: ['id', 'name']
                     }
                 ] 
@@ -27,9 +34,16 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async store(attributes: any): Promise<User | any>{
         try{
-            return await User.create(
+            const user = await User.create(
                 {... attributes}
             );
+            if(attributes.roles){
+                await user.$set('roles', attributes.roles)
+            }
+            if(attributes.permissions){
+                await user.$set('permissions', attributes.permissions)
+            }
+            return this.getById(user.id);
         }catch(error: any){
             log.error("Error in store user", error);
             throw new Error(error); 
@@ -42,6 +56,10 @@ export class UsersRepository extends BaseRepository<User>{
                 include: [
                     {
                         model: Company, 
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: Role, 
                         attributes: ['id', 'name']
                     }
                 ] 
@@ -75,7 +93,10 @@ export class UsersRepository extends BaseRepository<User>{
 
     public async update(id: number | string, attributes: any): Promise<User> {
         try{
-            console.log("req body attribs", id);
+            const user = await this.getById(id);
+            if (!user) {
+                throw new Error('User not found');
+            }
             const existingUser = await User.findOne({
                 where: {
                     [Op.or]: [
@@ -84,7 +105,6 @@ export class UsersRepository extends BaseRepository<User>{
                     ],
                 },
             });
-            console.log("existing user", existingUser)
             if (existingUser) {
                 log.error("Error in update user", existingUser);
                 throw new Error("An unknown error due to email or phone is already in use!"); 
@@ -97,9 +117,14 @@ export class UsersRepository extends BaseRepository<User>{
                     where: {id}
                 }
             );
-            console.log("response result", result);
             if(result){
-                return await this.getById(id);
+                if(attributes.roles){
+                    await user.$set('roles', attributes.roles)
+                }
+                if(attributes.permissions){
+                    await user.$set('permissions', attributes.permissions)
+                }
+                return user;
             }else{
                 log.error("Error in update user. An unknown error!");
                 throw new Error("An unknown error!");
@@ -107,6 +132,14 @@ export class UsersRepository extends BaseRepository<User>{
         }catch(error: any){
             log.error("Error in update user", error);
             throw new Error(error);
+        }
+    }
+    public async destroy(id: number | string): Promise<number | any> {
+        try {
+            return await User.destroy({ where: { id } });
+        } catch (error: any) {
+            log.error('Error in delete user:', error);
+            throw new Error(error.message);
         }
     }
 }

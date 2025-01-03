@@ -2,8 +2,9 @@ import { Type } from "class-transformer";
 import { IsArray, IsEmail, IsNotEmpty, IsString, Length, ValidateNested } from "class-validator";
 import { IsUnique } from "../../validators/unique.validator";
 import  User from "../../models/user";
+import { BaseDto } from "../base.dto";
 
-export class RegisterDto {
+export class RegisterDto extends BaseDto{
     
     @IsNotEmpty({ message: 'Please enter the name' })
     @IsString({ message: 'Please enter the valid name' })

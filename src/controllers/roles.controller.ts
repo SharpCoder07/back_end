@@ -4,7 +4,6 @@ import { RolesService } from "../services/roles.service";
 import { Request, Response } from 'express';
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
-import { RoleDao } from "../dao/role.dao";
 import { validate } from "class-validator";
 import { CreateRoleDto } from "../dto/roles/create.role.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
@@ -26,9 +25,7 @@ export class RolesController {
     public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
             const roles = await this.rolesService.getAll();
-            if (roles.length > 0) {
-                return new SuccessResponse(res, HttpStatusCode.OK, roles, 'Role list');
-            }
+            return new SuccessResponse(res, HttpStatusCode.OK, roles, 'Role list');
         } catch (error: any) {
             console.log(error);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));

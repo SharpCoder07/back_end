@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn, IsBoolean, ValidateIf } from 'class-validator';
+import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn, IsBoolean, ValidateIf, IsNumber } from 'class-validator';
 export class CreatePlansDto {
     @IsString()
     @IsOptional()
@@ -22,7 +22,6 @@ export class CreatePlansDto {
     @MaxLength(20, { message: 'The price must be at most 20 characters long' })
     price?: string
 
-    @IsString()
     @IsOptional()
     @IsString()
     @ValidateIf(o => o.is_billing_cycle)
@@ -32,4 +31,7 @@ export class CreatePlansDto {
     @IsBoolean()
     @IsOptional()
     is_billing_cycle?: boolean
+
+    @IsNotEmpty({ message: 'The no of tickets field is required' })
+    no_of_tickets?: number
 }

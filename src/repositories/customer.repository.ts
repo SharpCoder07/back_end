@@ -52,6 +52,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             },
                             {
                                 model: Subscription,
+                                order: [['id', 'DESC']],
+                                limit: 1,
                                 include: [
                                     {
                                         model: Plan,
