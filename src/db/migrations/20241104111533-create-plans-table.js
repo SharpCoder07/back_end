@@ -43,6 +43,11 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: false,
       },
+      no_of_tickets: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        defaultValue: 0
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
