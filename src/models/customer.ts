@@ -29,7 +29,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(50), field: "groups" })
     groups!: string | null;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(10), field: "currency" })
     currency!: string;
 
@@ -45,7 +45,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(60), field: "state" })
     state!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(10), field: "zipCode" })
     zipCode!: string;
 
