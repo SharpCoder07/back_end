@@ -115,7 +115,7 @@ export class TicketsController {
     public async changeAssignee(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id) || 0;
-            const assignee_to = req.body.data.assignee || 0;
+            const assignee_to = req.body.data.assigned_to || 0;
             if (assignee_to === 0) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assignee field is required");
             }
