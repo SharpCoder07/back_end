@@ -28,10 +28,9 @@ export class PlansRepository extends BaseRepository<Plan> {
 
             const plans = await Plan.findAll({
                 where: whereClause,
-                order,
+                order: [['id', 'DESC']],
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
             });
 
             return {
