@@ -13,6 +13,7 @@ import Plan from "../models/plan";
 import { Ticket } from "../models/ticket";
 import  User  from "../models/user";
 import  CheckList  from "../models/checklist";
+import { Sequelize } from "sequelize-typescript";
 
 export interface RowData {
     company: string,
@@ -64,7 +65,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             },
                             {
                                 model: Ticket,
-                                attributes: ['id', 'description', 'priority', 'status', 'createdAt'],
+                                as: 'tickets',
+                                attributes: ['id', 'description', 'priority', 'status', 'createdAt',
+                                    [Sequelize.literal('(SELECT COUNT(*) FROM tickets WHERE customer_id = ' + id + ')'), 'ticketCount'],
+                                 ],
+                                required: false,
                                 order: [['createdAt', 'DESC']],
                                 include: [
                                     {
