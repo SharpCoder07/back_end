@@ -1,7 +1,6 @@
 import { CustomerRepository } from "../repositories/customer.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
-import * as fs from 'fs';
 
 const logsService = new SystemLogsService();
 
@@ -61,6 +60,14 @@ export class CustomerService {
     public async customerList() {
         try {
             return await this.customerRepository.list();
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async createProducts(data: any) {
+        try {
+            return await this.customerRepository.createProducts(data);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
