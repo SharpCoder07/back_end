@@ -7,6 +7,9 @@ import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
+import Company from "../models/company";
+import Customer from "../models/customer";
+import CustomerProduct from "../models/customer.product";
 
 export interface RowData {
     name?: string;
@@ -193,6 +196,28 @@ export class LeadRepository extends BaseRepository<Lead> {
             const lead = await Lead.findByPk(id);
             if (!lead) {
                 return false;
+            } else {
+                if (data.status === 'converted' || data.status === 'closed') {
+                    const existingCustomer = await Customer.findOne({ where: { company: lead.company } });
+                    if (!existingCustomer) {
+                        const newCustomer = await Customer.create({
+                            company: lead.company,
+                            email: lead.email || null,
+                            phone: lead.phone || null,
+                            website: lead.website || null,
+                            address: lead.address || null,
+                            city: lead.city || null,
+                            state: lead.state || null,
+                            country: lead.country || null,
+                            zipCode: lead.zipcode || null,
+                            source: lead.source || null,
+                        });
+                        await CustomerProduct.create({
+                            customer_id: newCustomer!.id,
+                            product_id: lead!.product_id
+                        })
+                    }
+                }
             }
             return await lead.update(data);
         } catch (error: any) {

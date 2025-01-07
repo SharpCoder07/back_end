@@ -132,4 +132,15 @@ export class ProductsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    productList: (req: Request, res: Response) => Promise<SuccessResponse | ErrorResponse> = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const result = await this.productService.productList();
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "No products");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Products retrieved successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

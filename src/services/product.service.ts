@@ -130,4 +130,11 @@ export class ProductService {
     public checkSku(sku: string) {
         return this.productRepository.checkSku(sku);
     }
+    public async productList() {
+        try {
+            return await this.productRepository.productList();
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }
