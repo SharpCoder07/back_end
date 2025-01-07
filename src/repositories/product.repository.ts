@@ -160,4 +160,16 @@ export class ProductRepository extends BaseRepository<Product> {
             throw new Error(error.message);
         }
     }
+    public async productList(): Promise<Product | any> {
+        try {
+            const products = await Product.findAll({ attributes: ['id', 'name'], where: { status: 'published' } });
+            if (!products) {
+                return false;
+            }
+            return products;
+        } catch (error: Error | any) {
+            log.error("Error fetching products:", error);
+            throw new Error(error.message);
+        }
+    }
 }

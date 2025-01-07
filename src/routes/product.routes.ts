@@ -12,5 +12,6 @@ productRoutes.put("/products/:id", productsController.update.bind(productsContro
 productRoutes.delete("/products/:id", productsController.delete.bind(productsController));
 productRoutes.get('/products-upload', productsController.uploadFile.bind(productsController));
 productRoutes.get('/products/checksku/:sku', productsController.checkSku);
+productRoutes.get('/products-list', productsController.productList);
 
 export default productRoutes

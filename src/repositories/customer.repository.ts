@@ -14,6 +14,7 @@ import { Ticket } from "../models/ticket";
 import  User  from "../models/user";
 import  CheckList  from "../models/checklist";
 import { Sequelize } from "sequelize-typescript";
+import CustomerProduct from "../models/customer.product";
 
 export interface RowData {
     company: string,
@@ -112,6 +113,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const customer = await Customer.create(data);
             if (!customer) {
                 return false;
+            }
+            if (data.product_id) {
+                await CustomerProduct.create({ customer_id: customer.id, product_id: data.product_id });
             }
             return customer;
         } catch (error: Error | any) {
