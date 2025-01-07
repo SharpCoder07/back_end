@@ -65,4 +65,12 @@ export class CustomerService {
             throw new Error(error.message);
         }
     }
+
+    public async createProducts(data: any) {
+        try {
+            return await this.customerRepository.createProducts(data);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }
