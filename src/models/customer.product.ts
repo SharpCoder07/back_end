@@ -3,7 +3,7 @@ import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, PrimaryKey, 
 import Customer from './customer';
 import Product from './product';
 
-@Table({ tableName: 'customer_product', timestamps: false })
+@Table({ tableName: 'customer_product', timestamps: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt'] } } })
 export default class CustomerProduct extends Model {
     
     @AllowNull(false)

@@ -2,7 +2,6 @@ import { IsNotEmpty, IsNumber } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import  Product  from '../../models/product';
 import  Customer  from '../../models/customer';
-import { Is } from 'sequelize-typescript';
 
 export class CreateCustomerProductDto {
     @IsNotEmpty({ message: 'The customer id field is required.' })
