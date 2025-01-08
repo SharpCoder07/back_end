@@ -17,5 +17,7 @@ customerRoutes.delete('/customers/:id', customersController.delete.bind(customer
 customerRoutes.get('/customers-list', customersController.customerList.bind(customersController));
 customerRoutes.post('/customers/upload', singleUpload, customersController.uploadFile.bind(customersController));
 customerRoutes.post('/customers/products', customersController.createProducts.bind(customersController));
+customerRoutes.get('/customers/products/:id', customersController.showProduct.bind(customersController));
+customerRoutes.put('/customers/products/:id', customersController.updateProduct.bind(customersController));
 
 export default customerRoutes;

@@ -232,4 +232,29 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
+
+    public async showProduct(id: number): Promise<CustomerProduct | any> {
+        try {
+            const product = await CustomerProduct.findByPk(id, { include: [{ model: Product, as: 'product' }] });
+            if (!product) {
+                return false;
+            }
+            return product;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async updateProduct(id: number, data: any): Promise<CustomerProduct | any> {
+        try {
+            const product = await CustomerProduct.findByPk(id);
+            if (!product) {
+                return false;
+            }
+            await CustomerProduct.update(data, { where: { id } });
+            return this.showProduct(id);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }
