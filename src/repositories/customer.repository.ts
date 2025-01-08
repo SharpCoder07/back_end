@@ -127,7 +127,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 return false;
             }
             if (data.product_id) {
-                await CustomerProduct.create({ customer_id: customer.id, product_id: data.product_id });
+                await CustomerProduct.create({ customer_id: customer.id, product_id: data.product_id, quantity: data.quantity });
             }
             return customer;
         } catch (error: Error | any) {
@@ -228,6 +228,31 @@ export class CustomerRepository extends BaseRepository<Customer> {
             });
 
             return createdProducts;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async showProduct(id: number): Promise<CustomerProduct | any> {
+        try {
+            const product = await CustomerProduct.findByPk(id, { include: [{ model: Product, as: 'product' }] });
+            if (!product) {
+                return false;
+            }
+            return product;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async updateProduct(id: number, data: any): Promise<CustomerProduct | any> {
+        try {
+            const product = await CustomerProduct.findByPk(id);
+            if (!product) {
+                return false;
+            }
+            await CustomerProduct.update(data, { where: { id } });
+            return this.showProduct(id);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
