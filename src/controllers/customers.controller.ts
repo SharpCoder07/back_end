@@ -140,4 +140,36 @@ export class CustomerController {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
             }
         }
+
+        public async showProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+            try {
+                const id = Number(req.params.id);
+                const result = await this.customerService.showProduct(id);
+                if (!result) {
+                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product not updated");
+                }
+                return new SuccessResponse(res, HttpStatusCode.OK, result, "Product retrieved successfully");
+            } catch (error: Error | any) {
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            }
+        }
+
+        public async updateProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+            try {
+                const data = req.body.data || {};
+                const id = Number(req.params.id);
+                const dto = plainToClass(CreateCustomerProductDto, data);
+                const errors = await validate(dto);
+                if (errors.length > 0) {
+                    return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+                }
+                const result = await this.customerService.updateProduct(id, dto);
+                if (!result) {
+                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product not updated");
+                }
+                return new SuccessResponse(res, HttpStatusCode.OK, result, "Product updated successfully");
+            } catch (error: Error | any) {
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            }
+        }
     }

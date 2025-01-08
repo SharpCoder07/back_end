@@ -72,4 +72,19 @@ export class CustomerService {
             throw new Error(error.message);
         }
     }
+    public async showProduct(id: number) {
+        try {
+            return await this.customerRepository.showProduct(id);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async updateProduct(id: number, data: any) {
+        try {
+            return await this.customerRepository.updateProduct(id, data);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }
