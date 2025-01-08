@@ -30,6 +30,7 @@ import { Configurations } from "../models/configurations";
 import Permission from "../models/permission";
 import { Ticket } from "../models/ticket";
 import CustomerProduct from "../models/customer.product";
+import { Support } from "../models/support";
 
 const database = new Sequelize({
     dialect: 'mysql',
@@ -38,6 +39,6 @@ const database = new Sequelize({
     password: config.DB_PASSWORD,
     storage: ':memory:',
     timezone: "+05:30",
-    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, Ticket, CustomerProduct],
+    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, Ticket, CustomerProduct, Support],
 });
 export default database;
