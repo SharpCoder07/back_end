@@ -1,0 +1,75 @@
+'use strict';
+
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.createTable('supports', {
+      id: {
+        type: Sequelize.INTEGER,
+        primaryKey: true,
+        autoIncrement: true
+      },
+      product_id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'products',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      customer_id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'customers',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      description: {
+        type: Sequelize.STRING(255),
+        allowNull: true,
+      },
+      document: {
+        type: Sequelize.STRING(255),
+        allowNull: true
+      },
+      status: {
+        type: Sequelize.ENUM('open', 'closed', 'disputed', 'reopened'),
+        allowNull: false,
+        defaultValue: 'open',
+      },
+      priority: {
+        type: Sequelize.ENUM('low', 'medium', 'high'),
+        allowNull: false,
+        defaultValue: 'low',
+      },
+      assigned_to: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      assigned_by: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      },
+      createdAt: {
+        allowNull: false,
+        type: Sequelize.DATE
+      },
+      updatedAt: {
+        allowNull: false,
+        type: Sequelize.DATE
+      },
+      deletedAt: {
+        allowNull: true,
+        type: Sequelize.DATE
+      }
+    });
+
+  },
+
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('supports');
+  }
+};
