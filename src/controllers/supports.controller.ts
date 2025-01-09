@@ -49,7 +49,7 @@ export class SupportsController{
             if (!support) {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Support not created");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, support, "Support created successfully");
+            return new SuccessResponse(res, HttpStatusCode.CREATED, support, "Support created successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

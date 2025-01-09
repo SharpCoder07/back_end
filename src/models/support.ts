@@ -26,7 +26,7 @@ export class Support extends Model {
     description!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(255), field: "document" })
+    @Column({ type: DataType.JSON, field: "document" })
     document!: string;
 
     @AllowNull(false)
