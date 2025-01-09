@@ -4,7 +4,7 @@ import Customer from './customer';
 import User from './user';
 import Product from './product';
 
-@Table({ tableName: 'supports', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'product_id', 'customer_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'supports', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'customer_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
 export class Support extends Model {
     @AllowNull(false)

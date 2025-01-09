@@ -1,5 +1,7 @@
+import Product from "../models/product";
 import { Support } from "../models/support";
 import { BaseRepository } from "./base.repository";
+import { log } from "../config/logger.config";
 
 export class SupportRepository extends BaseRepository<Support> {
     public async findAll(): Promise<Support[]> {
@@ -10,6 +12,7 @@ export class SupportRepository extends BaseRepository<Support> {
             }
             return supports;
         } catch (error: any) {
+            log.error(error.message);
             throw new Error(error.message);
         }
     }
@@ -22,6 +25,7 @@ export class SupportRepository extends BaseRepository<Support> {
             }
             return support;
         } catch (error: any) {
+            log.error(error.message);
             throw new Error(error.message);
         }
     }
@@ -36,6 +40,7 @@ export class SupportRepository extends BaseRepository<Support> {
             }
             return support;
         } catch (error: any) {
+            log.error(error.message);
             throw new Error(error.message);
         }
     }
@@ -50,6 +55,7 @@ export class SupportRepository extends BaseRepository<Support> {
             }
             return await support.update(data);
         } catch (error: any) {
+            log.error(error.message);
             throw new Error(error.message);
         }
     }
@@ -62,7 +68,38 @@ export class SupportRepository extends BaseRepository<Support> {
             }
             return await support.destroy();
         } catch (error: any) {
+            log.error(error.message);
             throw new Error(error.message);
         }
     }
+
+    public async fetchByCustomerId(id: number): Promise<Support | any> {
+        try {
+            const support = await Support.findAll({ where: { customer_id: id },
+                order: [['createdAt', 'DESC']],
+                include: [{ model: Product, as: 'product', attributes: ['id', 'name'] }]
+             });
+            if (!support) {
+                return false;
+            }
+            return support;
+        } catch (error: any) {
+            log.error(error.message);
+            throw new Error(error.message);
+        }
+    }
+
+    public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<Support | any> {
+            try {
+                const updateData = { [field]: data[field] };
+                const result = await Support.update(updateData, { where: { id } });
+                if (!result) {
+                    return false;
+                }
+                return result;
+            } catch (error: Error | any) {
+                log.error(error.message);
+                throw new Error(error.message);
+            }
+        }
 }

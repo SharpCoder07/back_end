@@ -83,4 +83,32 @@ export class SupportService {
             throw new Error(error.message);
         }
     }
+
+    public async fetchByCustomerId(id: number) {
+        return await this.supportRepository.fetchByCustomerId(id);
+    }
+
+    public async changeStatusOrPriority(id: number, data: any, field: string) {
+        try {
+            const result = await this.supportRepository.changeStatusOrPriority(id, data, field);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: "Ticket id: " + id + field + + data.status || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Ticket status changed to ' + data.status
+                }
+                await this.systemLogsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }
