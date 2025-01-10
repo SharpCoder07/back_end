@@ -21,7 +21,10 @@ export class SupportRepository extends BaseRepository<Support> {
     public async show(id: number): Promise<Support | any> {
         try {
             const support = await Support.findByPk(id, {
-                include: [{ model: Product, as: 'product', attributes: ['id', 'name'] }]
+                include: [
+                    { model: Product, as: 'product', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] }
+                ]
             });
             if (!support) {
                 return false;
@@ -98,10 +101,11 @@ export class SupportRepository extends BaseRepository<Support> {
     public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<Support | any> {
             try {
                 const updateData = { [field]: data[field] };
-                const result = await Support.update(updateData, { where: { id } });
+                const result = await Support.findByPk(id);
                 if (!result) {
                     return false;
                 }
+                await Support.update(updateData, { where: { id } });
                 return this.show(id);
             } catch (error: Error | any) {
                 log.error(error.message);
@@ -112,11 +116,12 @@ export class SupportRepository extends BaseRepository<Support> {
         public async assign(id: number, data: any): Promise<Support | any> {
             try {
                 const updateData = { assigned_to: data.assigned_to };
-                const result = await Support.update(updateData, { where: { id } });
+                const result = await Support.findByPk(id);
                 if (!result) {
                     return false;
                 }
-                return this.show(id);
+                await Support.update(updateData, { where: { id } });
+                return this.show(result!.id);
             } catch (error: Error | any) {
                 log.error(error.message);
                 throw new Error(error.message);
