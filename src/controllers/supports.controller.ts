@@ -8,6 +8,8 @@ import { validate } from "class-validator";
 import { CreateSupportDto } from "../dto/support/create.support.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { UpdateSupportDto } from "../dto/support/update.support.dto";
+import { ChangeStatusPriorityDto } from "../dto/ticket/change.status.priority.dto";
+
 
 export class SupportsController{
     protected supportService = new SupportService()
@@ -49,7 +51,7 @@ export class SupportsController{
             if (!support) {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Support not created");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, support, "Support created successfully");
+            return new SuccessResponse(res, HttpStatusCode.CREATED, support, "Support created successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -86,4 +88,57 @@ export class SupportsController{
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    public async fetchByCustomerId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = Number(req.params.id);
+            const support = await this.supportService.fetchByCustomerId(id);
+            if (!support) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, support, "Support retrieved successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async changeStatusOrPriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+            try {
+                const id = Number(req.params.id);
+                const data = req.body.data || {};
+                const field = req.params.field;
+                if (field !== "status" && field !== "priority") {
+                    return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid field");
+                }
+                const dto = plainToClass(ChangeStatusPriorityDto, data);
+                const errors = await validate(dto);
+                if (errors.length > 0) {
+                    return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+                }
+                const ticket = await this.supportService.changeStatusOrPriority(id, data, field);
+                if (!ticket) {
+                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not found");
+                }
+                return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Ticket ${field} changed successfully`);
+            } catch (error: any) {
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            }
+        }
+
+    public async changeAssignee(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = Number(req.params.id) || 0;
+            const assignee_to = req.body.data.assigned_to || 0;
+            if (assignee_to === 0) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assignee field is required");
+            }
+            const support = await this.supportService.assign(id, req.body.data);
+            if (!support) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, support, `Support assigned successfully`);
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
 }

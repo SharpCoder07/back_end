@@ -19,9 +19,7 @@ export class CreateSupportDto {
     description!: string;
 
     @IsOptional()
-    @IsString()
-    @MaxLength(255, { message: 'The document must be at most 255 characters long' })
-    document?: string;
+    document?: string[];
 
     @IsString()
     @IsOptional()
