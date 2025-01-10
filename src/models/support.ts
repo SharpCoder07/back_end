@@ -4,7 +4,7 @@ import Customer from './customer';
 import User from './user';
 import Product from './product';
 
-@Table({ tableName: 'supports', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'product_id', 'customer_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'supports', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
 export class Support extends Model {
     @AllowNull(false)
@@ -26,7 +26,7 @@ export class Support extends Model {
     description!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(255), field: "document" })
+    @Column({ type: DataType.JSON, field: "document" })
     document!: string;
 
     @AllowNull(false)
