@@ -44,7 +44,7 @@ export class SupportRepository extends BaseRepository<Support> {
             if (!support) {
                 return false;
             }
-            return support;
+            return this.show(support.id);
         } catch (error: any) {
             log.error(error.message);
             throw new Error(error.message);
