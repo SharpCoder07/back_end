@@ -5,7 +5,7 @@ import { LeadService } from "./lead.service";
 import { ProductService } from "./product.service";
 import { log } from '../config/logger.config';
 export class ProfilingService {
-    private readonly module = 'profiling';
+    private readonly module = 'profilings';
     protected productService = new ProductService();
     protected logsService: SystemLogsService
     protected leadService = new LeadService();

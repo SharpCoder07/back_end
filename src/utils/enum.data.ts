@@ -47,4 +47,5 @@ export const MODULES = [
     'tickets',
     'supports',
     'configurations',
+    'auth'
 ]

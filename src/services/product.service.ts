@@ -6,7 +6,7 @@ import { ACTION } from "../utils/enum.data";
 export class ProductService {
     public productRepository: ProductRepository;
     public logsService: SystemLogsService;
-    public module = "product";
+    public module = "products";
 
     constructor() {
         this.productRepository = new ProductRepository();

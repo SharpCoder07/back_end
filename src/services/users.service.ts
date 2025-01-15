@@ -12,7 +12,7 @@ import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
 
 export class UsersService{
-    private module = 'user'
+    private module = 'users'
     private readonly usersRepository: UsersRepository;
     protected logService: SystemLogsService;
 
