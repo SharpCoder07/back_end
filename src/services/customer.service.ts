@@ -7,7 +7,7 @@ const logsService = new SystemLogsService();
 export class CustomerService {
     public customerRepository: CustomerRepository;
     public logsService: SystemLogsService;
-    public module = "customer";
+    public module = "customers";
     constructor() {
         this.customerRepository = new CustomerRepository();
         this.logsService = new SystemLogsService();

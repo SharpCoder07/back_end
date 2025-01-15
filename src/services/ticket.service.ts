@@ -5,7 +5,7 @@ import { ACTION } from "../utils/enum.data";
 const logsService = new SystemLogsService();
 
 export class TicketService {
-    private module = 'ticket';
+    private module = 'tickets';
     private ticketRepository: TicketRepository;
 
     constructor() {

@@ -8,6 +8,7 @@ import { ValidationErrorResponse } from "../responses/validation.error.response"
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { UpdateSystemLogsDto } from "../dto/systemlog/system.logs.update.dto";
+import { MODULES } from "../utils/enum.data";
 
 export class SystemLogsController {
     protected systemLogsService: SystemLogsService;
@@ -91,6 +92,22 @@ export class SystemLogsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "System logs deleted successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
+        }
+    }
+    public async findByTypeAndTypeId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const type = req.params.type as string;
+            if (!type || !MODULES.includes(type)) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Please provide a valid module type");
+            }
+            const id = Number(req.params.id);
+            const result = await this.systemLogsService.findByTypeAndTypeId(type, id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "System logs retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
         }

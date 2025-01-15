@@ -26,3 +26,26 @@ export enum PERMISSIONS {
     VIEW = 'view',
     UPLOAD = 'upload',
 }
+
+export const MODULES = [
+    'leads',
+    'profilings',
+    'subscriptions',
+    'users',
+    'roles',
+    'departments',
+    'designations',
+    'products',
+    'categories',
+    'plans',
+    'groups',
+    'checklists',
+    'companies',
+    'employees',
+    'customers',
+    'tasks',
+    'tickets',
+    'supports',
+    'configurations',
+    'auth'
+]

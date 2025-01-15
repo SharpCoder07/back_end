@@ -43,4 +43,12 @@ export class SystemLogsService {
         }
     }
 
+    public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs> {
+        try {
+            return await this.systemLogsRepository.findByTypeAndTypeId(type, id);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
 }

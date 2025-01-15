@@ -5,7 +5,7 @@ import { ACTION } from "../utils/enum.data";
 const logsService = new SystemLogsService();
 
 export class DepartmentService {
-    private module = 'department'
+    private module = 'departments'
     protected departmentRepository: DepartmentRepository
     constructor() {
         this.departmentRepository = new DepartmentRepository();

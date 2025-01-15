@@ -5,7 +5,7 @@ import { ACTION } from "../utils/enum.data";
 export class CategoryService {
     public categoryRepository: CategoryRepository;
     public logsService:SystemLogsService;
-    public module = "Category";
+    public module = "categories";
     constructor() { 
         this.categoryRepository = new CategoryRepository();
         this.logsService = new SystemLogsService();

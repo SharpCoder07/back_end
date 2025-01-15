@@ -7,7 +7,7 @@ import { ACTION } from "../utils/enum.data";
 const logsService = new SystemLogsService();
 
 export default class CompanyService {
-    private module = 'company'
+    private module = 'companies'
     private companyRepository: CompanyRepository
     constructor() {
         this.companyRepository = new CompanyRepository();
