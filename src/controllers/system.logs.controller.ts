@@ -8,6 +8,7 @@ import { ValidationErrorResponse } from "../responses/validation.error.response"
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { UpdateSystemLogsDto } from "../dto/systemlog/system.logs.update.dto";
+import { MODULES } from "../utils/enum.data";
 
 export class SystemLogsController {
     protected systemLogsService: SystemLogsService;
@@ -97,8 +98,8 @@ export class SystemLogsController {
     }
     public async findByTypeAndTypeId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const type = req.params.type as 'profilings' | 'leads' | 'subscriptions';
-            if (!type || !['profilings', 'leads', 'subscriptions'].includes(type)) {
+            const type = req.params.type as string;
+            if (!type || !MODULES.includes(type)) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Please provide a valid module type");
             }
             const id = Number(req.params.id);
