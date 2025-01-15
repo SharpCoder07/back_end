@@ -36,7 +36,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
 
     public async show(id: number): Promise<SystemLogs | any> {
         try {
-            const result = await SystemLogs.findByPk(id);
+            const result = await SystemLogs.findByPk(id, { include: [{ model: User, as: 'user', attributes: ['id', 'name'] }] });
             return result;
         } catch (error: Error | any) {
             log.error("Error in fetching system logs", error);
@@ -86,6 +86,23 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         } catch (error: Error | any) {
             log.error("Error in fetching system logs", error.message);
             throw new Error("Error in fetching system logs");
+        }
+    }
+
+    public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs | any> {
+        try {
+            const result = await SystemLogs.findAll({ where: { type: type, type_id: id },
+                include: [
+                    {
+                        model: User,
+                        as: 'user',
+                        attributes: ['id', 'name']
+                    }
+                ]});
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in fetching system logs", error);
+            throw new Error(error.message);
         }
     }
 }

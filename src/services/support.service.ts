@@ -5,7 +5,7 @@ import { SystemLogsService } from "./system.logs.services";
 export class SupportService {
     protected supportRepository = new SupportRepository();
     protected systemLogsService = new SystemLogsService();
-    protected module = 'support'
+    protected module = 'supports'
 
     public async findAll() {
         return await this.supportRepository.findAll();

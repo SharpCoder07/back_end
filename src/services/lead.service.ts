@@ -5,7 +5,7 @@ import { ACTION } from "../utils/enum.data";
 
 const logsService = new SystemLogsService();
 export class LeadService {
-    private module = 'lead';
+    private module = 'leads';
     private leadRepository: LeadRepository
     constructor() {
         this.leadRepository = new LeadRepository();
