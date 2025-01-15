@@ -129,7 +129,7 @@ export class SupportsController{
             const id = Number(req.params.id) || 0;
             const assignee_to = req.body.data.assigned_to || 0;
             if (assignee_to === 0) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assignee field is required");
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
             }
             const support = await this.supportService.assign(id, req.body.data);
             if (!support) {
