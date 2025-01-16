@@ -2,7 +2,7 @@ import express from "express";
 import authRoutes from "./auth.routes";
 import healthRoutes from "./health.routes";
 import userRoutes from "./user.routes";
-import { CheckJwt } from "../middlewares/checkjwt";
+import { CheckJwt } from "../middlewares/check.jwt";
 import  proflingRoutes  from "./profiling.routes";
 import leadRoutes from "./lead.routes";
 import locationRoutes from './location.routes';

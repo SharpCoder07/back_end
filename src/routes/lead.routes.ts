@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { LeadsController } from "../controllers/leads.controller";
-import { CheckJwt } from "../middlewares/checkjwt";
+import { CheckJwt } from "../middlewares/check.jwt";
 import configureMulter from "../utils/file.uploader.helper";
 import { metadata } from "../middlewares/metadata";
 

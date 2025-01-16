@@ -1,12 +1,12 @@
+import 'reflect-metadata';
 import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
-import { UserDto } from "./user.dto";
 import { IsUnique } from "../../validators/unique.validator";
 import User from "../../models/user";
 import { BaseDto } from "../base.dto";
 import Role from "../../models/role";
 import Permission from "../../models/permission";
 
-export class CreateUserDto extends BaseDto implements Partial<UserDto>{
+export class CreateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'Please enter the name' })
     @IsString({ message: 'Please enter the valid name' })
     name!: string;    

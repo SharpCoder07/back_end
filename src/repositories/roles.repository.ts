@@ -1,14 +1,18 @@
-import { where } from "sequelize";
+
 import { log } from "../config/logger.config";
-import { CreateRoleDto } from "../dto/roles/create.role.dto";
 import Role from "../models/role";
 import { BaseRepository } from "./base.repository";
-import { UpdateRoleDto } from "../dto/roles/update.role.dto";
+import Permission from "../models/permission";
 
 export class RolesRepository extends BaseRepository<Role>{
     public async findAll(attributes?: any[]): Promise<Role[] | any>{
         try{
-            return Role.findAll();
+            return Role.findAll({include: [
+                    {
+                        model: Permission, 
+                        attributes: ['id', 'name', 'module_id']
+                    }
+                ]});
         }catch(error: any){
             log.error("Error in fetching roles", error);
             throw new Error(error.message); 
@@ -28,7 +32,7 @@ export class RolesRepository extends BaseRepository<Role>{
             if(attributes.permissions){
                 await role.$set('permissions', attributes.permissions)
             }
-            return role;
+            return await this.findById(role.id);
         }catch(error: any){
             log.error("Error in store role", error);
             throw new Error(error); 
@@ -37,7 +41,14 @@ export class RolesRepository extends BaseRepository<Role>{
 
     public async findById(id: number | string): Promise<Role | any>{
         try{
-            const role: Role | any =  await Role.findByPk(id);
+            const role: Role | any =  await Role.findByPk(id, {
+                include: [
+                    {
+                        model: Permission, 
+                        attributes: ['id', 'name', 'module']
+                    }
+                ]
+            });
             if(!role){
                 log.error("Unable to fetch role by id");
                 throw new Error("Unable to fetch role by id");
@@ -51,7 +62,12 @@ export class RolesRepository extends BaseRepository<Role>{
 
     public async findByName(name: string): Promise<Role | any>{
         try{
-            return await Role.findOne({where: { name: name}});
+            return await Role.findOne({where: { name: name}, include: [
+                    {
+                        model: Permission, 
+                        attributes: ['id', 'name', 'module']
+                    }
+                ]});
         }catch(error: any){
             log.error("Error in fetch role by name:", error);
             throw new Error(error); 
@@ -73,10 +89,11 @@ export class RolesRepository extends BaseRepository<Role>{
             if(result){
                 if(attributes.permissions){
                     await role.$set('permissions', attributes.permissions)
-                }
+                }    
             }else{
                 log.error("Error in update role. An unknown error!");
-                throw new Error("An unknown error!");            }
+                throw new Error("An unknown error!");
+            }
             return await this.findById(id);
         }catch(error: any){
             log.error("Error in update role", error);

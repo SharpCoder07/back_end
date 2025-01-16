@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { AuthController } from "../controllers/auth/auth.controller";
-import { CheckJwt } from "../middlewares/checkjwt";
+import { CheckJwt } from "../middlewares/check.jwt";
 
 const authRoutes = Router();
 const authController = new AuthController()
