@@ -10,5 +10,5 @@ export class CreatePermissionDto extends BaseDto{
     name!: string;
 
     @IsNotEmpty({ message: 'Please select the module' })
-    module_id!: number | string;
+    module!: string;
 }

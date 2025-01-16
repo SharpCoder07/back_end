@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { DepartmentsController } from "../controllers/departments.controller"
-import { CheckJwt } from '../middlewares/checkjwt';
+import { CheckJwt } from '../middlewares/check.jwt';
 
 const departmentRoutes = Router();
 const departmentsController  = new DepartmentsController();

@@ -2,6 +2,8 @@ import { Expose, Type, Exclude } from 'class-transformer';
 import { CompanyDto } from '../company/company.dto';
 import { STATUS } from '../../utils/enum.data';
 import { BaseDto } from '../base.dto';
+import { RoleDto } from '../roles/role.dto';
+import { PermissionDto } from '../permissions/permission.dto';
 
 export class UserDto extends BaseDto{
     @Expose()
@@ -46,4 +48,12 @@ export class UserDto extends BaseDto{
     @Expose()
     @Type(() => CompanyDto)
     company?: CompanyDto;
+
+    @Expose()
+    @Type(() => RoleDto)
+    roles?: RoleDto[];
+
+    @Expose()
+    @Type(() => PermissionDto)
+    permissions?: PermissionDto[]
 }

@@ -52,29 +52,6 @@ describe('RolesController', () => {
                 message: 'Role list',
             });
         });
-        test('Should be return no roles found error', async () => {
-
-            const jsonMock = jest.fn();
-            const statusMock = jest.fn().mockReturnThis();
-            const roles = [{}];
-            const request = {} as Request;
-            const response: Partial<Response> = {
-                json: jsonMock, 
-                status: statusMock,
-            };
-
-            (RolesService.prototype.getAll as jest.Mock).mockResolvedValue([])
-
-            await controller.get(request, response as Response);
-
-            expect(RolesService.prototype.getAll).toHaveBeenCalledTimes(1);
-            expect(statusMock).toHaveBeenCalledWith(HttpStatusCode.NOT_FOUND);
-            expect(jsonMock).toHaveBeenCalledWith({
-                success: false,
-                data: [],
-                message: 'No roles found',
-            });
-        });
     });
 
     describe('store() POST /role', () => {

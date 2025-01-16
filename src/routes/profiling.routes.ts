@@ -3,7 +3,7 @@ import { ProfilingsController } from '../controllers/profilings.controller';
 import multer from "multer";
 import path from "path";
 import { metadata } from "../middlewares/metadata";
-import { CheckJwt } from "../middlewares/checkjwt";
+import { CheckJwt } from "../middlewares/check.jwt";
 
 const profilingRoutes = Router();
 

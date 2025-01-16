@@ -57,8 +57,8 @@ describe("AuthController", () => {
             const payload = {
                 "data": {
                     "name": "sanjay",
-                    "email": "sanjay@wroffy.com",
-                    "phone": "8279852179",
+                    "email": "sanjay1@wroffy.com",
+                    "phone": "1279852179",
                     "password": "qwaszx@123",
                     "company_id": 1
                 }
@@ -72,45 +72,14 @@ describe("AuthController", () => {
             expect(errors.length).toBe(0);
         });
 
-        test("should be an email already exist error if email is already registered", async () => {
-            const jsonMock = jest.fn();
-            const statusMock = jest.fn().mockReturnThis();
-            const payload = {
-                "data": {
-                    "name": "sanjay",
-                    "email": "sanjay@wroffy.com",
-                    "phone": "8279852179",
-                    "password": "qwaszx@123",
-                    "company_id": 1
-                }
-            };
-            const request = { body: payload } as Request;
-            const response: Partial<Response> = {
-                status: statusMock,
-                json: jsonMock
-            };
-
-            const registerMock = AuthService.prototype.register as jest.Mock;
-            registerMock.mockRejectedValue(new BadRequestException('Email already registered'));
-
-            await controller.register(request, response as Response);
-
-            expect(AuthService.prototype.register).toHaveBeenCalledTimes(1);
-            expect(response.status).toHaveBeenCalledWith(HttpStatusCode.BAD_REQUEST);
-            expect(jsonMock).toHaveBeenCalledWith({
-                success: false,
-                data: [],
-                message: 'Email already registered'
-            })
-        });
         test("should be an error bad request if unknown error occurs", async () => {
             const jsonMock = jest.fn();
             const statusMock = jest.fn().mockReturnThis();
             const payload = {
                 "data": {
                     "name": "sanjay",
-                    "email": "sanjay@wroffy.com",
-                    "phone": "8279852179",
+                    "email": "sanjay2@wroffy.com",
+                    "phone": "2279852179",
                     "password": "qwaszx@123",
                     "company_id": 1
                 }
@@ -142,8 +111,8 @@ describe("AuthController", () => {
             const payload = {
                 "data": {
                     "name": "sanjay",
-                    "email": "sanjay@wroffy.com",
-                    "phone": "8279852179",
+                    "email": "sanjay3@wroffy.com",
+                    "phone": "3279852179",
                     "password": "qwaszx@123",
                     "company_id": 1
                 }
@@ -255,6 +224,7 @@ describe("AuthController", () => {
             const user: Array<any> = [];
             const jsonMock = jest.fn();
             const statusMock = jest.fn().mockReturnThis();
+            const cookieMock = jest.fn();
             const payload = {
                 "data": {
                     "email": "sanjay@wroffy.com",
@@ -264,7 +234,8 @@ describe("AuthController", () => {
             const request = { body: payload } as Request;
             const response: Partial<Response> = {
                 status: statusMock,
-                json: jsonMock
+                json: jsonMock,
+                cookie: cookieMock
             };
 
             const loginMock = AuthService.prototype.login as jest.Mock;

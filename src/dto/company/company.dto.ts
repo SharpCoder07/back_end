@@ -5,8 +5,11 @@ export class CompanyDto {
     id!: number;
 
     @Expose()
-    company!: string;
+    name?: string;
 
     @Expose()
-    phone!: string;
+    phone?: string;
+
+    @Expose()
+    is_admin_company!: string;
 }

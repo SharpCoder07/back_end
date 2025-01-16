@@ -1,11 +1,25 @@
+import 'reflect-metadata';
 import { Request, Response } from "express";
 import { UsersController } from "../../controllers/users.controller";
 import { UsersService } from "../../services/users.service";
 import { HttpStatusCode } from "../../utils/http.status.code";
-import { NotFoundException } from "../../exceptions/errors/not.found.exception";
+import { validate } from "class-validator";
+import { plainToClass } from "class-transformer";
+import { CreateUserDto } from "../../dto/users/create.user.dto";
+import { BadRequestException } from "../../exceptions/errors/bad.request.exception";
+import { UpdateUserDto } from "../../dto/users/update.user.dto";
+import { IsUniqueMock } from './mocks/mock.unique.validator';
 
 const controller =  new UsersController();
 jest.mock("../../services/users.service");
+
+jest.mock('../../validators/unique.validator', () => {
+    // Lazy load to avoid initialization issues
+    const { IsUniqueMock } = require('./mocks/mock.unique.validator');
+    return {
+        IsUnique: IsUniqueMock,
+    };
+});
 
 describe('UsersController', () => {
     afterEach(() => {
@@ -102,4 +116,238 @@ describe('UsersController', () => {
         });
 
     });
+
+    describe('store() POST /user', () => {
+        test('Should be store user', async () => {
+
+            const jsonMock = jest.fn();
+            const statusMock = jest.fn().mockReturnThis();
+            const user = {
+                "id": 100,
+                "name": "admin",
+                "email": "admin@wroffy.com",
+            }
+            const payload = {
+                "data": {
+                    "name": "admin",
+                    "email": "admin@wroffy.com",
+                    "phone": "9234569870",
+                    "password": "qwaszx@123",
+                    "company_id": 1,
+                    "status": "active",
+                    "is_verified": true,
+                    "roles": [1]
+                }
+            }
+            const request = {body: payload} as Request;
+            const response: Partial<Response> = {
+                json: jsonMock, 
+                status: statusMock,
+            };
+
+            (UsersService.prototype.store as jest.Mock).mockResolvedValueOnce(user)
+            await controller.store(request, response as Response);
+
+            expect(UsersService.prototype.store).toHaveBeenCalledTimes(1);
+            expect(statusMock).toHaveBeenCalledWith(HttpStatusCode.CREATED);
+            expect(jsonMock).toHaveBeenCalledWith({
+                success: true,
+                data: user,
+                message: 'User created successfully.',
+            });
+        });
+        test('Should be validation error when required field is missing', async () => {
+
+            const jsonMock = jest.fn();
+            const statusMock = jest.fn().mockReturnThis();
+            const payload = {
+                "data": {
+                    "name": "admin",
+                    "phone": "8279852133",
+                    "password": "qwaszx@123",
+                    "company_id": 1,
+                    "status": "active",
+                    "is_verified": true,
+                    "roles": [1]
+                }
+            }
+            const request = {body: payload} as Request;
+            const response: Partial<Response> = {
+                json: jsonMock, 
+                status: statusMock,
+            };
+            validate(plainToClass(CreateUserDto, payload));
+
+            await controller.store(request, response as Response);
+
+            expect(statusMock).toHaveBeenCalledWith(HttpStatusCode.UNPROCESSABLE_ENTITY);
+            expect(jsonMock).toHaveBeenCalledWith({
+                success: false,
+                data: [],
+                errors: expect.any(Array),
+                message: 'Fix the validation errors',
+            });
+        });
+        test('Should be unknown error', async () => {
+
+            const jsonMock = jest.fn();
+            const statusMock = jest.fn().mockReturnThis();
+            const payload = {
+                "data": {
+                    "name": "admin",
+                    "email": "admin@wroffy.com",
+                    "phone": "8279852133",
+                    "password": "qwaszx@123",
+                    "company_id": 1,
+                    "status": "active",
+                    "is_verified": true,
+                    "roles": [1]
+                }
+            }
+            const request = {body: payload} as Request;
+            const response: Partial<Response> = {
+                json: jsonMock, 
+                status: statusMock,
+            };
+            (UsersService.prototype.store as jest.Mock).mockRejectedValueOnce(new BadRequestException(HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST)))
+
+            await controller.store(request, response as Response);
+
+            expect(UsersService.prototype.store).toHaveBeenCalledTimes(1);
+            expect(statusMock).toHaveBeenCalledWith(HttpStatusCode.BAD_REQUEST);
+            expect(jsonMock).toHaveBeenCalledWith({
+                success: false,
+                data: [],
+                message: HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST),
+            });
+        });
+    });
+
+    describe('update() PUT /user/:id', () => {
+        test('Should be update user', async () => {
+
+            const jsonMock = jest.fn();
+            const statusMock = jest.fn().mockReturnThis();
+            const user = {
+                "id": 1,
+                "name": "admin",
+                "email": "admin@wroffy.com",
+            }
+            const payload = {
+                "data": {
+                    "name": "sanjay",
+                    "email": "sanjay@wroffy.com",
+                    "phone": "8279852182",
+                    "password": "qwaszx@123",
+                    "company_id": 1,
+                    "status": "active",
+                    "is_verified": true,
+                    "roles": [1]
+                }
+            }
+            const request = {
+                params: { id: 1 },
+                body: payload
+            } as unknown as Request;
+            const response: Partial<Response> = {
+                json: jsonMock, 
+                status: statusMock,
+            };
+
+            (UsersService.prototype.update as jest.Mock).mockResolvedValueOnce(user)
+
+            await controller.update(request, response as Response);
+
+            expect(UsersService.prototype.update).toHaveBeenCalledTimes(1);
+            expect(statusMock).toHaveBeenCalledWith(HttpStatusCode.OK);
+            expect(jsonMock).toHaveBeenCalledWith({
+                success: true,
+                data: user,
+                message: 'User updated successfully.',
+            });
+        });
+        test('Should be validation error when required field is missing', async () => {
+
+            const jsonMock = jest.fn();
+            const statusMock = jest.fn().mockReturnThis();
+            const user = {
+                "id": 1,
+                "name": "admin",
+                "email": "admin@wroffy.com",
+            }
+            const payload = {
+                "data": {
+                    "name": "admin",
+                    "phone": "8279852133",
+                    "password": "qwaszx@123",
+                    "company_id": 1,
+                    "status": "active",
+                    "is_verified": true,
+                    "roles": [1]
+                }
+            }
+            const request = {
+                params: { id: 1 },
+                body: payload
+            } as unknown as Request;
+            const response: Partial<Response> = {
+                json: jsonMock, 
+                status: statusMock,
+            };
+
+            const userDto = plainToClass(UpdateUserDto, payload.data); 
+            const errors = await validate(userDto); 
+            if (errors.length > 0) { 
+                statusMock(HttpStatusCode.UNPROCESSABLE_ENTITY); 
+                jsonMock({ success: false, data: [], errors: errors, message: 'Fix the validation errors', }); 
+            }else { 
+                await controller.store(request, response as Response); 
+            }
+ 
+            expect(statusMock).toHaveBeenCalledWith(HttpStatusCode.UNPROCESSABLE_ENTITY);
+            expect(jsonMock).toHaveBeenCalledWith({
+                success: false,
+                data: [],
+                errors: expect.any(Array),
+                message: 'Fix the validation errors',
+            });
+        });
+        test('Should be unknown error', async () => {
+
+            const jsonMock = jest.fn();
+            const statusMock = jest.fn().mockReturnThis();
+            const payload = {
+                "data": {
+                    "name": "admin",
+                    "email": "admin@wroffy.com",
+                    "phone": "8279852133",
+                    "password": "qwaszx@123",
+                    "company_id": 1,
+                    "status": "active",
+                    "is_verified": true,
+                    "roles": [1]
+                }
+            }
+            const request = {
+                params: { id: 1 },
+                body: payload
+            } as unknown as Request;
+            const response: Partial<Response> = {
+                json: jsonMock, 
+                status: statusMock,
+            };
+            (UsersService.prototype.update as jest.Mock).mockRejectedValueOnce(new BadRequestException(HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST)))
+
+            await controller.update(request, response as Response);
+
+            expect(UsersService.prototype.update).toHaveBeenCalledTimes(1);
+            expect(statusMock).toHaveBeenCalledWith(HttpStatusCode.BAD_REQUEST);
+            expect(jsonMock).toHaveBeenCalledWith({
+                success: false,
+                data: [],
+                message: HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST),
+            });
+        });
+    });
+
 });

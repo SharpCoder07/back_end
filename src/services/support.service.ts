@@ -7,8 +7,8 @@ export class SupportService {
     protected systemLogsService = new SystemLogsService();
     protected module = 'supports'
 
-    public async findAll() {
-        return await this.supportRepository.findAll();
+    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string) {
+        return await this.supportRepository.getAll(search, limit, offset, sortBy, sortOrder);
     }
     public async show(id: number) {
         return await this.supportRepository.show(id);
