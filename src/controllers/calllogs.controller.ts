@@ -8,6 +8,7 @@ import { HttpStatusCode } from "../utils/http.status.code";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { MODULES } from "../utils/enum.data";
 
 export class CallLogsController {
     private callLogsService: CallLogsService;
@@ -92,9 +93,9 @@ export class CallLogsController {
 
     public async findByTypeAndTypeId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const type = req.params.type as 'profilings' | 'leads';
-            if (!type || !['profilings', 'leads'].includes(type)) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid type");
+            const type = req.params.type as string;
+            if (!type || !MODULES.includes(type)) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Please provide a valid module type");
             }
             const id = Number(req.params.id);
             const result = await this.callLogsService.findByTypeAndTypeId(type, id);

@@ -14,7 +14,6 @@ export class SupportRepository extends BaseRepository<Support> {
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                     { model: Customer, as: 'customer', attributes: ['id', 'company'] }
                 ],
-                limit:limit,
                 offset:offset,
             });
             if (!supports) {
