@@ -28,10 +28,9 @@ export class PlansRepository extends BaseRepository<Plan> {
 
             const plans = await Plan.findAll({
                 where: whereClause,
-                order,
+                order: [['id', 'DESC']],
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
             });
 
             return {
@@ -135,7 +134,7 @@ export class PlansRepository extends BaseRepository<Plan> {
 public async getSubscriptionPlans(id: number) {
     try {
         const plans = await Plan.findAll({
-            attributes: ['id', 'name', 'is_billing_cycle', 'duration'],
+            attributes: ['id', 'name', 'is_billing_cycle', 'duration', 'no_of_tickets'],
             where: id ? { id } : undefined,
             include: [
                 {
@@ -187,6 +186,7 @@ public async getSubscriptionPlans(id: number) {
                 name: plan.name,
                 is_billing_cycle: plan.is_billing_cycle,
                 duration: plan.duration,
+                no_of_tickets: plan.no_of_tickets,
                 groups,
             };
         });

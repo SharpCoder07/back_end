@@ -11,8 +11,12 @@ import Designation from "../models/designation";
 import Subscription from "../models/subscription";
 import Plan from "../models/plan";
 import { Ticket } from "../models/ticket";
-import  User  from "../models/user";
-import  CheckList  from "../models/checklist";
+import User from "../models/user";
+import CheckList from "../models/checklist";
+import { Sequelize } from "sequelize-typescript";
+import CustomerProduct from "../models/customer.product";
+import Product from "../models/product";
+import { ProductService } from "../services/product.service";
 
 export interface RowData {
     company: string,
@@ -28,6 +32,7 @@ export interface RowData {
     zipcode: string,
 }
 export class CustomerRepository extends BaseRepository<Customer> {
+    private productService = new ProductService();
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[]> {
         try {
             return await Customer.findAll({ order: [["id", "DESC"]], include: [BillingAddress, ShippingAddress, Employee, Subscription] });
@@ -64,7 +69,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             },
                             {
                                 model: Ticket,
-                                attributes: ['id', 'description', 'priority', 'status', 'createdAt'],
+                                as: 'tickets',
+                                attributes: ['id', 'description', 'priority', 'status', 'createdAt',
+                                    [Sequelize.literal('(SELECT COUNT(*) FROM tickets WHERE customer_id = ' + id + ')'), 'ticketCount'],
+                                ],
+                                required: false,
                                 order: [['createdAt', 'DESC']],
                                 include: [
                                     {
@@ -90,6 +99,15 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                         attributes: ['id', 'name'],
                                     }
                                 ]
+                            },
+                            {
+                                model: CustomerProduct,
+                                include: [
+                                    {
+                                        model: Product,
+                                        as: 'product',
+                                    },
+                                ]
                             }
                         ]
                 });
@@ -107,6 +125,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const customer = await Customer.create(data);
             if (!customer) {
                 return false;
+            }
+            if (data.product_id) {
+                await CustomerProduct.create({ customer_id: customer.id, product_id: data.product_id, quantity: data.quantity });
             }
             return customer;
         } catch (error: Error | any) {
@@ -174,6 +195,64 @@ export class CustomerRepository extends BaseRepository<Customer> {
     public async list(): Promise<Customer | any> {
         try {
             return await Customer.findAll({ order: [["id", "DESC"]], attributes: ["id", "company"] });
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number }): Promise<CustomerProduct[] | any> {
+        try {
+            const { customer_id, product_id, quantity } = data;
+
+            const customerProducts = product_id.map((productId) => ({
+                customer_id,
+                product_id: productId,
+                quantity,
+            }));
+
+            const result = await CustomerProduct.bulkCreate(customerProducts);
+
+            if (!result || result.length === 0) {
+                throw new Error('Failed to create customer products.');
+            }
+
+            const createdProducts = await CustomerProduct.findAll({
+                where: {
+                    id: result.map((item) => item.id), // Get all newly created IDs
+                },
+                include: [
+                    {
+                        model: Product, // Replace with the correct model name for products
+                        as: 'product', // Adjust alias if used
+                    },
+                ],
+            });
+
+            return createdProducts;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async showProduct(id: number): Promise<CustomerProduct | any> {
+        try {
+            const product = await CustomerProduct.findByPk(id, { include: [{ model: Product, as: 'product' }] });
+            if (!product) {
+                return false;
+            }
+            return product;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async updateProduct(id: number, data: any): Promise<CustomerProduct | any> {
+        try {
+            const product = await CustomerProduct.findByPk(id);
+            if (!product) {
+                return false;
+            }
+            await CustomerProduct.update(data, { where: { id } });
+            return this.showProduct(id);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

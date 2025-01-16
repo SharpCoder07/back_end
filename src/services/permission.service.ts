@@ -7,7 +7,7 @@ import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
 
 export class PermissionService{
-    private module = 'permission'
+    private module = 'permissions'
     protected logService: SystemLogsService;
     private readonly permissionsRepository: PermissionRepository;
 

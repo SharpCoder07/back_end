@@ -6,7 +6,7 @@ import { ACTION } from "../utils/enum.data";
 export class ProductService {
     public productRepository: ProductRepository;
     public logsService: SystemLogsService;
-    public module = "product";
+    public module = "products";
 
     constructor() {
         this.productRepository = new ProductRepository();
@@ -129,5 +129,12 @@ export class ProductService {
 
     public checkSku(sku: string) {
         return this.productRepository.checkSku(sku);
+    }
+    public async productList() {
+        try {
+            return await this.productRepository.productList();
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
     }
 }

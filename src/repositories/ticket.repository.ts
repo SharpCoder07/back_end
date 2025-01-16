@@ -117,7 +117,7 @@ export class TicketRepository extends BaseRepository<Ticket> {
             if (!result) {
                 return false;
             }
-            return result;
+            return this.show(id);
         } catch (error: Error | any) {
             log.error(error.message);
             throw new Error(error.message);

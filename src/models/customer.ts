@@ -6,6 +6,7 @@ import ShippingAddress from './shipping.address';
 import Employee from './employee';
 import Subscription from './subscription';
 import { Ticket } from './ticket';
+import CustomerProduct from './customer.product';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -29,7 +30,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(50), field: "groups" })
     groups!: string | null;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(10), field: "currency" })
     currency!: string;
 
@@ -45,7 +46,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(60), field: "state" })
     state!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(10), field: "zipCode" })
     zipCode!: string;
 
@@ -71,4 +72,7 @@ export default class Customer extends Model {
 
     @HasMany(() => Ticket, { onDelete: "no action", foreignKey: "customer_id" })
     tickets!: Ticket[];
+
+    @HasMany(() => CustomerProduct, { onDelete: "no action", foreignKey: "customer_id" })
+    products!: CustomerProduct[];
 }
