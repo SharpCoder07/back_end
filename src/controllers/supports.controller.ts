@@ -9,6 +9,7 @@ import { CreateSupportDto } from "../dto/support/create.support.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { UpdateSupportDto } from "../dto/support/update.support.dto";
 import { ChangeStatusPriorityDto } from "../dto/ticket/change.status.priority.dto";
+import { LIMIT, OFFSET } from "../utils/enum.data";
 
 
 export class SupportsController{
@@ -16,7 +17,8 @@ export class SupportsController{
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const supports = await this.supportService.findAll();
+            const { search, limit, offset, sortBy, sortOrder } = req.query || {};
+            const supports = await this.supportService.getAll(search as string, limit ? parseInt(limit as any) : LIMIT, offset ? parseInt(offset as any) : OFFSET, sortBy as string, sortOrder as any);
             if (!supports) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "No supports");
             }

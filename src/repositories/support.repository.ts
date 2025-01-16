@@ -3,13 +3,22 @@ import { Support } from "../models/support";
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
 import User from "../models/user";
+import Customer from "../models/customer";
 
 export class SupportRepository extends BaseRepository<Support> {
-    public async findAll(): Promise<Support[]> {
+    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string): Promise<any> {
         try {
-            const supports = await Support.findAll();
+            const supports = await Support.findAll({
+                include: [
+                    { model: Product, as: 'product', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    { model: Customer, as: 'customer', attributes: ['id', 'company'] }
+                ],
+                limit:limit,
+                offset:offset,
+            });
             if (!supports) {
-                return [];
+                return false;
             }
             return supports;
         } catch (error: any) {
