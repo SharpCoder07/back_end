@@ -59,7 +59,7 @@ export class CallLogsRepository extends BaseRepository<CallLogs> {
             if (!result) {
                 return false;
             }
-            return result;
+            return this.show(result.id);
         } catch (error: Error | any) {
             log.error("Error in creating call logs", error.message);
             throw new Error(error.message);
