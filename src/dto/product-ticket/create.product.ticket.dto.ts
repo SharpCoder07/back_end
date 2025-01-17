@@ -3,7 +3,7 @@ import { IsExists } from "../../validators/exists.validator";
 import Product from "../../models/product";
 import Customer from "../../models/customer";
 
-export class CreateSupportDto {
+export class CreateProductTicketDto {
     
     @IsNotEmpty({ message: 'The product id field is required.' })
     @IsExists(Product, { message: 'The product id is not valid.' })
@@ -12,6 +12,10 @@ export class CreateSupportDto {
     @IsNotEmpty({ message: 'The customer id field is required.' })
     @IsExists(Customer, { message: 'The customer id is not valid.' })
     customer_id!: number
+
+    @IsNotEmpty({ message: 'The title field is required.' })
+    @MaxLength(60, { message: 'The title must be at most 60 characters long' })
+    title!: string;
     
     @IsNotEmpty()
     @IsString()
