@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('tickets', {
+    await queryInterface.createTable('plan_tickets', {
       id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
@@ -44,6 +44,15 @@ module.exports = {
           key: 'id'
         },
         onDelete: 'CASCADE'
+      },
+      ticket_no: {
+        type: Sequelize.STRING(20),
+        allowNull: false,
+        unique: true
+      },
+      title: {
+        type: Sequelize.STRING(60),
+        allowNull: false
       },
       description: {
         type: Sequelize.STRING(255),
@@ -87,6 +96,6 @@ module.exports = {
   },
 
   async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('tickets');
+    await queryInterface.dropTable('plan_tickets');
   }
 };

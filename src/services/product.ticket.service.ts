@@ -1,6 +1,7 @@
 import { ProductTicketRepository } from "../repositories/product.ticket.repository";
 import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
+import { generateTicketNumber } from "../utils/generate.ticket.number";
 
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
@@ -16,9 +17,9 @@ export class ProductTicketService {
 
     public async create(data: any) {
         try {
-            let ticket_no = await this.generateTicketNumber();
+            let ticket_no = generateTicketNumber();
             while (await this.findByTicketNumber(ticket_no)) {
-                ticket_no = await this.generateTicketNumber();
+                ticket_no = generateTicketNumber();
             }
             data.ticket_no = ticket_no;
             const result = await this.productTicketRepository.create(data);
@@ -140,16 +141,6 @@ export class ProductTicketService {
         } catch (error: any) {
             throw new Error(error.message);
         }
-    }
-
-    public async generateTicketNumber(length = 8) {
-        const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-        let ticketNumber = '';
-        for (let i = 0; i < length; i++) {
-            const randomIndex = Math.floor(Math.random() * characters.length);
-            ticketNumber += characters[randomIndex];
-        }
-        return ticketNumber;
     }
 
     public async findByTicketNumber(ticket_no: string) {
