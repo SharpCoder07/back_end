@@ -1,16 +1,16 @@
 import { log } from "../config/logger.config";
 import { BaseRepository } from "./base/base.repository";
-import { Ticket } from "../models/ticket";
+import { PlanTicket } from "../models/plan.ticket";
 import Customer from "../models/customer";
 import Plan from "../models/plan";
 import Employee from "../models/employee";
 import CheckList from "../models/checklist";
 import User from "../models/user";
 
-export class TicketRepository extends BaseRepository<Ticket> {
-    public async findAll(limit: number): Promise<Ticket[] | any> {
+export class PlanTicketRepository extends BaseRepository<PlanTicket> {
+    public async findAll(limit: number): Promise<PlanTicket[] | any> {
         try {
-            const result = await Ticket.findAll({
+            const result = await PlanTicket.findAll({
                 order: [["createdAt", "DESC"]],
                 include: [
                     {
@@ -52,9 +52,9 @@ export class TicketRepository extends BaseRepository<Ticket> {
         }
     }
 
-    public async show(id: number): Promise<Ticket | any> {
+    public async show(id: number): Promise<PlanTicket | any> {
         try {
-            const result = await Ticket.findByPk(id, {
+            const result = await PlanTicket.findByPk(id, {
                 include: [
                     {
                         model: Plan,
@@ -94,11 +94,11 @@ export class TicketRepository extends BaseRepository<Ticket> {
         }
     }
 
-    public async create(data: any): Promise<Ticket | any> {
+    public async create(data: any): Promise<PlanTicket | any> {
         try {
             const assignedBy = data.user?.id;
             data.assigned_by = assignedBy;
-            const result = await Ticket.create(data);
+            const result = await PlanTicket.create(data);
             if (!result) {
                 return false;
             }
@@ -109,11 +109,11 @@ export class TicketRepository extends BaseRepository<Ticket> {
         }
     }
 
-    public async update(id: number, data: any): Promise<Ticket | any> {
+    public async update(id: number, data: any): Promise<PlanTicket | any> {
         try {
             const assignedBy = data.user?.id;
             data.assigned_by = assignedBy;
-            const result = await Ticket.update(data, { where: { id: id } });
+            const result = await PlanTicket.update(data, { where: { id: id } });
             if (!result) {
                 return false;
             }
@@ -124,9 +124,9 @@ export class TicketRepository extends BaseRepository<Ticket> {
         }
     }
 
-    public async delete(id: number): Promise<Ticket | any> {
+    public async delete(id: number): Promise<PlanTicket | any> {
         try {
-            const result = await Ticket.destroy({ where: { id: id } });
+            const result = await PlanTicket.destroy({ where: { id: id } });
             if (!result) {
                 return false;
             }
@@ -137,11 +137,11 @@ export class TicketRepository extends BaseRepository<Ticket> {
         }
     }
 
-    public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<Ticket | any> {
+    public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<PlanTicket | any> {
         try {
             const updateData = { [field]: data[field] };
 
-            const result = await Ticket.update(updateData, { where: { id } });
+            const result = await PlanTicket.update(updateData, { where: { id } });
             if (!result) {
                 return false;
             }

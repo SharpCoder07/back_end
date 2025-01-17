@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { ProductTicketsController } from "../controllers/product.ticket.controller";
+import { ProductTicketsController } from "../controllers/product.tickets.controller";
 
 const productTicketsController = new ProductTicketsController();
 const productTicketRoutes = Router();

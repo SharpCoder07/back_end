@@ -6,7 +6,7 @@ import { generateTicketNumber } from "../utils/generate.ticket.number";
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
     protected systemLogsService = new SystemLogsService();
-    protected module = 'supports'
+    protected module = 'product_tickets';
 
     public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string) {
         return await this.productTicketRepository.getAll(search, limit, offset, sortBy, sortOrder);

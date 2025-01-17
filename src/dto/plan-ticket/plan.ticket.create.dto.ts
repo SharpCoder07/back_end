@@ -5,7 +5,7 @@ import Customer from "../../models/customer";
 import CheckList from "../../models/checklist";
 import Employee from "../../models/employee";
 
-export class CreateTicketDto {
+export class CreatePlanTicketDto {
 
     @IsExists(Plan, { message: 'The plan id is not valid.' })
     @IsNotEmpty()
