@@ -4,9 +4,9 @@ import Customer from './customer';
 import User from './user';
 import Product from './product';
 
-@Table({ tableName: 'supports', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'product_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
-export class Support extends Model {
+export class ProductTicket extends Model {
     @AllowNull(false)
     @Column({ type: DataType.INTEGER, primaryKey: true, autoIncrement: true })
     id!: number;
@@ -20,6 +20,10 @@ export class Support extends Model {
     @ForeignKey(() => Customer)
     @Column({ type: DataType.INTEGER, field: "customer_id" })
     customer_id!: number;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(60), field: "title" })
+    title!: string;
 
     @AllowNull(false)
     @Column({ type: DataType.STRING(255), field: "description" })
