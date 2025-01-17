@@ -33,6 +33,14 @@ export class PlanTicket extends Model {
     employee_id!: string;
 
     @AllowNull(false)
+    @Column({ type: DataType.INTEGER, field: "ticket_no" })
+    ticket_no!: number;
+
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(60), field: "title" })
+    title!: string;
+
+    @AllowNull(false)
     @Column({ type: DataType.STRING(255), field: "description" })
     description!: string;
 

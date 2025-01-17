@@ -1,6 +1,7 @@
 import { PlanTicketRepository } from "../repositories/plan.ticket.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { generateTicketNumber } from "../utils/generate.ticket.number";
 
 const logsService = new SystemLogsService();
 
@@ -12,9 +13,9 @@ export class PlanTicketService {
         this.planTicketRepository = new PlanTicketRepository();
     }
 
-    public async index( limit:number ) {
+    public async index(limit: number) {
         try {
-            return this.planTicketRepository.findAll( limit );
+            return this.planTicketRepository.findAll(limit);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -29,6 +30,11 @@ export class PlanTicketService {
 
     public async create(data: any) {
         try {
+            let ticket_no = generateTicketNumber();
+            while (await this.findByTicketNumber(ticket_no)) {
+                ticket_no = generateTicketNumber();
+            }
+            data.ticket_no = ticket_no;
             const result = await this.planTicketRepository.create(data);
             if (!result) {
                 return false;
@@ -75,7 +81,7 @@ export class PlanTicketService {
         }
     }
 
-    public async delete(id: number, data:any) {
+    public async delete(id: number, data: any) {
         try {
             const result = this.planTicketRepository.delete(id);
             if (!result) {
@@ -110,7 +116,7 @@ export class PlanTicketService {
                     type: this.module,
                     type_id: id,
                     action: ACTION.UPDATE,
-                    data: "Ticket id: " + id + field +   + data.status || {},
+                    data: "Ticket id: " + id + field + + data.status || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
                     message: 'Ticket status changed to ' + data.status
@@ -123,7 +129,7 @@ export class PlanTicketService {
         }
     }
 
-    public async assign(id:number, data:any) {
+    public async assign(id: number, data: any) {
         try {
             const result = this.planTicketRepository.update(id, data);
             if (!result) {
@@ -142,8 +148,12 @@ export class PlanTicketService {
                 await logsService.create(logData);
             }
             return result
-        } catch (error:any) {
+        } catch (error: any) {
             throw new Error(error.message)
         }
+    }
+
+    public async findByTicketNumber(ticket_no: string) {
+        return await this.planTicketRepository.findByTicketNumber(ticket_no);
     }
 }
