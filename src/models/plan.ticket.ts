@@ -33,7 +33,7 @@ export class PlanTicket extends Model {
     employee_id!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.INTEGER, field: "ticket_no" })
+    @Column({ type: DataType.INTEGER, field: "ticket_no", unique: true })
     ticket_no!: number;
 
     @AllowNull(false)

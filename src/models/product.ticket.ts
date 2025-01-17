@@ -22,7 +22,7 @@ export class ProductTicket extends Model {
     customer_id!: number;
 
     @AllowNull(false)
-    @Column({ type: DataType.INTEGER, field: "ticket_no" })
+    @Column({ type: DataType.INTEGER, field: "ticket_no", unique: true })
     ticket_no!: number;
 
     @AllowNull(false)
