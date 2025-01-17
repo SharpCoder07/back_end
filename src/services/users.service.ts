@@ -41,7 +41,6 @@ export class UsersService{
 
     public async store(attributes: CreateUserDto): Promise<User | any> {
         try {
-            console.log(config.SALT_ROUND);
             const existingUser = await this.getByEmail(attributes.email);
             if (existingUser) {
                 throw new BadRequestException("Email already registered.")

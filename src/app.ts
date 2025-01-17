@@ -8,6 +8,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 
 import { metadata } from './middlewares/metadata';
+import { errorHandler } from "./middlewares/error.handler";
 
 class App{
     public app: express.Application;
@@ -20,6 +21,7 @@ class App{
         this.middlewares();
         this.init();
         this.dbconnect();
+        this.app.use(errorHandler);
     }
 
     private init(): void{

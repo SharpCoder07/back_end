@@ -21,9 +21,9 @@ module.exports = {
         allowNull: false,
         type: Sequelize.STRING,
       },
-      module_id: {
+      module: {
         allowNull: false,
-        type: Sequelize.INTEGER,
+        type: Sequelize.STRING,
 
       },
       createdAt: {

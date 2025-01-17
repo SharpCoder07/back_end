@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { EmployeesController } from '../controllers/employees.controller';
 import configureMulter from '../utils/file.uploader.helper';
-import { CheckJwt } from '../middlewares/checkjwt';
+import { CheckJwt } from '../middlewares/check.jwt';
 
 // Configure multer for employee uploads (2 MB limit and allowed types)
 const uploadEmployee = configureMulter('employees', 2 * 1024 * 1024, ['image/jpeg', 'image/png', 'image/jpg']);

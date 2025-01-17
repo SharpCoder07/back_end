@@ -26,13 +26,13 @@ export class PermissionsController {
         try {
             const permissions = await this.permissionsService.getAll();
             if (permissions.length > 0) {
-                return new SuccessResponse(res, HttpStatusCode.OK, permissions, 'Permissions list');
+                return new SuccessResponse(res, HttpStatusCode.OK, permissions, 'Permission list');
             } else {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No permissions found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No permission found");
             }
         } catch (error: any) {
-            console.log(error)
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
+            console.log("Error in get permmission", error)
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
@@ -45,18 +45,19 @@ export class PermissionsController {
     public store = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try{
             const errors = await validate(plainToClass(CreatePermissionDto, req.body.data || {}));
+            console.log("validation errors", errors)
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const permission = await this.permissionsService.store(req.body.data || {});
             if(permission){
-                return new SuccessResponse(res, HttpStatusCode.OK, permission, 'Permission created successfully.');
+                return new SuccessResponse(res, HttpStatusCode.CREATED, permission, 'Permission created successfully.');
             }else{
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
         }catch(error: any){
-            console.log(error);
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
+            console.log("Error in store permission", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
@@ -75,8 +76,8 @@ export class PermissionsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Permission not found");
             }
         }catch(error: any){
-            console.log(error);
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
+            console.log("Error in get permission by id", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
@@ -99,8 +100,8 @@ export class PermissionsController {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
         }catch(error: any){
-            console.log(error);
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
+            console.log("Error in update permission", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
     /**
@@ -118,7 +119,8 @@ export class PermissionsController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Permission deleted successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            console.log("Error in delete permission", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }

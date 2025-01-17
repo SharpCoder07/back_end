@@ -2,7 +2,7 @@ import { DesignationRepository } from "../repositories/designation.repository";
 import { DesignationService } from "../services/designation.service";
 import { DesignationsController } from "../controllers/designations.controller";
 import { Router  } from "express";
-import { CheckJwt } from '../middlewares/checkjwt';
+import { CheckJwt } from '../middlewares/check.jwt';
 
 const designationRoutes = Router();
 

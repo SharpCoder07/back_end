@@ -47,10 +47,4 @@ export class Module extends Model {
         as: 'child',
     })
     child!: Module;
-    
-    @HasMany(() => Permission, {
-        foreignKey: 'module_id',
-        as: 'permissions'
-    })
-    permissions?: Permission[];
 }
