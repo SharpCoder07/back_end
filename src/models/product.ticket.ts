@@ -22,6 +22,10 @@ export class ProductTicket extends Model {
     customer_id!: number;
 
     @AllowNull(false)
+    @Column({ type: DataType.INTEGER, field: "ticket_no" })
+    ticket_no!: number;
+
+    @AllowNull(false)
     @Column({ type: DataType.STRING(60), field: "title" })
     title!: string;
 

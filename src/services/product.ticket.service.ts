@@ -16,27 +16,33 @@ export class ProductTicketService {
 
     public async create(data: any) {
         try {
+            let ticket_no = await this.generateTicketNumber();
+            while (await this.findByTicketNumber(ticket_no)) {
+                ticket_no = await this.generateTicketNumber();
+            }
+            data.ticket_no = ticket_no;
             const result = await this.productTicketRepository.create(data);
             if (!result) {
                 return false;
-            } else {
-                const logData = {
-                    actioned_by: data.user.id,
-                    type: this.module,
-                    type_id: result.id,
-                    action: ACTION.CREATE,
-                    data: data || {},
-                    ip_address: data.ipAddress,
-                    user_agent: data.userAgent,
-                    message: 'Support created successfully'
-                }
-                await this.systemLogsService.create(logData);
             }
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.CREATE,
+                data: data || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: 'Support created successfully'
+            };
+            await this.systemLogsService.create(logData);
             return result;
         } catch (error: any) {
-            throw new Error(error.message);
+            console.error('Error creating product ticket:', error);
+            throw new Error(`Failed to create ticket: ${error.message}`);
         }
     }
+
     public async update(id: number, data: any) {
         try {
             const result = await this.productTicketRepository.update(id, data);
@@ -134,5 +140,19 @@ export class ProductTicketService {
         } catch (error: any) {
             throw new Error(error.message);
         }
+    }
+
+    public async generateTicketNumber(length = 8) {
+        const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let ticketNumber = '';
+        for (let i = 0; i < length; i++) {
+            const randomIndex = Math.floor(Math.random() * characters.length);
+            ticketNumber += characters[randomIndex];
+        }
+        return ticketNumber;
+    }
+
+    public async findByTicketNumber(ticket_no: string) {
+        return await this.productTicketRepository.findByTicketNumber(ticket_no);
     }
 }
