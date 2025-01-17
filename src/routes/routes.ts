@@ -26,7 +26,7 @@ import productRoutes from "./product.routes";
 import customerRoutes from "./customer.routes";
 import permissionRoutes from "./permission.routes";
 import ticketRoutes from "./ticket.routes";
-import supportRoutes from "./support.routes";
+import supportRoutes from "./product.ticket.routes";
 
 export default class Routes{
     private app: express.Application;

@@ -1,22 +1,22 @@
-import { SupportRepository } from "../repositories/support.repository";
+import { ProductTicketRepository } from "../repositories/product.ticket.repository";
 import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
 
-export class SupportService {
-    protected supportRepository = new SupportRepository();
+export class ProductTicketService {
+    protected productTicketRepository = new ProductTicketRepository();
     protected systemLogsService = new SystemLogsService();
     protected module = 'supports'
 
     public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string) {
-        return await this.supportRepository.getAll(search, limit, offset, sortBy, sortOrder);
+        return await this.productTicketRepository.getAll(search, limit, offset, sortBy, sortOrder);
     }
     public async show(id: number) {
-        return await this.supportRepository.show(id);
+        return await this.productTicketRepository.show(id);
     }
 
     public async create(data: any) {
         try {
-            const result = await this.supportRepository.create(data);
+            const result = await this.productTicketRepository.create(data);
             if (!result) {
                 return false;
             } else {
@@ -39,7 +39,7 @@ export class SupportService {
     }
     public async update(id: number, data: any) {
         try {
-            const result = await this.supportRepository.update(id, data);
+            const result = await this.productTicketRepository.update(id, data);
             if (!result) {
                 return false;
             } else {
@@ -62,7 +62,7 @@ export class SupportService {
     }
     public async destroy(id: number, data: any) {
         try {
-            const result = await this.supportRepository.destroy(id);
+            const result = await this.productTicketRepository.destroy(id);
             if (!result) {
                 return false;
             } else {
@@ -85,12 +85,12 @@ export class SupportService {
     }
 
     public async fetchByCustomerId(id: number) {
-        return await this.supportRepository.fetchByCustomerId(id);
+        return await this.productTicketRepository.fetchByCustomerId(id);
     }
 
     public async changeStatusOrPriority(id: number, data: any, field: string) {
         try {
-            const result = await this.supportRepository.changeStatusOrPriority(id, data, field);
+            const result = await this.productTicketRepository.changeStatusOrPriority(id, data, field);
             if (!result) {
                 return false;
             } else {
@@ -114,7 +114,7 @@ export class SupportService {
 
     public async assign(id: number, data: any) {
         try {
-            const result = await this.supportRepository.assign(id, data);
+            const result = await this.productTicketRepository.assign(id, data);
             if (!result) {
                 return false;
             } else {
