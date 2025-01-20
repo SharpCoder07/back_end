@@ -27,6 +27,11 @@ module.exports = {
         },
         onDelete: 'CASCADE'
       },
+      ticket_no: {
+        type: Sequelize.STRING(20),
+        allowNull: false,
+        unique: true
+      },
       title: {
         type: Sequelize.STRING(60),
         allowNull: false,

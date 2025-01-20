@@ -1,7 +1,7 @@
 import { IsNotEmpty, IsNumber } from "class-validator";
-import { CreateTicketDto } from "./ticket.create.dto";
+import { CreatePlanTicketDto } from "./plan.ticket.create.dto";
 
-export class UpdateTicketDto extends CreateTicketDto {
+export class UpdatePlanTicketDto extends CreatePlanTicketDto {
 
     @IsNotEmpty({ message: 'The id field is required.' })
     @IsNumber()

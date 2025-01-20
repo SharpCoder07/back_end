@@ -44,10 +44,11 @@ export const MODULES = [
     'employees',
     'customers',
     'tasks',
-    'tickets',
-    'supports',
+    'plan_tickets',
+    'product_tickets',
     'configurations',
-    'auth'
+    'auth',
+    'replies'
 ]
 
 export const LIMIT = 20

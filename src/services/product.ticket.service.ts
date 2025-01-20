@@ -1,11 +1,12 @@
 import { ProductTicketRepository } from "../repositories/product.ticket.repository";
 import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
+import { generateTicketNumber } from "../utils/generate.ticket.number";
 
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
     protected systemLogsService = new SystemLogsService();
-    protected module = 'supports'
+    protected module = 'product_tickets';
 
     public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string) {
         return await this.productTicketRepository.getAll(search, limit, offset, sortBy, sortOrder);
@@ -16,27 +17,33 @@ export class ProductTicketService {
 
     public async create(data: any) {
         try {
+            let ticket_no = generateTicketNumber();
+            while (await this.findByTicketNumber(ticket_no)) {
+                ticket_no = generateTicketNumber();
+            }
+            data.ticket_no = ticket_no;
             const result = await this.productTicketRepository.create(data);
             if (!result) {
                 return false;
-            } else {
-                const logData = {
-                    actioned_by: data.user.id,
-                    type: this.module,
-                    type_id: result.id,
-                    action: ACTION.CREATE,
-                    data: data || {},
-                    ip_address: data.ipAddress,
-                    user_agent: data.userAgent,
-                    message: 'Support created successfully'
-                }
-                await this.systemLogsService.create(logData);
             }
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.CREATE,
+                data: data || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: 'Support created successfully'
+            };
+            await this.systemLogsService.create(logData);
             return result;
         } catch (error: any) {
-            throw new Error(error.message);
+            console.error('Error creating product ticket:', error);
+            throw new Error(`Failed to create ticket: ${error.message}`);
         }
     }
+
     public async update(id: number, data: any) {
         try {
             const result = await this.productTicketRepository.update(id, data);
@@ -134,5 +141,9 @@ export class ProductTicketService {
         } catch (error: any) {
             throw new Error(error.message);
         }
+    }
+
+    public async findByTicketNumber(ticket_no: string) {
+        return await this.productTicketRepository.findByTicketNumber(ticket_no);
     }
 }

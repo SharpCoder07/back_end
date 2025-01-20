@@ -8,7 +8,7 @@ import { validate } from "class-validator";
 import { CreateProductTicketDto } from "../dto/product-ticket/create.product.ticket.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { UpdateProductTicketDto } from "../dto/product-ticket/update.product.ticket.dto";
-import { ChangeStatusPriorityDto } from "../dto/ticket/change.status.priority.dto";
+import { ChangeStatusPriorityDto } from "../dto/plan-ticket/change.status.priority.dto";
 import { LIMIT, OFFSET } from "../utils/enum.data";
 
 

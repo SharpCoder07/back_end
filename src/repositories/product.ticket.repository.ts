@@ -135,4 +135,17 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 throw new Error(error.message);
             }
         }
+
+    public async findByTicketNumber(ticket_no: string): Promise<ProductTicket | any> {
+        try {
+            const support = await ProductTicket.findOne({ where: { ticket_no: ticket_no } });
+            if (!support) {
+                return false;
+            }
+            return support;
+        } catch (error: any) {
+            log.error(error.message);
+            throw new Error(error.message);
+        }
+    }
 }
