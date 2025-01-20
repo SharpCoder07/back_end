@@ -10,7 +10,7 @@ export class RolesRepository extends BaseRepository<Role>{
             return Role.findAll({include: [
                     {
                         model: Permission, 
-                        attributes: ['id', 'name', 'module_id']
+                        attributes: ['id', 'name', 'module']
                     }
                 ]});
         }catch(error: any){

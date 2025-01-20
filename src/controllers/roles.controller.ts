@@ -27,8 +27,8 @@ export class RolesController {
             const roles = await this.rolesService.getAll();
             return new SuccessResponse(res, HttpStatusCode.OK, roles, 'Role list');
         } catch (error: any) {
-            console.log(error);
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
+            console.log("Error in getting roles", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 
@@ -52,7 +52,7 @@ export class RolesController {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
         } catch (error: any) {
-            console.log(error)
+            console.log("Error in store role", error)
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
@@ -77,7 +77,7 @@ export class RolesController {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
         } catch (error: any) {
-            console.log(error);
+            console.log("Error in update role", error)
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
@@ -91,8 +91,8 @@ export class RolesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No roles found");
             }
         } catch (error: any) {
-            console.log(error);
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
+            console.log("Error in delete role", error)
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }
