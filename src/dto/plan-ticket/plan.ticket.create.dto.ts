@@ -4,8 +4,9 @@ import Plan from "../../models/plan";
 import Customer from "../../models/customer";
 import CheckList from "../../models/checklist";
 import Employee from "../../models/employee";
+import { Is } from "sequelize-typescript";
 
-export class CreateTicketDto {
+export class CreatePlanTicketDto {
 
     @IsExists(Plan, { message: 'The plan id is not valid.' })
     @IsNotEmpty()
@@ -22,6 +23,11 @@ export class CreateTicketDto {
     @IsOptional()
     @IsExists(Employee, { message: 'The employee id is not valid.' })
     employee_id?: number;
+
+    @IsNotEmpty()
+    @IsString()
+    @MaxLength(60, { message: 'The title must be at most 60 characters long' })
+    title!: string;
 
     @IsNotEmpty()
     @IsString()
