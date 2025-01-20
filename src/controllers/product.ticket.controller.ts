@@ -2,21 +2,23 @@ import { Request, Response } from "express";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { SupportService } from "../services/support.service";
+import { ProductTicketService } from "../services/product.ticket.service";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
-import { CreateSupportDto } from "../dto/support/create.support.dto";
+import { CreateProductTicketDto } from "../dto/product-ticket/create.product.ticket.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
-import { UpdateSupportDto } from "../dto/support/update.support.dto";
+import { UpdateProductTicketDto } from "../dto/product-ticket/update.product.ticket.dto";
 import { ChangeStatusPriorityDto } from "../dto/ticket/change.status.priority.dto";
+import { LIMIT, OFFSET } from "../utils/enum.data";
 
 
-export class SupportsController{
-    protected supportService = new SupportService()
+export class ProductTicketsController {
+    protected productTicketService = new ProductTicketService()
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const supports = await this.supportService.findAll();
+            const { search, limit, offset, sortBy, sortOrder } = req.query || {};
+            const supports = await this.productTicketService.getAll(search as string, limit ? parseInt(limit as any) : LIMIT, offset ? parseInt(offset as any) : OFFSET, sortBy as string, sortOrder as any);
             if (!supports) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "No supports");
             }
@@ -29,7 +31,7 @@ export class SupportsController{
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const support = await this.supportService.show(id);
+            const support = await this.productTicketService.show(id);
             if (!support) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
             }
@@ -42,12 +44,12 @@ export class SupportsController{
     public async store(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
-            const createSupportDto = plainToClass(CreateSupportDto, data);
-            const errors = await validate(createSupportDto);
+            const createDto = plainToClass(CreateProductTicketDto, data);
+            const errors = await validate(createDto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const support = await this.supportService.create(createSupportDto);
+            const support = await this.productTicketService.create(createDto);
             if (!support) {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Support not created");
             }
@@ -61,12 +63,12 @@ export class SupportsController{
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const updateSupportDto = plainToClass(UpdateSupportDto, { ...data, id: id });
-            const errors = await validate(updateSupportDto);
+            const updateDto = plainToClass(UpdateProductTicketDto, { ...data, id: id });
+            const errors = await validate(updateDto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const support = await this.supportService.update(id, updateSupportDto);
+            const support = await this.productTicketService.update(id, updateDto);
             if (!support) {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Support not updated");
             }
@@ -79,7 +81,7 @@ export class SupportsController{
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const support = await this.supportService.destroy(id, req.body.data);
+            const support = await this.productTicketService.destroy(id, req.body.data);
             if (!support) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
             }
@@ -91,7 +93,7 @@ export class SupportsController{
     public async fetchByCustomerId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const support = await this.supportService.fetchByCustomerId(id);
+            const support = await this.productTicketService.fetchByCustomerId(id);
             if (!support) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
             }
@@ -114,7 +116,7 @@ export class SupportsController{
                 if (errors.length > 0) {
                     return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
                 }
-                const ticket = await this.supportService.changeStatusOrPriority(id, data, field);
+                const ticket = await this.productTicketService.changeStatusOrPriority(id, data, field);
                 if (!ticket) {
                     return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not found");
                 }
@@ -131,7 +133,7 @@ export class SupportsController{
             if (assignee_to === 0) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
             }
-            const support = await this.supportService.assign(id, req.body.data);
+            const support = await this.productTicketService.assign(id, req.body.data);
             if (!support) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
             }

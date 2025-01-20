@@ -1,15 +1,23 @@
 import Product from "../models/product";
-import { Support } from "../models/support";
+import { ProductTicket } from "../models/product.ticket";
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
 import User from "../models/user";
+import Customer from "../models/customer";
 
-export class SupportRepository extends BaseRepository<Support> {
-    public async findAll(): Promise<Support[]> {
+export class ProductTicketRepository extends BaseRepository<ProductTicket> {
+    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string): Promise<any> {
         try {
-            const supports = await Support.findAll();
+            const supports = await ProductTicket.findAll({
+                include: [
+                    { model: Product, as: 'product', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    { model: Customer, as: 'customer', attributes: ['id', 'company'] }
+                ],
+                offset:offset,
+            });
             if (!supports) {
-                return [];
+                return false;
             }
             return supports;
         } catch (error: any) {
@@ -18,9 +26,9 @@ export class SupportRepository extends BaseRepository<Support> {
         }
     }
 
-    public async show(id: number): Promise<Support | any> {
+    public async show(id: number): Promise<ProductTicket | any> {
         try {
-            const support = await Support.findByPk(id, {
+            const support = await ProductTicket.findByPk(id, {
                 include: [
                     { model: Product, as: 'product', attributes: ['id', 'name'] },
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] }
@@ -36,11 +44,11 @@ export class SupportRepository extends BaseRepository<Support> {
         }
     }
 
-    public async create(data: any): Promise<Support | any> {
+    public async create(data: any): Promise<ProductTicket | any> {
         try {
             const assigned_by = data.user?.id;
             data.assigned_by = assigned_by;
-            const support = await Support.create(data);
+            const support = await ProductTicket.create(data);
             if (!support) {
                 return false;
             }
@@ -51,11 +59,11 @@ export class SupportRepository extends BaseRepository<Support> {
         }
     }
 
-    public async update(id: number, data: any): Promise<Support | any> {
+    public async update(id: number, data: any): Promise<ProductTicket | any> {
         try {
             const assigned_by = data.user?.id;
             data.assigned_by = assigned_by;
-            const support = await Support.findByPk(id);
+            const support = await ProductTicket.findByPk(id);
             if (!support) {
                 return false;
             }
@@ -66,9 +74,9 @@ export class SupportRepository extends BaseRepository<Support> {
         }
     }
 
-    public async destroy(id: number): Promise<Support | any> {
+    public async destroy(id: number): Promise<ProductTicket | any> {
         try {
-            const support = await Support.findByPk(id);
+            const support = await ProductTicket.findByPk(id);
             if (!support) {
                 return false;
             }
@@ -79,9 +87,9 @@ export class SupportRepository extends BaseRepository<Support> {
         }
     }
 
-    public async fetchByCustomerId(id: number): Promise<Support | any> {
+    public async fetchByCustomerId(id: number): Promise<ProductTicket | any> {
         try {
-            const support = await Support.findAll({ where: { customer_id: id },
+            const support = await ProductTicket.findAll({ where: { customer_id: id },
                 order: [['createdAt', 'DESC']],
                 include: [
                     { model: Product, as: 'product', attributes: ['id', 'name'] },
@@ -98,14 +106,14 @@ export class SupportRepository extends BaseRepository<Support> {
         }
     }
 
-    public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<Support | any> {
+    public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<ProductTicket | any> {
             try {
                 const updateData = { [field]: data[field] };
-                const result = await Support.findByPk(id);
+                const result = await ProductTicket.findByPk(id);
                 if (!result) {
                     return false;
                 }
-                await Support.update(updateData, { where: { id } });
+                await ProductTicket.update(updateData, { where: { id } });
                 return this.show(id);
             } catch (error: Error | any) {
                 log.error(error.message);
@@ -113,14 +121,14 @@ export class SupportRepository extends BaseRepository<Support> {
             }
         }
 
-        public async assign(id: number, data: any): Promise<Support | any> {
+        public async assign(id: number, data: any): Promise<ProductTicket | any> {
             try {
                 const updateData = { assigned_to: data.assigned_to };
-                const result = await Support.findByPk(id);
+                const result = await ProductTicket.findByPk(id);
                 if (!result) {
                     return false;
                 }
-                await Support.update(updateData, { where: { id } });
+                await ProductTicket.update(updateData, { where: { id } });
                 return this.show(result!.id);
             } catch (error: Error | any) {
                 log.error(error.message);
