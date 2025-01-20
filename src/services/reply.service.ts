@@ -91,4 +91,13 @@ export class ReplyService {
             throw new Error(error.message);
         }
     }
+
+    public async getByTicketId(id: number,  type:string) {
+        try {
+            return await this.replyRepository.getByTicketId(id, type);
+        } catch (error: Error | any) {
+            log.error(error.message);
+            throw new Error(error.message);
+        }
+    }
 }

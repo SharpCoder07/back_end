@@ -11,6 +11,7 @@ export class ReplyRepository extends BaseRepository<Reply> {
                 whereClause.ticket_type = type;
             }
             const result = await Reply.findAll({
+                include: [{ model: User, as: 'replier', attributes: ['id', 'name'] }],
                 where: whereClause,
                 limit,
                 offset,
@@ -70,6 +71,28 @@ export class ReplyRepository extends BaseRepository<Reply> {
             return result;
         } catch (error: Error | any) {
             log.error("Error in deleting reply", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getByTicketId(id: number, type:string): Promise<Reply[] | any> {
+        try {
+            const whereClause:any = {};
+            if ( type ) {
+                whereClause.ticket_type = type;
+                whereClause.ticket_id = id;
+            }
+            const result = await Reply.findAll({
+                where: { ticket_id: id },
+                order: [['createdAt', 'ASC']],
+                include: [{ model: User, as: 'replier', attributes: ['id', 'name'] }]
+            });
+            if (!result) {
+                return false;
+            }
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in fetching reply", error);
             throw new Error(error.message);
         }
     }

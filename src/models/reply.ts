@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { AllowNull, Column, DataType, Default, Model, Table, BelongsTo, ForeignKey } from "sequelize-typescript";
 import User from './user';
 
-@Table({ tableName: 'replies', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'replies', paranoid: true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } } })
 
 export default class Reply extends Model {
 

@@ -85,4 +85,17 @@ export class RepliesController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    public async getByTicketId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const id = parseInt(req.params.id);
+            const type = req.params.type;
+            const replies = await this.replyService.getByTicketId(id, type);
+            if (!replies) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Replies not found');
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, replies, 'Replies retrieved successfully');
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
