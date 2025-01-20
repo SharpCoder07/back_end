@@ -27,6 +27,7 @@ import customerRoutes from "./customer.routes";
 import permissionRoutes from "./permission.routes";
 import planTicketRoutes from "./plan.ticket.routes";
 import productTicketRoutes from "./product.ticket.routes";
+import replyRoutes from "./reply.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -64,5 +65,6 @@ export default class Routes{
         this.app.use('/api/v1', CheckJwt.check, customerRoutes)
         this.app.use('/api/v1/tickets', CheckJwt.check, planTicketRoutes)
         this.app.use('/api/v1/supports', CheckJwt.check, productTicketRoutes)
+        this.app.use('/api/v1/replies', CheckJwt.check, replyRoutes)
     }
 }
