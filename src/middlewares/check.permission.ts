@@ -6,8 +6,6 @@ import Role from '../models/role';
 import Permission from '../models/permission';
 import { ForbiddenRequestException } from '../exceptions/errors/forbidden.request.exception';
 import { log } from '../config/logger.config';
-import { ErrorResponse } from '../responses/error.response';
-import { HttpStatusCode } from '../utils/http.status.code';
 
 export function checkPermission(moduleName: string, action: string){
     return async(req: Request, res: Response, next: NextFunction) =>{
@@ -40,6 +38,9 @@ export function checkPermission(moduleName: string, action: string){
                     }
                 ]
             })
+            if(!currentUser){
+                return next(new UnauthorizedRequestException    ());
+            }
             const plainCurrentUser = currentUser?.get({ plain: true });
             if(plainCurrentUser?.company?.is_admin_company === 'yes' && isRole(plainCurrentUser.roles, 'superadmin')){
                 return next();
@@ -56,17 +57,29 @@ export function checkPermission(moduleName: string, action: string){
     }
 }
 export function hasUserPermission(data: object[] | any[], moduleName: string, permissionName: string): boolean{
-    return data.some(permission => permission.module === moduleName && permission.name === permissionName)
+    if(data){
+        return data.some(permission => permission.module === moduleName && permission.name === permissionName)
+    }else{
+        return false;
+    }
 }
 
 export function hasUserRolePermission(data: object[] | any[], moduleName: string, permissionName: string): boolean{
-    return data.some(role => 
-        role.permissions?.some((permission: { module: string; name: string; }) => 
-            permission.module === moduleName && permission.name === permissionName
-        )
-    );
+    if(data){
+        return data.some(role =>
+            role.permissions?.some((permission: { module: string; name: string; }) =>
+                permission.module === moduleName && permission.name === permissionName
+            )
+        );
+    }else{
+        return false;
+    }
 }
 
 export function isRole(data: object[] | any[], rolename: string): boolean{
-    return data.some((role) => role.name === rolename);
+    if(data){
+        return data.some((role) => role.name === rolename);
+    }else{
+        return false;
+    }
 }
