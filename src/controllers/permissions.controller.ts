@@ -45,10 +45,10 @@ export class PermissionsController {
     public store = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try{
             const errors = await validate(plainToClass(CreatePermissionDto, req.body.data || {}));
-            console.log("validation errors", errors)
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
+            await CreatePermissionDto.validatePermissionName(req.body.module, req.body.name)
             const permission = await this.permissionsService.store(req.body.data || {});
             if(permission){
                 return new SuccessResponse(res, HttpStatusCode.CREATED, permission, 'Permission created successfully.');
@@ -92,6 +92,11 @@ export class PermissionsController {
             const errors = await validate(plainToClass(UpdatePermissionDto, req.body.data || {}));
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const permissionError = await CreatePermissionDto.validatePermissionName(req.body.data.module, req.body.data.name, req.params.id);
+            console.log("permissionError", permissionError)
+            if(permissionError){
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [permissionError]);
             }
             const permission = await this.permissionsService.update(req.params.id, req.body.data || {});
             if(permission){

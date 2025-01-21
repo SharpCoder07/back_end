@@ -24,7 +24,7 @@ module.exports = {
       module: {
         allowNull: false,
         type: Sequelize.STRING,
-
+        references: { model: 'modules', key: 'name' }
       },
       createdAt: {
         allowNull: false,

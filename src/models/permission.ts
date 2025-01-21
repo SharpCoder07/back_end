@@ -6,6 +6,7 @@ import Role from './role';
 
 @Table({tableName: 'permissions', timestamps: true})
 export default class Permission extends Model{
+    @ForeignKey(() => Module)
     @Column({type: DataType.STRING, allowNull: false, field: "module"})
     module?: string
 
@@ -18,4 +19,7 @@ export default class Permission extends Model{
 
     @BelongsToMany(() => Role, { through: 'role_permission', foreignKey: 'permission_id', otherKey: 'role_id', as: 'roles', timestamps: false })
     public roles!: Role[];
+
+    @BelongsTo(() => Module, { foreignKey: 'module' })
+    public moduleData!: Module; 
 }

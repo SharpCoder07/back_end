@@ -25,6 +25,7 @@ export enum PERMISSIONS {
     DELETE = 'delete',
     VIEW = 'view',
     UPLOAD = 'upload',
+    ASSIGN = 'assign',
 }
 
 export const MODULES = [

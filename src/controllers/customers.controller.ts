@@ -123,7 +123,7 @@ export class CustomerController {
             }
         }
 
-        public async createProducts(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        public async createCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
             try {
                 const data = req.body.data || {};
                 const dto = plainToClass(CreateCustomerProductDto, data);
@@ -141,7 +141,7 @@ export class CustomerController {
             }
         }
 
-        public async showProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        public async showCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
             try {
                 const id = Number(req.params.id);
                 const result = await this.customerService.showProduct(id);
@@ -154,7 +154,7 @@ export class CustomerController {
             }
         }
 
-        public async updateProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        public async updateCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
             try {
                 const data = req.body.data || {};
                 const id = Number(req.params.id);

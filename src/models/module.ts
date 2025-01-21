@@ -1,5 +1,4 @@
-import { Model, DataType, Column, BelongsTo, ForeignKey, Table, HasMany } from 'sequelize-typescript';
-import Permission from './permission';
+import { Model, DataType, Column, BelongsTo, ForeignKey, Table, HasMany, Unique } from 'sequelize-typescript';
 
 @Table({ tableName: 'modules', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }} })
 export class Module extends Model {
@@ -10,6 +9,7 @@ export class Module extends Model {
     })
     id!: number;
 
+    @Unique
     @Column({
         type: DataType.STRING,
         allowNull: false,

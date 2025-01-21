@@ -14,7 +14,8 @@ module.exports = {
       },
       name: {
         type: DataTypes.STRING(50),
-        allowNull: false
+        allowNull: false,
+        unique: true
       },
       label: {
         type: DataTypes.STRING(60),

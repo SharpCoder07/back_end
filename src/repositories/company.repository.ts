@@ -4,8 +4,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
-import BillingAddress from '../models/billing.address';
-import ShippingAddress from '../models/shipping.address';
 import { log } from '../config/logger.config';
 import { applyFilters } from '../utils/filters.helper';
 export interface RowData {
