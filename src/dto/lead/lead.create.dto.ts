@@ -39,7 +39,6 @@ export class CreateLeadDto {
     @MaxLength(50, { message: 'The value must be less than 50 characters.' })
     value?: string;
 
-    @IsDate()
     @IsOptional()
     lastContact?: string;
 
