@@ -1,0 +1,23 @@
+import { IsNotEmpty, IsString, MaxLength } from "class-validator"
+
+export class CreateReplyDto {
+    @IsNotEmpty({ message: 'The ticket type field is required.' })
+    @IsString()
+    ticket_type!: string
+
+    @IsNotEmpty({ message: 'The ticket id field is required.' })
+    ticket_id!: number
+
+    @IsNotEmpty({ message: 'The replier type field is required.' })
+    @IsString()
+    @MaxLength(10, { message: 'The replier type must be at most 10 characters long.' })
+    replier_type!: string
+
+    @IsNotEmpty({ message: 'The replier id field is required.' })
+    replier_id!: number
+
+    @IsNotEmpty({ message: 'The reply field is required.' })
+    @IsString()
+    @MaxLength(255, { message: 'The reply must be at most 255 characters long.' })
+    reply!: string
+}

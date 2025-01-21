@@ -18,11 +18,11 @@ export class ProductTicketsController {
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search, limit, offset, sortBy, sortOrder } = req.query || {};
-            const supports = await this.productTicketService.getAll(search as string, limit ? parseInt(limit as any) : LIMIT, offset ? parseInt(offset as any) : OFFSET, sortBy as string, sortOrder as any);
-            if (!supports) {
-                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "No supports");
+            const productTickets = await this.productTicketService.getAll(search as string, limit ? parseInt(limit as any) : LIMIT, offset ? parseInt(offset as any) : OFFSET, sortBy as string, sortOrder as any);
+            if (!productTickets) {
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "No productTickets");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, supports, "Supports retrieved successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, productTickets, "Product tickets retrieved successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -31,11 +31,11 @@ export class ProductTicketsController {
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const support = await this.productTicketService.show(id);
-            if (!support) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
+            const result = await this.productTicketService.show(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, support, "Support retrieved successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Product ticket retrieved successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -49,11 +49,11 @@ export class ProductTicketsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const support = await this.productTicketService.create(createDto);
-            if (!support) {
-                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Support not created");
+            const result = await this.productTicketService.create(createDto);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Product ticket not created");
             }
-            return new SuccessResponse(res, HttpStatusCode.CREATED, support, "Support created successfully");
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Product ticket created successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -68,11 +68,11 @@ export class ProductTicketsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const support = await this.productTicketService.update(id, updateDto);
-            if (!support) {
-                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Support not updated");
+            const result = await this.productTicketService.update(id, updateDto);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Product ticket not updated");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, support, "Support updated successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Product ticket updated successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -81,11 +81,11 @@ export class ProductTicketsController {
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const support = await this.productTicketService.destroy(id, req.body.data);
-            if (!support) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
+            const result = await this.productTicketService.destroy(id, req.body.data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, support, "Support deleted successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Product ticket deleted successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -93,11 +93,11 @@ export class ProductTicketsController {
     public async fetchByCustomerId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const support = await this.productTicketService.fetchByCustomerId(id);
-            if (!support) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
+            const result = await this.productTicketService.fetchByCustomerId(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, support, "Support retrieved successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Product ticket retrieved successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -118,9 +118,9 @@ export class ProductTicketsController {
                 }
                 const ticket = await this.productTicketService.changeStatusOrPriority(id, data, field);
                 if (!ticket) {
-                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not found");
+                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
                 }
-                return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Ticket ${field} changed successfully`);
+                return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Product ticket ${field} changed successfully`);
             } catch (error: any) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
             }
@@ -133,11 +133,11 @@ export class ProductTicketsController {
             if (assignee_to === 0) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
             }
-            const support = await this.productTicketService.assign(id, req.body.data);
-            if (!support) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Support not found");
+            const result = await this.productTicketService.assign(id, req.body.data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, support, `Support assigned successfully`);
+            return new SuccessResponse(res, HttpStatusCode.OK, result, `Product ticket assigned successfully`);
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
