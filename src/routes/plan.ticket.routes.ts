@@ -11,6 +11,6 @@ planTicketRoutes.post('/', planTicketsController.create.bind(planTicketsControll
 planTicketRoutes.put('/:id', planTicketsController.update.bind(planTicketsController));
 planTicketRoutes.delete('/:id', planTicketsController.delete.bind(planTicketsController));
 planTicketRoutes.post('/change/:field/:id', planTicketsController.changeStatusOrPriority.bind(planTicketsController));
-planTicketRoutes.post('/change-assignee/:id', planTicketsController.changeAssignee.bind(planTicketsController));
+planTicketRoutes.post('/change-assignee/:id', planTicketsController.assign.bind(planTicketsController));
 
 export default planTicketRoutes
