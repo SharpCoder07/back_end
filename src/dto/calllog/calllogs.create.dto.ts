@@ -1,10 +1,11 @@
 import { IsNotEmpty, IsNumber, IsString, MaxLength, IsIn, IsOptional } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import User  from '../../models/user';
+import { MODULES } from '../../utils/enum.data';
 export class CreateCallLogsDto {
     @IsNotEmpty({ message: 'The type field is required.' })
     @IsString()
-    @IsIn(['profilings', 'leads'], { message: 'The type must be profilings or leads.' })
+    @IsIn(MODULES, { message: `The type must be one of the following: ${MODULES.join(', ')}` })
     @MaxLength(40, { message: 'The name must be less than 40 characters.' })
     type!: string;
 

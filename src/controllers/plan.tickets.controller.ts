@@ -112,7 +112,7 @@ export class PlanTicketsController {
         }
     }
 
-    public async changeAssignee(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse> {
+    public async assign(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id) || 0;
             const assignee_to = req.body.data.assigned_to || 0;

@@ -131,7 +131,7 @@ export class PlanTicketService {
 
     public async assign(id: number, data: any) {
         try {
-            const result = this.planTicketRepository.update(id, data);
+            const result = this.planTicketRepository.assign(id, data);
             if (!result) {
                 return false
             } else {

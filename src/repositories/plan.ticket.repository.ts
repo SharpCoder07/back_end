@@ -31,12 +31,12 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
                     },
                     {
                         model: User,
-                        as : 'assignedTo',
+                        as: 'assignedTo',
                         attributes: ['id', 'name'],
                     },
                     {
                         model: User,
-                        as : 'assignedBy',
+                        as: 'assignedBy',
                         attributes: ['id', 'name'],
                     },
                 ],
@@ -74,12 +74,12 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
                     },
                     {
                         model: User,
-                        as : 'assignedTo',
+                        as: 'assignedTo',
                         attributes: ['id', 'name'],
                     },
                     {
                         model: User,
-                        as : 'assignedBy',
+                        as: 'assignedBy',
                         attributes: ['id', 'name'],
                     },
                 ]
@@ -145,7 +145,7 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
             if (!result) {
                 return false;
             }
-            return result;
+            return this.show(id);
         } catch (error: Error | any) {
             log.error(error.message);
             throw new Error(error.message);
@@ -160,6 +160,21 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
             }
             return support;
         } catch (error: any) {
+            log.error(error.message);
+            throw new Error(error.message);
+        }
+    }
+
+    public async assign(id: number, data: any): Promise<PlanTicket | any> {
+        try {
+            const updateData = { assigned_to: data.assigned_to };
+            const result = await PlanTicket.findByPk(id);
+            if (!result) {
+                return false;
+            }
+            await PlanTicket.update(updateData, { where: { id } });
+            return this.show(result!.id);
+        } catch (error: Error | any) {
             log.error(error.message);
             throw new Error(error.message);
         }
