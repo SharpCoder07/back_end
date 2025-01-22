@@ -27,7 +27,7 @@ export default class Plan extends Model {
     price!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.INTEGER, field: "level" })
+    @Column({ type: DataType.INTEGER, field: "level", defaultValue: 0 })
     level!: string;
 
     @AllowNull(true)
