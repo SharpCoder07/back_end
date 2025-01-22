@@ -88,8 +88,8 @@ export class RepliesController {
     public async getByTicketId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
-            const type = req.params.type;
-            const replies = await this.replyService.getByTicketId(id, type);
+            const type = req.query.type;
+            const replies = await this.replyService.getByTicketId(id, type as string);
             if (!replies) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Replies not found');
             }
