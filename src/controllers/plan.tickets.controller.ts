@@ -20,9 +20,9 @@ export class PlanTicketsController {
             const limit:number = Number(req.query.limit) || 50;
             const tickets = await this.planTicketService.index(limit);
             if (!tickets) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Tickets not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan tickets not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, tickets, "Tickets fetched successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, tickets, "Plan tickets fetched successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -30,11 +30,11 @@ export class PlanTicketsController {
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const ticket = await this.planTicketService.show(id);
-            if (!ticket) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not found");
+            const result = await this.planTicketService.show(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, ticket, "Ticket fetched successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Plan ticket fetched successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -49,9 +49,9 @@ export class PlanTicketsController {
             }
             const ticket = await this.planTicketService.create(dto);
             if (!ticket) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not created");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not created");
             }
-            return new SuccessResponse(res, HttpStatusCode.CREATED, ticket, "Ticket created successfully");
+            return new SuccessResponse(res, HttpStatusCode.CREATED, ticket, "Plan ticket created successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -68,9 +68,9 @@ export class PlanTicketsController {
             }
             const ticket = await this.planTicketService.update(id, dto);
             if (!ticket) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not updated");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not updated");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, ticket, "Ticket updated successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, ticket, "Plan ticket updated successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -81,9 +81,9 @@ export class PlanTicketsController {
             const id = Number(req.params.id);
             const ticket = await this.planTicketService.delete(id, req.body.data);
             if (!ticket) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not deleted");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not deleted");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, ticket, "Ticket deleted successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, ticket, "Plan ticket deleted successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -104,9 +104,9 @@ export class PlanTicketsController {
             }
             const ticket = await this.planTicketService.changeStatusOrPriority(id, data, field);
             if (!ticket) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Ticket ${field} changed successfully`);
+            return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Plan ticket ${field} changed successfully`);
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -117,13 +117,13 @@ export class PlanTicketsController {
             const id = Number(req.params.id) || 0;
             const assignee_to = req.body.data.assigned_to || 0;
             if (assignee_to === 0) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assignee field is required");
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
             }
-            const ticket = await this.planTicketService.assign(id, req.body.data);
-            if (!ticket) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Ticket not found");
+            const result = await this.planTicketService.assign(id, req.body.data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Ticket assigned successfully`);
+            return new SuccessResponse(res, HttpStatusCode.OK, result, `Plan ticket assigned successfully`);
 
         } catch (error:any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
