@@ -83,7 +83,7 @@ export class ReplyRepository extends BaseRepository<Reply> {
                 whereClause.ticket_id = id;
             }
             const result = await Reply.findAll({
-                where: { ticket_id: id },
+                where: whereClause,
                 order: [['createdAt', 'ASC']],
                 include: [{ model: User, as: 'replier', attributes: ['id', 'name'] }]
             });
