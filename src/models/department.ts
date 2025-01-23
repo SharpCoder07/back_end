@@ -8,7 +8,7 @@ import {
 import Employee from "./employee";
 import Designation from "./designation";
 
-@Table({ tableName: "departments" }) 
+@Table({ tableName: "departments", defaultScope: { attributes: { exclude: ["createdAt", "updatedAt"] } } })
 export default class Department extends Model {
     @Column({
         type: DataType.STRING,
@@ -21,6 +21,9 @@ export default class Department extends Model {
         allowNull: true,
     })
     public description!: string;
+
+    @Column({ type: DataType.ENUM('active', 'inactive'), allowNull: false, defaultValue: 'active' })
+    public status!: string;
 
     @HasMany(() => Employee)
     employees!: Employee[];
