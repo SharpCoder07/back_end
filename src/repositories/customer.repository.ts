@@ -70,7 +70,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             {
                                 model: PlanTicket,
                                 as: 'planTickets',
-                                attributes: ['id', 'description', 'priority', 'status', 'createdAt',
+                                attributes: ['id','ticket_no', 'title', 'description', 'priority', 'status', 'createdAt',
                                     [Sequelize.literal('(SELECT COUNT(*) FROM plan_tickets WHERE customer_id = ' + id + ')'), 'ticketCount'],
                                 ],
                                 required: false,
