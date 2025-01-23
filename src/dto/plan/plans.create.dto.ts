@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn, IsBoolean, ValidateIf, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn, IsBoolean, ValidateIf, IsArray, ArrayNotEmpty,  } from 'class-validator';
 export class CreatePlansDto {
     @IsString()
     @IsOptional()
@@ -34,4 +34,8 @@ export class CreatePlansDto {
 
     @IsNotEmpty({ message: 'The no of tickets field is required' })
     no_of_tickets?: number
+
+    @IsArray({ message: 'The checklists field must be an array' })
+    @ArrayNotEmpty({ message: 'The checklists array must have at least one element' })
+    checklists?: number[];
 }
