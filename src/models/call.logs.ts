@@ -86,8 +86,9 @@ export default class CallLogs extends Model<CallLogs> {
     })
     response!: string;
 
-    @DateWithTime({allowNull: false})
-    rescheduled_at!: Date;
+    @AllowNull(true)
+    @Column({ type: DataType.STRING, field: "rescheduled_at" })
+    rescheduled_at!: string;
 
     @AllowNull(true)
     @Column({ type: DataType.STRING(255), field: "remarks" })
