@@ -143,4 +143,19 @@ export class ProductsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    importProducts: (req: Request, res: Response) => Promise<SuccessResponse | ErrorResponse> = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            if(!req.file) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
+            }
+
+            const response = await this.productService.importProducts(req.file, req.body.data || {});
+            if(!response) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Products not imported");
+            }
+            return new SuccessResponse(res, HttpStatusCode.CREATED, response, "Products imported successfully");
+        } catch (error:any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
