@@ -1,7 +1,6 @@
 import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import User from './user';
-import { DateWithTime } from '../utils/date.with.time';
 
 @Table({
     tableName: "call_logs",
