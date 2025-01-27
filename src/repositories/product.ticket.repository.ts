@@ -46,8 +46,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
 
     public async create(data: any): Promise<ProductTicket | any> {
         try {
-            const assigned_by = data.user?.id;
-            data.assigned_by = assigned_by;
+            data.created_by = data.user?.id;
             const support = await ProductTicket.create(data);
             if (!support) {
                 return false;
@@ -123,7 +122,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
 
         public async assign(id: number, data: any): Promise<ProductTicket | any> {
             try {
-                const updateData = { assigned_to: data.assigned_to };
+                const updateData = { assigned_to: data.assigned_to, assigned_by: data.user?.id };
                 const result = await ProductTicket.findByPk(id);
                 if (!result) {
                     return false;

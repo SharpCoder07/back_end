@@ -4,6 +4,7 @@ import Plan from "../../models/plan";
 import Customer from "../../models/customer";
 import CheckList from "../../models/checklist";
 import Employee from "../../models/employee";
+import Subscription from "../../models/subscription";
 
 export class CreateSubscriptionTicketDto {
 
@@ -55,5 +56,16 @@ export class CreateSubscriptionTicketDto {
     // @IsExists(Employee, { message: 'The assigned by id is not valid.' })
     @IsOptional()
     assigned_by!: number;
+
+    @IsOptional()
+    // @IsExists(Employee, { message: 'The created by id is not valid.' })
+    created_by!: number;
+
+    @IsOptional()
+    creator!: string;
+
+    @IsNotEmpty()
+    @IsExists(Subscription, { message: 'The subscription id is not valid.' })
+    subscription_id!: number;
 
 }

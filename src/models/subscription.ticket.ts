@@ -5,6 +5,7 @@ import Customer from './customer';
 import CheckList from './checklist';
 import Employee from './employee';
 import User from './user';
+import Subscription from './subscription';
 
 @Table({ tableName: 'subscription_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'plan_id', 'employee_id', 'customer_id', 'checklist_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
@@ -64,6 +65,20 @@ export class SubscriptionTicket extends Model {
     @Column({ type: DataType.INTEGER, field: "assigned_by", defaultValue: null })
     assigned_by!: number;
 
+    @AllowNull(false)
+    @ForeignKey(() => User)
+    @Column({ type: DataType.INTEGER, field: "created_by" })
+    created_by!: number;
+
+    @AllowNull(false)
+    @Column({ type: DataType.ENUM('employee', 'customer', 'user'), field: "creator", defaultValue: 'user' })
+    creator!: string;
+
+    @AllowNull(false)
+    @ForeignKey(() => Subscription)
+    @Column({ type: DataType.INTEGER, field: "subscription_id" })
+    subscription_id!: number;
+
     @BelongsTo(() => Plan, { foreignKey: 'plan_id' })
     plan!: Plan[]
 
@@ -81,5 +96,11 @@ export class SubscriptionTicket extends Model {
 
     @BelongsTo(() => User, { foreignKey: 'assigned_by' })
     assignedBy!: User
+
+    @BelongsTo(() => User, { foreignKey: 'created_by' })
+    createdBy!: User
+
+    @BelongsTo(() => Subscription, { foreignKey: 'subscription_id' })
+    subscription!: Subscription
 
 }

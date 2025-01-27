@@ -98,6 +98,8 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
         try {
             const assignedBy = data.user?.id;
             data.assigned_by = assignedBy;
+            data.created_by = data.user?.id;
+            console.log('data', data);
             const result = await SubscriptionTicket.create(data);
             if (!result) {
                 return false;
