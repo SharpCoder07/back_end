@@ -10,11 +10,11 @@ module.exports = {
         autoIncrement: true
       },
       label: {
-        type: Sequelize.STRING(20),
+        type: Sequelize.STRING(100),
         allowNull: true,
       },
       name: {
-        type: Sequelize.STRING(60),
+        type: Sequelize.STRING(100),
         allowNull: false,
       },
       description: {
