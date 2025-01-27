@@ -179,29 +179,36 @@ export class ProductRepository extends BaseRepository<Product> {
             const workbook = XLSX.read(data.buffer, { type: "buffer" });
             const sheetName = workbook.SheetNames[0];
             const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
-            const products = await Promise.all(sheetData.map(async (product: any) => {
-                if (product.Category || !product.Quantity || !product.Sku || !product["Display Price"] || !product["Selling Price"]) {
-                    throw new Error(`Missing required fields in row: ${JSON.stringify(product)}`);
+            const products = await Promise.all(sheetData.map(async (product: any, index: number) => {
+                if (!product.Category || !product.Sku || !product["Display Price"] || !product["Selling Price"]) {
+                    throw new Error(`Missing required fields in row: ${JSON.stringify(product)} at index: ${index}`);
                 }
-
                 const category = await Category.findOne({ where: { name: product.Category, status: 'active' }, attributes: ['id'] });
+                const existingProduct = await Product.findOne({ where: { sku: product.Sku } });
+
+                if (existingProduct) {
+                    console.log(`Skipping duplicate SKU: ${product.Sku}`);
+                    return null;
+                }
                 return {
                     category_id: category ? category.id : null,
+                    name: product.Name,
                     quantity: product.Quantity || 0,
                     sku: product.Sku,
                     type: product.Type || 'default',
                     identification_type: product["Identification Type"],
                     display_price: product["Display Price"],
                     selling_price: product["Selling Price"],
-                    image: product.Image || null,
+                    image: product.Image || [],
                     weight: product.Weight || 0,
                     description: product.Description || '',
-                    tags: product.Tags || '',
+                    tags: product.Tags || [],
                     in_stock: product["In Stock"] === "Yes" || product["In Stock"] === true,
                 };
             }));
 
-            const product = await Product.bulkCreate(products);
+            const filteredProducts = products.filter((product) => product !== null);
+            const product = await Product.bulkCreate(filteredProducts);
             if (!product) {
                 return false;
             }
