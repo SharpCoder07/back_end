@@ -10,7 +10,7 @@ import Department from "../models/department";
 import Designation from "../models/designation";
 import Subscription from "../models/subscription";
 import Plan from "../models/plan";
-import { PlanTicket } from "../models/plan.ticket";
+import { SubscriptionTicket } from "../models/subscription.ticket";
 import User from "../models/user";
 import CheckList from "../models/checklist";
 import { Sequelize } from "sequelize-typescript";
@@ -68,7 +68,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
                             },
                             {
-                                model: PlanTicket,
+                                model: SubscriptionTicket,
                                 as: 'planTickets',
                                 attributes: ['id','ticket_no', 'title', 'description', 'priority', 'status', 'createdAt',
                                     [Sequelize.literal('(SELECT COUNT(*) FROM plan_tickets WHERE customer_id = ' + id + ')'), 'ticketCount'],

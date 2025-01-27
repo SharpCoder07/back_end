@@ -1,28 +1,28 @@
-import { PlanTicketRepository } from "../repositories/plan.ticket.repository";
+import { SubscriptionTicketRepository } from "../repositories/subscription.ticket.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { generateTicketNumber } from "../utils/generate.ticket.number";
 
 const logsService = new SystemLogsService();
 
-export class PlanTicketService {
-    private module = 'plan_tickets';
-    private planTicketRepository: PlanTicketRepository;
+export class SubscriptionTicketService {
+    private module = 'subscription_tickets';
+    private subscriptionTicketRepository: SubscriptionTicketRepository;
 
     constructor() {
-        this.planTicketRepository = new PlanTicketRepository();
+        this.subscriptionTicketRepository = new SubscriptionTicketRepository();
     }
 
     public async index(limit: number) {
         try {
-            return this.planTicketRepository.findAll(limit);
+            return this.subscriptionTicketRepository.findAll(limit);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
     }
     public async show(id: number) {
         try {
-            return this.planTicketRepository.show(id);
+            return this.subscriptionTicketRepository.show(id);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -35,7 +35,7 @@ export class PlanTicketService {
                 ticket_no = generateTicketNumber();
             }
             data.ticket_no = ticket_no;
-            const result = await this.planTicketRepository.create(data);
+            const result = await this.subscriptionTicketRepository.create(data);
             if (!result) {
                 return false;
             } else {
@@ -59,7 +59,7 @@ export class PlanTicketService {
 
     public async update(id: number, data: any) {
         try {
-            const result = await this.planTicketRepository.update(id, data);
+            const result = await this.subscriptionTicketRepository.update(id, data);
             if (!result) {
                 return false;
             } else {
@@ -83,7 +83,7 @@ export class PlanTicketService {
 
     public async delete(id: number, data: any) {
         try {
-            const result = this.planTicketRepository.delete(id);
+            const result = this.subscriptionTicketRepository.delete(id);
             if (!result) {
                 return false;
             } else {
@@ -107,7 +107,7 @@ export class PlanTicketService {
 
     public async changeStatusOrPriority(id: number, data: any, field: string) {
         try {
-            const result = await this.planTicketRepository.changeStatusOrPriority(id, data, field);
+            const result = await this.subscriptionTicketRepository.changeStatusOrPriority(id, data, field);
             if (!result) {
                 return false;
             } else {
@@ -131,7 +131,7 @@ export class PlanTicketService {
 
     public async assign(id: number, data: any) {
         try {
-            const result = this.planTicketRepository.assign(id, data);
+            const result = this.subscriptionTicketRepository.assign(id, data);
             if (!result) {
                 return false
             } else {
@@ -154,6 +154,6 @@ export class PlanTicketService {
     }
 
     public async findByTicketNumber(ticket_no: string) {
-        return await this.planTicketRepository.findByTicketNumber(ticket_no);
+        return await this.subscriptionTicketRepository.findByTicketNumber(ticket_no);
     }
 }

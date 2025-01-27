@@ -4,9 +4,8 @@ import Plan from "../../models/plan";
 import Customer from "../../models/customer";
 import CheckList from "../../models/checklist";
 import Employee from "../../models/employee";
-import { Is } from "sequelize-typescript";
 
-export class CreatePlanTicketDto {
+export class CreateSubscriptionTicketDto {
 
     @IsExists(Plan, { message: 'The plan id is not valid.' })
     @IsNotEmpty()

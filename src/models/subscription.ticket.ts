@@ -6,9 +6,9 @@ import CheckList from './checklist';
 import Employee from './employee';
 import User from './user';
 
-@Table({ tableName: 'plan_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'plan_id', 'employee_id', 'customer_id', 'checklist_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'subscription_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'plan_id', 'employee_id', 'customer_id', 'checklist_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
-export class PlanTicket extends Model {
+export class SubscriptionTicket extends Model {
     @AllowNull(false)
     @Column({ type: DataType.INTEGER, primaryKey: true, autoIncrement: true })
     id!: number;
