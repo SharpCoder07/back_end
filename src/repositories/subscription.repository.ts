@@ -91,4 +91,14 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
             return error
         }
     }
+    public async subscriptionByCustomer(id: number): Promise<Subscription | any> {
+        try {
+            const result = await Subscription.findAll({ where: { customer_id: id } });
+            if (!result) return false;
+            return result
+        } catch (error) {
+            log.error("Error in fetching subscription", error);
+            return error
+        }
+    }
 }
