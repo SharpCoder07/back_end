@@ -10,7 +10,7 @@ import Department from "../models/department";
 import Designation from "../models/designation";
 import Subscription from "../models/subscription";
 import Plan from "../models/plan";
-import { SubscriptionTicket } from "../models/subscription.ticket";
+import { SubscriptionTicket } from '../models/subscription.ticket';
 import User from "../models/user";
 import CheckList from "../models/checklist";
 import { Sequelize } from "sequelize-typescript";
@@ -43,82 +43,59 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async show(id: number): Promise<Customer | any> {
         try {
-            const customer = await Customer.findByPk(id,
-                {
-                    include:
-                        [
-                            BillingAddress,
-                            ShippingAddress,
+            const customer = await Customer.findByPk(id, {
+                include: [
+                    { model: CustomerProduct, include: [{ model: Product, as: 'product' }] },
+                    BillingAddress,
+                    ShippingAddress,
+                    {
+                        model: Employee,
+                        include: [Designation, Department],
+                    },
+                    {
+                        model: Subscription,
+                        separate: true, // Forces Sequelize to fetch subscriptions in a separate query
+                        order: [['createdAt', 'DESC']], // Orders subscriptions by createdAt DESC
+                        include: [
                             {
-                                model: Employee,
-                                include: [
-                                    Designation, Department
-                                ]
-                            },
-                            {
-                                model: Subscription,
-                                order: [['id', 'DESC']],
-                                limit: 1,
-                                include: [
-                                    {
-                                        model: Plan,
-                                        attributes: ['id', 'name'],
-                                    },
-                                ],
-
+                                model: Plan,
+                                attributes: ['id', 'name', 'no_of_tickets'],
                             },
                             {
                                 model: SubscriptionTicket,
-                                as: 'planTickets',
-                                attributes: ['id','ticket_no', 'subscription_id', 'title', 'description', 'priority', 'status', 'createdAt',
-                                    [Sequelize.literal('(SELECT COUNT(*) FROM subscription_tickets WHERE customer_id = ' + id + ')'), 'ticketCount'],
+                                as: 'subscriptionTickets',
+                                attributes: [
+                                    'id', 'ticket_no', 'subscription_id', 'title',
+                                    'description', 'priority', 'status',
                                 ],
-                                required: false,
-                                order: [['createdAt', 'DESC']],
                                 include: [
-                                    {
-                                        model: User,
-                                        as: 'assignedTo',
-                                        attributes: ['id', 'name'],
-                                    },
-                                    {
-                                        model: User,
-                                        as: 'assignedBy',
-                                        attributes: ['id', 'name'],
-                                    },
-                                    {
-                                        model: Employee,
-                                        attributes: ['id', 'first_name', 'last_name'],
-                                    },
-                                    {
-                                        model: CheckList,
-                                        attributes: ['id', 'name'],
-                                    },
-                                    {
-                                        model: Plan,
-                                        attributes: ['id', 'name'],
-                                    }
-                                ]
+                                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+                                    { model: CheckList, attributes: ['id', 'name'] },
+                                    { model: Subscription,
+                                        include: [
+                                            { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
+                                        ],
+                                     },
+                                ],
                             },
-                            {
-                                model: CustomerProduct,
-                                include: [
-                                    {
-                                        model: Product,
-                                        as: 'product',
-                                    },
-                                ]
-                            }
-                        ]
-                });
+                        ],
+                    },
+                ],
+            });
+
             if (!customer) {
                 return false;
             }
+
             return customer;
+
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
     }
+
 
     public async create(data: any): Promise<Customer | any> {
         try {

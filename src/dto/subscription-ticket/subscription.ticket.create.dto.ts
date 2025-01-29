@@ -1,20 +1,10 @@
 import { IsNotEmpty, MaxLength, IsString, IsIn, IsOptional } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
-import Plan from "../../models/plan";
-import Customer from "../../models/customer";
 import CheckList from "../../models/checklist";
 import Employee from "../../models/employee";
 import Subscription from "../../models/subscription";
 
 export class CreateSubscriptionTicketDto {
-
-    @IsExists(Plan, { message: 'The plan id is not valid.' })
-    @IsNotEmpty()
-    plan_id!: number;
-
-    @IsExists(Customer, { message: 'The customer id is not valid.' })
-    @IsNotEmpty()
-    customer_id!: number;
 
     @IsNotEmpty()
     @IsExists(CheckList, { message: 'The check list id is not valid.' })

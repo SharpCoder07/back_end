@@ -31,7 +31,9 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
             const support = await ProductTicket.findByPk(id, {
                 include: [
                     { model: Product, as: 'product', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] }
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+                    { model: Customer, as: 'customer', attributes: ['id', 'company'] }
                 ]
             });
             if (!support) {

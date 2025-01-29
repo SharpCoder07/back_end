@@ -35,9 +35,7 @@ export class CreateCallLogsDto {
     remarks!: string;
 
     @IsOptional()
-    @Type(() => Date)
-    @IsDate()
-    rescheduled_at!: Date;
+    rescheduled_at!: string;
 
     @IsNumber()
     @IsOptional()

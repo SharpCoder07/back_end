@@ -7,22 +7,12 @@ import Employee from './employee';
 import User from './user';
 import Subscription from './subscription';
 
-@Table({ tableName: 'subscription_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'plan_id', 'employee_id', 'customer_id', 'checklist_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'subscription_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'plan_id', 'employee_id', 'customer_id', 'checklist_id', 'updatedAt', 'deletedAt'] } } })
 
 export class SubscriptionTicket extends Model {
     @AllowNull(false)
     @Column({ type: DataType.INTEGER, primaryKey: true, autoIncrement: true })
     id!: number;
-
-    @AllowNull(false)
-    @ForeignKey(() => Plan)
-    @Column({ type: DataType.INTEGER, field: "plan_id" })
-    plan_id!: number;
-
-    @AllowNull(false)
-    @ForeignKey(() => Customer)
-    @Column({ type: DataType.INTEGER, field: "customer_id" })
-    customer_id!: number;
 
     @AllowNull(false)
     @ForeignKey(() => CheckList)

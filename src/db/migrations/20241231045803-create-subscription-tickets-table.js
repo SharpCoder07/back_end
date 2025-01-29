@@ -9,29 +9,11 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true
       },
-      plan_id: {
-        type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'plans',
-          key: 'id'
-        },
-        onDelete: 'CASCADE'
-      },
       subscription_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: {
           model: 'subscriptions',
-          key: 'id'
-        },
-        onDelete: 'CASCADE'
-      },
-      customer_id: {
-        type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'customers',
           key: 'id'
         },
         onDelete: 'CASCADE'

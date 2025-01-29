@@ -6,6 +6,7 @@ import Plan from "../models/plan";
 import Employee from "../models/employee";
 import CheckList from "../models/checklist";
 import User from "../models/user";
+import Subscription from "../models/subscription";
 
 export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTicket> {
     public async findAll(limit: number): Promise<SubscriptionTicket[] | any> {
@@ -13,14 +14,6 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             const result = await SubscriptionTicket.findAll({
                 order: [["createdAt", "DESC"]],
                 include: [
-                    {
-                        model: Plan,
-                        attributes: ['id', 'name'],
-                    },
-                    {
-                        model: Customer,
-                        attributes: ['id', 'company'],
-                    },
                     {
                         model: CheckList,
                         attributes: ['id', 'name'],
@@ -57,14 +50,6 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             const result = await SubscriptionTicket.findByPk(id, {
                 include: [
                     {
-                        model: Plan,
-                        attributes: ['id', 'name'],
-                    },
-                    {
-                        model: Customer,
-                        attributes: ['id', 'company'],
-                    },
-                    {
                         model: CheckList,
                         attributes: ['id', 'name'],
                     },
@@ -82,6 +67,18 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                         as: 'assignedBy',
                         attributes: ['id', 'name'],
                     },
+                    {
+                        model: User,
+                        as: 'createdBy',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: Subscription,
+                        include: [
+                            { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
+                            { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                        ],
+                    }
                 ]
             });
             if (!result) {
@@ -99,7 +96,6 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             const assignedBy = data.user?.id;
             data.assigned_by = assignedBy;
             data.created_by = data.user?.id;
-            console.log('data', data);
             const result = await SubscriptionTicket.create(data);
             if (!result) {
                 return false;

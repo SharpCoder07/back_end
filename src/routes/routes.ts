@@ -63,7 +63,7 @@ export default class Routes{
         this.app.use('/api/v1', CheckJwt.check, categoryRoutes)
         this.app.use('/api/v1', CheckJwt.check, productRoutes)
         this.app.use('/api/v1', CheckJwt.check, customerRoutes)
-        this.app.use('/api/v1/tickets', CheckJwt.check, subscriptionTicketRoutes)
+        this.app.use('/api/v1/subscription-tickets', CheckJwt.check, subscriptionTicketRoutes)
         this.app.use('/api/v1/supports', CheckJwt.check, productTicketRoutes)
         this.app.use('/api/v1/replies', CheckJwt.check, replyRoutes)
     }
