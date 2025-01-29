@@ -32,6 +32,13 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                         as: 'assignedBy',
                         attributes: ['id', 'name'],
                     },
+                    {
+                        model: Subscription,
+                        include: [
+                            { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
+                            { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                        ],
+                    }
                 ],
                 limit: limit
             });
