@@ -42,4 +42,9 @@ export class CreateProductTicketDto {
     // @IsExists(Employee, { message: 'The assigned by id is not valid.' })
     @IsOptional()
     assigned_by!: number;
+
+    @IsOptional()
+    @IsString()
+    @IsIn(['employee', 'customer', 'user'], { message: 'The creator must be employee, customer or user.' })
+    creator!: string;
 }

@@ -4,7 +4,7 @@ import Customer from './customer';
 import User from './user';
 import Product from './product';
 
-@Table({ tableName: 'product_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'product_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'updatedAt', 'deletedAt'] } } })
 
 export class ProductTicket extends Model {
     @AllowNull(false)
@@ -53,6 +53,15 @@ export class ProductTicket extends Model {
     @Column({ type: DataType.INTEGER, field: "assigned_by", defaultValue: null })
     assigned_by!: number;
 
+    @AllowNull(false)
+    @ForeignKey(() => User)
+    @Column({ type: DataType.INTEGER, field: "created_by" })
+    created_by!: number;
+
+    @AllowNull(false)
+    @Column({ type: DataType.ENUM('employee', 'customer', 'user'), field: "creator", defaultValue: 'user' })
+    creator!: string;
+
     @BelongsTo(() => Product, { foreignKey: 'product_id' })
     product!: Product[]
 
@@ -64,5 +73,8 @@ export class ProductTicket extends Model {
 
     @BelongsTo(() => User, { foreignKey: 'assigned_by' })
     assignedBy!: User
+
+    @BelongsTo(() => User, { foreignKey: 'created_by' })
+    createdBy!: User
 
 }

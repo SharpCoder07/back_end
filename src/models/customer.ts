@@ -5,7 +5,7 @@ import BillingAddress from './billing.address';
 import ShippingAddress from './shipping.address';
 import Employee from './employee';
 import Subscription from './subscription';
-import { PlanTicket } from './plan.ticket';
+import { SubscriptionTicket } from './subscription.ticket';
 import CustomerProduct from './customer.product';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
@@ -70,8 +70,8 @@ export default class Customer extends Model {
     @HasMany(() => Subscription, { onDelete: "no action", foreignKey: "customer_id" })
     subscriptions!: Subscription[];
 
-    @HasMany(() => PlanTicket, { onDelete: "no action", foreignKey: "customer_id" })
-    planTickets!: PlanTicket[];
+    @HasMany(() => SubscriptionTicket, { onDelete: "no action", foreignKey: "customer_id" })
+    planTickets!: SubscriptionTicket[];
 
     @HasMany(() => CustomerProduct, { onDelete: "no action", foreignKey: "customer_id" })
     products!: CustomerProduct[];
