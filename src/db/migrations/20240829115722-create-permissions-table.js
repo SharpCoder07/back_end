@@ -17,14 +17,23 @@ module.exports = {
         type: Sequelize.INTEGER,
 
       },
+      parent_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'permissions',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
       name: {
         allowNull: false,
-        type: Sequelize.STRING,
-      },
-      module: {
-        allowNull: false,
-        type: Sequelize.STRING,
-        references: { model: 'modules', key: 'name' }
+        type: Sequelize.STRING(30),
+      },      
+      description: {
+        allowNull: true,
+        type: Sequelize.STRING(60),
       },
       createdAt: {
         allowNull: false,

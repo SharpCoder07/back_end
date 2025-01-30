@@ -1,4 +1,7 @@
-import { Model, DataType, Column, BelongsTo, ForeignKey, Table, HasMany, Unique } from 'sequelize-typescript';
+import { Model, DataType, Column, BelongsTo, ForeignKey, Table, HasMany, Unique, HasOne, Length, BelongsToMany } from 'sequelize-typescript';
+import Permission from './permission';
+import Role from './role';
+import { RoleModulePermission } from './role.module.permission';
 
 @Table({ tableName: 'modules', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }} })
 export class Module extends Model {
@@ -7,7 +10,7 @@ export class Module extends Model {
         autoIncrement: true,
         primaryKey: true,
     })
-    id!: number;
+    id!: number | string;
 
     @Unique
     @Column({
@@ -27,7 +30,7 @@ export class Module extends Model {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
     })
-    parent_id!: number;
+    parent_id!: number | string;
 
     @Column({
         type: DataType.ENUM('active', 'inactive'),
@@ -47,4 +50,22 @@ export class Module extends Model {
         as: 'child',
     })
     child!: Module;
+
+    @BelongsToMany(() => Permission, { 
+        through: () => RoleModulePermission,
+        foreignKey: 'module_id', 
+        otherKey: 'permission_id', 
+        as: 'permissions', 
+        timestamps: false 
+    })
+    public permissions!: Permission[];
+
+    @BelongsToMany(() => Role, { 
+        through: () => RoleModulePermission,
+        foreignKey: 'module_id', 
+        otherKey: 'role_id', 
+        as: 'roles', 
+        timestamps: false 
+    })
+    public roles!: Role[];
 }

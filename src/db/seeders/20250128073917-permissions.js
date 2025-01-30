@@ -1,0 +1,45 @@
+'use strict';
+
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up (queryInterface, Sequelize) {
+    await queryInterface.bulkInsert('permissions', [
+      {
+        name: 'write',
+        parent_id: null,
+      },
+      {
+        name: 'read',
+        parent_id: null,
+      },
+      {
+        name: 'edit',
+        parent_id: null,
+      },
+      {
+        name: 'delete',
+        parent_id: null,
+      },
+      {
+        name: 'view',
+        parent_id: null,
+      },
+      {
+        name: 'upload',
+        parent_id: null,
+      },
+      {
+        name: 'assign',
+        parent_id: null,
+      },
+      {
+        name: 'call',
+        parent_id: null,
+
+      },], {});
+  },
+
+  async down (queryInterface, Sequelize) {
+    await queryInterface.bulkDelete('permissions', null, {});
+  }
+};

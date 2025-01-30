@@ -36,6 +36,10 @@ module.exports = {
         allowNull: false,
         defaultValue: 'active'
       },
+      permissions: {
+        type: DataTypes.JSON,
+        allowNull: false,
+      },
       createdAt: {
         allowNull: false,
         type: DataTypes.DATE,

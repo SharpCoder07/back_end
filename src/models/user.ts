@@ -6,6 +6,10 @@ import Company from './company';
 import { Task } from './task';
 import Role from './role';
 import Permission from './permission';
+import { UserModulePermission } from './user.module.permission';
+import TaskUser from './task.user';
+import { Module } from './module';
+import { UserRole } from './user.role';
 
 @Table({tableName: 'users', timestamps: true})
 export default class User extends Model{
@@ -75,12 +79,38 @@ export default class User extends Model{
     @BelongsTo(() => Company, { onDelete: "NO ACTION", foreignKey: "company_id" })
     company!: Company;
 
-    @BelongsToMany(() => Task, { through: 'task_user', foreignKey: 'user_id', otherKey: 'task_id', as: 'tasks' })
+    @BelongsToMany(() => Task, { 
+        through: () => TaskUser,
+        foreignKey: 'user_id', 
+        otherKey: 'task_id', 
+        as: 'tasks' 
+    })
     public tasks!: Task[];
 
-    @BelongsToMany(() => Role, { through: 'user_role', foreignKey: 'user_id', otherKey: 'role_id', as: 'roles', timestamps: false })
-    public roles!: Role[];
+    @BelongsToMany(() => Role, { 
+        through: () => UserRole,
+        foreignKey: 'user_id', 
+        otherKey: 'role_id', 
+        as: 'roles', 
+        timestamps: false 
+    })
+    public roles?: Role[];
 
-    @BelongsToMany(() => Permission, { through: 'user_permission', foreignKey: 'user_id', otherKey: 'permission_id', as: 'permissions', timestamps: false })
+    @BelongsToMany(() => Permission, { 
+        through: () => UserModulePermission,
+        foreignKey: 'user_id', 
+        otherKey: 'permission_id', 
+        as: 'permissions', 
+        timestamps: false 
+    })
     public permissions!: Permission[];
+
+    @BelongsToMany(() => Module, { 
+        through: () => UserModulePermission,
+        foreignKey: 'user_id', 
+        otherKey: 'module_id', 
+        as: 'modules', 
+        timestamps: false 
+    })
+    public modules!: Module[];
 }

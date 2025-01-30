@@ -1,7 +1,7 @@
 import { Exclude } from "class-transformer";
 import User from "../../models/user";
 import { IsUnique } from "../../validators/unique.validator";
-import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
+import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
 import { BaseDto } from "../base.dto";
 import Role from "../../models/role";
 import Permission from "../../models/permission";
@@ -40,9 +40,13 @@ export class UpdateUserDto extends BaseDto{
 
     @IsArray({ message: 'Roles must be an array' })
     @IsOptional()
-    roles?: Role[]
+    roles?: number[] | string[];
 
-    @IsArray({ message: 'Permissions must be an array' })
+    @IsArray()
     @IsOptional()
-    permissions?: Permission[]
+    @ValidateNested({ each: true })
+    permissions?: { 
+        module_id: number | string; 
+        permission_id: number[] | string[]
+    }[];
 }

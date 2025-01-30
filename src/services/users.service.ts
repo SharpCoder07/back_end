@@ -10,9 +10,10 @@ import config from "../config/config";
 import { UserDto } from "../dto/users/user.dto";
 import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
+import { log } from "../config/logger.config";
 
 export class UsersService{
-    private module = 'users'
+    private module = 'user';
     private readonly usersRepository: UsersRepository;
     protected logService: SystemLogsService;
 
@@ -47,6 +48,16 @@ export class UsersService{
             }
             attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
             const user = await this.usersRepository.store(attributes);
+            if(attributes.roles){
+                await user.$set('roles', attributes.roles)
+            }
+            if(attributes.permissions && attributes.permissions.length > 0){
+                for(const permission of attributes.permissions){
+                    for (const permId of permission.permission_id) {
+                        await user.$add("permissions", permId, { through: { module_id: permission.module_id} });
+                    }
+                }
+            }
             if (user) {
                 const logData = {
                     actioned_by: attributes.user.id ?? 0,
@@ -71,8 +82,7 @@ export class UsersService{
 
     public async getById(id: number | string): Promise<User | any>{
         try {
-            const user = await this.usersRepository.getById(id);
-            return plainToInstance(UserDto, user.get({ plain: true }));
+            return await this.usersRepository.getById(id);
         } catch (error: any) {
             throw new Error(error); 
         }
@@ -88,19 +98,45 @@ export class UsersService{
 
     public async update(id: number | string, attributes: UpdateUserDto): Promise<User | any> {
         try {
-            const user = await this.usersRepository.update(id, attributes);
-            const logData = {
-                actioned_by: attributes.user.id,
-                type: this.module,
-                type_id: user.id,
-                action: ACTION.UPDATE,
-                data: attributes || {},
-                ip_address: attributes.ipAddress,
-                user_agent: attributes.userAgent,
-                message: 'User updated successfully'
-            };
-            await this.logService.create(logData);
-            return plainToInstance(UserDto, user.get({ plain: true }));
+            const existingUser = await this.usersRepository.getByEmailOrPhoneNeId(id, attributes.email, attributes.phone);
+            if (existingUser) {
+                log.error("Error in update user", existingUser);
+                throw new Error("An unknown error due to email or phone is already in use!"); 
+            }
+
+            const [affectedRowsCount] = await this.usersRepository.update(id, attributes);
+            if(affectedRowsCount > 0){
+                const user = await this.getById(id);
+                if (!user) {
+                    console.error(`CRITICAL ERROR: User with ID ${id} DOES NOT EXIST in the database!`);
+                    throw new Error(`User with ID ${id} not found in the database.`); 
+                }
+                if(attributes.roles && attributes.roles.length > 0){
+                    await user.$set('roles', attributes.roles)
+                }
+                if(attributes.permissions && attributes.permissions.length > 0){
+                    await user.$set("permissions", []);
+                    for(const permission of attributes.permissions){
+                        for (const permId of permission.permission_id) {
+                            await user.$add("permissions", permId, { through: { module_id: permission.module_id} });
+                        }
+                    }
+                }
+                const logData = {
+                    actioned_by: attributes.user.id,
+                    type: this.module,
+                    type_id: user.id,
+                    action: ACTION.UPDATE,
+                    data: attributes || {},
+                    ip_address: attributes.ipAddress,
+                    user_agent: attributes.userAgent,
+                    message: 'User updated successfully'
+                };
+                await this.logService.create(logData);
+                return await this.getById(id);;
+            }else{
+                throw new Error("Error in update user due to some issue!")
+            }
         } catch (error: any) {
             throw new Error(error); 
         }
