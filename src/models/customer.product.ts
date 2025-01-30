@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import Customer from './customer';
 import Product from './product';
 
@@ -17,7 +17,7 @@ export default class CustomerProduct extends Model {
     product_id!: number
 
     @AllowNull(false)
-    @Column({ type: DataType.INTEGER, field: "quantity" })
+    @Column({ type: DataType.INTEGER, field: "quantity", defaultValue: 0 })
     quantity!: number
 
     @AllowNull(false)
