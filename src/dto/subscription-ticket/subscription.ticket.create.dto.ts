@@ -1,20 +1,10 @@
 import { IsNotEmpty, MaxLength, IsString, IsIn, IsOptional } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
-import Plan from "../../models/plan";
-import Customer from "../../models/customer";
 import CheckList from "../../models/checklist";
 import Employee from "../../models/employee";
-import { Is } from "sequelize-typescript";
+import Subscription from "../../models/subscription";
 
-export class CreatePlanTicketDto {
-
-    @IsExists(Plan, { message: 'The plan id is not valid.' })
-    @IsNotEmpty()
-    plan_id!: number;
-
-    @IsExists(Customer, { message: 'The customer id is not valid.' })
-    @IsNotEmpty()
-    customer_id!: number;
+export class CreateSubscriptionTicketDto {
 
     @IsNotEmpty()
     @IsExists(CheckList, { message: 'The check list id is not valid.' })
@@ -56,5 +46,16 @@ export class CreatePlanTicketDto {
     // @IsExists(Employee, { message: 'The assigned by id is not valid.' })
     @IsOptional()
     assigned_by!: number;
+
+    @IsOptional()
+    // @IsExists(Employee, { message: 'The created by id is not valid.' })
+    created_by!: number;
+
+    @IsOptional()
+    creator!: string;
+
+    @IsNotEmpty()
+    @IsExists(Subscription, { message: 'The subscription id is not valid.' })
+    subscription_id!: number;
 
 }

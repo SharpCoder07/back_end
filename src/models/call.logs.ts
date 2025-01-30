@@ -1,7 +1,6 @@
 import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import User from './user';
-import { DateWithTime } from '../utils/date.with.time';
 
 @Table({
     tableName: "call_logs",
@@ -86,8 +85,9 @@ export default class CallLogs extends Model<CallLogs> {
     })
     response!: string;
 
-    @DateWithTime({allowNull: false})
-    rescheduled_at!: Date;
+    @AllowNull(true)
+    @Column({ type: DataType.STRING, field: "rescheduled_at" })
+    rescheduled_at!: string;
 
     @AllowNull(true)
     @Column({ type: DataType.STRING(255), field: "remarks" })

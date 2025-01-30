@@ -1,7 +1,9 @@
-import { IsNotEmpty, IsNumber, IsString, MaxLength, IsIn, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, MaxLength, IsIn, IsOptional, IsDate } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import User  from '../../models/user';
 import { MODULES } from '../../utils/enum.data';
+import { Type } from 'class-transformer';
+
 export class CreateCallLogsDto {
     @IsNotEmpty({ message: 'The type field is required.' })
     @IsString()
@@ -32,9 +34,8 @@ export class CreateCallLogsDto {
     @IsOptional()
     remarks!: string;
 
-    @IsString()
     @IsOptional()
-    rescheduled_at!: Date;
+    rescheduled_at!: string;
 
     @IsNumber()
     @IsOptional()

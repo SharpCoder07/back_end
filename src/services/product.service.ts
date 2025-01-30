@@ -137,4 +137,24 @@ export class ProductService {
             throw new Error(error.message);
         }
     }
+    public async importProducts(fileData: any, data: any) {
+        try {
+            const result = await this.productRepository.importProducts(fileData);
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: data.id,
+                action: ACTION.UPLOAD,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: "Products imported successfully"
+            }
+
+            await this.logsService.create(logData);
+            return result;
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }

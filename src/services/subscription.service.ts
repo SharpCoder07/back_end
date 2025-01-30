@@ -88,4 +88,11 @@ export class SubscriptionService {
             return error
         }
     }
+    public async subscriptionByCustomer(id: number) {
+        try {
+            return await this.subscriptionRepository.subscriptionByCustomer(id);
+        } catch (error) {
+            return error
+        }
+    }
 }

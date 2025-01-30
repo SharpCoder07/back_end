@@ -3,26 +3,17 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('plan_tickets', {
+    await queryInterface.createTable('subscription_tickets', {
       id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
         autoIncrement: true
       },
-      plan_id: {
+      subscription_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: {
-          model: 'plans',
-          key: 'id'
-        },
-        onDelete: 'CASCADE'
-      },
-      customer_id: {
-        type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'customers',
+          model: 'subscriptions',
           key: 'id'
         },
         onDelete: 'CASCADE'
@@ -80,6 +71,20 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: true
       },
+      created_by: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      creator: {
+        type: Sequelize.ENUM('customer', 'employee', 'user'),
+        allowNull: false,
+        defaultValue: 'user'
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
@@ -96,6 +101,6 @@ module.exports = {
   },
 
   async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('plan_tickets');
+    await queryInterface.dropTable('subscription_tickets');
   }
 };
