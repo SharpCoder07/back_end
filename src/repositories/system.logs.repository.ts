@@ -72,7 +72,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                attributes: { exclude: [ 'updatedAt', 'deletedAt'] },
                 include: [
                     { model: User, as: 'user', attributes: ['id', 'name'] }
                 ]
