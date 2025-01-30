@@ -1,7 +1,9 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table, HasMany, Scopes } from "sequelize-typescript";
 import Plan from './plan';
 import { DateWithTime } from '../utils/date.with.time';
+import { SubscriptionTicket } from './subscription.ticket';
+import Customer from './customer';
 @Table({ tableName: 'subscriptions', paranoid: true, defaultScope: { attributes: { exclude: ['plan_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
 export default class Subscription extends Model {
@@ -10,6 +12,7 @@ export default class Subscription extends Model {
     id!: number;
 
     @AllowNull(false)
+    @ForeignKey(() => Customer)
     @Column({ type: DataType.INTEGER, field: "customer_id" })
     customer_id!: number;
 
@@ -31,6 +34,11 @@ export default class Subscription extends Model {
     @BelongsTo(() => Plan)
     plan!: Plan[]
 
-    // @BelongsTo(() => Company)
-    // company!: Company[]
+    @BelongsTo(() => Customer)
+    customer!: Customer
+
+    @HasMany(() => SubscriptionTicket, { foreignKey: 'subscription_id' })
+    subscriptionTickets!: SubscriptionTicket
+
+
 }

@@ -62,6 +62,20 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: true
       },
+      created_by: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      creator: {
+        type: Sequelize.ENUM('customer', 'employee', 'user'),
+        allowNull: false,
+        defaultValue: 'user'
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE

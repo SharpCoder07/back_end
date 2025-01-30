@@ -2,13 +2,13 @@ import { IsNotEmpty, IsString, MinLength, MaxLength, IsOptional, IsIn, IsBoolean
 export class CreatePlansDto {
     @IsString()
     @IsOptional()
-    @MaxLength(20, { message: 'The name must be at most 20 characters long' })
+    @MaxLength(100, { message: 'The name must be at most 100 characters long' })
     label!: string
 
     @IsString()
     @IsNotEmpty({ message: 'The name field is required' })
     @MinLength(2, { message: 'The name must be at least 2 characters long' })
-    @MaxLength(60, { message: 'The name must be at most 60 characters long' })
+    @MaxLength(100, { message: 'The name must be at most 100 characters long' })
     name?: string
 
     @IsString()

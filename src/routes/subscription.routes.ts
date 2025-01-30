@@ -9,5 +9,6 @@ subscriptionRoutes.get('/subscriptions/:id', subscriptionController.show.bind(su
 subscriptionRoutes.post('/subscriptions', subscriptionController.create.bind(subscriptionController));
 subscriptionRoutes.put('/subscriptions/:id', subscriptionController.update.bind(subscriptionController));
 subscriptionRoutes.delete('/subscriptions/:id', subscriptionController.destroy.bind(subscriptionController));
+subscriptionRoutes.get('/subscriptions/customer/:id', subscriptionController.subscriptionByCustomer);
 
 export default subscriptionRoutes

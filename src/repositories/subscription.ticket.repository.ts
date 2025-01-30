@@ -1,26 +1,19 @@
 import { log } from "../config/logger.config";
 import { BaseRepository } from "./base/base.repository";
-import { PlanTicket } from "../models/plan.ticket";
+import { SubscriptionTicket } from "../models/subscription.ticket";
 import Customer from "../models/customer";
 import Plan from "../models/plan";
 import Employee from "../models/employee";
 import CheckList from "../models/checklist";
 import User from "../models/user";
+import Subscription from "../models/subscription";
 
-export class PlanTicketRepository extends BaseRepository<PlanTicket> {
-    public async findAll(limit: number): Promise<PlanTicket[] | any> {
+export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTicket> {
+    public async findAll(limit: number): Promise<SubscriptionTicket[] | any> {
         try {
-            const result = await PlanTicket.findAll({
+            const result = await SubscriptionTicket.findAll({
                 order: [["createdAt", "DESC"]],
                 include: [
-                    {
-                        model: Plan,
-                        attributes: ['id', 'name'],
-                    },
-                    {
-                        model: Customer,
-                        attributes: ['id', 'company'],
-                    },
                     {
                         model: CheckList,
                         attributes: ['id', 'name'],
@@ -52,18 +45,10 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
         }
     }
 
-    public async show(id: number): Promise<PlanTicket | any> {
+    public async show(id: number): Promise<SubscriptionTicket | any> {
         try {
-            const result = await PlanTicket.findByPk(id, {
+            const result = await SubscriptionTicket.findByPk(id, {
                 include: [
-                    {
-                        model: Plan,
-                        attributes: ['id', 'name'],
-                    },
-                    {
-                        model: Customer,
-                        attributes: ['id', 'company'],
-                    },
                     {
                         model: CheckList,
                         attributes: ['id', 'name'],
@@ -82,6 +67,18 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
                         as: 'assignedBy',
                         attributes: ['id', 'name'],
                     },
+                    {
+                        model: User,
+                        as: 'createdBy',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: Subscription,
+                        include: [
+                            { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
+                            { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                        ],
+                    }
                 ]
             });
             if (!result) {
@@ -94,11 +91,12 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
         }
     }
 
-    public async create(data: any): Promise<PlanTicket | any> {
+    public async create(data: any): Promise<SubscriptionTicket | any> {
         try {
             const assignedBy = data.user?.id;
             data.assigned_by = assignedBy;
-            const result = await PlanTicket.create(data);
+            data.created_by = data.user?.id;
+            const result = await SubscriptionTicket.create(data);
             if (!result) {
                 return false;
             }
@@ -109,11 +107,11 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
         }
     }
 
-    public async update(id: number, data: any): Promise<PlanTicket | any> {
+    public async update(id: number, data: any): Promise<SubscriptionTicket | any> {
         try {
             const assignedBy = data.user?.id;
             data.assigned_by = assignedBy;
-            const result = await PlanTicket.update(data, { where: { id: id } });
+            const result = await SubscriptionTicket.update(data, { where: { id: id } });
             if (!result) {
                 return false;
             }
@@ -124,9 +122,9 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
         }
     }
 
-    public async delete(id: number): Promise<PlanTicket | any> {
+    public async delete(id: number): Promise<SubscriptionTicket | any> {
         try {
-            const result = await PlanTicket.destroy({ where: { id: id } });
+            const result = await SubscriptionTicket.destroy({ where: { id: id } });
             if (!result) {
                 return false;
             }
@@ -137,11 +135,11 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
         }
     }
 
-    public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<PlanTicket | any> {
+    public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<SubscriptionTicket | any> {
         try {
             const updateData = { [field]: data[field] };
 
-            const result = await PlanTicket.update(updateData, { where: { id } });
+            const result = await SubscriptionTicket.update(updateData, { where: { id } });
             if (!result) {
                 return false;
             }
@@ -152,9 +150,9 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
         }
     }
 
-    public async findByTicketNumber(ticket_no: string): Promise<PlanTicket | any> {
+    public async findByTicketNumber(ticket_no: string): Promise<SubscriptionTicket | any> {
         try {
-            const support = await PlanTicket.findOne({ where: { ticket_no: ticket_no } });
+            const support = await SubscriptionTicket.findOne({ where: { ticket_no: ticket_no } });
             if (!support) {
                 return false;
             }
@@ -165,14 +163,14 @@ export class PlanTicketRepository extends BaseRepository<PlanTicket> {
         }
     }
 
-    public async assign(id: number, data: any): Promise<PlanTicket | any> {
+    public async assign(id: number, data: any): Promise<SubscriptionTicket | any> {
         try {
             const updateData = { assigned_to: data.assigned_to };
-            const result = await PlanTicket.findByPk(id);
+            const result = await SubscriptionTicket.findByPk(id);
             if (!result) {
                 return false;
             }
-            await PlanTicket.update(updateData, { where: { id } });
+            await SubscriptionTicket.update(updateData, { where: { id } });
             return this.show(result!.id);
         } catch (error: Error | any) {
             log.error(error.message);

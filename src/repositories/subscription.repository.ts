@@ -3,6 +3,8 @@ import { Op } from "sequelize";
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
 import Plan from "../models/plan";
+import { SubscriptionTicket } from "../models/subscription.ticket";
+import { Sequelize } from "sequelize-typescript";
 
 export class SubscriptionRepository extends BaseRepository<Subscription> {
 
@@ -84,6 +86,24 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
     public async show(id: number): Promise<Subscription | any> {
         try {
             const result = await Subscription.findByPk(id, { include: [{ model: Plan, as: 'plan', attributes: ['id', 'name'] }] });
+            if (!result) return false;
+            return result
+        } catch (error) {
+            log.error("Error in fetching subscription", error);
+            return error
+        }
+    }
+    public async subscriptionByCustomer(id: number): Promise<Subscription | any> {
+        try {
+            const result = await Subscription.findAll({ where: { customer_id: id },
+                include: [
+                    { model: Plan, as: 'plan', attributes: ['id', 'name', 'no_of_tickets'] },
+                    { model: SubscriptionTicket, as: 'subscriptionTickets', attributes: [] }
+                ],
+                attributes: ['id', 'status', 'start_date', 'end_date', 'customer_id', [Sequelize.fn('COUNT', Sequelize.col('subscriptionTickets.id')), 'usedTicketsCount']],
+                group: ['subscriptionTickets.subscription_id'],
+                order: [['createdAt', 'DESC']]
+            });
             if (!result) return false;
             return result
         } catch (error) {

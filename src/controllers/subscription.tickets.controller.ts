@@ -1,24 +1,24 @@
 import { Request, Response } from "express";
-import { PlanTicketService } from "../services/plan.ticket.service";
+import { SubscriptionTicketService } from "../services/subscription.ticket.service";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
-import { CreatePlanTicketDto } from "../dto/plan-ticket/plan.ticket.create.dto";
-import { UpdatePlanTicketDto } from "../dto/plan-ticket/plan.ticket.update.dto";
-import { ChangeStatusPriorityDto } from "../dto/plan-ticket/change.status.priority.dto";
+import { CreateSubscriptionTicketDto } from "../dto/subscription-ticket/subscription.ticket.create.dto";
+import { UpdateSubscriptionTicketDto } from "../dto/subscription-ticket/subscription.ticket.update.dto";
+import { ChangeStatusPriorityDto } from "../dto/subscription-ticket/change.status.priority.dto";
 
-export class PlanTicketsController {
-    protected planTicketService: PlanTicketService
+export class SubscriptionTicketsController {
+    protected subscriptionTicketService: SubscriptionTicketService
     constructor() {
-        this.planTicketService = new PlanTicketService();
+        this.subscriptionTicketService = new SubscriptionTicketService();
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const limit:number = Number(req.query.limit) || 50;
-            const tickets = await this.planTicketService.index(limit);
+            const tickets = await this.subscriptionTicketService.index(limit);
             if (!tickets) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan tickets not found");
             }
@@ -30,7 +30,7 @@ export class PlanTicketsController {
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const result = await this.planTicketService.show(id);
+            const result = await this.subscriptionTicketService.show(id);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not found");
             }
@@ -42,12 +42,12 @@ export class PlanTicketsController {
     public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
-            const dto = plainToClass(CreatePlanTicketDto, data);
+            const dto = plainToClass(CreateSubscriptionTicketDto, data);
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const ticket = await this.planTicketService.create(dto);
+            const ticket = await this.subscriptionTicketService.create(dto);
             if (!ticket) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not created");
             }
@@ -61,12 +61,12 @@ export class PlanTicketsController {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const dto = plainToClass(UpdatePlanTicketDto, data);
+            const dto = plainToClass(UpdateSubscriptionTicketDto, data);
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const ticket = await this.planTicketService.update(id, dto);
+            const ticket = await this.subscriptionTicketService.update(id, dto);
             if (!ticket) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not updated");
             }
@@ -79,7 +79,7 @@ export class PlanTicketsController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const ticket = await this.planTicketService.delete(id, req.body.data);
+            const ticket = await this.subscriptionTicketService.delete(id, req.body.data);
             if (!ticket) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not deleted");
             }
@@ -102,7 +102,7 @@ export class PlanTicketsController {
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const ticket = await this.planTicketService.changeStatusOrPriority(id, data, field);
+            const ticket = await this.subscriptionTicketService.changeStatusOrPriority(id, data, field);
             if (!ticket) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not found");
             }
@@ -119,7 +119,7 @@ export class PlanTicketsController {
             if (assignee_to === 0) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
             }
-            const result = await this.planTicketService.assign(id, req.body.data);
+            const result = await this.subscriptionTicketService.assign(id, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not found");
             }

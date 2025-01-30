@@ -7,14 +7,14 @@ import PlanCheckList from './plan.checklist';
 
 export default class Plan extends Model {
 
-    @Length({ max: 20 })
+    @Length({ max: 100 })
     @AllowNull(true)
-    @Column({ type: DataType.STRING(20), field: "label" })
+    @Column({ type: DataType.STRING(100), field: "label" })
     label!: string;
 
     @AllowNull(false)
-    @Length({ max: 60 })
-    @Column({ type: DataType.STRING(60), field: "name" })
+    @Length({ max: 100 })
+    @Column({ type: DataType.STRING(100), field: "name" })
     name!: string;
 
     @AllowNull(true)
