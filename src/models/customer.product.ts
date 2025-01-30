@@ -17,7 +17,7 @@ export default class CustomerProduct extends Model {
     product_id!: number
 
     @AllowNull(false)
-    @Column({ type: DataType.INTEGER, field: "quantity" })
+    @Column({ type: DataType.INTEGER, field: "quantity", defaultValue: 0 })
     quantity!: number
 
     @AllowNull(false)
