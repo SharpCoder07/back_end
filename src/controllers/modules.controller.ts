@@ -74,10 +74,10 @@ export class ModulesController {
         }
     }
 
-    public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> {
         try {
             const id = Number(req.params.id);
-            const deletedModule = await this.moduleService.destroy(id);
+            const deletedModule = await this.moduleService.destroy(id, req.body.data || {});
             if (!deletedModule) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Module not deleted");
             }

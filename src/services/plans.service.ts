@@ -1,7 +1,7 @@
 import { PlansRepository } from "../repositories/plans.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
-import { log } from "console";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 
@@ -15,6 +15,7 @@ export class PlansService {
         try {
             return await this.plansRepository.findAll(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
+            log.error("Error in PlansService index method", error);
             throw error;
         }
     }
@@ -22,6 +23,7 @@ export class PlansService {
         try {
             return await this.plansRepository.show(id);
         } catch (error: Error | any) {
+            log.error("Error in PlansService show method", error);
             throw error;
         }
     }
@@ -41,6 +43,7 @@ export class PlansService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in PlansService create method", error);
             throw error;
         }
     }
@@ -60,6 +63,7 @@ export class PlansService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in PlansService update method", error);
             throw error;
         }
     }
@@ -79,6 +83,7 @@ export class PlansService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in PlansService destroy method", error);
             throw error;
         }
     }
@@ -87,6 +92,7 @@ export class PlansService {
         try {
             return await this.plansRepository.getSubscriptionPlans(id);
         } catch (error: Error | any) {
+            log.error("Error in PlansService getSubscriptionPlans method", error);
             throw error;
         }
     }

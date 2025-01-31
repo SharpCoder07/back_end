@@ -1,6 +1,7 @@
 import GroupsRepository from "../repositories/groups.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 
@@ -11,10 +12,20 @@ export class GroupService {
         this.groupsReposigory = new GroupsRepository();
     }
     public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+       try {
         return await this.groupsReposigory.groupTable(search, limit, offset, sortBy, sortOrder);
+       } catch (error: any) {
+        log.error("Error in GroupService index method", error);
+           throw new Error(error.message);
+       }
     }
     public async show(id: number | any) {
-        return await this.groupsReposigory.show(id);
+        try {
+            return await this.groupsReposigory.show(id);
+        } catch (error: any) {
+            log.error("Error in GroupService show method", error);
+            throw new Error(error.message);
+        }
     }
     public async create(data: any) {
         try {
@@ -32,6 +43,7 @@ export class GroupService {
             await logsService.create(logData);
             return result;
         } catch (error: any) {
+            log.error("Error in GroupService create method", error);
             throw error;
         }
     }
@@ -51,6 +63,7 @@ export class GroupService {
             await logsService.create(logData);
             return result;
         } catch (error: any) {
+            log.error("Error in GroupService update method", error);
             throw error;
         }
     }
@@ -70,6 +83,7 @@ export class GroupService {
             await logsService.create(logData);
             return result;
         } catch (error: any) {
+            log.error("Error in GroupService destroy method", error);
             throw error;
         }
     }
@@ -77,6 +91,7 @@ export class GroupService {
         try {
             return await this.groupsReposigory.getGroupsWithChecklists();
         } catch (error: any) {
+            log.error("Error in GroupService getGroupsWithChecklists method", error);
             throw new Error(error.message);
         }
     }
@@ -85,6 +100,7 @@ export class GroupService {
         try {
             return await this.groupsReposigory.groupList();
         } catch (error: any) {
+            log.error("Error in GroupService groupList method", error);
             throw new Error(error.message);
         }
     }

@@ -1,7 +1,7 @@
-import { DesignationUpdateDto } from "../dto/designation/designation.update.dto";
 import { DesignationRepository } from "../repositories/designation.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 
@@ -14,20 +14,28 @@ export class DesignationService {
     }
 
     public async index() {
-        return await this.designationRepository.index();
-
+        try {
+            return await this.designationRepository.index();
+        } catch (error: Error | any) {
+            log.error("Error in DesignationService index method", error);
+            throw new Error(error.message);
+        }
     }
 
     public async show(id: number | any) {
-        return await this.designationRepository.show(id);
-
+        try {
+            return await this.designationRepository.show(id);
+        } catch (error: Error | any) {
+            log.error("Error in DesignationService show method", error);
+            throw new Error(error.message);
+        }
     }
 
     public async create(data: any) {
         try {
             const result = await this.designationRepository.create(data);
             if (!result) {
-                return false;
+               throw new Error("Designation not created");
             }
             const logData = {
                 actioned_by: data.user.id,
@@ -43,6 +51,7 @@ export class DesignationService {
 
             return result;
         } catch (error: Error | any) {
+            log.error("Error in DesignationService create method", error);
             throw new Error(error.message);
         }
 
@@ -52,7 +61,7 @@ export class DesignationService {
         try {
             const result = await this.designationRepository.update(id, data);
             if (!result) {
-                return false;
+               throw new Error("Designation not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -69,6 +78,7 @@ export class DesignationService {
 
             return result;
         } catch (error: Error | any) {
+            log.error("Error in DesignationService update method", error);
             throw new Error(error.message);
         }
     }
@@ -77,7 +87,7 @@ export class DesignationService {
         try {
             const result = await this.designationRepository.delete(id);
             if (!result) {
-                return false;
+                throw new Error("Designation not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -93,13 +103,24 @@ export class DesignationService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in DesignationService delete method", error);
             throw new Error(error.message);
         }
     }
     public async designationTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.designationRepository.designationTable(search, limit, offset, sortBy, sortOrder, filters);
+        try {
+            return await this.designationRepository.designationTable(search, limit, offset, sortBy, sortOrder, filters);
+        } catch (error: Error | any) {
+            log.error("Error in DesignationService designationTable method", error);
+            throw new Error(error.message);
+        }
     }
     public async designationList() {
-        return await this.designationRepository.designationList();
+        try {
+            return await this.designationRepository.designationList();
+        } catch (error: Error | any) {
+            log.error("Error in DesignationService designationList method", error);
+            throw new Error(error.message);
+        }
     }
 }
