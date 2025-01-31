@@ -4,22 +4,6 @@ import Department from './department';
 import Customer from './customer';
 import { GENDER } from "../utils/enum.data";
 
-// interface EmployeeAttributes {
-//     id: number;
-//     first_name: string;
-//     last_name: string;
-//     email: string;
-//     phone_no: string;
-//     department_id: number;
-//     designation_id: number;
-//     customer_id: number;
-//     gender: string;
-//     avatar: string;
-//     createdAt?: Date;
-//     updatedAt?: Date;
-// }
-
-// interface EmployeeCreationAttributes extends Optional<EmployeeAttributes, 'id' | 'createdAt' | 'updatedAt'> { }
 @Table({tableName: 'employees', paranoid: true, defaultScope: { attributes: { exclude: ['customer_id', 'department_id', 'designation_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
 export class Employee extends Model{
 
@@ -55,6 +39,9 @@ export class Employee extends Model{
 
     @Column({type: DataType.ENUM(... Object.values(GENDER)), allowNull: true  , field: "gender"})
     gender?:GENDER
+
+    @Column({type: DataType.BOOLEAN, allowNull: true  , field: "is_contact_person"})
+    is_contact_person?:boolean
     
     @BelongsTo(() => Department, { onDelete: "no action", foreignKey: "department_id"})
     department!: Department;

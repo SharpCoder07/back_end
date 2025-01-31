@@ -5,9 +5,10 @@ import { Employee }  from '../../models/employee';
 import  Designation  from '../../models/designation';
 import Department from '../../models/department';
 import Customer from '../../models/customer';
+import { UpdateEmployeeDto } from './employee.updpate.dto';
 
 
-export class CreateEmployeeDto {
+export class CreateEmployeeDto extends  UpdateEmployeeDto{
     @IsNotEmpty({ message: 'The name field is required.' })
     @IsString()
     @MaxLength(50, { message: 'The name must be less than 50 characters.' })
