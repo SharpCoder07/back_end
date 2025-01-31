@@ -9,9 +9,8 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             let modules = await Module.findAll({
                 where: {
                     status: 'active',
-                    // parent_id: { [Op.is]: null }
                 },
-                attributes: ['name'],
+                attributes: ['name', 'label'],
                 include: [
                     {
                         model: Module,
@@ -21,7 +20,6 @@ export class ModuleRepository extends BaseRepository<Module | any> {
                 ],
                 order: [['name', 'ASC']],
             });
-            console.log('modules', modules);
             // let parsedModule: any = [];
             // modules.forEach((module: any) => {
             //     parsedModule.push({

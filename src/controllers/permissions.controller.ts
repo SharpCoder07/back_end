@@ -3,7 +3,7 @@ import { SuccessResponse } from "../responses/success.response";
 import { PermissionService } from "../services/permission.service";
 import { Request, Response } from 'express';
 import { HttpStatusCode } from "../utils/http.status.code";
-import { plainToClass } from "class-transformer";
+import { plainToClass, plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 import { CreatePermissionDto } from "../dto/permissions/create.permission.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
@@ -25,6 +25,7 @@ export class PermissionsController {
     public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const permissions = await this.permissionsService.getAll();
+            console.log("permissions", permissions)
             if (permissions.length > 0) {
                 return new SuccessResponse(res, HttpStatusCode.OK, permissions, 'Permission list');
             } else {
@@ -45,7 +46,6 @@ export class PermissionsController {
     public store = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try{
             const errors = await validate(plainToClass(CreatePermissionDto, req.body.data || {}));
-            console.log("validation errors", errors)
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
@@ -89,7 +89,9 @@ export class PermissionsController {
      */
     public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try{
-            const errors = await validate(plainToClass(UpdatePermissionDto, req.body.data || {}));
+            const errors = await validate(plainToInstance(UpdatePermissionDto, {...req.body.data || {}, id: req.params.id}));
+            console.log("errors", errors)
+
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }

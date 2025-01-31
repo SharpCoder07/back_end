@@ -16,6 +16,16 @@ module.exports = {
           primaryKey: true,
           type: Sequelize.INTEGER
         },
+        parent_id: {
+          type: Sequelize.INTEGER,
+          allowNull: true,
+          references: {
+            model: 'roles',
+            key: 'id'
+          },
+          onDelete: 'CASCADE',
+          onUpdate: 'CASCADE'
+        },
         label: {
           allowNull: true,
           type: Sequelize.STRING(60)

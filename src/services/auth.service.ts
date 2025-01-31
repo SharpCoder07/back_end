@@ -54,7 +54,6 @@ export class AuthService {
     public async login(attributes: LoginDto): Promise<any> {
         try {
             const user = await this.usersService.getByEmail(attributes.email);
-            console.log("user", user)
             if (user) {
                 const passwordMatch = await this.isPasswordMatch(attributes.password, user.password);
                 if (passwordMatch) {

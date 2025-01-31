@@ -14,7 +14,8 @@ module.exports = {
       },
       name: {
         type: DataTypes.STRING(50),
-        allowNull: false
+        allowNull: false,
+        unique: true
       },
       label: {
         type: DataTypes.STRING(60),
@@ -34,6 +35,10 @@ module.exports = {
         type: DataTypes.ENUM('active', 'inactive'),
         allowNull: false,
         defaultValue: 'active'
+      },
+      permissions: {
+        type: DataTypes.JSON,
+        allowNull: false,
       },
       createdAt: {
         allowNull: false,

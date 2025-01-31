@@ -70,6 +70,11 @@ module.exports = {
           allowNull: true,
           type: Sequelize.DATE,
         },
+        is_super_admin:{
+          allowNull:true,
+          type: Sequelize.BOOLEAN(),
+          defaultValue: false
+        },
         createdAt: {
           allowNull: false,
           type: Sequelize.DATE,

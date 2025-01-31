@@ -7,7 +7,7 @@ import { PermissionDto } from '../permissions/permission.dto';
 
 export class UserDto extends BaseDto{
     @Expose()
-    id!: number;
+    id!: number | string;
 
     @Expose()
     company_id?:number

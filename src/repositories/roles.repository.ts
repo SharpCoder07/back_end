@@ -3,6 +3,7 @@ import { log } from "../config/logger.config";
 import Role from "../models/role";
 import { BaseRepository } from "./base.repository";
 import Permission from "../models/permission";
+import { Module } from "../models/module";
 
 export class RolesRepository extends BaseRepository<Role>{
     public async findAll(attributes?: any[]): Promise<Role[] | any>{
@@ -29,10 +30,8 @@ export class RolesRepository extends BaseRepository<Role>{
                 log.error("Unable to store role");
                 throw new Error("Unable to store role");
             }
-            if(attributes.permissions){
-                await role.$set('permissions', attributes.permissions)
-            }
-            return await this.findById(role.id);
+
+            return role;
         }catch(error: any){
             log.error("Error in store role", error);
             throw new Error(error); 
@@ -45,7 +44,15 @@ export class RolesRepository extends BaseRepository<Role>{
                 include: [
                     {
                         model: Permission, 
-                        attributes: ['id', 'name', 'module']
+                        as: 'permissions',
+                        through: { attributes: [] }, 
+                        attributes: ['id', 'name', 'parent_id']
+                    },
+                    {
+                        model: Module, 
+                        as: 'modules',
+                        through: { attributes: [] }, 
+                        attributes: ['id', 'name', 'parent_id']
                     }
                 ]
             });
@@ -66,6 +73,12 @@ export class RolesRepository extends BaseRepository<Role>{
                     {
                         model: Permission, 
                         attributes: ['id', 'name', 'module']
+                    },
+                    {
+                        model: Module, 
+                        as: 'modules',
+                        through: { attributes: [] }, 
+                        attributes: ['id', 'name', 'parent_id']
                     }
                 ]});
         }catch(error: any){
@@ -80,21 +93,12 @@ export class RolesRepository extends BaseRepository<Role>{
             if(!role){
                 throw new Error('Role not found');
             }
-            const result = await Role.update(
+            return await Role.update(
                 {... attributes}, 
                 {
                     where: {id}
                 }
             );
-            if(result){
-                if(attributes.permissions){
-                    await role.$set('permissions', attributes.permissions)
-                }    
-            }else{
-                log.error("Error in update role. An unknown error!");
-                throw new Error("An unknown error!");
-            }
-            return await this.findById(id);
         }catch(error: any){
             log.error("Error in update role", error);
             throw new Error(error); 

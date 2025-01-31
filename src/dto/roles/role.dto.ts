@@ -8,8 +8,14 @@ export class RoleDto extends BaseDto{
 
     @Expose()    
     name?: string;
+    @Expose()
+    parent_id!: number | string
 
     @Expose()
+    @Type(() => RoleDto)
+    roles?: RoleDto[];
+    
+    @Expose()
     @Type(() => PermissionDto)
-    permissions?: PermissionDto[]
+    permissions?: PermissionDto[];
 }
