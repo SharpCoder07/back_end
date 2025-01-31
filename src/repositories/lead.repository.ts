@@ -116,8 +116,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 lastContact: row[15] as string
             }));
 
-            await Lead.bulkCreate(data as any);
-            return [];
+            const result = await Lead.bulkCreate(data as any);
+            return result;
         } catch (error: Error | any) {
             log.error("Error in uploading excel file in leads", error);
             throw new Error(error.message);
@@ -215,7 +215,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         });
                         await CustomerProduct.create({
                             customer_id: newCustomer!.id,
-                            product_id: lead!.product_id
+                            product_id: lead!.product_id || null,
                         })
                     }
                 }
