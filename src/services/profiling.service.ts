@@ -24,7 +24,7 @@ export class ProfilingService {
         try {
             const result = await this.repository.create(data);
             if (!result) {
-                return false;
+                throw new Error("Profiling not created");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -41,6 +41,7 @@ export class ProfilingService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in ProfilingService create method", error);
             throw new Error(error.message);
         }
     }
@@ -65,6 +66,7 @@ export class ProfilingService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in ProfilingService update method", error);
             throw new Error(error.message);
         }
 
@@ -89,6 +91,7 @@ export class ProfilingService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in ProfilingService delete method", error);
             throw new Error(error.message);
         }
 
@@ -113,6 +116,7 @@ export class ProfilingService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in ProfilingService uploadFile method", error);
             throw new Error(error.message);
         }
     }
