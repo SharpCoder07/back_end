@@ -33,9 +33,11 @@ export class UsersService{
                 );
                 return users;
             }else{
+                log.error("Error in get all users due to no users found");
                 throw new NotFoundException("No users");
             }
         } catch (error: any) {
+            log.error("Error in get all users", error);
             throw new Error(error); 
         }
     }
@@ -60,9 +62,9 @@ export class UsersService{
             }
             if (user) {
                 const logData = {
-                    actioned_by: attributes.user.id ?? 0,
+                    actioned_by: attributes.user?.id || '',
                     type: this.module,
-                    type_id: user.id,
+                    type_id: user.id || null,
                     action: ACTION.CREATE,
                     data: attributes || {},
                     ip_address: attributes.ipAddress,
@@ -73,9 +75,11 @@ export class UsersService{
 
                 return plainToInstance(UserDto, user, {excludeExtraneousValues: true});
             } else {
+                log.error("Error in store user due to some error occured");
                 throw new NotFoundException("Some error occured");
             }
         } catch (error: any) {
+            log.error("Error in store user", error);
             throw new Error(error); 
         }
     }
@@ -84,6 +88,7 @@ export class UsersService{
         try {
             return await this.usersRepository.getById(id);
         } catch (error: any) {
+            log.error("Error in get user by id", error);
             throw new Error(error); 
         }
     } 
@@ -92,6 +97,7 @@ export class UsersService{
         try {
             return await this.usersRepository.getByEmail(email);
         } catch (error: any) {
+            log.error("Error in get user by email", error);
             throw new Error(error); 
         }    
     }
@@ -135,9 +141,11 @@ export class UsersService{
                 await this.logService.create(logData);
                 return await this.getById(id);;
             }else{
+                log.error("Error in update user due to some issue!");
                 throw new Error("Error in update user due to some issue!")
             }
         } catch (error: any) {
+            log.error("Error in update user", error);
             throw new Error(error); 
         }
     }
