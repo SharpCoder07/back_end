@@ -18,7 +18,7 @@ module.exports = {
 
       },
       parent_id: {
-        type: DataTypes.INTEGER,
+        type: Sequelize.INTEGER,
         allowNull: true,
         references: {
           model: 'permissions',
