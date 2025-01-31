@@ -18,7 +18,7 @@ export class TaskService {
         try {
             const result = await this.taskRepository.create({ ...data, created_by: data.user.id });
             if (!result) {
-                return false;
+                throw new Error("Task not created");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -41,7 +41,7 @@ export class TaskService {
         try {
             const result = await this.taskRepository.update(id, data);
             if (!result) {
-                return false;
+                throw new Error ("Task not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -64,7 +64,7 @@ export class TaskService {
         try {
             const result = await this.taskRepository.destroy(id,);
             if (!result) {
-                return false;
+                throw new Error("Task not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -90,7 +90,7 @@ export class TaskService {
         try {
             const result = await this.taskRepository.changeStatus(id, data.status);
             if (!result) {
-                return false;
+                throw new Error("Task not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,

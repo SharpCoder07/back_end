@@ -1,6 +1,7 @@
 import { CustomerRepository } from "../repositories/customer.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 
@@ -17,6 +18,7 @@ export class CustomerService {
         try {
             return this.customerRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
+            log.error("Error in CustomerService index method", error);
             throw new Error(error.message);
         }
     }
@@ -24,6 +26,7 @@ export class CustomerService {
         try {
             return this.customerRepository.show(id);
         } catch (error: Error | any) {
+            log.error("Error in CustomerService show method", error);
             throw new Error(error.message);
         }
     }
@@ -31,7 +34,7 @@ export class CustomerService {
         try {
             const result = await this.customerRepository.create(data);
             if (!result) {
-                return false;
+                throw new Error("Customer not created");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -43,10 +46,11 @@ export class CustomerService {
                     user_agent: data.userAgent,
                     message: 'Customer created successfully'
                 }
-                this.logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in CustomerService create method", error);
             throw new Error(error.message);
         }
     }
@@ -54,7 +58,7 @@ export class CustomerService {
         try {
             const result = await this.customerRepository.update(id, data);
             if (!result) {
-                return false;
+               throw new Error("Customer not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -66,17 +70,35 @@ export class CustomerService {
                     user_agent: data.userAgent,
                     message: 'Customer updated successfully'
                 }
-                this.logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in CustomerService update method", error);
             throw new Error(error.message);
         }
     }
-    public async delete(id: number) {
+    public async delete(id: number, data:any) {
         try {
-            return await this.customerRepository.delete(id);
+            const result =  await this.customerRepository.delete(id);
+            if (!result) {
+               throw new Error("Customer not found");
+            } else {
+                const logData = {
+                    actioned_by: data.user.id || "",
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.DELETE,
+                    data: result || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Customer deleted successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
         } catch (error: Error | any) {
+            log.error("Error in CustomerService delete method", error);
             throw new Error(error.message);
         }
     }
@@ -85,13 +107,13 @@ export class CustomerService {
         try {
             const result = await this.customerRepository.uploadFile(path);
             if (!result) {
-                return false;
+                throw new Error("File not uploaded");
             } else {
                 const logData = {
                     actioned_by: 1,
                     type: this.module,
                     type_id: 0,
-                    action: ACTION.CREATE,
+                    action: ACTION.UPLOAD,
                     data: result || {},
                     ip_address: '127.0.0.1',
                     user_agent: 'Chrome',
@@ -101,6 +123,7 @@ export class CustomerService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in CustomerService uploadFile method", error);
             throw new Error(error.message);
         }
     }
@@ -109,6 +132,7 @@ export class CustomerService {
         try {
             return await this.customerRepository.list();
         } catch (error: Error | any) {
+            log.error("Error in CustomerService customerList method", error);
             throw new Error(error.message);
         }
     }
@@ -117,7 +141,7 @@ export class CustomerService {
         try {
             const result = await this.customerRepository.createProducts(data);
             if (!result) {
-                return false;
+                throw new Error("Product not created");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -133,6 +157,7 @@ export class CustomerService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in CustomerService createProducts method", error);
             throw new Error(error.message);
         }
     }
@@ -140,6 +165,7 @@ export class CustomerService {
         try {
             return await this.customerRepository.showProduct(id);
         } catch (error: Error | any) {
+            log.error("Error in CustomerService showProduct method", error);
             throw new Error(error.message);
         }
     }
@@ -148,7 +174,7 @@ export class CustomerService {
         try {
             const result = await this.customerRepository.updateProduct(id, data);
             if (!result) {
-                return false;
+                throw new Error("Product not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -164,6 +190,7 @@ export class CustomerService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in CustomerService updateProduct method", error);
             throw new Error(error.message);
         }
     }

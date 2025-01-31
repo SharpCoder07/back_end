@@ -85,7 +85,7 @@ export class CustomerController {
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const result = await this.customerService.delete(id);
+            const result = await this.customerService.delete(id, req.body.data || {});
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Customer not found");
             } else {

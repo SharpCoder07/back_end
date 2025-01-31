@@ -2,6 +2,7 @@ import { SubscriptionTicketRepository } from "../repositories/subscription.ticke
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { generateTicketNumber } from "../utils/generate.ticket.number";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 
@@ -17,6 +18,7 @@ export class SubscriptionTicketService {
         try {
             return this.subscriptionTicketRepository.findAll(limit);
         } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService index method", error);
             throw new Error(error.message);
         }
     }
@@ -24,6 +26,7 @@ export class SubscriptionTicketService {
         try {
             return this.subscriptionTicketRepository.show(id);
         } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService show method", error);
             throw new Error(error.message);
         }
     }
@@ -37,7 +40,7 @@ export class SubscriptionTicketService {
             data.ticket_no = ticket_no;
             const result = await this.subscriptionTicketRepository.create(data);
             if (!result) {
-                return false;
+                throw new Error("Ticket not created");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -53,6 +56,7 @@ export class SubscriptionTicketService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService create method", error);
             throw new Error(error.message);
         }
     }
@@ -61,7 +65,7 @@ export class SubscriptionTicketService {
         try {
             const result = await this.subscriptionTicketRepository.update(id, data);
             if (!result) {
-                return false;
+                throw new Error("Ticket not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -77,6 +81,7 @@ export class SubscriptionTicketService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService update method", error);
             throw new Error(error.message);
         }
     }
@@ -85,7 +90,7 @@ export class SubscriptionTicketService {
         try {
             const result = this.subscriptionTicketRepository.delete(id);
             if (!result) {
-                return false;
+                throw new Error("Ticket not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -101,6 +106,7 @@ export class SubscriptionTicketService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService delete method", error);
             throw new Error(error.message);
         }
     }
@@ -109,7 +115,7 @@ export class SubscriptionTicketService {
         try {
             const result = await this.subscriptionTicketRepository.changeStatusOrPriority(id, data, field);
             if (!result) {
-                return false;
+                throw new Error("Ticket not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -125,6 +131,7 @@ export class SubscriptionTicketService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService changeStatusOrPriority method", error);
             throw new Error(error.message);
         }
     }
@@ -133,7 +140,7 @@ export class SubscriptionTicketService {
         try {
             const result = this.subscriptionTicketRepository.assign(id, data);
             if (!result) {
-                return false
+                throw new Error("Ticket not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -149,6 +156,7 @@ export class SubscriptionTicketService {
             }
             return result
         } catch (error: any) {
+            log.error("Error in SubscriptionTicketService assign method", error);
             throw new Error(error.message)
         }
     }

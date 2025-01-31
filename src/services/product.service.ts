@@ -1,7 +1,7 @@
 import { ProductRepository } from "../repositories/product.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
-
+import { log } from "../config/logger.config";
 
 export class ProductService {
     public productRepository: ProductRepository;
@@ -17,6 +17,7 @@ export class ProductService {
         try {
             return await this.productRepository.table(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
+            log.error("Error in ProductService index method", error);
             throw new Error(error.message);
         }
     }
@@ -25,6 +26,7 @@ export class ProductService {
         try {
             return await this.productRepository.show(id);
         } catch (error: Error | any) {
+            log.error("Error in ProductService show method", error);
             throw new Error(error.message);
         }
     }
@@ -46,6 +48,7 @@ export class ProductService {
             await this.logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in ProductService create method", error);
             throw new Error(error.message);
         }
     }
@@ -67,6 +70,7 @@ export class ProductService {
             await this.logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in ProductService update method", error);
             throw new Error(error.message);
         }
     }
@@ -88,6 +92,7 @@ export class ProductService {
             await this.logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in ProductService delete method", error);
             throw new Error(error.message);
         }
     }
@@ -96,6 +101,7 @@ export class ProductService {
         try {
             return await this.productRepository.getProductsByCategory(id);
         } catch (error: Error | any) {
+            log.error("Error to get products by category", error);
             throw new Error(error.message);
         }
     }
@@ -103,6 +109,7 @@ export class ProductService {
         try {
             return await this.productRepository.findByName(name);
         } catch (error: Error | any) {
+            log.error("Error to find product by name", error);
             throw new Error(error.message);
         }
     }
@@ -123,6 +130,7 @@ export class ProductService {
             await this.logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in ProductService uploadFile method", error);
             throw new Error(error.message);
         }
     }
@@ -134,6 +142,7 @@ export class ProductService {
         try {
             return await this.productRepository.productList();
         } catch (error: Error | any) {
+            log.error("Error in ProductService productList method", error);
             throw new Error(error.message);
         }
     }
@@ -154,6 +163,7 @@ export class ProductService {
             await this.logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in ProductService importProducts method", error);
             throw new Error(error.message);
         }
     }
