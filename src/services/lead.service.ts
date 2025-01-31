@@ -95,6 +95,7 @@ export class LeadService {
             const logData = {
                 actioned_by: data.user.id,
                 type: this.module,
+                type_id: (response as any).id,
                 action: ACTION.UPLOAD,
                 data: response || {},
                 ip_address: data.ipAddress,
