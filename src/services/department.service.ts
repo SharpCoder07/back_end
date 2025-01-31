@@ -1,6 +1,7 @@
 import { DepartmentRepository } from "../repositories/department.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 
@@ -12,18 +13,28 @@ export class DepartmentService {
     }
 
     public async index() {
-        return await this.departmentRepository.index();
+        try {
+            return await this.departmentRepository.index();
+        } catch (error: Error | any) {
+            log.error("Error in DepartmentService index method", error);
+            throw new Error(error.message);
+        }
     }
 
     public async show(id: number) {
-        return await this.departmentRepository.show(id);
+        try {
+            return await this.departmentRepository.show(id);
+        } catch (error: Error | any) {
+            log.error("Error in DepartmentService show method", error);
+            throw new Error(error.message);
+        }
     }
 
     public async create(data: any) {
         try {
             const result = await this.departmentRepository.create(data);
             if (!result) {
-                return false;
+                throw new Error("Department not created");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -39,6 +50,7 @@ export class DepartmentService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in DepartmentService create method", error);
             throw new Error(error.message);
         }
     }
@@ -47,7 +59,7 @@ export class DepartmentService {
         try {
             const result = await this.departmentRepository.update(data.id, data);
             if (!result) {
-                return false;
+                throw new Error("Department not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -63,6 +75,7 @@ export class DepartmentService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in DepartmentService update method", error);
             throw new Error(error.message);
         }
     }
@@ -71,7 +84,7 @@ export class DepartmentService {
         try {
             const result = await this.departmentRepository.delete(id);
             if (!result) {
-                return false;
+                throw new Error("Department not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -87,15 +100,26 @@ export class DepartmentService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in DepartmentService delete method", error);
             throw new Error(error.message);
         }
     }
 
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.departmentRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
+        try {
+            return await this.departmentRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
+        } catch (error: Error | any) {
+            log.error("Error in DepartmentService findAll method", error);
+            throw new Error(error.message);
+        }
     }
 
     public async departmentList() {
+       try {
         return await this.departmentRepository.departmentList();
+       } catch (error: any) {
+        log.error("Error in DepartmentService departmentList method", error);
+        throw new Error(error.message);
+       }
     }
 }
