@@ -21,9 +21,9 @@ export default class CompanyService {
     public async create(data: CreateCompanyDto): Promise<Company> {
         const result = await this.companyRepository.create(data);
         const logData = {
-            actioned_by: data.user.id,
+            actioned_by: data.user.id || "",
             type: this.module,
-            type_id: result.id,
+            type_id: result.id || "",
             action: ACTION.CREATE,
             data: result || {},
             ip_address: data.ipAddress,

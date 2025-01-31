@@ -43,7 +43,7 @@ export class CustomerService {
                     user_agent: data.userAgent,
                     message: 'Customer created successfully'
                 }
-                this.logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
@@ -66,7 +66,7 @@ export class CustomerService {
                     user_agent: data.userAgent,
                     message: 'Customer updated successfully'
                 }
-                this.logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
