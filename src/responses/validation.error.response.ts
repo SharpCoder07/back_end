@@ -7,7 +7,7 @@ export class ValidationErrorResponse{
     public message!: string;
     protected res!:Response;
     
-    constructor(res:Response, status_code: number = 500, errors: object | ValidationError, message: string = 'Fix the validation errors'){
+    constructor(res:Response, status_code: number = 422, errors: object | ValidationError, message: string = 'Fix the validation errors'){
         this.errors = errors;
         this.status_code = status_code;
         this.message = message;

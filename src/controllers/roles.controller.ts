@@ -84,7 +84,7 @@ export class RolesController {
 
     public delete = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
-            const res = await this.rolesService.delete(req.params.id);
+            const res = await this.rolesService.delete(req.params.id, req.body.data || {});
             if (res) {
                 return new SuccessResponse(res, HttpStatusCode.OK, [], 'Role deleted');
             } else {

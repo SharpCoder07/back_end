@@ -4,12 +4,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
-import BillingAddress from '../models/billing.address';
-import ShippingAddress from '../models/shipping.address';
 import { log } from '../config/logger.config';
 import { applyFilters } from '../utils/filters.helper';
 export interface RowData {
-    company: string,
+    name: string,
     gst_no: string,
     phone: string,
     currency: string,
@@ -73,7 +71,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             const sheet = workbook.Sheets[sheetName];
             const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
             const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
-                company     : row[0] as string,
+                name     : row[0] as string,
                 gst_no   : row[1] as string,
                 phone       : row[2] as string,
                 currency    : row[3] as string,
@@ -100,7 +98,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             const whereClause = search
                 ? {
                     [Op.or]: [
-                        { company: { [Op.like]: `%${search}%` } },
+                        { name: { [Op.like]: `%${search}%` } },
                         { gst_no: { [Op.like]: `%${search}%` } },
                         { phone: { [Op.like]: `%${search}%` } },
                         { website: { [Op.like]: `%${search}%` } },
@@ -115,7 +113,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
                 }
                 : [];
             if(filters) {
-                const allowedFilters = ['company', 'gst_no', 'phone', 'website', 'groups', 'currency', 'address', 'city', 'state', 'country', 'source', 'status'];
+                const allowedFilters = ['name', 'gst_no', 'phone', 'website', 'groups', 'currency', 'address', 'city', 'state', 'country', 'source', 'status'];
                 applyFilters(filters, whereClause, allowedFilters);
             }
             const companies = await Company.findAll({
@@ -138,7 +136,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             };
             return await Company.findAll({
                 where: whereCondition,
-                attributes:['id', 'company'] ,
+                attributes:['id', 'name'] ,
             });
         } catch (error:any) {
             log.error("Error in fetching company", error);

@@ -6,8 +6,8 @@ export class PermissionDto extends BaseDto{
     id?: number | string;      
     
     @Expose()
-    module?: string;    
+    name!: string; 
 
-    @Expose()    
-    name?: string;
+    @Expose()
+    description!: string;
 }

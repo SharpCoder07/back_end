@@ -4,7 +4,7 @@ import { Model, ModelCtor } from 'sequelize-typescript';
 
 @ValidatorConstraint({ async: true })
 export class IsUniqueConstraint implements ValidatorConstraintInterface {
-    async validate(value: any, args: ValidationArguments) {
+    async validate(value: any, args: ValidationArguments): Promise<boolean> {
         const [model, field, id] = args.constraints as [ModelCtor<Model<any, any>>, string, number | string ];
         const object = args.object as { [key: number | string]: any };
 

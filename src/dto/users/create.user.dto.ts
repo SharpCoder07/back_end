@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length } from "class-validator";
+import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
 import { IsUnique } from "../../validators/unique.validator";
 import User from "../../models/user";
 import { BaseDto } from "../base.dto";
@@ -35,9 +35,13 @@ export class CreateUserDto extends BaseDto{
 
     @IsArray({ message: 'Roles must be an array' })
     @IsOptional()
-    roles?: Role[]
+    roles?: number[] | string[];
 
-    @IsArray({ message: 'Permissions must be an array' })
+    @IsArray()
     @IsOptional()
-    permissions?: Permission[]
+    @ValidateNested({ each: true })
+    permissions?: { 
+        module_id: number | string; 
+        permission_id: number[] | string[]
+    }[];
 }

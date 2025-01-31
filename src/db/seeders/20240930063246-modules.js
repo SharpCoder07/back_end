@@ -1,0 +1,122 @@
+'use strict';
+
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.bulkInsert('modules', [
+      {
+        name: 'configuration',
+        label: 'Configuration',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'profiling',
+        label: 'Profiling',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'lead',
+        label: 'Lead',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'company',
+        label: 'Company',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'task',
+        label: 'Task',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'user',
+        label: 'User',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'role',
+        label: 'Role',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'permission',
+        label: 'Permission',
+        parent_id: null,
+        status: 'active',
+
+      }, {
+        name: 'customer',
+        label: 'Costomer',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'customer_product',
+        label: 'Costomer Product',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'customer_billing',
+        label: 'Costomer Billing',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'customer_shipping',
+        label: 'Costomer Shipping',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'customer_contact',
+        label: 'Costomer Contact',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'customer_subscription',
+        label: 'Costomer SubsCription',
+        parent_id: null,
+        status: 'active',
+      },
+
+      {
+        name: 'sale',
+        label: 'Sale',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'product',
+        label: 'Product',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'category',
+        label: 'Category',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'ticket',
+        label: 'Ticket',
+        parent_id: null,
+        status: 'active',
+      },
+    ], {});
+  },
+
+  async down(queryInterface, Sequelize) {
+    await queryInterface.bulkDelete('modules', null, {});
+  }
+};
