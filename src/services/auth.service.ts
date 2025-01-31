@@ -9,6 +9,7 @@ import { UsersService } from "./users.service";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { SystemLogsService } from "../services/system.logs.services";
+import { log } from "../config/logger.config";
 
 /**
  * Description placeholder
@@ -35,10 +36,12 @@ export class AuthService {
             if (user) {
                 return user;
             } else {
+                log.error("Error in register user due to some error occured");
                 throw new NotFoundException("Some error occured");
             }
 
         } catch (error: any) {
+            log.error("Error in register user", error);
             if (error.name == 'BadRequestException') {
                 throw new BadRequestException(error.message);
             }
@@ -76,12 +79,15 @@ export class AuthService {
                         refreshToken: await this.generateRefreshToken(user),
                     };
                 } else {
+                    log.error("Error in login user due to invalid credentials");
                     throw new BadRequestException("Invalid credentials")
                 }
             } else {
+                log.error("Error in login user due to user not found");
                 throw new NotFoundException("User not found");
             }
         } catch (error: any) {
+            log.error("Error in login user", error);
             if (error.name == 'BadRequestException') {
                 throw new BadRequestException(error.message);
             }
@@ -92,7 +98,6 @@ export class AuthService {
                 throw new Error(error.message);
             }
         }
-
     }
 
     public async refreshToken(attributes: any): Promise<any>{
@@ -107,6 +112,7 @@ export class AuthService {
                 token: await this.generateAccessToken(verifyUser),
             };
         }catch(error: any){
+            log.error("Error in refresh token", error);
             throw new Error(error.message);
         }
     }
