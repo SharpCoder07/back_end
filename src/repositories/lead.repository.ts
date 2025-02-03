@@ -213,10 +213,12 @@ export class LeadRepository extends BaseRepository<Lead> {
                             source: lead.source || null,
                             currency: 'INR'
                         });
-                        await CustomerProduct.create({
-                            customer_id: newCustomer!.id,
-                            product_id: lead!.product_id || null,
-                        })
+                        if (lead.product_id) {
+                            await CustomerProduct.create({
+                                customer_id: newCustomer!.id,
+                                product_id: lead!.product_id || null,
+                            })
+                        }
                     }
                 }
             }
