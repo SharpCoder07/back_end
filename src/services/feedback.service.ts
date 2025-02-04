@@ -12,45 +12,93 @@ export class FeedbackService {
         this.systemLogsService = new SystemLogsService();
     }
 
-    public getAll() {
+    public async getAll() {
         try {
-            return this.feedbackRepository.getAll();
+            return  await this.feedbackRepository.getAll();
         } catch (error: any) {
             log.error('Error in FeedbackService getAll method', error);
             throw new Error(error);
         }
     }
 
-    public get(id: number) {
+    public async get(id: number) {
         try {
-            return this.feedbackRepository.get(id);
+            return await this.feedbackRepository.get(id);
         } catch (error: any) {
             log.error('Error in FeedbackService get method', error);
             throw new Error(error);
         }
     }
 
-    public create(data: any) {
+    public async create(data: any) {
         try {
-            return this.feedbackRepository.create(data);
+            const result = await this.feedbackRepository.create(data);
+            if (!result) {
+                throw new Error("Feedback not created");
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: result.id,
+                    action: ACTION.CREATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Feedback created successfully'
+                }
+                this.systemLogsService.create(logData);
+            }
+            return result;
         } catch (error: any) {
             log.error('Error in FeedbackService create method', error);
             throw new Error(error);
         }
     }
 
-    public update(id: number, data: any) {
+    public async update(id: number, data: any) {
         try {
-            return this.feedbackRepository.update(id, data);
+            const result = await this.feedbackRepository.update(id, data);
+            if (!result) {
+                throw new Error("Feedback not updated");
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Feedback updated successfully'
+                }
+                this.systemLogsService.create(logData);
+            }
+            return result;
         } catch (error: any) {
             log.error('Error in FeedbackService update method', error);
             throw new Error(error);
         }
     }
 
-    public delete(id: number) {
+    public async delete(id: number) {
         try {
-            return this.feedbackRepository.delete(id);
+           const result = await this.feedbackRepository.delete(id);
+           if (!result) {
+                throw new Error("Feedback not deleted");
+            } else {
+                const logData = {
+                    actioned_by: id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.DELETE,
+                    data: result || {},
+                    ip_address: id,
+                    user_agent: id,
+                    message: 'Feedback deleted successfully'
+                }
+                this.systemLogsService.create(logData);
+            }
+            return result;
         } catch (error: any) {
             log.error('Error in FeedbackService delete method', error);
             throw new Error(error);
