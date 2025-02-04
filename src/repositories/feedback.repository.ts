@@ -4,11 +4,17 @@ import { log } from "../config/logger.config";
 import Employee from "../models/employee";
 import Product from "../models/product";
 import Customer from "../models/customer";
+import { LIMIT, OFFSET } from "../utils/enum.data";
 
 export class FeedbackRepository extends BaseRepository<Feedback> {
-    public getAll(): Promise<Feedback[] | Error | any> {
+    public async getAll(limit:number, offset:number, sortBy:string, sortOrder:string): Promise<Feedback[] | Error | any> {
         try {
-            return Feedback.findAll({
+            const newLimit = limit || LIMIT;
+            const newOffset = offset || OFFSET;
+            const totalRecords = await Feedback.count();
+            const totalPages = Math.ceil(totalRecords / newLimit);
+            const currentPage = newOffset / newLimit + 1;
+            const feedbacks = await Feedback.findAll({
                 include: [
                     {
                         model: Employee,
@@ -28,8 +34,17 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
                         attributes: ['id', 'name']
                     }
                 ],
-                order: [['createdAt', 'DESC']]
+                order: [['createdAt', 'DESC']],
+                limit: newLimit
             });
+            return {
+                feedbacks,
+                meta: {
+                    totalRecords,
+                    totalPages,
+                    currentPage
+                }
+            }
         } catch (error: any) {
             log.error('Error in FeedbackRepository getAll method', error);
             throw new Error(error);
