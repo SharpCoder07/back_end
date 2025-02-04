@@ -22,6 +22,8 @@ export default class CheckListRepository extends BaseRepository<CheckList> {
 
             const totalRecords = await CheckList.count();
             const filteredRecords = await CheckList.count({ where: whereClause });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
 
             const checklists = await CheckList.findAll({
                 where: whereClause,
@@ -40,6 +42,11 @@ export default class CheckListRepository extends BaseRepository<CheckList> {
             return {
                 totalRecords,
                 filteredRecords,
+                totalPages,
+                currentPage,
+                perPage: limit,
+                hasNextPage: currentPage < totalPages,
+                hasPrevPage: currentPage > 1,
                 checklists,
             };
 
