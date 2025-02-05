@@ -7,13 +7,14 @@ import Customer from "../models/customer";
 import { LIMIT, OFFSET } from "../utils/enum.data";
 
 export class FeedbackRepository extends BaseRepository<Feedback> {
-    public async getAll(limit:number, offset:number, sortBy:string, sortOrder:string): Promise<Feedback[] | Error | any> {
+    public async getAll(limit: number, offset: number, sortBy: string, sortOrder: string, page: number): Promise<Feedback[] | Error | any> {
         try {
-            const newLimit = limit || LIMIT;
-            const newOffset = offset || OFFSET;
+            const newLimit = limit > 0 ? limit : LIMIT;
+            const newPage = page > 0 ? page : 1;
+            const newOffset = (newPage - 1) * newLimit;
             const totalRecords = await Feedback.count();
             const totalPages = Math.ceil(totalRecords / newLimit);
-            const currentPage = newOffset / newLimit + 1;
+            const currentPage = newPage;
             const feedbacks = await Feedback.findAll({
                 include: [
                     {
@@ -24,27 +25,29 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
                             {
                                 model: Customer,
                                 as: 'customer',
-                                attributes: ['id', 'company']
-                            }
-                        ]
+                                attributes: ['id', 'company'],
+                            },
+                        ],
                     },
                     {
                         model: Product,
                         as: 'product',
-                        attributes: ['id', 'name']
-                    }
+                        attributes: ['id', 'name'],
+                    },
                 ],
-                order: [['createdAt', 'DESC']],
-                limit: newLimit
+                order: [[sortBy || 'createdAt', sortOrder || 'DESC']],
+                limit: newLimit,
+                offset: newOffset,
             });
+
             return {
                 feedbacks,
                 meta: {
                     totalRecords,
                     totalPages,
-                    currentPage
-                }
-            }
+                    currentPage,
+                },
+            };
         } catch (error: any) {
             log.error('Error in FeedbackRepository getAll method', error);
             throw new Error(error);
