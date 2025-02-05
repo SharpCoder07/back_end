@@ -50,7 +50,8 @@ export const MODULES = [
     'product_tickets',
     'configurations',
     'auth',
-    'replies'
+    'replies',
+    'feedbacks'
 ]
 
 export const LIMIT = 20

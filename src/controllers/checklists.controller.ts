@@ -8,6 +8,7 @@ import { SuccessResponse } from '../responses/success.response';
 import { ErrorResponse } from '../responses/error.response';
 import { CheckListCreateDto } from '../dto/checklist/checklists.create.dto';
 import { CheckListsUpdateDto } from '../dto/checklist/checklists.update.dto';
+import { LIMIT } from '../utils/enum.data';
 
 
 export class CheckListController {
@@ -19,7 +20,7 @@ export class CheckListController {
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
-            const result = await this.checklistService.index(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string);
+            const result = await this.checklistService.index(search as string, limit ? parseInt(limit as string) : LIMIT, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No checklists found");
             }

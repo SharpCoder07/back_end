@@ -54,37 +54,37 @@ module.exports = {
 
       }, {
         name: 'customer',
-        label: 'Costomer',
+        label: 'Customer',
         parent_id: null,
         status: 'active',
       },
       {
         name: 'customer_product',
-        label: 'Costomer Product',
+        label: 'Customer Product',
         parent_id: null,
         status: 'active',
       },
       {
         name: 'customer_billing',
-        label: 'Costomer Billing',
+        label: 'Customer Billing',
         parent_id: null,
         status: 'active',
       },
       {
         name: 'customer_shipping',
-        label: 'Costomer Shipping',
+        label: 'Customer Shipping',
         parent_id: null,
         status: 'active',
       },
       {
         name: 'customer_contact',
-        label: 'Costomer Contact',
+        label: 'Customer Contact',
         parent_id: null,
         status: 'active',
       },
       {
         name: 'customer_subscription',
-        label: 'Costomer SubsCription',
+        label: 'Customer SubsCription',
         parent_id: null,
         status: 'active',
       },
