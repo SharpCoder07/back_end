@@ -66,12 +66,13 @@ export class FeedbacksController {
     public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
             const data = req.body.data || {};
-            const updateDto = plainToClass(UpdateFeedbackDto, data);
+            const id = parseInt(req.params.id);
+            const updateDto = plainToClass(UpdateFeedbackDto, {...data, id: id});
             const errors = await validate(updateDto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const feedback = await this.feedbackService.update(parseInt(req.params.id), updateDto);
+            const feedback = await this.feedbackService.update(id, updateDto);
             if (feedback) {
                 return new SuccessResponse(res, HttpStatusCode.OK, feedback, 'Feedback updated successfully.');
             } else {
