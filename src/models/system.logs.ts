@@ -5,7 +5,7 @@ import User from './user';
 @Table({ tableName: "system_logs", paranoid:true })
 export default class SystemLogs extends Model<SystemLogs> {
 
-    @AllowNull(false)
+    @AllowNull(true)
     @ForeignKey(() => User)
     @Column({ type: DataType.INTEGER, field: "actioned_by" })
     actioned_by!: number;

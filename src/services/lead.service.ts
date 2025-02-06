@@ -1,7 +1,7 @@
-import { Lead } from "../models/lead";
 import { LeadRepository } from "../repositories/lead.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 export class LeadService {
@@ -12,14 +12,19 @@ export class LeadService {
     }
 
     async show(id: number) {
-        return await this.leadRepository.show(id);
+        try {
+            return await this.leadRepository.show(id);
+        } catch (error: any) {
+            log.error("Error in LeadService show method", error);
+            throw new Error(error.message);
+        }
     }
 
     async create(data: any) {
         try {
             const result = await this.leadRepository.create({ ...data, assigned_by: data.user.id });
             if (!result) {
-                return false;
+               throw new Error("Lead not created");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -35,6 +40,7 @@ export class LeadService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in LeadService create method", error);
             throw new Error(error.message);
         }
     }
@@ -43,7 +49,7 @@ export class LeadService {
         try {
             const result = await this.leadRepository.update(id, { ...data, assigned_by: data.user.id });
             if (!result) {
-                return false;
+                throw new Error("Lead not updated");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -59,6 +65,7 @@ export class LeadService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in LeadService update method", error);
             throw new Error(error.message);
         }
     }
@@ -67,7 +74,7 @@ export class LeadService {
         try {
             const result = await this.leadRepository.delete(id);
             if (!result) {
-                return false;
+                throw new Error("Lead not deleted");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -83,6 +90,7 @@ export class LeadService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in LeadService delete method", error);
             throw new Error(error.message);
         }
     }
@@ -90,7 +98,7 @@ export class LeadService {
        try {
         const response = await this.leadRepository.uploadFile(filePath);
         if (!response) {
-            return false;
+            throw new Error("File not uploaded");
         } else {
             const logData = {
                 actioned_by: data.user.id,
@@ -106,18 +114,24 @@ export class LeadService {
         }
         return response;
        } catch (error: any) {
+        log.error("Error in LeadService uploadFile method", error);
         throw new Error(error.message);
        }
     }
     async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
-        return await this.leadRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
+        try {
+            return await this.leadRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
+        } catch (error: any) {
+            log.error("Error in LeadService findAll method", error);
+            throw new Error(error.message);
+        }
     }
 
     public async assignLeadToUser(leadId: number, data: any) {
         try {
             const result = await this.leadRepository.assignLeadToUser(leadId, data);
             if (!result) {
-                return false;
+               throw new Error("Lead not assigned");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -133,6 +147,7 @@ export class LeadService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in LeadService assignLeadToUser method", error);
             throw new Error(error.message);
         }
     }
@@ -141,7 +156,7 @@ export class LeadService {
         try {
             const result = await this.leadRepository.changeStatus(leadId, data);
             if (!result) {
-                return false;
+               throw new Error("Lead status not changed");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -157,6 +172,7 @@ export class LeadService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in LeadService changeStatus method", error);
             throw new Error(error.message);
         }
     }

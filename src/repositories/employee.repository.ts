@@ -10,7 +10,6 @@ export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id: number): Promise<Employee | any> {
         try {
             const result = await Employee.findByPk(id, {
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
                     {
                         model: Designation,
@@ -57,8 +56,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             if (!result) {
                 return false;
             }
-            return await Employee.update(data, { where: { id: id } });
-
+             await Employee.update(data, { where: { id: id } });
+             return this.show(id);
         } catch (error: Error | any) {
             log.error('Update Employee Error:', error);
             throw new Error(error.message);

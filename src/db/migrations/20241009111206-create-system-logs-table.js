@@ -11,11 +11,7 @@ module.exports = {
        },
        actioned_by: {
         type: Sequelize.INTEGER,
-        references: {
-          model: 'users',
-          key: 'id'
-        },
-        allowNull: false
+        allowNull: true
        },
        type_id: {
         type: Sequelize.INTEGER,

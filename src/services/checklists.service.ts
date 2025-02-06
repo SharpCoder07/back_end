@@ -1,6 +1,7 @@
 import ChecklistRepository from '../repositories/checklists.repository';
 import { SystemLogsService } from './system.logs.services';
 import { ACTION } from '../utils/enum.data';
+import { log } from '../config/logger.config';
 
 const logsService = new SystemLogsService();
 export class CheckListService {
@@ -10,6 +11,7 @@ export class CheckListService {
         try {
             return await this.checklistRepository.index(search, limit, offset, sortBy, sortOrder);
         } catch (error: Error | any) {
+            log.error("Error in CheckListService index method", error);
             throw error;
         }
     }
@@ -29,6 +31,7 @@ export class CheckListService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in CheckListService create method", error);
             throw error;
         }
     }
@@ -49,6 +52,7 @@ export class CheckListService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in CheckListService update method", error);
             throw error;
         }
     }
@@ -57,6 +61,7 @@ export class CheckListService {
         try {
             return await this.checklistRepository.show(id);
         } catch (error: Error | any) {
+            log.error("Error in CheckListService show method", error);
             throw error;
         }
     }
@@ -76,6 +81,7 @@ export class CheckListService {
             await logsService.create(logData);
             return result;
         } catch (error: Error | any) {
+            log.error("Error in CheckListService delete method", error);
             throw error;
         }
     }

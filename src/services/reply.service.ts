@@ -46,7 +46,7 @@ export class ReplyService {
             }
             return result;
         } catch (error: Error | any) {
-            log.error(error.message);
+            log.error("Error in ReplyService create method", error);
             throw new Error(error.message);
         }
     }

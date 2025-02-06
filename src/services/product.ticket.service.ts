@@ -2,6 +2,7 @@ import { ProductTicketRepository } from "../repositories/product.ticket.reposito
 import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
 import { generateTicketNumber } from "../utils/generate.ticket.number";
+import { log } from "../config/logger.config";
 
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
@@ -40,6 +41,7 @@ export class ProductTicketService {
             return result;
         } catch (error: any) {
             console.error('Error creating product ticket:', error);
+            log.error("Error in ProductTicketService create method", error);
             throw new Error(`Failed to create ticket: ${error.message}`);
         }
     }
@@ -64,6 +66,7 @@ export class ProductTicketService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in ProductTicketService update method", error);
             throw new Error(error.message);
         }
     }
@@ -87,6 +90,7 @@ export class ProductTicketService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in ProductTicketService destroy method", error);
             throw new Error(error.message);
         }
     }
@@ -115,6 +119,7 @@ export class ProductTicketService {
             }
             return result;
         } catch (error: Error | any) {
+            log.error("Error in ProductTicketService changeStatusOrPriority method", error);
             throw new Error(error.message);
         }
     }
@@ -139,6 +144,7 @@ export class ProductTicketService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in ProductTicketService assign method", error);
             throw new Error(error.message);
         }
     }
