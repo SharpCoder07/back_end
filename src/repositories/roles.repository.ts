@@ -4,16 +4,30 @@ import Role from "../models/role";
 import { BaseRepository } from "./base.repository";
 import Permission from "../models/permission";
 import { Module } from "../models/module";
+import { UserModulePermission } from "../models/user.module.permission";
+import { RoleModulePermission } from "../models/role.module.permission";
 
 export class RolesRepository extends BaseRepository<Role>{
     public async findAll(attributes?: any[]): Promise<Role[] | any>{
         try{
-            return Role.findAll({include: [
+            return Role.findAll({
+                include: [
                     {
-                        model: Permission, 
-                        attributes: ['id', 'name', 'module']
+                        model: Module, 
+                        as: 'modules',
+                        through: { attributes: [] }, 
+                        attributes: ['id', 'name', 'parent_id'],
+                        include: [
+                            {
+                                model: Permission,
+                                as: 'permissions',
+                                attributes: ['id', 'name', 'parent_id'],
+                                through: { attributes: [] }
+                            }
+                        ]
                     }
-                ]});
+                ]
+            });
         }catch(error: any){
             log.error("Error in fetching roles", error);
             throw new Error(error.message); 
@@ -22,7 +36,6 @@ export class RolesRepository extends BaseRepository<Role>{
 
     public async create(attributes: any): Promise<Role | any>{
         try{
-
             const role: Role = await Role.create(
                 {... attributes}
             );
@@ -43,16 +56,18 @@ export class RolesRepository extends BaseRepository<Role>{
             const role: Role | any =  await Role.findByPk(id, {
                 include: [
                     {
-                        model: Permission, 
-                        as: 'permissions',
-                        through: { attributes: [] }, 
-                        attributes: ['id', 'name', 'parent_id']
-                    },
-                    {
                         model: Module, 
                         as: 'modules',
                         through: { attributes: [] }, 
-                        attributes: ['id', 'name', 'parent_id']
+                        attributes: ['id', 'name', 'parent_id'],
+                        include: [
+                            {
+                                model: Permission, 
+                                as: 'permissions',
+                                attributes: ['id', 'name', 'parent_id'],
+                                through: { attributes: [] }
+                            }
+                        ]
                     }
                 ]
             });
@@ -69,18 +84,24 @@ export class RolesRepository extends BaseRepository<Role>{
 
     public async findByName(name: string): Promise<Role | any>{
         try{
-            return await Role.findOne({where: { name: name}, include: [
-                    {
-                        model: Permission, 
-                        attributes: ['id', 'name', 'module']
-                    },
+            return await Role.findOne({where: { name: name}, 
+                include: [
                     {
                         model: Module, 
                         as: 'modules',
                         through: { attributes: [] }, 
-                        attributes: ['id', 'name', 'parent_id']
+                        attributes: ['id', 'name', 'parent_id'],
+                        include: [
+                            {
+                                model: Permission, 
+                                as: 'permissions',
+                                attributes: ['id', 'name', 'parent_id'],
+                                through: { attributes: [] }
+                            }
+                        ]
                     }
-                ]});
+                ]
+            });
         }catch(error: any){
             log.error("Error in fetch role by name:", error);
             throw new Error(error); 
@@ -104,7 +125,41 @@ export class RolesRepository extends BaseRepository<Role>{
             throw new Error(error); 
         }
     }
-
+    
+    public async filleUserRoleAndModulePermission(data: Role, attributes: any): Promise<any>{
+        try{
+            if(attributes.permissions && attributes.permissions.length > 0){
+                const newPermissions: { permission_id: number; module_id: number }[] = attributes.permissions.flatMap((permission: { permission_id: number[]; module_id: number }) => 
+                    permission.permission_id.map((id: number) => ({
+                        permission_id: id,
+                        module_id: permission.module_id
+                    }))
+                );
+                if(newPermissions.length > 0){
+                    const transaction = await data.sequelize?.transaction();
+                    if (!transaction) {
+                        throw new Error("Transaction could not be started");
+                    }
+                    try{
+                        await RoleModulePermission.destroy({ where: { role_id: data.id }, transaction });
+                        for (const permission of newPermissions) {
+                            await RoleModulePermission.create({ role_id: data.id, module_id: permission.module_id, permission_id: permission.permission_id }, {transaction});                      
+                        }
+                        return await transaction.commit();
+                    }catch(error: any){
+                        await transaction.rollback();
+                        log.error("Error in update role permission", error);
+                        throw new Error(error);
+                    }
+                }
+            }else{
+                await RoleModulePermission.destroy({ where: { role_id: data.id } });
+            }
+        }catch(error: any){ 
+            log.error("Error in update role permission", error);
+            throw new Error(error);
+        }
+    }
     public async delete(id: number | string): Promise<any>{
         try{
             const result = await Role.destroy(

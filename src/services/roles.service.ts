@@ -34,11 +34,7 @@ export class RolesService{
         try {
             const role = await this.rolesRepository.create(attributes);
             if(attributes.permissions && attributes.permissions.length > 0){
-                for(const permission of attributes.permissions){
-                    for (const permId of permission.permission_id) {
-                        await role.$add("permissions", permId, { through: { module_id: permission.module_id} });
-                    }
-                }
+                await this.rolesRepository.filleUserRoleAndModulePermission(role, attributes);
             }
             const logData = {
                 actioned_by: attributes.user.id ?? 0,
@@ -81,13 +77,8 @@ export class RolesService{
                 throw new Error(`Role with ID ${id} not found in the database.`); // Stop execution
             }
             await this.rolesRepository.update(id, attributes);
-            if(attributes.permissions && attributes.permissions.length > 0){
-                await role.$set("permissions", []);
-                for(const permission of attributes.permissions){
-                    for (const permId of permission.permission_id) {
-                        await role.$add("permissions", permId, { through: { module_id: permission.module_id} });
-                    }
-                }
+            if(attributes.permissions){
+                await this.rolesRepository.filleUserRoleAndModulePermission(role, attributes);
             }
             const logData = {
                 actioned_by: attributes.user.id,
