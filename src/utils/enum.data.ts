@@ -51,7 +51,8 @@ export const MODULES = [
     'configurations',
     'auth',
     'replies',
-    'feedbacks'
+    'feedbacks',
+    'feedback_links'
 ]
 
 export const LIMIT = 20

@@ -29,6 +29,7 @@ import subscriptionTicketRoutes from "./subscription.ticket.routes";
 import productTicketRoutes from "./product.ticket.routes";
 import replyRoutes from "./reply.routes";
 import feedbackRoutes from "./feedback.routes";
+import feedbackLinksRoutes from "./feedback.link.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -68,5 +69,6 @@ export default class Routes{
         this.app.use('/api/v1/supports', CheckJwt.check, productTicketRoutes)
         this.app.use('/api/v1/replies', CheckJwt.check, replyRoutes)
         this.app.use('/api/v1/feedbacks', CheckJwt.check, feedbackRoutes)
+        this.app.use('/api/v1/feedback-links', CheckJwt.check, feedbackLinksRoutes)
     }
 }

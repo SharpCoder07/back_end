@@ -36,6 +36,7 @@ import { RoleModulePermission } from "../models/role.module.permission";
 import { UserModulePermission } from "../models/user.module.permission";
 import { UserRole } from "../models/user.role";
 import Feedback from "../models/feedback";
+import FeedbackLink from "../models/feedback.link";
 
 const database = new Sequelize({
     dialect: 'mysql',
@@ -44,6 +45,6 @@ const database = new Sequelize({
     password: config.DB_PASSWORD,
     storage: ':memory:',
     timezone: "+05:30",
-    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback],
+    models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink],
 });
 export default database;
