@@ -22,7 +22,7 @@ export default class FeedbackLink extends Model {
     @Column({ type: DataType.STRING(255), allowNull: false, field: "link", unique: true })
     link!: string;
 
-    @Column({ type: DataType.ENUM('active', 'inactive'), allowNull: false, field: "status" })
+    @Column({ type: DataType.ENUM('active', 'inactive'), allowNull: false, field: "status", defaultValue: 'active' })
     status!: string;
 
     @BelongsTo(() => Customer)
