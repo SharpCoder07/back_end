@@ -8,6 +8,7 @@ import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { LIMIT, OFFSET } from "../utils/enum.data";
 
 export class ConfigurationsController {
     constructor(private configurationService: ConfigurationService) {
@@ -94,9 +95,9 @@ export class ConfigurationsController {
     }
     public async findAll(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search, limit, offset, sortBy, sortOrder } = req.body || {};
+            const { search, limit, offset, sortBy, sortOrder, settingType } = req.query || {};
             const filters = req.query.filters || {};
-            const result = await this.configurationService.findAll(search, limit ? parseInt(limit) : 10, offset ? parseInt(offset) : 0, sortBy, sortOrder, filters);
+            const result = await this.configurationService.findAll(search as string, limit ? parseInt(limit as string) : LIMIT, offset ? parseInt(offset as string) : OFFSET, sortBy as string, sortOrder as string, filters, settingType as string);
 
             if (!result) {
                return new   ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No configuration found");

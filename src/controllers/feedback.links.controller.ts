@@ -87,7 +87,6 @@ export class FeedbackLinksController{
     public checkValidUrl = async(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
             const data = req.body.data || {};
-            console.log('data', data);
             const dto = plainToClass(CheckValidLinkDto, data);
             const errors = await validate(dto);
             if (errors.length > 0) {
@@ -98,7 +97,7 @@ export class FeedbackLinksController{
                 return new SuccessResponse(res, HttpStatusCode.OK, feedbackLink, "Feedback link retrieved successfully");
             }
             else {
-                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Feedback link not found");
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Feedback link already submitted");
             }
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
