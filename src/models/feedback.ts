@@ -34,5 +34,5 @@ export default class Feedback extends Model {
     product!: Product
 
     @BelongsTo(() => FeedbackLink)
-    feedback_link!: FeedbackLink
+    feedbackLink!: FeedbackLink
 }
