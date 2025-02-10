@@ -100,4 +100,13 @@ export class EmployeeService {
            throw new Error(error.message);
        }
     }
+
+    public list = async (id: number | any) => {
+        try {
+            return await this.employeeRepository.list(id);
+        } catch (error: any) {
+            log.error("Error in EmployeeService list method", error);
+            throw new Error(error.message);
+        }
+    }
 }

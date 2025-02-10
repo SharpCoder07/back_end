@@ -20,9 +20,18 @@ module.exports = {
       },
       employee_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'employees',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      feedback_link_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'feedback_links',
           key: 'id'
         },
         onDelete: 'CASCADE'

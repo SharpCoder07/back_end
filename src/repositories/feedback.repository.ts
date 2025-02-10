@@ -5,15 +5,17 @@ import Employee from "../models/employee";
 import Product from "../models/product";
 import Customer from "../models/customer";
 import { LIMIT, OFFSET } from "../utils/enum.data";
+import FeedbackLink from "../models/feedback.link";
 
 export class FeedbackRepository extends BaseRepository<Feedback> {
-    public async getAll(limit:number, offset:number, sortBy:string, sortOrder:string): Promise<Feedback[] | Error | any> {
+    public async getAll(limit: number, offset: number, sortBy: string, sortOrder: string, page: number): Promise<Feedback[] | Error | any> {
         try {
-            const newLimit = limit || LIMIT;
-            const newOffset = offset || OFFSET;
+            const newLimit = limit > 0 ? limit : LIMIT;
+            const newPage = page > 0 ? page : 1;
+            const newOffset = (newPage - 1) * newLimit;
             const totalRecords = await Feedback.count();
             const totalPages = Math.ceil(totalRecords / newLimit);
-            const currentPage = newOffset / newLimit + 1;
+            const currentPage = newPage;
             const feedbacks = await Feedback.findAll({
                 include: [
                     {
@@ -24,27 +26,29 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
                             {
                                 model: Customer,
                                 as: 'customer',
-                                attributes: ['id', 'company']
-                            }
-                        ]
+                                attributes: ['id', 'company'],
+                            },
+                        ],
                     },
                     {
                         model: Product,
                         as: 'product',
-                        attributes: ['id', 'name']
-                    }
+                        attributes: ['id', 'name'],
+                    },
                 ],
-                order: [['createdAt', 'DESC']],
-                limit: newLimit
+                order: [[sortBy || 'createdAt', sortOrder || 'DESC']],
+                limit: newLimit,
+                offset: newOffset,
             });
+
             return {
                 feedbacks,
                 meta: {
                     totalRecords,
                     totalPages,
-                    currentPage
-                }
-            }
+                    currentPage,
+                },
+            };
         } catch (error: any) {
             log.error('Error in FeedbackRepository getAll method', error);
             throw new Error(error);
@@ -82,8 +86,19 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
 
     public async create(data: any): Promise<Feedback | Error | any> {
         try {
-            return await Feedback.create(data);
-        } catch (error: any) {
+            const result =  await Feedback.create(data);
+            if (!result) {
+                return false;
+            }
+            if (result?.feedback_link_id) {
+                await FeedbackLink.update(
+                    { status: 'inactive' },
+                    { where: { id: result.feedback_link_id } }
+                );
+            }
+            return this.get(result.id);
+
+            } catch (error: any) {
             log.error('Error in FeedbackRepository create method', error);
             throw new Error(error);
         }

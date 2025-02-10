@@ -12,9 +12,9 @@ export class FeedbackService {
         this.systemLogsService = new SystemLogsService();
     }
 
-    public async getAll(limit:number, offset:number, sortBy:string, sortOrder:string) {
+    public async getAll(limit:number, offset:number, sortBy:string, sortOrder:string, page:number) {
         try {
-            return  await this.feedbackRepository.getAll(limit, offset, sortBy, sortOrder);
+            return  await this.feedbackRepository.getAll(limit, offset, sortBy, sortOrder, page);
         } catch (error: any) {
             log.error('Error in FeedbackService getAll method', error);
             throw new Error(error);

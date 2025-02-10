@@ -194,4 +194,13 @@ export class CustomerService {
             throw new Error(error.message);
         }
     }
+
+    public async listCustomerProduct(id:number) {
+        try {
+            return await this.customerRepository.listCustomerProduct(id);
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService listProduct method", error);
+            throw new Error(error.message);
+        }
+    }
 }
