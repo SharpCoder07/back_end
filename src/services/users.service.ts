@@ -11,6 +11,7 @@ import { UserDto } from "../dto/users/user.dto";
 import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
 import { log } from "../config/logger.config";
+import Permission from "../models/permission";
 
 export class UsersService{
     private module = 'user';
@@ -54,11 +55,7 @@ export class UsersService{
                 await user.$set('roles', attributes.roles)
             }
             if(attributes.permissions && attributes.permissions.length > 0){
-                for(const permission of attributes.permissions){
-                    for (const permId of permission.permission_id) {
-                        await user.$add("permissions", permId, { through: { module_id: permission.module_id} });
-                    }
-                }
+                await this.usersRepository.filleUserRoleAndModulePermission(user, attributes);
             }
             if (user) {
                 const logData = {
@@ -117,16 +114,11 @@ export class UsersService{
                     console.error(`CRITICAL ERROR: User with ID ${id} DOES NOT EXIST in the database!`);
                     throw new Error(`User with ID ${id} not found in the database.`); 
                 }
-                if(attributes.roles && attributes.roles.length > 0){
+                if(attributes.roles){
                     await user.$set('roles', attributes.roles)
                 }
-                if(attributes.permissions && attributes.permissions.length > 0){
-                    await user.$set("permissions", []);
-                    for(const permission of attributes.permissions){
-                        for (const permId of permission.permission_id) {
-                            await user.$add("permissions", permId, { through: { module_id: permission.module_id} });
-                        }
-                    }
+                if(attributes.permissions){
+                    await this.usersRepository.filleUserRoleAndModulePermission(user, attributes);
                 }
                 const logData = {
                     actioned_by: attributes.user.id,

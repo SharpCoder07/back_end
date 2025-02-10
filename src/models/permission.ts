@@ -4,6 +4,7 @@ import { Module } from './module';
 import User from './user';
 import Role from './role';
 import { RoleModulePermission } from './role.module.permission';
+import { UserModulePermission } from './user.module.permission';
 
 @Table({tableName: 'permissions', timestamps: true})
 export default class Permission extends Model{
@@ -11,17 +12,17 @@ export default class Permission extends Model{
     @Column({type: DataType.STRING, allowNull: false, field: "name"})
     name?: string
 
-    @BelongsTo(() => Module, {
+    @BelongsTo(() => Permission, {
         foreignKey: 'parent_id',
         as: 'parent',
     })
-    parent!: Module;
+    parent!: Permission;
 
-    @HasMany(() => Module, {
+    @HasMany(() => Permission, {
         foreignKey: 'parent_id',
         as: 'child',
     })
-    child!: Module;
+    child!: Permission;
 
     @BelongsToMany(() => Role, { 
         through: () => RoleModulePermission,
@@ -33,11 +34,21 @@ export default class Permission extends Model{
     public roles!: Role[];
 
     @BelongsToMany(() => Module, { 
-        through: () => RoleModulePermission,
+        through: () => UserModulePermission,
         foreignKey: 'permission_id', 
         otherKey: 'module_id', 
         as: 'modules', 
         timestamps: false 
     })
     public modules!: Module[]; 
+
+    @BelongsToMany(() => User, { 
+        through: () => UserModulePermission,
+        foreignKey: 'permission_id', 
+        otherKey: 'user_id', 
+        as: 'users', 
+        timestamps: false
+    })
+    public users!: User[];
+
 }

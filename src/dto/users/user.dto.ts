@@ -31,19 +31,22 @@ export class UserDto extends BaseDto{
     otp?:string
 
     @Exclude()
-    remember_token?:string    
+    remember_token?: string    
 
     @Expose()
-    status?:STATUS
+    status?: STATUS
 
     @Exclude()
-    verification_code?:string 
+    verification_code?: string 
 
     @Expose()
-    is_verified?:boolean
+    is_verified?: boolean
 
     @Exclude()
     verifiedAt?:Date
+
+    @Expose()
+    is_super_admin?: boolean
 
     @Expose()
     @Type(() => CompanyDto)
