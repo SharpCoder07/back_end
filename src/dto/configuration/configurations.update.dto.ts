@@ -1,29 +1,9 @@
-import { IsNotEmpty, IsString, MinLength, MaxLength, IsArray, IsInt, IsNumber  } from "class-validator";
-import { IsExists } from "../../validators/exists.validator";
-import Customer from "../../models/customer";
+import { IsNotEmpty, IsInt  } from "class-validator";
+import { CreateConfigurationsDto } from "./configurations.create.dto";
 
-export class UpdateConfigurationsDto {
+export class UpdateConfigurationsDto extends CreateConfigurationsDto{
     @IsNotEmpty({ message: 'The id field is required.' })
     @IsInt()
     id!: number;
 
-    @IsNotEmpty({ message: 'The name field is required.' })
-    @MinLength(3, { message: 'The name must be at least 3 characters.' })
-    @MaxLength(50, { message: 'The name must be at most 50 characters.' })
-    name?: string;
-
-    @IsString()
-    @IsNotEmpty({ message: 'The type field is required.' })
-    @MaxLength(50, { message: 'The type must be at most 50 characters.' })
-    @MinLength(3, { message: 'The type must be at least 3 characters.' })
-    type?: string;
-
-    @IsArray()
-    @IsNotEmpty({ message: 'The value field is required.' })
-    value?: Array<string>;
-
-    @IsNumber()
-    @IsNotEmpty({ message: 'The customer id field is required.' })
-    @IsExists(Customer, { message: 'Customer id is not valid.' })
-    customer_id?: number;
 }

@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength, IsArray, MaxLength, IsNumber  } from "class-validator";
+import { IsNotEmpty, IsString, MinLength, IsArray, MaxLength, IsNumber, IsOptional  } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
 import Customer from "../../models/customer";
 
@@ -19,7 +19,7 @@ export class CreateConfigurationsDto {
     value?: Array<string>;
 
     @IsNumber()
-    @IsNotEmpty({ message: 'The customer id field is required.' })
+    @IsOptional()
     @IsExists(Customer, { message: 'Customer id is not valid.' })
     customer_id?: number;
 
