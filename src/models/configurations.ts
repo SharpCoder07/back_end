@@ -81,7 +81,7 @@ export class Configurations extends Model<Configurations> {
 
     @Column({
         type: DataType.INTEGER,
-        allowNull: false
+        allowNull: true
     })
     customer_id?: number;
 
