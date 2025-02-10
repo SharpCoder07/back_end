@@ -88,4 +88,19 @@ export class EmployeesController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public list = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const customerId = Number(req.params.id);
+            const employees = await this.employeeService.list(customerId);
+            if (employees.length > 0) {
+                return new SuccessResponse(res, HttpStatusCode.OK, employees, 'Employees list retrieved successfully');
+            } else {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No Employee found");
+            }
+        } catch (error: any) {
+            console.log("Error in list user", error)
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
+        }
+    }
 }

@@ -96,4 +96,13 @@ export class FeedbackLinkService {
             throw new Error(error);
         }
     }
+
+    public checkValidUrl = async(data: any) => {
+        try {
+            return await this.feedbackLinkRepository.checkValidUrl(data);
+        } catch (error: any) {
+            log.error("Error in FeedbackLinkService checkValidUrl method", error);
+            throw new Error(error);
+        }
+    }
 }

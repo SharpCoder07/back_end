@@ -6,6 +6,7 @@ import Department from '../models/department';
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import Customer from "../models/customer";
+import Sequelize from "sequelize";
 export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id: number): Promise<Employee | any> {
         try {
@@ -163,6 +164,18 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             };
         } catch (error: Error | any) {
             log.error('Fetch Employee Error:', error);
+            throw new Error(error.message);
+        }
+    }
+
+    public list = async (id: number | any) => {
+        try {
+            return await Employee.findAll({ where: { customer_id: id }, attributes: ['id',
+                [Sequelize.literal("CONCAT(first_name, ' ', last_name)"), 'name']
+
+            ] });
+        } catch (error: any) {
+            log.error("Error in EmployeeService list method", error);
             throw new Error(error.message);
         }
     }

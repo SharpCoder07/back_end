@@ -1,6 +1,7 @@
 import { Table, Column, Model, DataType, ForeignKey, BelongsTo} from "sequelize-typescript";
 import Product from "./product";
 import Employee from "./employee";
+import FeedbackLink from "./feedback.link";
 
 @Table({ tableName: "feedbacks", paranoid: true, defaultScope: { attributes: { exclude: ["employee_id", "product_id", "createdAt", "updatedAt", "deletedAt"] } } })
 
@@ -16,6 +17,10 @@ export default class Feedback extends Model {
     @Column({ type: DataType.INTEGER, allowNull: false, field: "product_id" })
     product_id!: string;
 
+    @ForeignKey(() => FeedbackLink)
+    @Column({ type: DataType.INTEGER, allowNull: false, field: "feedback_link_id" })
+    feedback_link_id!: string;
+
     @Column({ type: DataType.INTEGER, allowNull: false, field: "rating", defaultValue: "0" })
     rating!: string;
 
@@ -27,4 +32,7 @@ export default class Feedback extends Model {
 
     @BelongsTo(() => Product)
     product!: Product
+
+    @BelongsTo(() => FeedbackLink)
+    feedback_link!: FeedbackLink
 }

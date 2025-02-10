@@ -19,5 +19,6 @@ customerRoutes.post('/customers/upload', singleUpload, customersController.uploa
 customerRoutes.post('/customers/products', customersController.createCustomerProduct.bind(customersController));
 customerRoutes.get('/customers/products/:id', customersController.showCustomerProduct.bind(customersController));
 customerRoutes.put('/customers/products/:id', customersController.updateCustomerProduct.bind(customersController));
+customerRoutes.get('/customers/products-list/:id', customersController.listCustomerProduct);
 
 export default customerRoutes;

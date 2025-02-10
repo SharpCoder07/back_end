@@ -71,4 +71,13 @@ export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
             throw new Error(error);
         }
     }
+
+    public checkValidUrl = async(data: any): Promise<any> => {
+        try {
+            return await FeedbackLink.findOne({ where: { link: data.link, product_id: data.product_id, status:'active' } });
+        } catch (error: any) {
+            log.error("Error in FeedbackLinkRepository checkValidUrl method", error);
+            throw new Error(error);
+        }
+    }
 }

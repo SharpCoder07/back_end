@@ -5,6 +5,7 @@ import Employee from "../models/employee";
 import Product from "../models/product";
 import Customer from "../models/customer";
 import { LIMIT, OFFSET } from "../utils/enum.data";
+import FeedbackLink from "../models/feedback.link";
 
 export class FeedbackRepository extends BaseRepository<Feedback> {
     public async getAll(limit: number, offset: number, sortBy: string, sortOrder: string, page: number): Promise<Feedback[] | Error | any> {
@@ -85,8 +86,19 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
 
     public async create(data: any): Promise<Feedback | Error | any> {
         try {
-            return await Feedback.create(data);
-        } catch (error: any) {
+            const result =  await Feedback.create(data);
+            if (!result) {
+                return false;
+            }
+            if (result?.feedback_link_id) {
+                await FeedbackLink.update(
+                    { status: 'inactive' },
+                    { where: { id: result.feedback_link_id } }
+                );
+            }
+            return this.get(result.id);
+
+            } catch (error: any) {
             log.error('Error in FeedbackRepository create method', error);
             throw new Error(error);
         }
