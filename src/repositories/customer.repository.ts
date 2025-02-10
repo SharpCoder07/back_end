@@ -17,6 +17,7 @@ import { Sequelize } from "sequelize-typescript";
 import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { ProductService } from "../services/product.service";
+import { where } from "sequelize";
 
 export interface RowData {
     company: string,
@@ -231,6 +232,28 @@ export class CustomerRepository extends BaseRepository<Customer> {
             await CustomerProduct.update(data, { where: { id } });
             return this.showProduct(id);
         } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
+
+    public async listCustomerProduct(id: number): Promise<{ id: number; name: string }[] | false> {
+        try {
+            const result = await Customer.findByPk(id, {
+                include: [
+                    {
+                        model: CustomerProduct,
+                        include: [{ model: Product, attributes: ['id', 'name'] }],
+                    },
+                ],
+            });
+    
+            if (!result) return false;
+    
+            return result.products.map((cp) => ({
+                id: cp.product.id,
+                name: cp.product.name,
+            }));
+        } catch (error:any) {
             throw new Error(error.message);
         }
     }
