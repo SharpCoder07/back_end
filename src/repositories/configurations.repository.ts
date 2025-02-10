@@ -52,32 +52,41 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
         }
     }
 
-    public async findAll(search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
+    public async findAll( search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any, settingType: string ): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
-            const whereClause = search
-                ? {
+
+            let whereClause: any = {};
+
+            if (settingType) {
+                whereClause.type = settingType;
+            }
+
+            if (search) {
+                whereClause = {
+                    ...whereClause,
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
                         { type: { [Op.like]: `%${search}%` } },
                         { value: { [Op.like]: `%${search}%` } }
                     ]
-                }
-                : {};
+                };
+            }
+
+            if (filters) {
+                const allowedFilters = ['name', 'type', 'value'];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
+
             const totalRecords = await Configurations.count();
             const filteredRecords = await Configurations.count({ where: whereClause });
-
             const configurations = await Configurations.findAll({
                 where: whereClause,
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
             });
-            if (filters) {
-                const allowedFilters = ['name', 'type', 'value'];
-                applyFilters(filters, whereClause, allowedFilters);
-            }
+
             const parsedConfigurations = configurations.map((config: any) => {
                 const { dataValues } = config;
                 let parsedValue;
@@ -102,6 +111,7 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             throw new Error(error.message);
         }
     }
+
     public async getCompanyModules(data: { type: string; id: number, name: string }) {
         try {
             const configurations = await Configurations.findAll({

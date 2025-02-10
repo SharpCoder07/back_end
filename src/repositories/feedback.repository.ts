@@ -75,6 +75,11 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
                         model: Product,
                         as: 'product',
                         attributes: ['id', 'name']
+                    },
+                    {
+                        model: FeedbackLink,
+                        as: 'feedbackLink',
+                        attributes: ['id', 'link']
                     }
                 ]
             });
