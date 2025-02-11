@@ -37,7 +37,7 @@ export class FeedbackService {
                 throw new Error("Feedback not created");
             } else {
                 const logData = {
-                    actioned_by: data.user.id,
+                    actioned_by: data?.user?.id || 0,
                     type: this.module,
                     type_id: result.id,
                     action: ACTION.CREATE,

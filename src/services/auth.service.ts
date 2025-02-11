@@ -106,6 +106,7 @@ export class AuthService {
             if(!refreshToken) throw new UnauthorizedRequestException();
             
             const verifyUser = await this.verifyToken(refreshToken, process.env.JWT_REFRESH_TOKEN_SECRET_KEY!);
+
             return {
                 id: verifyUser.id,
                 email: verifyUser.email,
@@ -125,9 +126,9 @@ export class AuthService {
         const secret: string | any = process.env.JWT_ACCESS_TOKEN_SECRET_KEY;
         return jwt.sign({
             id: user.id,
-            email: user.email,
-            company_id: user.company.id,
-            company_name: user.company.name,
+            email: user?.email,
+            company_id: user?.company_id,
+            company_name: user?.company?.name,
         }, secret, { expiresIn: '1d' });
     }
 
