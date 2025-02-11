@@ -42,6 +42,7 @@ export default class Routes{
     public init(): void{
         this.app.use('/api/v1/health', healthRoutes);
         this.app.use('/api/v1/feedbacks', feedbackRoutes)
+        this.app.use('/api/v1/feedback-links', feedbackLinksRoutes)
         this.app.use('/api/v1/auth', authRoutes);
         this.app.use('/api/v1/user', CheckJwt.check, userRoutes);
         this.app.use('/api/v1/role', CheckJwt.check, roleRoutes);
@@ -69,6 +70,5 @@ export default class Routes{
         this.app.use('/api/v1/subscription-tickets', CheckJwt.check, subscriptionTicketRoutes)
         this.app.use('/api/v1/supports', CheckJwt.check, productTicketRoutes)
         this.app.use('/api/v1/replies', CheckJwt.check, replyRoutes)
-        this.app.use('/api/v1/feedback-links', CheckJwt.check, feedbackLinksRoutes)
     }
 }

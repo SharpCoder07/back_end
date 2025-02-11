@@ -1,14 +1,15 @@
 import { FeedbackLinksController } from "../controllers/feedback.links.controller";
 import { Router } from "express";
+import { CheckJwt } from "../middlewares/check.jwt";
 
 const feedbackLinksRoutes = Router();
 const feedbackLinksController = new FeedbackLinksController();
 
-feedbackLinksRoutes.get('/', feedbackLinksController.index);
-feedbackLinksRoutes.get('/:id', feedbackLinksController.show);
-feedbackLinksRoutes.post('/', feedbackLinksController.create);
-feedbackLinksRoutes.put('/:id', feedbackLinksController.update);
-feedbackLinksRoutes.delete('/:id', feedbackLinksController.destroy);
-feedbackLinksRoutes.post('/check-url', feedbackLinksController.checkValidUrl);
+feedbackLinksRoutes.get('/', CheckJwt.check,  feedbackLinksController.index);
+feedbackLinksRoutes.get('/:id', CheckJwt.check,  feedbackLinksController.show);
+feedbackLinksRoutes.post('/', CheckJwt.check,  feedbackLinksController.create);
+feedbackLinksRoutes.put('/:id', CheckJwt.check,  feedbackLinksController.update);
+feedbackLinksRoutes.delete('/:id', CheckJwt.check,  feedbackLinksController.destroy);
+feedbackLinksRoutes.post('/check-url',  feedbackLinksController.checkValidUrl);
 
 export default feedbackLinksRoutes
