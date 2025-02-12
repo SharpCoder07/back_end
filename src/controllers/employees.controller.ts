@@ -96,7 +96,7 @@ export class EmployeesController {
             if (employees.length > 0) {
                 return new SuccessResponse(res, HttpStatusCode.OK, employees, 'Employees list retrieved successfully');
             } else {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No Employee found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No Employee found for selected customer");
             }
         } catch (error: any) {
             console.log("Error in list user", error)

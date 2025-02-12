@@ -11,5 +11,6 @@ feedbackLinksRoutes.post('/', CheckJwt.check,  feedbackLinksController.create);
 feedbackLinksRoutes.put('/:id', CheckJwt.check,  feedbackLinksController.update);
 feedbackLinksRoutes.delete('/:id', CheckJwt.check,  feedbackLinksController.destroy);
 feedbackLinksRoutes.post('/check-url',  feedbackLinksController.checkValidUrl);
+feedbackLinksRoutes.post('/active-url',  feedbackLinksController.checkAcitveUrl);
 
 export default feedbackLinksRoutes

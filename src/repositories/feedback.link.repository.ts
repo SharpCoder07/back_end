@@ -80,4 +80,17 @@ export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
             throw new Error(error);
         }
     }
+
+    public checkAcitveUrl = async(data: any): Promise<any> => {
+        try {
+            const result =  await FeedbackLink.findOne({ where: { customer_id: data.customer_id, product_id: data.product_id, status:'active' } });
+            if (!result) {
+                return false;
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in FeedbackLinkRepository checkAcitveUrl method", error);
+            throw new Error(error);
+        }
+    }
 }
