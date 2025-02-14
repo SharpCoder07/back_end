@@ -14,7 +14,7 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: {
-          model: 'companies',
+          model: 'customers',
           key: 'id'
         },
         onDelete: 'CASCADE'
