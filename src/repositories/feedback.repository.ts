@@ -55,9 +55,9 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
         }
     }
 
-    public get(id: number): Promise<Feedback | Error | any> {
+    public get = async (id: number): Promise<Feedback | Error | any> => {
         try {
-            return Feedback.findByPk(id, {
+            const result = await Feedback.findByPk(id, {
                 include: [
                     {
                         model: Employee,
@@ -83,6 +83,10 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
                     }
                 ]
             });
+            if (!result) {
+                return false;
+            }
+            return result;
         } catch (error: any) {
             log.error('Error in FeedbackRepository get method', error);
             throw new Error(error);

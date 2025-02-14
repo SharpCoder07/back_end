@@ -105,4 +105,13 @@ export class FeedbackLinkService {
             throw new Error(error);
         }
     }
+
+    public checkAcitveUrl = async(data: any) => {
+        try {
+            return await this.feedbackLinkRepository.checkAcitveUrl(data);
+        } catch (error: any) {
+            log.error("Error in FeedbackLinkService checkAcitveUrl method", error);
+            throw new Error(error);
+        }
+    }
 }
