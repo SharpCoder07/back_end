@@ -18,13 +18,7 @@ export class PermissionService{
 
     public async getAll(attributes?: any[]): Promise<Permission[] | any>{
         try {
-            const permissions = await this.permissionsRepository.findAll(attributes);
-            if (permissions.length > 0) {                                    
-                // const permissionsDao = permissions.map((permission: { get: (arg0: { plain: boolean; }) => any; }) => plainToClass(PermissionDao, permission.get({plain: true})));
-                return permissions;
-            }else{
-                throw new NotFoundException("No data");
-            }
+            return await this.permissionsRepository.findAll(attributes);
         } catch (error: any) {
             throw new Error(error); 
         }

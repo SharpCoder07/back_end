@@ -19,12 +19,7 @@ export class RolesService{
 
     public async getAll(attributes?: any[]): Promise<Role[] | any>{
         try {
-            const roles = await this.rolesRepository.findAll();
-            if(roles){
-                return roles.map((role: { get: (arg0: { plain: boolean; }) => any; }) => plainToInstance(Role, role.get({plain: true})))
-            }else{
-                throw new NotFoundException("No roles");
-            }
+            return await this.rolesRepository.findAll();
         } catch (error: any) {
             throw new Error(error); 
         }

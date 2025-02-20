@@ -111,78 +111,78 @@ export class CustomerController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-        public async customerList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
-            try {
-                const result = await this.customerService.customerList();
-                if (!result) {
-                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No customers found");
-                }
-                return new SuccessResponse(res, HttpStatusCode.OK, result, "Customers retrieved successfully");
-            } catch (error: Error | any) {
-                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+    public async customerList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const result = await this.customerService.customerList();
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No customers found");
             }
-        }
-
-        public async createCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
-            try {
-                const data = req.body.data || {};
-                const dto = plainToClass(CreateCustomerProductDto, data);
-                const errors = await validate(dto);
-                if (errors.length > 0) {
-                    return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
-                }
-                const result = await this.customerService.createProducts(dto);
-                if (!result) {
-                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Products not created");
-                }
-                return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Products added successfully");
-            } catch (error: Error | any) {
-                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
-            }
-        }
-
-        public async showCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
-            try {
-                const id = Number(req.params.id);
-                const result = await this.customerService.showProduct(id);
-                if (!result) {
-                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product not updated");
-                }
-                return new SuccessResponse(res, HttpStatusCode.OK, result, "Product retrieved successfully");
-            } catch (error: Error | any) {
-                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
-            }
-        }
-
-        public async updateCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
-            try {
-                const data = req.body.data || {};
-                const id = Number(req.params.id);
-                const dto = plainToClass(CreateCustomerProductDto, data);
-                const errors = await validate(dto);
-                if (errors.length > 0) {
-                    return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
-                }
-                const result = await this.customerService.updateProduct(id, dto);
-                if (!result) {
-                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product not updated");
-                }
-                return new SuccessResponse(res, HttpStatusCode.OK, result, "Product updated successfully");
-            } catch (error: Error | any) {
-                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
-            }
-        }
-
-        public listCustomerProduct = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
-            try {
-                const id = Number(req.params.id);
-                const result = await this.customerService.listCustomerProduct(id);
-                if (!result) {
-                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No products found");
-                }
-                return new SuccessResponse(res, HttpStatusCode.OK, result, "Products retrieved successfully");
-            } catch (error: Error | any) {
-                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
-            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Customers retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public async createCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        try {
+            const data = req.body.data || {};
+            const dto = plainToClass(CreateCustomerProductDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const result = await this.customerService.createProducts(dto);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Products not created");
+            }
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Products added successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async showCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        try {
+            const id = Number(req.params.id);
+            const result = await this.customerService.showProduct(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product not updated");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Product retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public async updateCustomerProduct(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+        try {
+            const data = req.body.data || {};
+            const id = Number(req.params.id);
+            const dto = plainToClass(CreateCustomerProductDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const result = await this.customerService.updateProduct(id, dto);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product not updated");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Product updated successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public listCustomerProduct = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const id = Number(req.params.id);
+            const result = await this.customerService.listCustomerProduct(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No products found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Products retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+}

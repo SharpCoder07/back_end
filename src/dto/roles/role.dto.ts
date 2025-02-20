@@ -1,6 +1,7 @@
 import { Expose, Type } from "class-transformer";
 import { BaseDto } from "../base.dto";
 import { PermissionDto } from "../permissions/permission.dto";
+import { ModuleDto } from "../module/module.dto";
 
 export class RoleDto extends BaseDto{
     @Expose()
@@ -16,6 +17,6 @@ export class RoleDto extends BaseDto{
     roles?: RoleDto[];
     
     @Expose()
-    @Type(() => PermissionDto)
-    permissions?: PermissionDto[];
+    @Type(() => ModuleDto)
+    modules?: ModuleDto[];
 }
