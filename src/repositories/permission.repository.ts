@@ -10,11 +10,7 @@ export class PermissionRepository extends BaseRepository<Permission>{
     public async findAll(attributes?: Permission[]): Promise<Permission[] | Error | any>{
         try{
             return await Permission.findAll( {
-                attributes: ['id', 'module_id', 'permissions'],
-                group: ['Permission.module_id'],
-                include: [
-                    {model: Module, attributes: ['id', 'name']}, 
-                ]
+                attributes: ['id', 'name', 'parent_id'],
             });
         }catch(error: Error | any){
             log.error("Error in get permissions", error)
@@ -24,7 +20,7 @@ export class PermissionRepository extends BaseRepository<Permission>{
 
     public async findById(id: number | string): Promise<Permission | Error | any>{
         try{
-            return await Permission.findByPk(id, {include: [Module]} );
+            return await Permission.findByPk(id, {attributes: ['id', 'name', 'parent_id'],} );
         }catch(error: Error | any){
             log.error("Error in get permission by id", error)
             throw new Error(error.message);

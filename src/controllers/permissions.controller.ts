@@ -25,7 +25,6 @@ export class PermissionsController {
     public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const permissions = await this.permissionsService.getAll();
-            console.log("permissions", permissions)
             if (permissions.length > 0) {
                 return new SuccessResponse(res, HttpStatusCode.OK, permissions, 'Permission list');
             } else {

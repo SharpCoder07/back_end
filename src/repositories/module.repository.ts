@@ -6,18 +6,12 @@ import { log } from "../config/logger.config";
 export class ModuleRepository extends BaseRepository<Module | any> {
     public async index(): Promise<Module[]> {
         try {
-            let modules = await Module.findAll({
+            return await Module.findAll({
                 where: {
                     status: 'active',
                 },
-                attributes: ['name', 'label'],
-                include: [
-                    {
-                        model: Module,
-                        as: 'child',
-                        attributes: ['name'],
-                    },
-                ],
+                attributes: ['id', 'name', 'label', 'parent_id'],
+                group: ['id', 'name', 'label', 'parent_id'],
                 order: [['name', 'ASC']],
             });
             // let parsedModule: any = [];
@@ -27,7 +21,6 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             //         child: (module.dataValues.child || []).map((child: any) => child.name),
             //     })
             // });
-            return modules;
         } catch (error: Error | any) {
             log.error("Error in fetching module", error);
             throw new Error(error.message);

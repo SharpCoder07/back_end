@@ -4,30 +4,60 @@ import Role from "../models/role";
 import { BaseRepository } from "./base.repository";
 import Permission from "../models/permission";
 import { Module } from "../models/module";
-import { UserModulePermission } from "../models/user.module.permission";
 import { RoleModulePermission } from "../models/role.module.permission";
+import { QueryTypes } from "sequelize";
+import database from "../config/database";
 
 export class RolesRepository extends BaseRepository<Role>{
     public async findAll(attributes?: any[]): Promise<Role[] | any>{
         try{
-            return Role.findAll({
-                include: [
-                    {
-                        model: Module, 
-                        as: 'modules',
-                        through: { attributes: [] }, 
-                        attributes: ['id', 'name', 'parent_id'],
-                        include: [
-                            {
-                                model: Permission,
-                                as: 'permissions',
-                                attributes: ['id', 'name', 'parent_id'],
-                                through: { attributes: [] }
-                            }
-                        ]
-                    }
-                ]
-            });
+            const qry = `
+            SELECT 
+                r.id,
+                r.name,
+                r.label,
+                r.parent_id,
+                CAST(
+                    COALESCE(
+                        (
+                            SELECT 
+                                JSON_ARRAYAGG(
+                                    JSON_OBJECT(
+                                        'id', m.id,
+                                        'name', m.name,
+                                        'parent_id', m.parent_id,
+                                        'permissions', (
+                                            SELECT 
+                                                JSON_ARRAYAGG(
+                                                    JSON_OBJECT(
+                                                        'id', p.id,
+                                                        'name', p.name,
+                                                        'parent_id', p.parent_id
+                                                    )
+                                                )
+                                            FROM role_module_permission rmp2
+                                            JOIN permissions p ON rmp2.permission_id = p.id
+                                            WHERE rmp2.module_id = m.id
+                                            AND rmp2.role_id = r.id
+                                        )
+                                    )
+                                )
+                            FROM (
+                                SELECT DISTINCT m.id, m.name, m.parent_id
+                                FROM modules m
+                                JOIN role_module_permission rmp ON m.id = rmp.module_id
+                                WHERE rmp.role_id = r.id
+                            ) AS m
+                        ),
+                        '[]'
+                        ) AS JSON
+                ) AS modules
+            FROM roles r
+            GROUP BY r.id, r.name, r.label, r.parent_id;
+            `;
+            const roles = await database.query(qry, { type: QueryTypes.SELECT });
+            console.log(JSON.stringify(roles, null, 2)); // This will pretty-print the entire object        
+            return  roles;
         }catch(error: any){
             log.error("Error in fetching roles", error);
             throw new Error(error.message); 
@@ -129,8 +159,8 @@ export class RolesRepository extends BaseRepository<Role>{
     public async filleUserRoleAndModulePermission(data: Role, attributes: any): Promise<any>{
         try{
             if(attributes.permissions && attributes.permissions.length > 0){
-                const newPermissions: { permission_id: number; module_id: number }[] = attributes.permissions.flatMap((permission: { permission_id: number[]; module_id: number }) => 
-                    permission.permission_id.map((id: number) => ({
+                    const newPermissions: { permission_id: number; module_id: number }[] = attributes.permissions.flatMap((permission: { permission_id: number[]; module_id: number }) => 
+                    permission.permission_id?.map((id: number) => ({
                         permission_id: id,
                         module_id: permission.module_id
                     }))

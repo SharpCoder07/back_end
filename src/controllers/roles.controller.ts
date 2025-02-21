@@ -25,6 +25,7 @@ export class RolesController {
     public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
             const roles = await this.rolesService.getAll();
+            console.log("========================Roles=========================", JSON.stringify(roles));
             return new SuccessResponse(res, HttpStatusCode.OK, roles, 'Role list');
         } catch (error: any) {
             console.log("Error in getting roles", error);
