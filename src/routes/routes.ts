@@ -47,7 +47,7 @@ export default class Routes{
         this.app.use('/api/v1/user', CheckJwt.check, userRoutes);
         this.app.use('/api/v1/role', CheckJwt.check, roleRoutes);
         this.app.use('/api/v1/permission', CheckJwt.check, permissionRoutes);
-        this.app.use('/api/v1', CheckJwt.check, proflingRoutes)
+        this.app.use('/api/v1/profiling', CheckJwt.check, proflingRoutes)
         this.app.use('/api/v1/lead', CheckJwt.check, leadRoutes)
         this.app.use('/api/v1', CheckJwt.check, locationRoutes)
         this.app.use('/api/v1', CheckJwt.check, companyRoutes)
@@ -62,13 +62,13 @@ export default class Routes{
         this.app.use('/api/v1', CheckJwt.check, callLogsRoutes)
         this.app.use('/api/v1', CheckJwt.check, groupRoutes)
         this.app.use('/api/v1', CheckJwt.check, checklistRoutes)
-        this.app.use('/api/v1', CheckJwt.check, planRoutes)
-        this.app.use('/api/v1', CheckJwt.check, subscriptionRoutes)
-        this.app.use('/api/v1', CheckJwt.check, categoryRoutes)
-        this.app.use('/api/v1', CheckJwt.check, productRoutes)
-        this.app.use('/api/v1', CheckJwt.check, customerRoutes)
+        this.app.use('/api/v1/plans', CheckJwt.check, planRoutes)
+        this.app.use('/api/v1/subscriptions', CheckJwt.check, subscriptionRoutes)
+        this.app.use('/api/v1/categories', CheckJwt.check, categoryRoutes)
+        this.app.use('/api/v1/products', CheckJwt.check, productRoutes)
+        this.app.use('/api/v1/customers', CheckJwt.check, customerRoutes)
         this.app.use('/api/v1/subscription-tickets', CheckJwt.check, subscriptionTicketRoutes)
-        this.app.use('/api/v1/supports', CheckJwt.check, productTicketRoutes)
+        this.app.use('/api/v1/product-tickets', CheckJwt.check, productTicketRoutes)
         this.app.use('/api/v1/replies', CheckJwt.check, replyRoutes)
     }
 }
