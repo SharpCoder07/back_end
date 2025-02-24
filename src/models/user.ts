@@ -84,15 +84,7 @@ export default class User extends Model{
     })
     public roles?: Role[];
 
-    @BelongsToMany(() => Permission, { 
-        through: () => UserModulePermission,
-        foreignKey: 'user_id', 
-        otherKey: 'permission_id', 
-        as: 'permissions', 
-        timestamps: false 
-    })
-    public permissions!: Permission[];
-
+    
     @BelongsToMany(() => Module, { 
         through: () => UserModulePermission,
         foreignKey: 'user_id', 

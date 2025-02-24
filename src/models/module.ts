@@ -70,14 +70,14 @@ export class Module extends Model {
     })
     public roles!: Role[];
 
-    // @BelongsToMany(() => Permission, { 
-    //     through: () => UserModulePermission,
-    //     foreignKey: 'module_id', 
-    //     otherKey: 'permission_id', 
-    //     as: 'user_permissions', 
-    //     timestamps: false 
-    // })
-    // public user_permissions!: Permission[];
+    @BelongsToMany(() => Permission, { 
+        through: () => UserModulePermission,
+        foreignKey: 'module_id', 
+        otherKey: 'permission_id', 
+        as: 'user_permissions', 
+        timestamps: false 
+    })
+    public user_permissions!: Permission[];
 
     @HasMany(() => RoleModulePermission)
     roleModulePermissions!: RoleModulePermission[];  
