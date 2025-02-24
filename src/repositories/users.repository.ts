@@ -17,16 +17,6 @@ export class UsersRepository extends BaseRepository<User>{
                         model: Company, 
                         as: 'company',
                         attributes: ['id', 'name']
-                    },
-                    {
-                        model: Role, 
-                        attributes: ['id', 'name', 'parent_id']
-                    },{
-                        model: Permission,
-                        attributes: ['id', 'name', 'parent_id']
-                    },{
-                        model: Module,
-                        attributes: ['id', 'name', 'parent_id']
                     }
                 ] 
             });
@@ -56,18 +46,6 @@ export class UsersRepository extends BaseRepository<User>{
                         model: Company, 
                         attributes: ['id', 'name']
                     },
-                    {
-                        model: Role, 
-                        as: 'roles',
-                        through: { attributes: [] },
-                        attributes: ['id', 'name', 'parent_id'],
-                    },
-                    {
-                        model: Module, 
-                        as: 'modules',
-                        through: { attributes: [] },
-                        attributes: ['id', 'name', 'parent_id']
-                    }
                 ] 
             });
         }catch(error: any){
@@ -83,18 +61,6 @@ export class UsersRepository extends BaseRepository<User>{
                     {
                         model: Company, 
                         attributes: ['id', 'name']
-                    },
-                    {
-                        model: Role, 
-                        as: 'roles',
-                        through: { attributes: [] },
-                        attributes: ['id', 'name', 'parent_id'],
-                    },
-                    {
-                        model: Module, 
-                        as: 'modules',
-                        through: { attributes: [] },
-                        attributes: ['id', 'name', 'parent_id']
                     }
                 ] 
             });

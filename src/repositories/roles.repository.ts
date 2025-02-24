@@ -190,6 +190,7 @@ export class RolesRepository extends BaseRepository<Role>{
             throw new Error(error);
         }
     }
+    
     public async delete(id: number | string): Promise<any>{
         try{
             const result = await Role.destroy(
