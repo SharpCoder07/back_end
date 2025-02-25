@@ -56,7 +56,7 @@ export default class Routes{
         this.app.use('/api/v1/department', CheckJwt.check, departmentRoutes)
         this.app.use('/api/v1/designation', CheckJwt.check, designationRoutes)
         this.app.use('/api/v1/employee', CheckJwt.check, employeeRoutes)
-        this.app.use('/api/v1/task', CheckJwt.check, taskRoutes)
+        this.app.use('/api/v1/tasks', CheckJwt.check, taskRoutes)
         this.app.use('/api/v1/modules', CheckJwt.check, moduleRoutes)
         this.app.use('/api/v1/system-logs', CheckJwt.check, systemLogsRoutes)
         this.app.use('/api/v1/call-logs', CheckJwt.check, callLogsRoutes)

@@ -194,6 +194,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 totalRecords,
                 filteredRecords,
                 task,
+                counts: await this.taskStatusCounter()
             } as any;
         } catch (error: Error | any) {
             log.error('Fetch Task Table Error:', error);
