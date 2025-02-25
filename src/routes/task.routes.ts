@@ -1,18 +1,18 @@
 import { TasksController } from '../controllers/tasks.controller';
 import { Router } from 'express';
 import { CheckJwt } from '../middlewares/check.jwt';
+import { checkPermission } from '../middlewares/check.permission';
 
 const taskRoutes = Router();
 const tasksController = new TasksController();
 
-taskRoutes.get('/task', tasksController.index.bind(tasksController));
-taskRoutes.get('/task/:id', tasksController.show.bind(tasksController));
-taskRoutes.post('/task', tasksController.create.bind(tasksController));
-taskRoutes.put('/task/:id', tasksController.update.bind(tasksController));
-taskRoutes.delete('/task/:id', tasksController.destroy.bind(tasksController));
-taskRoutes.post('/change-status/:id', tasksController.changeStatus.bind(tasksController));
-taskRoutes.post('/change-priority/:id', tasksController.changePriority.bind(tasksController));
-taskRoutes.post('/assign/:id', tasksController.assignTaskToUser.bind(tasksController));
-taskRoutes.get('/task-count', tasksController.taskStatusCounter.bind(tasksController));
+taskRoutes.get('/', checkPermission('task', 'read'), tasksController.index.bind(tasksController));
+taskRoutes.get('/:id', checkPermission('task', 'view'), tasksController.show.bind(tasksController));
+taskRoutes.post('/', checkPermission('task', 'write'), tasksController.create.bind(tasksController));
+taskRoutes.put('/:id', checkPermission('task', 'edit'), tasksController.update.bind(tasksController));
+taskRoutes.delete('/:id', checkPermission('task', 'delete'), tasksController.destroy.bind(tasksController));
+taskRoutes.post('/change-status/:id', checkPermission('task', 'change_field'), tasksController.changeStatus.bind(tasksController));
+taskRoutes.post('/change-priority/:id', checkPermission('task', 'change_field'), tasksController.changePriority.bind(tasksController));
+taskRoutes.post('/assign/:id', checkPermission('task', 'assign'), tasksController.assignTaskToUser.bind(tasksController));
 
 export default taskRoutes;
