@@ -52,7 +52,7 @@ export const MODULES = [
     'configuration',
     'auth',
     'reply',
-    'feedback',
+    'feedbacks',
     'feedback_link',
     'address',
     'sale',
