@@ -117,7 +117,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 return true;
             }
         } catch (error: any) {
-            log.error('Error assigning task to users:', error);
+            log.error('Error in task repository assigning task to users:', error);
             throw new Error('Failed to assign users to task');
         }
     }
@@ -131,7 +131,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 return result
             }
         } catch (error: any) {
-            log.error('Delete Task Error:', error);
+            log.error('task repository Delete Task Error:', error);
             throw new Error(error.message);
         }
     }
