@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { CustomerController } from "../controllers/customers.controller";
 import configureMulter from "../utils/file.uploader.helper";
+import { checkPermission } from "../middlewares/check.permission";
 
 const customerRoutes = Router();
 const customersController = new CustomerController();
@@ -9,16 +10,16 @@ const customerUpload = configureMulter('customers', 50 * 1024 * 1024, ['text/csv
 const singleUpload = customerUpload.single('file');
 
 
-customerRoutes.get('/customers', customersController.index.bind(customersController));
-customerRoutes.get('/customers/:id', customersController.show.bind(customersController));
-customerRoutes.post('/customers', customersController.create.bind(customersController));
-customerRoutes.put('/customers/:id', customersController.update.bind(customersController));
-customerRoutes.delete('/customers/:id', customersController.delete.bind(customersController));
-customerRoutes.get('/customers-list', customersController.customerList.bind(customersController));
-customerRoutes.post('/customers/upload', singleUpload, customersController.uploadFile.bind(customersController));
-customerRoutes.post('/customers/products', customersController.createCustomerProduct.bind(customersController));
-customerRoutes.get('/customers/products/:id', customersController.showCustomerProduct.bind(customersController));
-customerRoutes.put('/customers/products/:id', customersController.updateCustomerProduct.bind(customersController));
-customerRoutes.get('/customers/products-list/:id', customersController.listCustomerProduct);
+customerRoutes.get('/', checkPermission('customer', 'read'), customersController.index.bind(customersController));
+customerRoutes.get('/:id', checkPermission('customer', 'view'), customersController.show.bind(customersController));
+customerRoutes.post('/', checkPermission('customer', 'write'), customersController.create.bind(customersController));
+customerRoutes.put('/:id', checkPermission('customer', 'edit'), customersController.update.bind(customersController));
+customerRoutes.delete('/:id', checkPermission('customer', 'delete'), customersController.delete.bind(customersController));
+customerRoutes.get('/list', checkPermission('customer', 'read'), customersController.customerList.bind(customersController));
+customerRoutes.post('/upload', singleUpload, checkPermission('customer', 'upload'), customersController.uploadFile.bind(customersController));
+customerRoutes.post('/products', checkPermission('customer_product', 'write'), customersController.createCustomerProduct.bind(customersController));
+customerRoutes.get('/products/:id', checkPermission('customer_product', 'view'), customersController.showCustomerProduct.bind(customersController));
+customerRoutes.put('/products/:id', checkPermission('customer_product', 'edit'), customersController.updateCustomerProduct.bind(customersController));
+customerRoutes.get('/products-list/:id', checkPermission('customer_product', 'read'), customersController.listCustomerProduct);
 
 export default customerRoutes;

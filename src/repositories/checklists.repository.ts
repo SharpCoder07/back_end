@@ -51,7 +51,7 @@ export default class CheckListRepository extends BaseRepository<CheckList> {
             };
 
         } catch (error: Error | any) {
-            log.error("Error in fetching checklists", error.message);
+            log.error("Error in fetching checklists", error);
             throw new Error("Error in fetching checklists");
         }
     }
