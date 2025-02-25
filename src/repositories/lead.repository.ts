@@ -202,7 +202,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                     if (!existingCustomer) {
                         const newCustomer = await Customer.create({
                             company: lead.company,
-                            email: lead.email || null,
+                            official_email: lead.email || null,
                             phone: lead.phone || null,
                             website: lead.website || null,
                             address: lead.address || null,
