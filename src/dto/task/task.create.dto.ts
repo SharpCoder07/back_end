@@ -2,7 +2,7 @@ import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, IsNumber, IsDate } f
 import { IsExists } from '../../validators/exists.validator';
 import 'reflect-metadata';
 import { Type } from 'class-transformer';
-import Customer from '../../models/customer';
+import Company from '../../models/company';
 
 export class CreateTaskDto {
   
@@ -38,8 +38,8 @@ export class CreateTaskDto {
 
   @IsOptional()
   @IsNumber()
-  @IsExists(Customer, { message: 'Customer ID is not valid.' })
-  customer_id?: number;
+  @IsExists(Company, { message: 'Company ID is not valid.' })
+  company_id?: number;
 
   @IsOptional()
   @IsString({ each: true })

@@ -46,7 +46,7 @@ export const MODULES = [
     'company',
     'employee',
     'customers',
-    'task',
+    'tasks',
     'subscription_ticket',
     'product_ticket',
     'configuration',

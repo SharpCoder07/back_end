@@ -9,11 +9,11 @@ module.exports = {
         primaryKey: true,
         allowNull: false,
       },
-      customer_id: {
+      company_id: {
         type: Sequelize.INTEGER,
         allowNull: true,
         references: {
-          model: 'customers',
+          model: 'companies',
           key: 'id',
         },
         onDelete: 'CASCADE',

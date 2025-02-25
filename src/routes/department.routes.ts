@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { DepartmentsController } from "../controllers/departments.controller"
-import { CheckJwt } from '../middlewares/check.jwt';
 import { checkPermission } from "../middlewares/check.permission";
 
 const departmentRoutes = Router();
