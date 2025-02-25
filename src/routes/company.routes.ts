@@ -5,6 +5,7 @@ import  CompanyRepository  from "../repositories/company.repository";
 import multer from 'multer';
 import path from "path";
 import fs from 'fs';
+import { checkPermission } from "../middlewares/check.permission";
 
 const companyRoutes = Router();
 const companiesController = new CompaniesController();
@@ -30,12 +31,12 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 
-companyRoutes.get('/company', companiesController.findAll.bind(companiesController));
-companyRoutes.get('/company/:id', companiesController.show.bind(companiesController));
-companyRoutes.post('/company', companiesController.create.bind(companiesController));
-companyRoutes.put('/company/:id', companiesController.update.bind(companiesController));
-companyRoutes.delete('/company/:id', companiesController.delete.bind(companiesController));
-companyRoutes.get('/company-list', companiesController.companyList.bind(companiesController));
-companyRoutes.post('/company/upload', upload.single('file'), companiesController.uploadFile.bind(companiesController));
+companyRoutes.get('/', checkPermission('company', 'read'), companiesController.findAll.bind(companiesController));
+companyRoutes.get('/:id', checkPermission('plan', 'view'), companiesController.show.bind(companiesController));
+companyRoutes.post('/', checkPermission('plan', 'write'), companiesController.create.bind(companiesController));
+companyRoutes.put('/:id', checkPermission('plan', 'edit'), companiesController.update.bind(companiesController));
+companyRoutes.delete('/:id', checkPermission('plan', 'delete'), companiesController.delete.bind(companiesController));
+companyRoutes.get('/list', checkPermission('plan', 'read'), companiesController.companyList.bind(companiesController));
+companyRoutes.post('/upload', upload.single('file'), checkPermission('plan', 'upload'), companiesController.uploadFile.bind(companiesController));
 
 export default companyRoutes;

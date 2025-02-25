@@ -9,7 +9,7 @@ export enum ACTION {
     UPLOAD = 'uploaded'
 }
 export enum DECISION {
-    YES = 'yes',
+    YES = 'ye',
     NO = 'no'
 }
 export enum GENDER {
@@ -27,34 +27,37 @@ export enum PERMISSIONS {
     UPLOAD = 'upload',
     ASSIGN = 'assign',
     CALL_LOG = 'call_log',
-    CHANGE_STATUS = 'change_status',
+    CHANGE_FIELD = 'change_field',
 }
 
 export const MODULES = [
-    'leads',
-    'profilings',
-    'subscriptions',
-    'users',
-    'roles',
-    'departments',
-    'designations',
-    'products',
+    'lead',
+    'profiling',
+    'subscription',
+    'user',
+    'role',
+    'department',
+    'designation',
+    'product',
     'categories',
-    'plans',
-    'groups',
-    'checklists',
-    'companies',
-    'employees',
-    'customers',
-    'tasks',
-    'subscription_tickets',
-    'product_tickets',
-    'configurations',
+    'plan',
+    'group',
+    'checklist',
+    'company',
+    'employee',
+    'customer',
+    'task',
+    'subscription_ticket',
+    'product_ticket',
+    'configuration',
     'auth',
-    'replies',
-    'feedbacks',
-    'feedback_links'
+    'reply',
+    'feedback',
+    'feedback_link',
+    'address',
+    'sale',
+    'purchase',
+    'system_log',
 ]
-
 export const LIMIT = 20
 export const OFFSET = 0
