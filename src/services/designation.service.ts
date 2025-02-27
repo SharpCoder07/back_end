@@ -6,7 +6,7 @@ import { log } from "../config/logger.config";
 const logsService = new SystemLogsService();
 
 export class DesignationService {
-    private module = 'designations'
+    private module = 'designation'
     protected designationRepository: DesignationRepository
 
     constructor() {

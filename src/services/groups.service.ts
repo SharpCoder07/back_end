@@ -6,7 +6,7 @@ import { log } from "../config/logger.config";
 const logsService = new SystemLogsService();
 
 export class GroupService {
-    protected module = 'groups'
+    protected module = 'group'
     private groupsReposigory: GroupsRepository
     constructor() {
         this.groupsReposigory = new GroupsRepository();

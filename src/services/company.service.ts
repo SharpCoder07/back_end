@@ -9,7 +9,7 @@ import { log } from "../config/logger.config";
 const logsService = new SystemLogsService();
 
 export default class CompanyService {
-    private module = 'companies'
+    private module = 'company';
     private companyRepository: CompanyRepository
     constructor() {
         this.companyRepository = new CompanyRepository();
