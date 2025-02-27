@@ -3,11 +3,13 @@ import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
 import CheckList from "../models/checklist";
+import { LIMIT, OFFSET } from '../utils/enum.data';
 
 export default class GroupRepository extends BaseRepository<Group> {
-    public async groupTable(search: string, limit: number = 10, offset: number = 0, sortBy: string = 'id', sortOrder: string = 'ASC'): Promise<any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string = 'id', sortOrder: string = 'ASC', checklist:boolean): Promise<any> {
         try {
-            const order: [string, string][] = [[sortBy, sortOrder.toUpperCase() || 'ASC']];
+            if (!checklist) {
+                const order: [string, string][] = [[sortBy, sortOrder.toUpperCase() || 'ASC']];
 
             const whereClause = search
                 ? {
@@ -25,8 +27,8 @@ export default class GroupRepository extends BaseRepository<Group> {
             const groups = await Group.findAll({
                 where: whereClause,
                 order,
-                limit,
-                offset,
+                limit: limit|| LIMIT,
+                offset: offset || OFFSET,
                 attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
             });
 
@@ -35,6 +37,9 @@ export default class GroupRepository extends BaseRepository<Group> {
                 filteredRecords,
                 groups,
             };
+            } else {
+                return await this.getGroupsWithChecklists();
+            }
 
         } catch (error: Error | any) {
             log.error("Error in fetching system logs", error.message);

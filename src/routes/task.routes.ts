@@ -1,6 +1,5 @@
 import { TasksController } from '../controllers/tasks.controller';
 import { Router } from 'express';
-import { CheckJwt } from '../middlewares/check.jwt';
 import { checkPermission } from '../middlewares/check.permission';
 
 const taskRoutes = Router();

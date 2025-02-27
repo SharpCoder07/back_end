@@ -6,7 +6,7 @@ import { log } from "../config/logger.config";
 const logsService = new SystemLogsService();
 
 export class DepartmentService {
-    private module = 'departments'
+    private module = 'department'
     protected departmentRepository: DepartmentRepository
     constructor() {
         this.departmentRepository = new DepartmentRepository();

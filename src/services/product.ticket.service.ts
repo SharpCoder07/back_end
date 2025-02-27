@@ -7,7 +7,7 @@ import { log } from "../config/logger.config";
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
     protected systemLogsService = new SystemLogsService();
-    protected module = 'product_tickets';
+    protected module = 'product_ticket';
 
     public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string) {
         return await this.productTicketRepository.getAll(search, limit, offset, sortBy, sortOrder);

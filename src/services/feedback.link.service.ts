@@ -4,7 +4,7 @@ import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
 
 export class FeedbackLinkService {
-    protected module = 'feedback_links'
+    protected module = 'feedback_link'
     protected feedbackLinkRepository = new FeedbackLinkRepository();
     protected logsService = new SystemLogsService();
 

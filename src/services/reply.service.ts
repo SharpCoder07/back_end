@@ -6,7 +6,7 @@ import { log } from "../config/logger.config";
 export class ReplyService {
     protected replyRepository = new ReplyRepository()
     protected systemLogsService = new SystemLogsService()
-    protected module = 'replies'
+    protected module = 'reply'
 
     public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, type:string) {
         try {

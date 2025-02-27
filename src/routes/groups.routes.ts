@@ -5,6 +5,7 @@ import { checkPermission } from "../middlewares/check.permission";
 const groupRoutes = Router();
 const groupsController = new GroupsController();
 
+groupRoutes.get('/list', checkPermission('group', 'read'), groupsController.groupList.bind(groupsController));
 groupRoutes.get('/', checkPermission('group', 'read'), groupsController.index.bind(groupsController));
 groupRoutes.get('/list', checkPermission('group', 'read'), groupsController.groupList.bind(groupsController));
 groupRoutes.get('/:id', checkPermission('group', 'view'), groupsController.show.bind(groupsController));

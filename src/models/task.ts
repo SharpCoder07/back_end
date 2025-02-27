@@ -2,6 +2,7 @@ import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany, Belongs
 import  Customer  from './customer';
 import  User  from './user';
 import { DateWithTime } from '../utils/date.with.time';
+import Company from './company';
 
 @Table({ tableName: 'tasks', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export class Task extends Model<Task> {
@@ -11,7 +12,7 @@ export class Task extends Model<Task> {
 
   @ForeignKey(() => Customer)
   @Column({ type: DataType.INTEGER, allowNull: true })
-  public customer_id!: number | null;
+  public company_id!: number | null;
 
   @Column({ type: DataType.ENUM('public', 'billable'), allowNull: true })
   public type!: string;
@@ -58,8 +59,8 @@ export class Task extends Model<Task> {
   @Column({ type: DataType.DATE, allowNull: true })
   public deletedAt!: Date;
 
-  @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
-  public customer!: Customer;
+  @BelongsTo(() => Company, { foreignKey: 'company_id', as: 'company' })
+  public company!: Company;
 
   @BelongsTo(() => User, { foreignKey: 'created_by', as: 'createdBy' })
   public createdBy!: User;

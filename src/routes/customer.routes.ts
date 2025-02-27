@@ -10,12 +10,12 @@ const customerUpload = configureMulter('customers', 50 * 1024 * 1024, ['text/csv
 const singleUpload = customerUpload.single('file');
 
 
+customerRoutes.get('/list', checkPermission('customer', 'read'), customersController.customerList.bind(customersController));
 customerRoutes.get('/', checkPermission('customer', 'read'), customersController.index.bind(customersController));
 customerRoutes.get('/:id', checkPermission('customer', 'view'), customersController.show.bind(customersController));
 customerRoutes.post('/', checkPermission('customer', 'write'), customersController.create.bind(customersController));
 customerRoutes.put('/:id', checkPermission('customer', 'edit'), customersController.update.bind(customersController));
 customerRoutes.delete('/:id', checkPermission('customer', 'delete'), customersController.delete.bind(customersController));
-customerRoutes.get('/list', checkPermission('customer', 'read'), customersController.customerList.bind(customersController));
 customerRoutes.post('/upload', singleUpload, checkPermission('customer', 'upload'), customersController.uploadFile.bind(customersController));
 customerRoutes.post('/products', checkPermission('customer_product', 'write'), customersController.createCustomerProduct.bind(customersController));
 customerRoutes.get('/products/:id', checkPermission('customer_product', 'view'), customersController.showCustomerProduct.bind(customersController));

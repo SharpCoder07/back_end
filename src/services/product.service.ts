@@ -6,7 +6,7 @@ import { log } from "../config/logger.config";
 export class ProductService {
     public productRepository: ProductRepository;
     public logsService: SystemLogsService;
-    public module = "products";
+    public module = "product";
 
     constructor() {
         this.productRepository = new ProductRepository();
