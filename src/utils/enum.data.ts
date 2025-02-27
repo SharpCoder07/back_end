@@ -27,7 +27,6 @@ export enum PERMISSIONS {
     UPLOAD = 'upload',
     ASSIGN = 'assign',
     CALL_LOG = 'call_log',
-    CHANGE_FIELD = 'change_field',
 }
 
 export const MODULES = [
@@ -58,6 +57,7 @@ export const MODULES = [
     'sale',
     'purchase',
     'system_log',
+    'call_log',
 ]
 export const LIMIT = 20
 export const OFFSET = 0

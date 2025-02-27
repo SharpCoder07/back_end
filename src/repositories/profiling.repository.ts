@@ -7,6 +7,7 @@ import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
+import Product from "../models/product";
 
 export interface RowData {
     name?: string;
@@ -38,6 +39,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     {
                         model: User,
                         as: 'assignedBy',
+                        attributes: ['id', 'name']
+                    }, {
+                        model: Product,
+                        as: 'product',
                         attributes: ['id', 'name']
                     },
                 ]

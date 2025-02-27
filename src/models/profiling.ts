@@ -113,8 +113,9 @@
 
 // export default Profiling;
 
-import { DataType, Model, Table, Column, ForeignKey, BelongsTo } from 'sequelize-typescript';
+import { DataType, Model, Table, Column, ForeignKey, BelongsTo, HasOne } from 'sequelize-typescript';
 import User from './user';
+import Product from './product';
 
 @Table({
   tableName: 'profilings',
@@ -132,6 +133,13 @@ export class Profiling extends Model<Profiling> {
     autoIncrement: true
   })
   public id!: number;
+
+  @ForeignKey(() => Product)
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true
+  })
+  public product_id?: number;
 
   @Column({
     type: DataType.STRING(50),
@@ -203,12 +211,6 @@ export class Profiling extends Model<Profiling> {
   })
   public status!: string;
 
-  @Column({
-    type: DataType.STRING(100),
-    allowNull: true
-  })
-  public product_name?: string;
-
   @ForeignKey(() => User)
   @Column({
     type: DataType.INTEGER,
@@ -227,6 +229,9 @@ export class Profiling extends Model<Profiling> {
     type: DataType.STRING(10)
   })
   public zipcode?: string;
+
+  @BelongsTo(() => Product, { as: 'product', foreignKey: 'product_id' })
+  product?: Product;
 
   @BelongsTo(() => User, { as: 'assignedTo', foreignKey: 'assigned_to' })
   assignedTo?: User;

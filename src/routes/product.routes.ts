@@ -11,13 +11,13 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 
 productRoutes.get("/", checkPermission('product', 'read'), productsController.index.bind(productsController));
+productRoutes.get('/list', checkPermission('product', 'read'), productsController.productList);
 productRoutes.get("/:id", checkPermission('product', 'view'), productsController.show.bind(productsController));
 productRoutes.get('/category/:id', checkPermission('product', 'read'), productsController.getProductsByCategory.bind(productsController));
 productRoutes.post("/", checkPermission('product', 'write'), productsController.create.bind(productsController));
 productRoutes.put("/:id", checkPermission('product', 'edit'), productsController.update.bind(productsController));
 productRoutes.delete("/:id", checkPermission('product', 'delete'), productsController.delete.bind(productsController));
 productRoutes.get('/upload', checkPermission('product', 'upload'), productsController.uploadFile.bind(productsController));
-productRoutes.get('/list', checkPermission('product', 'read'), productsController.productList);
 productRoutes.post('/import', upload.single("file"), metadata, CheckJwt.check, checkPermission('product', 'upload'), productsController.importProducts);
 
 
