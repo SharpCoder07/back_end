@@ -3,6 +3,9 @@ import { IsExists } from "../validators/exists.validator";
 import User from "../models/user";
 
 export class CreateProfilingDto {
+    @IsOptional()
+    product_id!: number
+
     @IsNotEmpty({ message: 'The name field is required.' })
     @MinLength(3)
     name?: string;
@@ -58,11 +61,6 @@ export class CreateProfilingDto {
     @IsOptional()
     @IsIn(['pending', 'verified', 'unverified'], { message: 'The status must be pending, verified or unverified.' })
     status?: string;
-
-    @IsString()
-    @IsOptional()
-    @MaxLength(100, { message: 'The product name must be at most 100 characters long' })
-    product_name?: string;
 
     @IsString()
     @IsOptional()

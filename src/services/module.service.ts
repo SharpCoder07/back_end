@@ -6,7 +6,7 @@ import { ACTION } from "../utils/enum.data";
 export class ModuleService {
    protected moduleRepository: ModuleRepository;
    protected systemLogsService: SystemLogsService;
-   protected module = "modules";
+   protected module = "module";
    constructor() {
       this.moduleRepository = new ModuleRepository();
       this.systemLogsService = new SystemLogsService();

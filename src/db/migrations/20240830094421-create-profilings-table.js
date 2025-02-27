@@ -16,8 +16,8 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true
       },
-      product_name: {
-        type: Sequelize.STRING(255),
+      product_id: {
+        type: Sequelize.INTEGER,
         allowNull: true
       },
       name: {

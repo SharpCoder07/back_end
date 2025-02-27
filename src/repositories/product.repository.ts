@@ -170,7 +170,7 @@ export class ProductRepository extends BaseRepository<Product> {
             }
             return products;
         } catch (error: Error | any) {
-            log.error("Error fetching products:", error);
+            log.error("Error in fetching products:", error);
             throw new Error(error.message);
         }
     }

@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo } from "sequelize-typescript";
 import Category from "./category";
+import { Profiling } from './profiling';
 
 @Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['category_id','createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Product extends Model {
@@ -65,6 +66,7 @@ export default class Product extends Model {
     @AllowNull(true)
     @Column({ type: DataType.ENUM('drafted', 'published'), field: "status" })
     status?: string;
+
     // Define the relationship with Category
     @BelongsTo(() => Category)
     category!: Category;

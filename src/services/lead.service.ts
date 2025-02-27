@@ -5,7 +5,7 @@ import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 export class LeadService {
-    private module = 'leads';
+    private module = 'lead';
     private leadRepository: LeadRepository
     constructor() {
         this.leadRepository = new LeadRepository();

@@ -7,7 +7,7 @@ import { log } from "../config/logger.config";
 const logsService = new SystemLogsService();
 
 export class SubscriptionTicketService {
-    private module = 'subscription_tickets';
+    private module = 'subscription_ticket';
     private subscriptionTicketRepository: SubscriptionTicketRepository;
 
     constructor() {
