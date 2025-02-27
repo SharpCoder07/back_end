@@ -39,7 +39,7 @@ export const MODULES = [
     'department',
     'designation',
     'product',
-    'categories',
+    'category',
     'plan',
     'group',
     'checklist',

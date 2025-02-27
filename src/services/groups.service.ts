@@ -6,14 +6,14 @@ import { log } from "../config/logger.config";
 const logsService = new SystemLogsService();
 
 export class GroupService {
-    protected module = 'groups'
+    protected module = 'group'
     private groupsReposigory: GroupsRepository
     constructor() {
         this.groupsReposigory = new GroupsRepository();
     }
-    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checklist: boolean) {
        try {
-        return await this.groupsReposigory.groupTable(search, limit, offset, sortBy, sortOrder);
+        return await this.groupsReposigory.findAll(search, limit, offset, sortBy, sortOrder, checklist);
        } catch (error: any) {
         log.error("Error in GroupService index method", error);
            throw new Error(error.message);
@@ -85,14 +85,6 @@ export class GroupService {
         } catch (error: any) {
             log.error("Error in GroupService destroy method", error);
             throw error;
-        }
-    }
-    public async getGroupsWithChecklists() {
-        try {
-            return await this.groupsReposigory.getGroupsWithChecklists();
-        } catch (error: any) {
-            log.error("Error in GroupService getGroupsWithChecklists method", error);
-            throw new Error(error.message);
         }
     }
 

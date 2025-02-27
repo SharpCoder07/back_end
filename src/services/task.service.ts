@@ -5,7 +5,7 @@ import { ACTION } from "../utils/enum.data";
 const logsService = new SystemLogsService();
 
 export class TaskService {
-    private module = 'tasks'
+    private module = 'task'
 
     private taskRepository: TaskRepository;
     constructor() {

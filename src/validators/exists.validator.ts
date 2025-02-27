@@ -3,9 +3,14 @@ import { Model } from 'sequelize';
 
 @ValidatorConstraint({ async: true })
 export class IsExistsConstraint implements ValidatorConstraintInterface {
-    async validate(id: number, args: any) {
+    async validate(value: number | number[], args: any) {
         const [model] = args.constraints;
-        const entity = await model.findByPk(id);
+
+        if (Array.isArray(value)) {
+            const entities = await model.findAll({ where: { id: value } });
+            return entities.length === value.length;
+        }
+        const entity = await model.findByPk(value);
         return !!entity;
     }
 

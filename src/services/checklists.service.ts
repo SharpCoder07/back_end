@@ -5,7 +5,7 @@ import { log } from '../config/logger.config';
 
 const logsService = new SystemLogsService();
 export class CheckListService {
-    protected module = 'checklists';
+    protected module = 'checklist';
     private checklistRepository = new ChecklistRepository();
     public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
         try {

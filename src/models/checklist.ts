@@ -4,7 +4,7 @@ import Group from './group';
 import Plan from './plan';
 import PlanCheckList from './plan.checklist';
 
-@Table({ tableName: 'checklists', paranoid: true, defaultScope: { attributes: { exclude: ['group_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'checklists', paranoid: true, defaultScope: { attributes: { exclude: [ 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
 export default class CheckList extends Model {
     @Column({ type: DataType.INTEGER, primaryKey: true, autoIncrement: true })
