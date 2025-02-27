@@ -17,8 +17,8 @@ export class GroupsController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
-            const result = await this.groupService.index(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string);
+            const { search = '', limit, offset, sortBy = 'id', sortOrder = 'DESC', checklists } = req.query || {};
+            const result = await this.groupService.index(search as string, parseInt(limit as string),  parseInt(offset as string), sortBy as string, sortOrder as string, !!checklists);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Failed to get groups');
             }
@@ -81,17 +81,6 @@ export class GroupsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Group not found');
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, 'Group retrieved successfully');
-        } catch (error: any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
-        }
-    }
-    public async getGroupsWithChecklists(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
-        try {
-            const result = await this.groupService.getGroupsWithChecklists();
-            if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'No groups with checklists');
-            }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, 'Groups retrieved with checklists successfully');
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
