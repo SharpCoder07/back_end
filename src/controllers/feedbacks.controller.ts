@@ -19,11 +19,10 @@ export class FeedbacksController {
     public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const feedback = await this.feedbackService.get(parseInt(req.params.id));
-            if (feedback) {
-                return new SuccessResponse(res, HttpStatusCode.OK, feedback, 'Feedback retrieved successfully.');
-            } else {
+            if (!feedback) {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
+                return new SuccessResponse(res, HttpStatusCode.OK, feedback, 'Feedback retrieved successfully.');
         } catch (error: any) {
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

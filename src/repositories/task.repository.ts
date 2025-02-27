@@ -69,7 +69,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 await this.assignTaskToUser(result.id, data.assignees);
             }
 
-            return result;
+            return this.show(result.id);
         } catch (error: any) {
             log.error('Task creation error:', error);
             throw new Error(error.message);
@@ -79,19 +79,19 @@ export class TaskRepository extends BaseRepository<Task> {
     public async update(id: number, data: any): Promise<Task | any> {
         try {
 
-            const [rowsUpdated] = await Task.update(data, { where: { id } });
+            const taskToUpdate = await Task.findByPk(id);
 
-            if (!rowsUpdated) return null;
+            if (!taskToUpdate) return false;
 
-            const updatedTask = await Task.findByPk(id);
+            const updatedTask = await Task.update(data, { where: { id: id } });
 
-            if (!updatedTask) return null;
+            if (!updatedTask) return false;
 
             if (data.assignees?.length) {
-                await this.assignTaskToUser(updatedTask.id, data.assignees, "update");
+                await this.assignTaskToUser(id, data.assignees, "update");
             }
 
-            return updatedTask;
+            return this.show(id);
         } catch (error: any) {
             log.error('Task update error:', error);
             throw new Error('Failed to update task');
@@ -100,21 +100,24 @@ export class TaskRepository extends BaseRepository<Task> {
 
     public async assignTaskToUser(taskId: number | string, userIds: number[], type = ""): Promise<void | any> {
         try {
+
             const assigneeData = userIds.map((userId) => ({
                 task_id: taskId,
                 user_id: userId,
             }));
-            if (type === "update") {
-                // Delete existing assignments first
-                await TaskUser.destroy({ where: { task_id: taskId } });
 
-                // Then insert the new assignees
-                await TaskUser.bulkCreate(assigneeData);
-                return true;
+            if (type === "update") {
+                const taskToBeAssigned = await TaskUser.findOne({ where: { task_id: taskId } });
+                if (!taskToBeAssigned) {
+                    throw new Error('User Task not found');
+                }
+                await taskToBeAssigned.destroy({ force: true });
+                console.warn('Deleted existing assignees');
+                return await TaskUser.bulkCreate(assigneeData);
             } else {
-                // On create, just bulk insert new assignees
-                await TaskUser.bulkCreate(assigneeData, { ignoreDuplicates: true });
-                return true;
+                console.warn('Bulk inserting new assignees');
+                return await TaskUser.bulkCreate(assigneeData);
+
             }
         } catch (error: any) {
             log.error('Error in task repository assigning task to users:', error);
@@ -207,7 +210,7 @@ export class TaskRepository extends BaseRepository<Task> {
             if (!task) {
                 return false;
             }
-           return await task.update({ status: status });
+            return await task.update({ status: status });
         } catch (error: any) {
             log.error('Change Status Task Error:', error);
             throw new Error(error.message);
@@ -220,7 +223,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 return false;
             }
             return await task.update({ priority: priority });
-            
+
         } catch (error: any) {
             log.error('Change Priority Task Error:', error);
             throw new Error(error.message);
@@ -237,9 +240,9 @@ export class TaskRepository extends BaseRepository<Task> {
                 group: ['status'],
                 raw: true,
             });
-    
+
             const totalCount = await Task.count();
-    
+
             const statusCounts = STATUSES.map(status => {
                 if (status === 'total') {
                     return { status, count: totalCount };
@@ -249,7 +252,7 @@ export class TaskRepository extends BaseRepository<Task> {
                     count: (result.find(res => res.status === status) as any)?.count || 0,
                 };
             });
-    
+
             return statusCounts;
         } catch (error: any) {
             log.error('Task Counter Error:', error);

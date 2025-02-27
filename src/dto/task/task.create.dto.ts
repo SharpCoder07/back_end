@@ -1,8 +1,9 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, IsNumber, IsDate } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, IsNumber, IsDate, IsArray } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import 'reflect-metadata';
 import { Type } from 'class-transformer';
 import Company from '../../models/company';
+import User from '../../models/user';
 
 export class CreateTaskDto {
   
@@ -67,5 +68,11 @@ export class CreateTaskDto {
 
   @IsOptional()
   created_by?: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsNumber({}, { each: true })
+  @IsExists(User, { message: 'The assignee ID(s) are invalid.' })
+  assignees?: number[];
 
 }
