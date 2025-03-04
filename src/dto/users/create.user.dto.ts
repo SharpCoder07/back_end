@@ -1,10 +1,13 @@
 import 'reflect-metadata';
-import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
+import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
 import { IsUnique } from "../../validators/unique.validator";
 import User from "../../models/user";
 import { BaseDto } from "../base.dto";
 import Role from "../../models/role";
 import Permission from "../../models/permission";
+import { Default } from 'sequelize-typescript';
+import { STATUS } from '../../utils/enum.data';
+import { Expose, Transform } from 'class-transformer';
 
 export class CreateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'Please enter the name' })
@@ -32,6 +35,12 @@ export class CreateUserDto extends BaseDto{
     })
     @IsNotEmpty({ message: 'Please enter the password' })
     password!: string;
+
+    @IsEnum(STATUS)
+    @IsOptional()
+    @Expose()
+    @Transform(({ value }) => value ?? STATUS.INACTIVE)
+    status?: STATUS = STATUS.INACTIVE;
 
     @IsArray({ message: 'Roles must be an array' })
     @IsOptional()

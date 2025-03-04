@@ -48,7 +48,7 @@ export default class User extends Model{
     remember_token?:string    
 
     @Default(STATUS.INACTIVE)
-    @Column({type: DataType.ENUM(... Object.values(STATUS)), allowNull: true, field: "status"})
+    @Column({type: DataType.ENUM(... Object.values(STATUS)), allowNull: false, field: "status"})
     status?:STATUS
 
     @Column({type: DataType.STRING(100), allowNull: true, field: "verification_code"})

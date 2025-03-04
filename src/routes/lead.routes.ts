@@ -9,6 +9,7 @@ const leadsController = new LeadsController();
 
 const uploadLead = configureMulter('leads', 2 * 1024 * 1024, ['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel']);
 
+leadRoutes.get('/list', leadsController.getList);
 leadRoutes.get('/',  leadsController.index.bind(leadsController));
 leadRoutes.get('/:id', leadsController.show.bind(leadsController));
 leadRoutes.post('/', leadsController.create.bind(leadsController));
