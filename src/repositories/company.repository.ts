@@ -128,12 +128,13 @@ export default class CompanyRepository extends BaseRepository<Company> {
             throw new Error(error.message);
         }
     }
-    public async companyList(params: string): Promise<Company[]> {
+    public async companyList(authUserCompanyId:number | string, params: string): Promise<Company[]> {
         try {
             const whereCondition: Record<string, any> = {};
             if(params) whereCondition.company = {
                 [Op.substring]: params
             };
+            if (authUserCompanyId) whereCondition.id = authUserCompanyId;
             return await Company.findAll({
                 where: whereCondition,
                 attributes:['id', 'name'] ,
