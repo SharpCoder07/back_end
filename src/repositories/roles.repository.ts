@@ -209,4 +209,13 @@ export class RolesRepository extends BaseRepository<Role>{
             throw new Error(error); 
         }
     }
+    public async list (): Promise<any> {
+        try {
+            return await Role.findAll({
+                attributes: ['id', 'name', 'label'],
+            });
+        } catch (error: any) {
+            throw new Error(error);
+        }
+    }
 }

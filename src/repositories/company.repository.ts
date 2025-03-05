@@ -131,7 +131,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
     public async companyList(authUserCompanyId:number | string, params: string): Promise<Company[]> {
         try {
             const whereCondition: Record<string, any> = {};
-            if(params) whereCondition.company = {
+            if(params) whereCondition.name = {
                 [Op.substring]: params
             };
             if (authUserCompanyId) whereCondition.id = authUserCompanyId;
