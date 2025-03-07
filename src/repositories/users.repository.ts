@@ -4,8 +4,6 @@ import Company from "../models/company";
 import User from "../models/user";
 import { BaseRepository } from "./base.repository";
 import Role from "../models/role";
-import Permission from "../models/permission";
-import { Module } from "../models/module";
 import { UserModulePermission } from "../models/user.module.permission";
 
 export class UsersRepository extends BaseRepository<User>{
@@ -46,6 +44,11 @@ export class UsersRepository extends BaseRepository<User>{
                         model: Company, 
                         attributes: ['id', 'name']
                     },
+                    {
+                        model: Role,
+                        as: 'roles',
+                        attributes: ['id', 'name', 'label']
+                    }
                 ] 
             });
         }catch(error: any){

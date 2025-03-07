@@ -108,8 +108,20 @@ module.exports = {
         status: 'active',
       },
       {
-        name: 'ticket',
-        label: 'Ticket',
+        name: 'product_ticket',
+        label: 'Product Ticket',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'subscription_ticket',
+        label: 'Subscription Ticket',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'reply',
+        label: 'Reply',
         parent_id: null,
         status: 'active',
       },
