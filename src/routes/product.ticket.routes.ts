@@ -11,8 +11,7 @@ productTicketRoutes.post('/', checkPermission('product_ticket', 'write'), produc
 productTicketRoutes.put('/:id', checkPermission('product_ticket', 'edit'), productTicketsController.update.bind(productTicketsController));
 productTicketRoutes.delete('/:id', checkPermission('product_ticket', 'delete'), productTicketsController.destroy.bind(productTicketsController));
 productTicketRoutes.get('/:id/by-customer', checkPermission('product_ticket', 'view'), productTicketsController.fetchByCustomerId.bind(productTicketsController));
-productTicketRoutes.post('/:field/:id/change', checkPermission('product_ticket', 'change_field'), productTicketsController.changeStatusOrPriority.bind(productTicketsController));
+productTicketRoutes.post('/change/:field/:id/', checkPermission('product_ticket', 'change_field'), productTicketsController.changeStatusOrPriority.bind(productTicketsController));
 productTicketRoutes.post('/assign/:id', checkPermission('product_ticket', 'assign'), productTicketsController.changeAssignee.bind(productTicketsController));
-
 
 export default productTicketRoutes;

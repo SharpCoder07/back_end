@@ -22,7 +22,7 @@ export class SubscriptionTicketService {
             throw new Error(error.message);
         }
     }
-    public async show(id: number) {
+    public async show(id: number | string) {
         try {
             return this.subscriptionTicketRepository.show(id);
         } catch (error: Error | any) {

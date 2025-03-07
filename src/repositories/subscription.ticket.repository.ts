@@ -47,12 +47,12 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             }
             return result;
         } catch (error: Error | any) {
-            log.error(error.message);
+            log.error("Error in find all subscription tickets", error);
             throw new Error(error.message);
         }
     }
 
-    public async show(id: number): Promise<SubscriptionTicket | any> {
+    public async show(id: number | string): Promise<SubscriptionTicket | any> {
         try {
             const result = await SubscriptionTicket.findByPk(id, {
                 include: [
@@ -93,7 +93,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             }
             return result;
         } catch (error: Error | any) {
-            log.error(error.message);
+            log.error("Error in sho subscription ticket", error);
             throw new Error(error.message);
         }
     }
@@ -109,7 +109,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             }
             return this.show(result.id);
         } catch (error: Error | any) {
-            log.error(error.message);
+            log.error("Error in create subscription ticket", error);
             throw new Error(error.message);
         }
     }
@@ -124,7 +124,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             }
             return this.show(id);
         } catch (error: Error | any) {
-            log.error(error.message);
+            log.error("Error in update subscription ticket", error);
             throw new Error(error.message);
         }
     }
@@ -137,7 +137,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             }
             return result;
         } catch (error: Error | any) {
-            log.error(error.message);
+            log.error("Error in delete ticket", error);
             throw new Error(error.message);
         }
     }
@@ -152,7 +152,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             }
             return this.show(id);
         } catch (error: Error | any) {
-            log.error(error.message);
+            log.error("Error in changeStatus or priority", error);
             throw new Error(error.message);
         }
     }
@@ -165,7 +165,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             }
             return support;
         } catch (error: any) {
-            log.error(error.message);
+            log.error("Error in find subscription ticket by ticket number", error);
             throw new Error(error.message);
         }
     }
@@ -180,7 +180,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             await SubscriptionTicket.update(updateData, { where: { id } });
             return this.show(result!.id);
         } catch (error: Error | any) {
-            log.error(error.message);
+            log.error("Error in assign subscription ticket", error);
             throw new Error(error.message);
         }
     }

@@ -29,7 +29,10 @@ export class SubscriptionTicketsController {
     }
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const id = Number(req.params.id);
+            const id = req.params.id;
+            if(!id) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Unknown subscription plan ticket");
+            }
             const result = await this.subscriptionTicketService.show(id);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not found");

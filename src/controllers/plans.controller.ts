@@ -64,7 +64,10 @@ export class PlansController {
 
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const id = Number(req.params.id);
+            const id = req.params.id;
+            if(!id || typeof id === 'undefined') {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], 'Unknown plan');
+            }
             const plans = await this.plansService.show(id);
             if (!plans) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plan not found');
@@ -87,17 +90,17 @@ export class PlansController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
     }
-
-    public async getSubscriptionPlans(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
-        try {
-            const id = Number(req.params.id);
-            const plans = await this.plansService.getSubscriptionPlans(id);
-            if (!plans) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Subscription plans not found');
-            }
-            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Subscription plans retrieved successfully');
-        } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
-        }
-    }
+    
+    // public async getSubscriptionPlans(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    //     try {
+    //         const id = Number(req.params.id);
+    //         const plans = await this.plansService.getSubscriptionPlans(id);
+    //         if (!plans) {
+    //             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Subscription plans not found');
+    //         }
+    //         return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Subscription plans retrieved successfully');
+    //     } catch (error: Error | any) {
+    //         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
+    //     }
+    // }
 }
