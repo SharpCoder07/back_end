@@ -150,9 +150,6 @@ export class LeadsController {
     public getList = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const result = await this.leadService.getList();
-            if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Leads not found");
-            }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Leads retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);

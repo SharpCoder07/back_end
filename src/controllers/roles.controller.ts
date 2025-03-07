@@ -98,11 +98,7 @@ export class RolesController {
     public list = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const roles = await this.rolesService.list();
-            if (roles.length > 0) {
-                return new SuccessResponse(res, HttpStatusCode.OK, roles, 'Roles list');
-            } else {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No roles found");
-            }
+            return new SuccessResponse(res, HttpStatusCode.OK, roles, 'Roles list');
         } catch (error: any) {
             console.log("Error in list role", error)
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
