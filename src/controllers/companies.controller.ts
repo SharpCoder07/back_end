@@ -108,9 +108,9 @@ export class CompaniesController {
     }
     public async companyList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const authUserCompanyId = req.body?.data?.user?.company_id;
+            const companyId = req.body?.data?.user?.company_id;
             const search = req.query.search ? req.query.search.toLocaleString() : '';
-            const result = await this.companyService.companyList(authUserCompanyId, search);
+            const result = await this.companyService.companyList(companyId, search);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No companies found");
             }
