@@ -4,9 +4,4 @@ import { CreateTaskDto } from './task.create.dto';
 
 
 export class UpdateTaskDto extends CreateTaskDto {
-  @IsNotEmpty({ message: 'The id field is required.' })
-  @IsNumber()
-  id?:number
-
- 
 }
