@@ -126,6 +126,7 @@ export class AuthService {
         const secret: string | any = process.env.JWT_ACCESS_TOKEN_SECRET_KEY;
         return jwt.sign({
             id: user.id,
+            name: user?.name,
             email: user?.email,
             company_id: user?.company_id,
             company_name: user?.company?.name,
