@@ -176,4 +176,12 @@ export class LeadService {
             throw new Error(error.message);
         }
     }
+    public getList = async() => {
+        try {
+            return await this.leadRepository.getList();
+        } catch (error: any) {
+            log.error("Error in LeadService getList method", error);
+            throw new Error(error.message);
+        }
+    }
 }

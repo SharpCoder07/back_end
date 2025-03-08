@@ -114,4 +114,12 @@ export class RolesService{
             throw new Error(error); 
         }   
     }
+
+    public async list(): Promise<any> {
+        try {
+            return await this.rolesRepository.list();
+        } catch (error: any) {
+            throw new Error(error);
+        }
+    }
 }

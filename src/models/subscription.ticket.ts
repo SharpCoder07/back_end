@@ -12,16 +12,16 @@ import Subscription from './subscription';
 export class SubscriptionTicket extends Model {
     @AllowNull(false)
     @Column({ type: DataType.INTEGER, primaryKey: true, autoIncrement: true })
-    id!: number;
+    id!: number | string;
 
     @AllowNull(false)
     @ForeignKey(() => CheckList)
     @Column({ type: DataType.INTEGER, field: "checklist_id" })
-    checklist_id!: string;
+    checklist_id!: string | number;
 
     @AllowNull(true)
     @Column({ type: DataType.INTEGER, field: "employee_id" })
-    employee_id!: string;
+    employee_id!: string | number;
 
     @AllowNull(false)
     @Column({ type: DataType.INTEGER, field: "ticket_no", unique: true })
@@ -49,16 +49,16 @@ export class SubscriptionTicket extends Model {
 
     @AllowNull(true)
     @Column({ type: DataType.INTEGER, field: "assigned_to", defaultValue: null })
-    assigned_to!: number;
+    assigned_to!: number | string;
 
     @AllowNull(true)
     @Column({ type: DataType.INTEGER, field: "assigned_by", defaultValue: null })
-    assigned_by!: number;
+    assigned_by!: number | string;
 
     @AllowNull(false)
     @ForeignKey(() => User)
     @Column({ type: DataType.INTEGER, field: "created_by" })
-    created_by!: number;
+    created_by!: number | string;
 
     @AllowNull(false)
     @Column({ type: DataType.ENUM('employee', 'customer', 'user'), field: "creator", defaultValue: 'user' })
@@ -67,7 +67,7 @@ export class SubscriptionTicket extends Model {
     @AllowNull(false)
     @ForeignKey(() => Subscription)
     @Column({ type: DataType.INTEGER, field: "subscription_id" })
-    subscription_id!: number;
+    subscription_id!: number | string;
 
     @BelongsTo(() => Plan, { foreignKey: 'plan_id' })
     plan!: Plan[]

@@ -118,9 +118,9 @@ export default class CompanyService {
             throw new Error(error.message);
         }
     }
-    public async companyList(params: string): Promise<Company[]> {
+    public async companyList(companyId: number | string, params: string): Promise<Company[]> {
        try {
-        return await this.companyRepository.companyList(params);
+        return await this.companyRepository.companyList(companyId, params);
        } catch (error: any) {
            log.error("Error in CompanyService companyList method", error);
            throw new Error(error.message);

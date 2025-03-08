@@ -18,7 +18,6 @@ export function checkPermission(moduleName: string, action: string){
                 where: {
                     id: req.user.id,
                     status: 'active', 
-                    is_verified: true
                 }, 
                 include: [
                     {

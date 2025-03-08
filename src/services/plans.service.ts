@@ -19,7 +19,7 @@ export class PlansService {
             throw error;
         }
     }
-    public async show(id: number) {
+    public async show(id: number | string) {
         try {
             return await this.plansRepository.show(id);
         } catch (error: Error | any) {
@@ -87,13 +87,13 @@ export class PlansService {
             throw error;
         }
     }
-
-    public async getSubscriptionPlans(id: number) {
-        try {
-            return await this.plansRepository.getSubscriptionPlans(id);
-        } catch (error: Error | any) {
-            log.error("Error in PlansService getSubscriptionPlans method", error);
-            throw error;
-        }
-    }
+    
+    // public async getSubscriptionPlans(id: number) {
+    //     try {
+    //         return await this.plansRepository.getSubscriptionPlans(id);
+    //     } catch (error: Error | any) {
+    //         log.error("Error in PlansService getSubscriptionPlans method", error);
+    //         throw error;
+    //     }
+    // }
 }

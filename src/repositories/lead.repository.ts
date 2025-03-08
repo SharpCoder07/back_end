@@ -228,4 +228,15 @@ export class LeadRepository extends BaseRepository<Lead> {
             throw new Error(error.message);
         }
     }
+
+    public getList = async () => {
+        try {
+            return await Lead.findAll({
+                attributes: ['id', 'name', 'email']
+            });
+        } catch (error: any) {
+            log.error("Error in fetching leads list", error);
+            throw new Error(error.message);
+        }
+    }
 }

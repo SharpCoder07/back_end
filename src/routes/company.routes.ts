@@ -31,12 +31,12 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 
+companyRoutes.get('/list', checkPermission('plan', 'read'), companiesController.companyList.bind(companiesController));
 companyRoutes.get('/', checkPermission('company', 'read'), companiesController.findAll.bind(companiesController));
 companyRoutes.get('/:id', checkPermission('plan', 'view'), companiesController.show.bind(companiesController));
 companyRoutes.post('/', checkPermission('plan', 'write'), companiesController.create.bind(companiesController));
 companyRoutes.put('/:id', checkPermission('plan', 'edit'), companiesController.update.bind(companiesController));
 companyRoutes.delete('/:id', checkPermission('plan', 'delete'), companiesController.delete.bind(companiesController));
-companyRoutes.get('/list', checkPermission('plan', 'read'), companiesController.companyList.bind(companiesController));
 companyRoutes.post('/upload', upload.single('file'), checkPermission('plan', 'upload'), companiesController.uploadFile.bind(companiesController));
 
 export default companyRoutes;

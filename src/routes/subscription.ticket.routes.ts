@@ -6,12 +6,12 @@ import { checkPermission } from "../middlewares/check.permission";
 const subscriptionTicketRoutes = Router();
 const subscriptionTicketsController = new SubscriptionTicketsController();
 
-subscriptionTicketRoutes.get('/', checkPermission('subscription-tickets', 'read'), subscriptionTicketsController.index.bind(subscriptionTicketsController));
-subscriptionTicketRoutes.get('/:id', checkPermission('subscription-tickets', 'view'), subscriptionTicketsController.show.bind(subscriptionTicketsController));
-subscriptionTicketRoutes.post('/', checkPermission('subscription-tickets', 'write'), subscriptionTicketsController.create.bind(subscriptionTicketsController));
-subscriptionTicketRoutes.put('/:id', checkPermission('subscription-tickets', 'edit'), subscriptionTicketsController.update.bind(subscriptionTicketsController));
-subscriptionTicketRoutes.delete('/:id', checkPermission('subscription-tickets', 'delete'), subscriptionTicketsController.delete.bind(subscriptionTicketsController));
-subscriptionTicketRoutes.post('/change/:field/:id', checkPermission('product-tickets', 'change_field'), subscriptionTicketsController.changeStatusOrPriority.bind(subscriptionTicketsController));
-subscriptionTicketRoutes.post('/assign/:id', checkPermission('subscription-tickets', 'assign'), subscriptionTicketsController.assign.bind(subscriptionTicketsController));
+subscriptionTicketRoutes.get('/', checkPermission('subscription_ticket', 'read'), subscriptionTicketsController.index.bind(subscriptionTicketsController));
+subscriptionTicketRoutes.get('/:id', checkPermission('subscription_ticket', 'view'), subscriptionTicketsController.show.bind(subscriptionTicketsController));
+subscriptionTicketRoutes.post('/', checkPermission('subscription_ticket', 'write'), subscriptionTicketsController.create.bind(subscriptionTicketsController));
+subscriptionTicketRoutes.put('/:id', checkPermission('subscription_ticket', 'edit'), subscriptionTicketsController.update.bind(subscriptionTicketsController));
+subscriptionTicketRoutes.delete('/:id', checkPermission('subscription_ticket', 'delete'), subscriptionTicketsController.delete.bind(subscriptionTicketsController));
+subscriptionTicketRoutes.post('/change/:field/:id', checkPermission('subscription_ticket', 'change_field'), subscriptionTicketsController.changeStatusOrPriority.bind(subscriptionTicketsController));
+subscriptionTicketRoutes.post('/assign/:id', checkPermission('subscription_ticket', 'assign'), subscriptionTicketsController.assign.bind(subscriptionTicketsController));
 
 export default subscriptionTicketRoutes
