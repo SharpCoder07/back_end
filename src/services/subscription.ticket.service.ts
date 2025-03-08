@@ -40,7 +40,7 @@ export class SubscriptionTicketService {
             data.ticket_no = ticket_no;
             const result = await this.subscriptionTicketRepository.create(data);
             if (!result) {
-                throw new Error("Ticket not created");
+                throw new Error("Subscription ticket not created");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -50,7 +50,7 @@ export class SubscriptionTicketService {
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Ticket created successfully'
+                    message: 'Subscription ticket created successfully'
                 }
                 await logsService.create(logData);
             }
@@ -65,7 +65,7 @@ export class SubscriptionTicketService {
         try {
             const result = await this.subscriptionTicketRepository.update(id, data);
             if (!result) {
-                throw new Error("Ticket not found");
+                throw new Error("Subscription ticket not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -75,7 +75,7 @@ export class SubscriptionTicketService {
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Ticket updated successfully'
+                    message: 'Subscription ticket updated successfully'
                 }
                 await logsService.create(logData);
             }
@@ -90,7 +90,7 @@ export class SubscriptionTicketService {
         try {
             const result = this.subscriptionTicketRepository.delete(id);
             if (!result) {
-                throw new Error("Ticket not found");
+                throw new Error("Subscription ticket not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -100,7 +100,7 @@ export class SubscriptionTicketService {
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Ticket deleted successfully'
+                    message: 'Subscription ticket deleted successfully'
                 }
                 await logsService.create(logData);
             }
@@ -115,17 +115,17 @@ export class SubscriptionTicketService {
         try {
             const result = await this.subscriptionTicketRepository.changeStatusOrPriority(id, data, field);
             if (!result) {
-                throw new Error("Ticket not found");
+                throw new Error("Subscription ticket not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
                     type: this.module,
                     type_id: id,
                     action: ACTION.UPDATE,
-                    data: "Ticket id: " + id + field + + data.status || {},
+                    data: "Subscription ticket id: " + id + field + + data.status || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Ticket status changed to ' + data.status
+                    message: 'Subscription ticket status changed to ' + data.status
                 }
                 await logsService.create(logData);
             }
@@ -140,7 +140,7 @@ export class SubscriptionTicketService {
         try {
             const result = this.subscriptionTicketRepository.assign(id, data);
             if (!result) {
-                throw new Error("Ticket not found");
+                throw new Error("Subscription ticket not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -150,7 +150,7 @@ export class SubscriptionTicketService {
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Ticket assigned successfully'
+                    message: 'Subscription ticket assigned successfully'
                 }
                 await logsService.create(logData);
             }

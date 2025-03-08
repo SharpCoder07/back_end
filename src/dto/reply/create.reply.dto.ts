@@ -1,8 +1,9 @@
-import { IsNotEmpty, IsString, MaxLength } from "class-validator"
+import { IsNotEmpty, IsString, MaxLength, IsIn } from "class-validator"
 
 export class CreateReplyDto {
     @IsNotEmpty({ message: 'The ticket type field is required.' })
     @IsString()
+    @IsIn(['product', 'subscription'], { message: 'The ticket type must be product or subscription.' })
     ticket_type!: string
 
     @IsNotEmpty({ message: 'The ticket id field is required.' })
