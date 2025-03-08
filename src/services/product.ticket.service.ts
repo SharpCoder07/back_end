@@ -35,7 +35,7 @@ export class ProductTicketService {
                 data: data || {},
                 ip_address: data.ipAddress,
                 user_agent: data.userAgent,
-                message: 'Support created successfully'
+                message: 'Product ticket created successfully'
             };
             await this.systemLogsService.create(logData);
             return result;
@@ -60,7 +60,7 @@ export class ProductTicketService {
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Support updated successfully'
+                    message: 'Product ticket updated successfully'
                 }
                 await this.systemLogsService.create(logData);
             }
@@ -84,7 +84,7 @@ export class ProductTicketService {
                     data: {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Support deleted successfully'
+                    message: 'Product ticket deleted successfully'
                 }
                 await this.systemLogsService.create(logData);
             }
@@ -110,10 +110,10 @@ export class ProductTicketService {
                     type: this.module,
                     type_id: id,
                     action: ACTION.UPDATE,
-                    data: "Ticket id: " + id + field + + data.status || {},
+                    data: "Product ticket id: " + id + field + + data.status || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Ticket status changed to ' + data.status
+                    message: 'Product ticket status changed to ' + data.status
                 }
                 await this.systemLogsService.create(logData);
             }
@@ -135,10 +135,10 @@ export class ProductTicketService {
                     type: this.module,
                     type_id: id,
                     action: ACTION.ASSIGN,
-                    data: "Support id: " + id + "Assigned to: " + data.assigned_to || {},
+                    data: "Product ticket id: " + id + "Assigned to: " + data.assigned_to || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Support assigned successfully'
+                    message: 'Product ticket assigned successfully'
                 }
                 await this.systemLogsService.create(logData);
             }

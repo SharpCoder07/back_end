@@ -10,7 +10,7 @@ module.exports = {
         autoIncrement: true
       },
       ticket_type: {
-        type: Sequelize.ENUM('product', 'plan'),
+        type: Sequelize.ENUM('product', 'subscription'),
         allowNull: false
       },
       ticket_id: {
