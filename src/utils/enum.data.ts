@@ -6,7 +6,8 @@ export enum ACTION {
     CREATE = 'created',
     UPDATE = 'updated',
     DELETE = 'deleted',
-    UPLOAD = 'uploaded'
+    UPLOAD = 'uploaded',
+    ASSIGN = 'assigned'
 }
 export enum DECISION {
     YES = 'ye',

@@ -134,7 +134,7 @@ export class ProductTicketService {
                     actioned_by: data.user.id,
                     type: this.module,
                     type_id: id,
-                    action: ACTION.UPDATE,
+                    action: ACTION.ASSIGN,
                     data: "Support id: " + id + "Assigned to: " + data.assigned_to || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
