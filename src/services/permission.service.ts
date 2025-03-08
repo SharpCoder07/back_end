@@ -1,6 +1,5 @@
 import { CreatePermissionDto } from "../dto/permissions/create.permission.dto";
 import { UpdatePermissionDto } from "../dto/permissions/update.permission.dto";
-import { NotFoundException } from "../exceptions/errors/not.found.exception";
 import Permission from "../models/permission";
 import { PermissionRepository } from "../repositories/permission.repository";
 import { ACTION } from "../utils/enum.data";

@@ -205,7 +205,7 @@ export class ProfilingService {
                 actioned_by: data.user.id,
                 type: this.module,
                 type_id: result.id,
-                action: ACTION.UPDATE,
+                action: ACTION.ASSIGN,
                 data: result || {},
                 ip_address: data.ipAddress,
                 user_agent: data.userAgent,
