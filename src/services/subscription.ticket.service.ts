@@ -146,7 +146,7 @@ export class SubscriptionTicketService {
                     actioned_by: data.user.id,
                     type: this.module,
                     type_id: id,
-                    action: ACTION.UPDATE,
+                    action: ACTION.ASSIGN,
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,

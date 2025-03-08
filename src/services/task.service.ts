@@ -143,7 +143,7 @@ export class TaskService {
                 actioned_by: data.user.id,
                 type: this.module,
                 type_id: taskId,
-                action: ACTION.UPDATE,
+                action: ACTION.ASSIGN,
                 data: "Task id: " + taskId + " Assignee: " + data.assignee || {},
                 ip_address: data.ipAddress,
                 user_agent: data.userAgent,
@@ -154,8 +154,5 @@ export class TaskService {
         } catch (error: any) {
             throw new Error(error.message);
         }
-    }
-    public async taskStatusCounter() {
-        return await this.taskRepository.taskStatusCounter();
     }
 }
