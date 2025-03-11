@@ -1,6 +1,7 @@
 import { TaskRepository } from "../repositories/task.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 
@@ -34,6 +35,7 @@ export class TaskService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in TaskService create method", error);
             throw new Error(error.message);
         }
     }
@@ -57,6 +59,7 @@ export class TaskService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in TaskService update method", error);
             throw new Error(error.message);
         }
     }
@@ -80,6 +83,7 @@ export class TaskService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in TaskService destroy method", error);
             throw new Error(error.message);
         }
     }
@@ -106,6 +110,7 @@ export class TaskService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in TaskService changeStatus method", error);
             throw new Error(error.message);
         }
     }
@@ -129,6 +134,7 @@ export class TaskService {
                 return result;
             }
         } catch (error: any) {
+            log.error("Error in TaskService changePriority method", error);
             throw new Error(error.message);
         }
     }
@@ -152,6 +158,7 @@ export class TaskService {
             await logsService.create(logData);
             return true;
         } catch (error: any) {
+            log.error("Error in TaskService assignTaskToUser method", error);
             throw new Error(error.message);
         }
     }

@@ -97,7 +97,7 @@ describe("DepartmentService", () => {
 
     describe("departmentTable", () => {
         it("should get department table data", async () => {
-            const result = await departmentService.departmentTable("test", 10, 0, "name", "asc", "");
+            const result = await departmentService.findAll("test", 10, 0, "name", "asc", "");
             expect(result).toEqual({
                 totalRecords: 0,
                 filteredRecords: 0,

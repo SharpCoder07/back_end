@@ -4,10 +4,13 @@ import { Op } from 'sequelize';
 import Customer from '../models/customer';
 import User from '../models/user';
 import SystemLogs from '../models/system.logs';
+import Company from '../models/company';
+import { CreateTaskDto } from '../dto/task/task.create.dto';
+import { UpdateTaskDto } from '../dto/task/task.update.dto';
 
 const taskService = new TaskService();
 
-const createDto = {
+const createDto:CreateTaskDto = {
     subject: 'Task 1',
     is_public: true,
     is_billable: true,
@@ -20,13 +23,10 @@ const createDto = {
     tags: ['tag1', 'tag2'],
     attachment: 'attachment1',
     created_by: 1,
-    customer_id: 1,
-    user: {
-        id: 1
-    }
+    company_id: 1,
 };
 
-const updateDto = {
+const updateDto: UpdateTaskDto = {
     id: 1,
     subject: 'Updated Task 1',
     is_public: true,
@@ -40,10 +40,7 @@ const updateDto = {
     tags: ['tag3', 'tag4'],
     attachment: 'attachment2',
     created_by: 1,
-    customer_id: 2,
-    user: {
-        id: 1
-    }
+    company_id: 2,
 };
 
 describe('TaskService', () => {
@@ -58,8 +55,8 @@ describe('TaskService', () => {
     let mockTaskCount: jest.SpyInstance;
 
     beforeEach(() => {
-        mockTaskCreate = jest.spyOn(Task, 'create').mockResolvedValue(createDto as any);
-        mockTaskUpdate = jest.spyOn(Task, 'update').mockResolvedValue([1, [updateDto]] as any);
+        mockTaskCreate = jest.spyOn(Task, 'create').mockResolvedValue({ ...createDto, id: 1 } as any);
+        mockTaskUpdate = jest.spyOn(Task, 'update').mockResolvedValue(updateDto as any);
         mockTaskFindAll = jest.spyOn(Task, 'findAll').mockResolvedValue([]);
         mockTaskFindByPk = jest.spyOn(Task, 'findByPk').mockResolvedValue(updateDto as any);
         mockTaskDestroy = jest.spyOn(Task, 'destroy').mockResolvedValue(1);
@@ -76,12 +73,11 @@ describe('TaskService', () => {
     describe('create', () => {
         it('should create a new task entry', async () => {
             const result = await taskService.create(createDto);
-            expect(result).toEqual(createDto); // Expect the result to match the mock `updateDto`
-            let createData = {...createDto};
-            delete (createData as any).user;
-            expect(mockTaskCreate).toHaveBeenCalledWith(createData);
+            expect(result).toEqual(createDto);
+            expect(mockTaskCreate).toHaveBeenCalledWith({...createDto, id:1});
         });
     });
+    
 
     describe('update', () => {
         it('should update a task entry', async () => {
@@ -132,7 +128,7 @@ describe('TaskService', () => {
             expect(result).toEqual(updateDto); // Ensure the task returned matches the mock data
             expect(mockTaskFindByPk).toHaveBeenCalledWith(1, {
                 include: [
-                    { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                    { model: Company, as: 'company', attributes: ['id', 'name'] },
                     { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                     {
                         model: User,
@@ -147,7 +143,7 @@ describe('TaskService', () => {
 
     describe('findAll', () => {
         it('should return all tasks', async () => {
-            const result = await taskService.taskTable('test', 10, 0, 'name', 'asc', '');
+            const result = await taskService.findAll('test', 10, 0, 'name', 'asc', '');
             expect(result.task).toEqual([]); // Ensure the returned tasks array is empty
             expect(mockTaskFindAll).toHaveBeenCalledWith({
                 where: {
@@ -159,19 +155,19 @@ describe('TaskService', () => {
                         { priority: { [Op.like]: '%test%' } },
                         { status: { [Op.like]: '%test%' } },
                         { description: { [Op.like]: '%test%' } },
-                        { '$customer.company$': { [Op.like]: '%test%' } }
+                        { '$company.name$': { [Op.like]: '%test%' } }
                     ]
                 },
                 limit: 10,
                 offset: 0,
                 order: [['name', 'asc']],
                 include: [
-                    { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                    { model: Company, as: 'company', attributes: ['id', 'name'] },
                     { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                     { model: User, as: 'users', attributes: ['id', 'name'], through: { attributes: [] } }
                 ]
             });
-            expect(mockTaskCount).toHaveBeenCalledTimes(2);
+            expect(mockTaskCount).toHaveBeenCalledTimes(3);
 
         });
     })
