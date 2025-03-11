@@ -4,6 +4,7 @@ import { Op } from "sequelize";
 import User from '../models/user';
 import SystemLogs from '../models/system.logs';
 import { mock } from 'node:test';
+import Product from '../models/product';
 
 
 const leadService = new LeadService();
@@ -110,7 +111,9 @@ describe('LeadService', () => {
             expect(mockLeadFindByPk).toHaveBeenCalledWith(updateDto.id, {
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    { model: Product, as: 'product', attributes: ['id', 'name'] }
+
                 ]
             });
         });
@@ -119,7 +122,7 @@ describe('LeadService', () => {
     describe('getLeadTable', () => {
         it('should get lead table', async () => {
             mockLeadFindAll.mockResolvedValue([]);
-            const result = await leadService.getLeadTable('test', 10, 0, 'name', 'asc', '');
+            const result = await leadService.findAll('test', 10, 0, 'name', 'asc', '');
             expect(result).toEqual([]);
             expect(mockLeadFindAll).toHaveBeenCalledWith({
                 where: {
@@ -152,7 +155,8 @@ describe('LeadService', () => {
                 order: [['name', 'asc']],
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    { model: Product, as: 'product', attributes: ['id', 'name'] }
                 ]
             });
         });
