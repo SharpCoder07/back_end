@@ -10,6 +10,7 @@ import User from "../models/user";
 import Company from "../models/company";
 import Customer from "../models/customer";
 import CustomerProduct from "../models/customer.product";
+import Product from "../models/product";
 
 export interface RowData {
     name?: string;
@@ -42,6 +43,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                     include: [
                         { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                         { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                        { model: Product, as: 'product', attributes: ['id', 'name'] },
                     ]
                 });
             if (!result) {
