@@ -1,16 +1,15 @@
 import { BaseRepository } from "./base/base.repository";
 import { Lead } from "../models/lead";
 import * as xlsx from 'xlsx';
-import * as fs from 'fs';
-import * as path from 'path';
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
-import Company from "../models/company";
 import Customer from "../models/customer";
 import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
+import { ACTION } from "../utils/enum.data";
+import { SystemLogsService } from "../services/system.logs.services";
 
 export interface RowData {
     name?: string;
@@ -33,6 +32,7 @@ export interface RowData {
     assignedBy?: string;
 }
 
+const logsService = new SystemLogsService();
 
 export class LeadRepository extends BaseRepository<Lead> {
 
@@ -181,7 +181,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 offset,
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    { model: Product, as: 'product', attributes: ['id', 'name'] }
                 ]
             });
 
@@ -209,34 +210,48 @@ export class LeadRepository extends BaseRepository<Lead> {
     public async changeStatus(id: number, data: any) {
         try {
             const lead = await Lead.findByPk(id);
-            if (!lead) {
-                return false;
-            } else {
-                if (data.status === 'converted' || data.status === 'closed') {
-                    const existingCustomer = await Customer.findOne({ where: { company: lead.company } });
-                    if (!existingCustomer) {
-                        const newCustomer = await Customer.create({
-                            company: lead.company,
-                            official_email: lead.email || null,
-                            phone: lead.phone || null,
-                            website: lead.website || null,
-                            address: lead.address || null,
-                            city: lead.city || null,
-                            state: lead.state || null,
-                            country: lead.country || null,
-                            zipCode: lead.zipcode || null,
-                            source: lead.source || null,
-                            currency: 'INR'
+            if (!lead) return false;
+
+            const { status, user, ipAddress, userAgent } = data;
+
+            if (status === 'converted' || status === 'closed') {
+                const existingCustomer = await Customer.findOne({ where: { company: lead.company } });
+
+                if (!existingCustomer) {
+                    const newCustomer = await Customer.create({
+                        company: lead.company,
+                        official_email: lead.email ?? null,
+                        phone: lead.phone ?? null,
+                        website: lead.website ?? null,
+                        address: lead.address ?? null,
+                        city: lead.city ?? null,
+                        state: lead.state ?? null,
+                        country: lead.country ?? null,
+                        zipCode: lead.zipcode ?? null,
+                        source: lead.source ?? null,
+                        currency: 'INR'
+                    });
+
+                    if (lead.product_id) {
+                        await CustomerProduct.create({
+                            customer_id: newCustomer.id,
+                            product_id: lead.product_id
                         });
-                        if (lead.product_id) {
-                            await CustomerProduct.create({
-                                customer_id: newCustomer!.id,
-                                product_id: lead!.product_id || null,
-                            })
-                        }
                     }
+
+                    await logsService.create({
+                        actioned_by: user.id,
+                        type: 'customer',
+                        type_id: newCustomer.id,
+                        action: ACTION.CONVERT,
+                        data: lead.toJSON() || {},
+                        ip_address: ipAddress,
+                        user_agent: userAgent,
+                        message: 'Customer converted from lead successfully.'
+                    });
                 }
             }
+
             return await lead.update(data);
         } catch (error: any) {
             log.error("Error in changing lead status", error);
