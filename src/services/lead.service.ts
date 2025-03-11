@@ -94,9 +94,9 @@ export class LeadService {
             throw new Error(error.message);
         }
     }
-    async uploadFile(filePath: string, data: any) {
+    async uploadFile(file: Express.Multer.File, data:any) {
        try {
-        const response = await this.leadRepository.uploadFile(filePath);
+        const response = await this.leadRepository.uploadFile(file);
         if (!response) {
             throw new Error("File not uploaded");
         } else {
