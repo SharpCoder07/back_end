@@ -126,7 +126,7 @@ export class LeadRepository extends BaseRepository<Lead> {
 
     private getProductMap = async () => {
         try {
-            const products = await Product.findAll({ attributes: ['id', 'name'], where: { status: 'published' } });
+            const products = await Product.findAll({ attributes: ['id', 'name'] });
             const productMap = products.reduce((acc: any, product: any) => {
                 acc[product.name] = product.id;
                 return acc;
