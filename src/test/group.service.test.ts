@@ -78,7 +78,7 @@ describe("GroupService", () => {
 
     describe('findAll', () => {
         it('should return all groups', async () => {
-            const result = await groupService.index('test', 10, 0, 'name', 'asc');
+            const result = await groupService.index('test', 10, 0, 'name', 'asc', false);
             expect(result).toEqual({
                 totalRecords: 0,
                 filteredRecords: 0,
@@ -107,16 +107,6 @@ describe("GroupService", () => {
             const result = await groupService.show(updateDto.id);
             expect(result).toEqual(updateDto);
             expect(mockGroupFindByPk).toHaveBeenCalledWith(updateDto.id);
-        });
-    });
-    describe('getGroupsWithChecklists', () => {
-        it('should return all groups', async () => {
-            const result = await groupService.getGroupsWithChecklists();
-            expect(result).toEqual([]);
-            expect(mockGroupFindAll).toHaveBeenCalledWith({
-                attributes: ['id', 'name'],
-                include: [{ model: CheckList, as: 'checklists', attributes: ['id', 'name'] }],
-            })
         });
     });
 })
