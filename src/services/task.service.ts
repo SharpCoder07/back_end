@@ -17,12 +17,14 @@ export class TaskService {
     }
     public async create(data: any) {
         try {
-            const result = await this.taskRepository.create({ ...data, created_by: data.user.id });
+            let userId = data?.user?.id
+            data.created_by = userId
+            const result = await this.taskRepository.create(data);
             if (!result) {
                 throw new Error("Task not created");
             } else {
                 const logData = {
-                    actioned_by: data.user.id,
+                    actioned_by: userId,
                     type: this.module,
                     type_id: result.id,
                     action: ACTION.CREATE,

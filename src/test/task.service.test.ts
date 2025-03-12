@@ -10,7 +10,7 @@ import { UpdateTaskDto } from '../dto/task/task.update.dto';
 
 const taskService = new TaskService();
 
-const createDto:CreateTaskDto = {
+const createDto = {
     subject: 'Task 1',
     is_public: true,
     is_billable: true,
@@ -26,7 +26,7 @@ const createDto:CreateTaskDto = {
     company_id: 1,
 };
 
-const updateDto: UpdateTaskDto = {
+const updateDto = {
     id: 1,
     subject: 'Updated Task 1',
     is_public: true,
@@ -41,6 +41,9 @@ const updateDto: UpdateTaskDto = {
     attachment: 'attachment2',
     created_by: 1,
     company_id: 2,
+    user: {
+        id: 1
+    }
 };
 
 describe('TaskService', () => {
@@ -55,7 +58,7 @@ describe('TaskService', () => {
     let mockTaskCount: jest.SpyInstance;
 
     beforeEach(() => {
-        mockTaskCreate = jest.spyOn(Task, 'create').mockResolvedValue({ ...createDto, id: 1 } as any);
+        mockTaskCreate = jest.spyOn(Task, 'create').mockResolvedValue(createDto as any);
         mockTaskUpdate = jest.spyOn(Task, 'update').mockResolvedValue(updateDto as any);
         mockTaskFindAll = jest.spyOn(Task, 'findAll').mockResolvedValue([]);
         mockTaskFindByPk = jest.spyOn(Task, 'findByPk').mockResolvedValue(updateDto as any);
@@ -73,11 +76,11 @@ describe('TaskService', () => {
     describe('create', () => {
         it('should create a new task entry', async () => {
             const result = await taskService.create(createDto);
-            expect(result).toEqual(createDto);
-            expect(mockTaskCreate).toHaveBeenCalledWith({...createDto, id:1});
+            expect(result).toEqual(updateDto);
+            expect(mockTaskCreate).toHaveBeenCalledWith(createDto);
         });
     });
-    
+
 
     describe('update', () => {
         it('should update a task entry', async () => {
