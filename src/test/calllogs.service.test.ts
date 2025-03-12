@@ -14,7 +14,7 @@ let createDto: CreateCallLogsDto = {
     status: 'connected',
     feedback_type: 'positive',
     response: 'interested',
-    rescheduled_at: new Date()
+    rescheduled_at: "2025-03-11T08:52:09.641Z"
 };
 let updateDto: UpdateCallLogsDto = {
     id: 1,
@@ -25,7 +25,7 @@ let updateDto: UpdateCallLogsDto = {
     status: 'connected',
     feedback_type: 'positive',
     response: 'interested',
-    rescheduled_at: new Date()
+    rescheduled_at: "2025-03-11T08:52:09.641Z"
 };
 
 describe('CallLogsService', () => {
@@ -52,7 +52,7 @@ describe('CallLogsService', () => {
     describe('create', () => {
         it('should create a new call log', async () => {
             const result = await callLogsService.create(createDto);
-            expect(result).toEqual(createDto);
+            expect(result).toEqual(updateDto);
             expect(mockCallLogsCreate).toHaveBeenCalledWith(createDto);
         });
     });

@@ -8,14 +8,13 @@ import { plainToClass } from "class-transformer";
 import { CreateUserDto } from "../../dto/users/create.user.dto";
 import { BadRequestException } from "../../exceptions/errors/bad.request.exception";
 import { UpdateUserDto } from "../../dto/users/update.user.dto";
-import { IsUniqueMock } from './mocks/mock.unique.validator';
 
 const controller =  new UsersController();
 jest.mock("../../services/users.service");
 
 jest.mock('../../validators/unique.validator', () => {
     // Lazy load to avoid initialization issues
-    const { IsUniqueMock } = require('./mocks/mock.unique.validator');
+    const { IsUniqueMock } = require('./mock.unique.validator');
     return {
         IsUnique: IsUniqueMock,
     };

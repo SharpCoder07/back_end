@@ -54,7 +54,6 @@ export class AddressesController {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], 'The data array is required in request body');
             }
             const errors = await validate(plainToClass( CreateAddressDto, data));
-            console.log("errorrsss", errors)
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }

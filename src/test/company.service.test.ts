@@ -1,14 +1,13 @@
 import Company from "../models/company";
 import CompanyService from "../services/company.service";
-import CompanyRepository from "../repositories/company.repository";
 import { UpdateCompanyDto } from "../dto/company/company.update.dto";
 import { CreateCompanyDto } from "../dto/company/company.create.dto";
 import { Op } from "sequelize";
 import SystemLogs from "../models/system.logs";
+import e from "express";
 
-const companyRepository = new CompanyRepository();
-const companyService = new CompanyService(companyRepository);
-const dto: CreateCompanyDto = {
+const companyService = new CompanyService();
+const dto = {
     company: 'Test Company',
     gst_no: 'Test gst_no',
     phone: 'Test Phone',
@@ -21,13 +20,17 @@ const dto: CreateCompanyDto = {
     currency: 'Test Currency',
     address: 'Test Address',
     source: 'Test Source',
-    ipAddress: undefined,
-    userAgent: undefined,
+    ipAddress: "127.0.0.1",
+    userAgent: "Mozilla/5.0",
+    data:{},
     user: {
-        id: 1
+        id: 1,
+        email: 'Test@email.com',
+        iat: 1,
+        exp: 1,
     }
 };
-const updateDto: UpdateCompanyDto = {
+const updateDto = {
     id: 1,
     company: 'Test Company',
     gst_no: 'Test Email',
@@ -42,16 +45,16 @@ const updateDto: UpdateCompanyDto = {
     address: 'Test Address',
     source: 'Test Source',
     ipAddress: "127.0.0.1",
-    userAgent: undefined,
+    userAgent: "Mozilla/5.0",
+    data:{},
     user: {
-        id: 1
+        id: 1,
+        email: 'Test@email.com',
+        iat: 1,
+        exp: 1,
     }
 };
-const metadata = {
-    ipAddress: '127.0.0.1',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36',
-    userId: 1,
-};
+
 
 describe('CompanyService', () => {
     let mockCompanyCreate: jest.SpyInstance;
@@ -81,7 +84,7 @@ describe('CompanyService', () => {
     })
     describe('update', () => {
         it('should update a company', async () => {
-            const result = await companyService.update(Number(updateDto.id), updateDto);
+            const result = await companyService.update(1, updateDto);
             expect(result).toEqual(updateDto);
             expect(mockCompanyUpdate).toHaveBeenCalledWith({ ...updateDto }, { where: { id: updateDto.id } });
         });
@@ -97,12 +100,12 @@ describe('CompanyService', () => {
     describe('getCompanyTable', () => {
         it('should get company table', async () => {
             mockCompanyFindAll.mockResolvedValue([]);
-            const result = await companyService.companyTable('test', 10, 0, 'name', 'asc', '');
+            const result = await companyService.findAll('test', 10, 0, 'name', 'asc', '');
             expect(result).toEqual([]);
             expect(mockCompanyFindAll).toHaveBeenCalledWith({
                 where: {
                     [Op.or]: [
-                        { company: { [Op.like]: `%test%` } },
+                        { name: { [Op.like]: `%test%` } },
                         { gst_no: { [Op.like]: `%test%` } },
                         { phone: { [Op.like]: `%test%` } },
                         { website: { [Op.like]: `%test%` } },

@@ -4,7 +4,7 @@ import { checkPermission } from "../middlewares/check.permission";
 
 const addressesController = new AddressesController();
 
-const addressRoutes = Router();
+const addressRoutes = Router({ mergeParams: true });
 
 addressRoutes.get("/:id", checkPermission('address', 'view'), addressesController.show.bind(addressesController));
 addressRoutes.get("/:company_id", checkPermission('address', 'read'), addressesController.getByCompanyId.bind(addressesController));
