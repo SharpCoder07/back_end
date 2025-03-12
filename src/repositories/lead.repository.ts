@@ -1,15 +1,15 @@
 import { BaseRepository } from "./base/base.repository";
 import { Lead } from "../models/lead";
 import * as xlsx from 'xlsx';
-import * as fs from 'fs';
-import * as path from 'path';
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
-import Company from "../models/company";
 import Customer from "../models/customer";
 import CustomerProduct from "../models/customer.product";
+import Product from "../models/product";
+import { ACTION } from "../utils/enum.data";
+import { SystemLogsService } from "../services/system.logs.services";
 
 export interface RowData {
     name?: string;
@@ -32,6 +32,7 @@ export interface RowData {
     assignedBy?: string;
 }
 
+const logsService = new SystemLogsService();
 
 export class LeadRepository extends BaseRepository<Lead> {
 
@@ -42,6 +43,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                     include: [
                         { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                         { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                        { model: Product, as: 'product', attributes: ['id', 'name'] },
                     ]
                 });
             if (!result) {
@@ -87,42 +89,55 @@ export class LeadRepository extends BaseRepository<Lead> {
             throw new Error(error.message);
         }
     }
-    async uploadFile(filePath: string) {
+    async uploadFile(data: any): Promise<any> {
         try {
-            const absolutePath = path.resolve(filePath);
-            if (!fs.existsSync(absolutePath)) {
-                throw new Error(`File not found: ${absolutePath}`);
-            }
-            const workbook = xlsx.readFile(absolutePath);
+            const workbook = xlsx.read(data.buffer, { type: "buffer" });
             const sheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[sheetName];
-            const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
-            const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
-                name: row[0] as string,
-                company: row[1] as string,
-                email: row[2] as string,
-                phone: row[3] as string,
-                value: row[4] as string,
-                tags: row[5] as string,
-                source: row[6] as string,
-                address: row[7] as string,
-                city: row[8] as string,
-                state: row[9] as string,
-                country: row[10] as string,
-                zipcode: row[11] as string,
-                department: row[12] as string,
-                designation: row[13] as string,
-                website: row[14] as string,
-                lastContact: row[15] as string
-            }));
-
-            const result = await Lead.bulkCreate(data as any);
+            const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+            const productMap = await this.getProductMap();
+            const leadData = sheetData.map((row: any) => {
+                return {
+                    name:               row["Name"] || row['name'] || null,
+                    company:            row["Company"] || row['company'] || null,
+                    email:              row["Email"] || row['email'] || null,
+                    phone:              row["Phone"] || row['phone'] || null,
+                    value:              row["Value"] || row['value'] || null,
+                    tags:               row["Tags"] || row['tags'] || null,
+                    source:             row["Source"] || row['source'] || null,
+                    address:            row["Address"] || row['address'] || null,
+                    city:               row["City"] || row['city'] || null,
+                    state:              row["State"] || row['state'] || null,
+                    country:            row["Country"] || row['country'] || null,
+                    zipcode:            row["Zipcode"] || row['zipcode'] || null,
+                    department:         row["Department"] || row['department'] || null,
+                    designation:        row["Designation"] || row['designation'] || null,
+                    website:            row["Website"] || row['website'] || null,
+                    lastContact:        row["Last Contact"] || row['last_contact'] || null,
+                    product_id:          productMap[row["Product Name"] || row['product_name']] || null
+                };
+            });
+            const result = await Lead.bulkCreate(leadData as unknown as Lead[], { validate: true });
             return result;
         } catch (error: Error | any) {
             log.error("Error in uploading excel file in leads", error);
             throw new Error(error.message);
         }
     }
+
+    private getProductMap = async () => {
+        try {
+            const products = await Product.findAll({ attributes: ['id', 'name'] });
+            const productMap = products.reduce((acc: any, product: any) => {
+                acc[product.name] = product.id;
+                return acc;
+            }, {});
+            return productMap;
+        } catch (error: Error | any) {
+            log.error("Error in getting product map", error);
+            throw new Error(error.message);
+        }
+    }
+
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
@@ -166,7 +181,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 offset,
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] }
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    { model: Product, as: 'product', attributes: ['id', 'name'] }
                 ]
             });
 
@@ -194,34 +210,48 @@ export class LeadRepository extends BaseRepository<Lead> {
     public async changeStatus(id: number, data: any) {
         try {
             const lead = await Lead.findByPk(id);
-            if (!lead) {
-                return false;
-            } else {
-                if (data.status === 'converted' || data.status === 'closed') {
-                    const existingCustomer = await Customer.findOne({ where: { company: lead.company } });
-                    if (!existingCustomer) {
-                        const newCustomer = await Customer.create({
-                            company: lead.company,
-                            official_email: lead.email || null,
-                            phone: lead.phone || null,
-                            website: lead.website || null,
-                            address: lead.address || null,
-                            city: lead.city || null,
-                            state: lead.state || null,
-                            country: lead.country || null,
-                            zipCode: lead.zipcode || null,
-                            source: lead.source || null,
-                            currency: 'INR'
+            if (!lead) return false;
+
+            const { status, user, ipAddress, userAgent } = data;
+
+            if (status === 'converted' || status === 'closed') {
+                const existingCustomer = await Customer.findOne({ where: { company: lead.company } });
+
+                if (!existingCustomer) {
+                    const newCustomer = await Customer.create({
+                        company: lead.company,
+                        official_email: lead.email ?? null,
+                        phone: lead.phone ?? null,
+                        website: lead.website ?? null,
+                        address: lead.address ?? null,
+                        city: lead.city ?? null,
+                        state: lead.state ?? null,
+                        country: lead.country ?? null,
+                        zipCode: lead.zipcode ?? null,
+                        source: lead.source ?? null,
+                        currency: 'INR'
+                    });
+
+                    if (lead.product_id) {
+                        await CustomerProduct.create({
+                            customer_id: newCustomer.id,
+                            product_id: lead.product_id
                         });
-                        if (lead.product_id) {
-                            await CustomerProduct.create({
-                                customer_id: newCustomer!.id,
-                                product_id: lead!.product_id || null,
-                            })
-                        }
                     }
+
+                    await logsService.create({
+                        actioned_by: user.id,
+                        type: 'customer',
+                        type_id: newCustomer.id,
+                        action: ACTION.CONVERT,
+                        data: lead.toJSON() || {},
+                        ip_address: ipAddress,
+                        user_agent: userAgent,
+                        message: 'Customer converted from lead successfully.'
+                    });
                 }
             }
+
             return await lead.update(data);
         } catch (error: any) {
             log.error("Error in changing lead status", error);

@@ -94,23 +94,25 @@ export class LeadService {
             throw new Error(error.message);
         }
     }
-    async uploadFile(filePath: string, data: any) {
+    async uploadFile(file: Express.Multer.File, data:any) {
        try {
-        const response = await this.leadRepository.uploadFile(filePath);
+        const response = await this.leadRepository.uploadFile(file);
         if (!response) {
             throw new Error("File not uploaded");
         } else {
-            const logData = {
-                actioned_by: data.user.id,
-                type: this.module,
-                type_id: (response as any).id,
-                action: ACTION.UPLOAD,
-                data: response || {},
-                ip_address: data.ipAddress,
-                user_agent: data.userAgent,
-                message: 'File uploaded successfully.'
+            for(const item of response) {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: item.id,
+                    action: ACTION.UPLOAD,
+                    data: item || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'File uploaded successfully.'
+                }
+                await logsService.create(logData);
             }
-            await logsService.create(logData);
         }
         return response;
        } catch (error: any) {

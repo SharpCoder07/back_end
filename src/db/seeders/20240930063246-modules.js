@@ -125,6 +125,18 @@ module.exports = {
         parent_id: null,
         status: 'active',
       },
+      {
+        name: 'system_log',
+        label: 'System Log',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'call_log',
+        label: 'Call Log',
+        parent_id: null,
+        status: 'active',
+      },
     ], {});
   },
 

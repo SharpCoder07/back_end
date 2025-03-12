@@ -1,6 +1,7 @@
 import { TaskRepository } from "../repositories/task.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { log } from "../config/logger.config";
 
 const logsService = new SystemLogsService();
 
@@ -16,12 +17,14 @@ export class TaskService {
     }
     public async create(data: any) {
         try {
-            const result = await this.taskRepository.create({ ...data, created_by: data.user.id });
+            let userId = data?.user?.id
+            data.created_by = userId
+            const result = await this.taskRepository.create(data);
             if (!result) {
                 throw new Error("Task not created");
             } else {
                 const logData = {
-                    actioned_by: data.user.id,
+                    actioned_by: userId,
                     type: this.module,
                     type_id: result.id,
                     action: ACTION.CREATE,
@@ -34,6 +37,7 @@ export class TaskService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in TaskService create method", error);
             throw new Error(error.message);
         }
     }
@@ -57,6 +61,7 @@ export class TaskService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in TaskService update method", error);
             throw new Error(error.message);
         }
     }
@@ -80,6 +85,7 @@ export class TaskService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in TaskService destroy method", error);
             throw new Error(error.message);
         }
     }
@@ -106,6 +112,7 @@ export class TaskService {
             }
             return result;
         } catch (error: any) {
+            log.error("Error in TaskService changeStatus method", error);
             throw new Error(error.message);
         }
     }
@@ -129,6 +136,7 @@ export class TaskService {
                 return result;
             }
         } catch (error: any) {
+            log.error("Error in TaskService changePriority method", error);
             throw new Error(error.message);
         }
     }
@@ -152,6 +160,7 @@ export class TaskService {
             await logsService.create(logData);
             return true;
         } catch (error: any) {
+            log.error("Error in TaskService assignTaskToUser method", error);
             throw new Error(error.message);
         }
     }

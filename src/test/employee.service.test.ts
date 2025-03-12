@@ -86,7 +86,7 @@ describe('EmployeeService', () => {
         it('should update an existing employee', async () => {
             const req = { body: { data: updateDto } } as unknown as Request;
             const result = await employeeService.update(updateDto.id, updateDto);
-            expect(result).toEqual([1]);
+            expect(result).toEqual(updateDto);
             expect(mockEmployeeUpdate).toHaveBeenCalledWith(updateDto, { where: { id: updateDto.id } });
         });
     });
@@ -103,7 +103,7 @@ describe('EmployeeService', () => {
 
     describe('findAll', () => {
         it('should return all employees', async () => {
-            const result = await employeeService.employeeTable('', 10, 0, 'name', 'asc', '');
+            const result = await employeeService.findAll('', 10, 0, 'name', 'asc', '');
             expect(result).toEqual({
                 totalRecords: 0,
                 filteredRecords: 0,
@@ -143,9 +143,6 @@ describe('EmployeeService', () => {
             const result = await employeeService.show(updateDto.id);
             expect(result).toEqual(updateDto);
             expect(mockEmployeeFindByPk).toHaveBeenCalledWith(updateDto.id, {
-                attributes: {
-                    exclude: ['createdAt', 'updatedAt', 'deletedAt']
-                },
                 include: [
                     {
                         model: Designation,

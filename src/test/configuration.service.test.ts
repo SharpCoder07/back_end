@@ -77,12 +77,12 @@ describe('ConfigurationsService', () => {
         });
     });
 
-    describe('getConfigurationsTable', () => {
-        it('should get configurations table', async () => {
+    describe('findAll', () => {
+        it('should get configurations find all', async () => {
 
             mockConfigurationsFindAll.mockResolvedValue([]);
 
-            const result = await configurationsService.configurationTable('test', 10, 0, 'name', 'asc', '');
+            const result = await configurationsService.findAll('test', 10, 0, 'name', 'asc', '', '');
             expect(result).toEqual({
                 configuration: [],
                 filteredRecords: 0,
@@ -99,7 +99,6 @@ describe('ConfigurationsService', () => {
                 order: [['name', 'asc']],
                 limit: 10,
                 offset: 0,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
             });
             expect(mockConfigurationsCount).toHaveBeenCalledTimes(2);
         });
