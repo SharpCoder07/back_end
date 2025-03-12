@@ -1,7 +1,5 @@
 import { ModuleService } from "../services/module.service";
 import { Module } from "../models/module";
-import { Op } from "sequelize";
-import { mock } from "node:test";
 
 const moduleService = new ModuleService();
 
@@ -43,17 +41,11 @@ describe("ModuleService", () => {
             expect(result).toEqual([]);
             expect(mockModuleFindAll).toHaveBeenCalledWith({
                 where: {
-                    status: "active"
+                    status: 'active',
                 },
-                attributes: [ 'name'],
-                include: [
-                    {
-                        model: Module,
-                        as: 'child',
-                        attributes: ['name'],
-                    },
-                ],
-                order: [['name', 'ASC']]
+                attributes: ['id', 'name', 'label', 'parent_id'],
+                group: ['id', 'name', 'label', 'parent_id'],
+                order: [['name', 'ASC']],
             });
         });
     });
@@ -69,9 +61,9 @@ describe("ModuleService", () => {
                     attributes: ['id', 'name', 'parent_id', 'label', 'status'],
                     include: [
                         {
+                            model: Module,
                             as: 'child',
                             attributes: ['name'],
-                            model: Module,
                         },
                     ],
                 }

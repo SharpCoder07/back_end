@@ -79,7 +79,6 @@ describe('CheckListService', () => {
             const result = await checklistService.show(updateDto.id);
             expect(result).toEqual(updateDto);
             expect(mockCheckListFindByPk).toHaveBeenCalledWith(updateDto.id, {
-                attributes: ['id', 'group_id', 'label', 'name', 'description'],
                 include: [
                     {
                         model: Group,
@@ -98,6 +97,12 @@ describe('CheckListService', () => {
                 totalRecords: 0,
                 filteredRecords: 0,
                 checklists: [],
+                totalPages:0,
+                currentPage:1,
+                perPage:10,
+                hasNextPage:false,
+                hasPrevPage:false
+
             });
             expect(mockCheckListFindAll).toHaveBeenCalledWith({
                 where: {
