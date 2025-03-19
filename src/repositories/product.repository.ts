@@ -7,8 +7,11 @@ import * as XLSX from "xlsx";
 
 export class ProductRepository extends BaseRepository<Product> {
 
-    public async table(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
+    public async table(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checkSku: string): Promise<any> {
         try {
+            if (checkSku) {
+                return await this.checkSku(checkSku);
+            }
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'DESC']];
             const whereClause = search
                 ? {
