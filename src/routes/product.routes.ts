@@ -12,7 +12,6 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 productRoutes.get('/list', checkPermission('product', 'read'), productsController.productList);
 productRoutes.get("/", checkPermission('product', 'read'), productsController.index.bind(productsController));
-productRoutes.get('/list', checkPermission('product', 'read'), productsController.productList);
 productRoutes.get("/:id", checkPermission('product', 'view'), productsController.show.bind(productsController));
 productRoutes.get('/category/:id', checkPermission('product', 'read'), productsController.getProductsByCategory.bind(productsController));
 productRoutes.post("/", checkPermission('product', 'write'), productsController.create.bind(productsController));
