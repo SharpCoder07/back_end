@@ -13,11 +13,9 @@ import Plan from "../models/plan";
 import { SubscriptionTicket } from '../models/subscription.ticket';
 import User from "../models/user";
 import CheckList from "../models/checklist";
-import { Sequelize } from "sequelize-typescript";
 import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { ProductService } from "../services/product.service";
-import { where } from "sequelize";
 
 export interface RowData {
     company: string,
