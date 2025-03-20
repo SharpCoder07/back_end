@@ -1,29 +1,8 @@
 import { Column, DataType, Default, HasMany, Model, Table } from 'sequelize-typescript';
-import sequelize from '../config/database';
-import BillingAddress from './billing.address';
-import ShippingAddress from './shipping.address';
-import { DataTypes } from 'sequelize';
 import User from './user';
 import { DECISION } from '../utils/enum.data';
 import { Expose } from 'class-transformer';
 
-interface CompanyAttributes {
-  id: number;
-  company: string;
-  gst_no: string | null;
-  phone: string;
-  website: string | null;
-  groups: string | null;
-  currency: string;
-  address: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-  is_admin_company: boolean;
-  createdAt?: Date;
-  updatedAt?: Date;
-}
 @Table({tableName: 'companies', defaultScope: {attributes: {exclude: ['createdAt', 'updatedAt', 'updatedAt']}}})
 export default class Company extends Model {
   @Expose()
