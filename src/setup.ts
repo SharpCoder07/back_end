@@ -55,7 +55,7 @@ export async function setupCompanyAndAdmin(data: {
         throw new Error(`Company "${name}" already exists.`);
       }
       if (is_admin_company) {
-        const comapnies = await Company.findAll({ where: { is_admin_company: true }, transaction });
+        const comapnies = await Company.findAll({ where: { is_admin_company: 'yes' }, transaction });
         if (comapnies.length > 0) {
           for (const comp of comapnies) {
             comp.is_admin_company = DECISION.NO;
@@ -85,7 +85,7 @@ export async function setupCompanyAndAdmin(data: {
 
       console.log(`✅ Company created: ${company.name}`);
 
-      let users = await User.findAll({ where: { company_id: company.id }, transaction });
+      let users = await User.findAll({ where: { company_id: company.id, is_super_admin:1 }, transaction });
       if (users.length > 0) {
        for (const user of users) {
          await user.update({ is_super_admin: 0 }, { transaction });
