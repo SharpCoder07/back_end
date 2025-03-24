@@ -19,7 +19,7 @@
     "migration:rollback:all:to": "npx sequelize-cli db:migrate:undo:all --to",
     "migration:rollback:all": "npx sequelize-cli db:migrate:undo:all",
     "make:model": "npx sequelize-cli model:generate --name",
-    "setup": "ts-node bin/setup.ts"
+    "setup:company": "ts-node bin/setup.ts"
   },
   "keywords": [],
   "author": "",

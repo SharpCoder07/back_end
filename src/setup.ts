@@ -2,6 +2,7 @@ import Company from './models/company';
 import User from './models/user';
 import bcrypt from 'bcrypt';
 import database from './config/database';
+import {DECISION} from './utils/enum.data';
 
 export async function setupCompanyAndAdmin(data: {
   name: string;
@@ -19,6 +20,7 @@ export async function setupCompanyAndAdmin(data: {
   source?: string;
   username: string;
   useremail: string;
+  is_admin_user: boolean;
   userphone: string;
   password: string;
 }): Promise<void> {
@@ -38,6 +40,7 @@ export async function setupCompanyAndAdmin(data: {
     source,
     username,
     useremail,
+    is_admin_user,
     userphone,
     password,
   } = data;
@@ -50,6 +53,14 @@ export async function setupCompanyAndAdmin(data: {
       let company = await Company.findOne({ where: { name }, transaction });
       if (company) {
         throw new Error(`Company "${name}" already exists.`);
+      }
+      if (is_admin_company) {
+        const comapnies = await Company.findAll({ where: { is_admin_company: true }, transaction });
+        if (comapnies.length > 0) {
+          for (const comp of comapnies) {
+            comp.is_admin_company = DECISION.NO;
+            await comp.update({ is_admin_company: false }, { transaction });          }
+        }
       }
 
       // ✅ Create the company
@@ -74,23 +85,25 @@ export async function setupCompanyAndAdmin(data: {
 
       console.log(`✅ Company created: ${company.name}`);
 
-      // ✅ Check if the user already exists
-      let user = await User.findOne({ where: { email: useremail }, transaction });
-      if (user) {
-        throw new Error(`User with email "${useremail}" already exists.`);
+      let users = await User.findAll({ where: { company_id: company.id }, transaction });
+      if (users.length > 0) {
+       for (const user of users) {
+         await user.update({ is_super_admin: 0 }, { transaction });
+       }
       }
 
       const hashedPassword = await bcrypt.hash(password, 10);
 
       // ✅ Create the admin user
-      user = await User.create(
+      let user = await User.create(
         {
           name: username,
           email: useremail,
           phone: userphone,
           password: hashedPassword,
-          is_super_admin: is_admin_company,
+          is_super_admin: is_admin_user,
           company_id: company.id,
+          status: 'active'
         },
         { transaction }
       );
