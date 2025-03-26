@@ -41,8 +41,8 @@ export default class Company extends Model {
   @Column({type: DataType.STRING(60), field: "state"})
   public state!: string;
 
-  @Column({type: DataType.STRING(10), field: "zipCode"})
-  public zipCode!: string;
+  @Column({type: DataType.STRING(10), field: "zipcode"})
+  public zipcode!: string;
 
   @Column({type: DataType.STRING(60), field: "country"})
   public country!: string;
