@@ -9,7 +9,7 @@ export class ProductRepository extends BaseRepository<Product> {
 
     public async table(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checkSku: string): Promise<any> {
         try {
-            if (checkSku) {
+            if (checkSku && checkSku !== 'null' && checkSku !== 'undefined') {
                 return await this.checkSku(checkSku);
             }
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'DESC']];

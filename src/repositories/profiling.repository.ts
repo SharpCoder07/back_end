@@ -127,7 +127,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    public async profilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
         try {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
@@ -176,6 +176,11 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     {
                         model: User,
                         as: 'assignedBy',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: Product,
+                        as: 'product',
                         attributes: ['id', 'name']
                     },
                 ]
