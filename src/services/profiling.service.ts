@@ -120,8 +120,8 @@ export class ProfilingService {
             throw new Error(error.message);
         }
     }
-    public async getProfilingTable(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
-        return await this.repository.profilingTable(search, limit, offset, sortBy, sortOrder, filters, type);
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
+        return await this.repository.findAll(search, limit, offset, sortBy, sortOrder, filters, type);
     }
     public async changeStatus(id: number, data: any) {
         try {
