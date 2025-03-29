@@ -22,7 +22,7 @@ module.exports = {
         type: Sequelize.STRING(14),
         allowNull: false,
       },
-      offcial_email: {
+      official_email: {
         type: Sequelize.STRING(155),
         allowNull: false,
       },

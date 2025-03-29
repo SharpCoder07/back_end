@@ -3,9 +3,10 @@ import CheckList  from "../models/checklist";
 import Group from "../models/group";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
+import { LIMIT, OFFSET } from "../utils/enum.data";
 
 export default class CheckListRepository extends BaseRepository<CheckList> {
-    public async index(search: string, limit: number = 10, offset: number = 0, sortBy: string = 'id', sortOrder: string = 'ASC'): Promise<any> {
+    public async index(search: string, limit: number, offset: number, sortBy: string = 'id', sortOrder: string = 'ASC'): Promise<any> {
         try {
             const order: [string, string][] = [[sortBy, sortOrder.toUpperCase() || 'ASC']];
 
@@ -28,8 +29,8 @@ export default class CheckListRepository extends BaseRepository<CheckList> {
             const checklists = await CheckList.findAll({
                 where: whereClause,
                 order,
-                limit,
-                offset,
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
                 include: [
                     {
                         model: Group,
