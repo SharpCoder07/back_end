@@ -44,6 +44,7 @@ const database = new Sequelize({
     port: Number(config.DB_PORT) || 3306, // ✅ Port ensure karein ki number ho
     username: config.DB_USERNAME || "root",
     password: config.DB_PASSWORD,
+    host: config.DB_HOST || "db",
     timezone: "+05:30",
     logging: false,
     models: [User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink],

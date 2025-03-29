@@ -31,7 +31,7 @@ class App{
 
     public start(): void{
         try{
-            this.app.listen(this.port, '::', () => {
+            this.app.listen(this.port, '0.0.0.0', () => {
                 console.log('App backend is running on ' +  `${this.host}:${this.port}`);
             })
         }catch(error){
@@ -42,8 +42,10 @@ class App{
 
     public async dbconnect(): Promise<void>{
         try{
-            await database.authenticate();
+           const connect = await database.authenticate();
+           console.log("Successfully connected", connect);
         }catch(error){
+            console.log("Error in connection", error)
             console.log(error);
         }
     }
