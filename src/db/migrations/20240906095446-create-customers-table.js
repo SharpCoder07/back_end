@@ -67,6 +67,10 @@ module.exports = {
         type: Sequelize.STRING(40),
         allowNull: true,
       },
+      official_email: {
+        type: Sequelize.STRING(155),
+        allowNull: false,
+      },
       status: {
         type: Sequelize.ENUM('active', 'inactive'),
         allowNull: false,
