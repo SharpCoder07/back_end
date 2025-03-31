@@ -1,7 +1,9 @@
 
 import dotenv from 'dotenv';
+import path from 'path';
 
-dotenv.config();
+const envPath = path.resolve(__dirname, "../../.env");
+dotenv.config({ path: envPath });
 
 export default {
     ENV: process.env.ENVIRONMENT,
