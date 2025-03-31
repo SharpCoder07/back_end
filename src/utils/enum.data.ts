@@ -63,3 +63,5 @@ export const MODULES = [
 ]
 export const LIMIT = 20
 export const OFFSET = 0
+export const SORT_BY = 'createdAt'
+export const SORT_ORDER = 'DESC'
