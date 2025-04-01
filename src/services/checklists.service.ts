@@ -7,9 +7,9 @@ const logsService = new SystemLogsService();
 export class CheckListService {
     protected module = 'checklist';
     private checklistRepository = new ChecklistRepository();
-    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         try {
-            return await this.checklistRepository.index(search, limit, offset, sortBy, sortOrder);
+            return await this.checklistRepository.index(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
             log.error("Error in CheckListService index method", error);
             throw error;

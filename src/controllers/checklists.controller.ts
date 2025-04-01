@@ -19,8 +19,8 @@ export class CheckListController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit = '10', offset = '0', sortBy = 'id', sortOrder = 'ASC' } = req.query || {};
-            const result = await this.checklistService.index(search as string, limit ? parseInt(limit as string) : LIMIT, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string);
+            const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
+            const result = await this.checklistService.index(search as string, limit ? parseInt(limit as string) : LIMIT, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No checklists found");
             }
