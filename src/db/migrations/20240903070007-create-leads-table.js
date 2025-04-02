@@ -61,12 +61,12 @@ module.exports = {
         allowNull: true
       },
       status: {
-        type: DataTypes.ENUM('open', 'converted', 'closed', 'lost'),
+        type: DataTypes.ENUM('call-done','follow-up','in-progress','invalid','loss','mail-done','no-action','on-hold','price-awaited','quotation-shared','won'),
         allowNull: false,
         defaultValue: 'open'
       },
       source: {
-        type: DataTypes.STRING(50),
+        type: DataTypes.STRING(100),
         allowNull: true
       },
       designation: {
