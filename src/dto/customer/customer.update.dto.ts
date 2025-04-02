@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, MaxLength, IsEmail } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsNumber, IsNumberString, Length, MaxLength, IsEmail, IsEnum } from "class-validator";
 import { IsValidGST } from "../../validators/gst.validator";
 import { CreateCustomerDto } from "./customer.create.dto";
 import { BaseDto } from "../base.dto";
@@ -33,10 +33,10 @@ export class UpdateCustomerDto extends BaseDto implements Partial<CreateCustomer
     @IsOptional()
     website!: string;
 
-
+    @IsNotEmpty({ message: 'The industry type field is required.' })
     @IsString()
-    @IsOptional()
-    group!: string;
+    @IsEnum(['agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'], { message: 'The industry type must be one of the predefined values.' })
+    industry_type!: string;
 
     @IsString()
     @IsOptional()
@@ -67,4 +67,9 @@ export class UpdateCustomerDto extends BaseDto implements Partial<CreateCustomer
     @IsString()
     @IsOptional()
     source!: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(255, { message: 'The specify other field must be less than 255 characters.' })
+    specifiy_other!:string
 }
