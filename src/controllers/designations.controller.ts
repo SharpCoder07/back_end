@@ -92,7 +92,8 @@ export class DesignationsController {
 
     public async designationList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const result = await this.designationService.designationList();
+            const { id } = req.query || {};
+            const result = await this.designationService.designationList(Number(id as string));
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Designation list not found");
             }
