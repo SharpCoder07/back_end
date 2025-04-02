@@ -59,5 +59,5 @@ export class UpdateUserDto extends BaseDto{
 
     @IsNotEmpty({ message: 'Please select the designation' })
     @IsExists(Designation, { message: 'The designation id is not valid.' })
-    designaiton_id!: number;
+    designation_id!: number;
 }
