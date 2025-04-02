@@ -5,6 +5,9 @@ import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, ValidateNes
 import { BaseDto } from "../base.dto";
 import Role from "../../models/role";
 import Permission from "../../models/permission";
+import { IsExists } from "../../validators/exists.validator";
+import Department from "../../models/department";
+import Designation from "../../models/designation";
 
 export class UpdateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'The id field is required.' })
@@ -49,4 +52,12 @@ export class UpdateUserDto extends BaseDto{
         module_id: number | string; 
         permission_id: number[] | string[]
     }[];
+
+    @IsNotEmpty({ message: 'Please select the department' })
+    @IsExists(Department, { message: 'The department id is not valid.' })
+    department_id!: number;
+
+    @IsNotEmpty({ message: 'Please select the designation' })
+    @IsExists(Designation, { message: 'The designation id is not valid.' })
+    designaiton_id!: number;
 }

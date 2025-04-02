@@ -1,8 +1,11 @@
 import { Type } from "class-transformer";
-import { IsArray, IsEmail, IsNotEmpty, IsString, Length, ValidateNested } from "class-validator";
+import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
 import { IsUnique } from "../../validators/unique.validator";
 import  User from "../../models/user";
 import { BaseDto } from "../base.dto";
+import { IsExists } from "../../validators/exists.validator";
+import Department from "../../models/department";
+import Designation from "../../models/designation";
 
 export class RegisterDto extends BaseDto{
     
@@ -31,4 +34,12 @@ export class RegisterDto extends BaseDto{
     })
     @IsNotEmpty({ message: 'Please enter the password' })
     password!: string;
+
+    @IsOptional({ message: 'Please select the department' })
+    @IsExists(Department, { message: 'The department id is not valid.' })
+    department_id!: number;
+
+    @IsOptional({ message: 'Please select the designation' })
+    @IsExists(Designation, { message: 'The designation id is not valid.' })
+    designation_id!: number;
 }

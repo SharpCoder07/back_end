@@ -8,6 +8,9 @@ import Permission from "../../models/permission";
 import { Default } from 'sequelize-typescript';
 import { STATUS } from '../../utils/enum.data';
 import { Expose, Transform } from 'class-transformer';
+import { IsExists } from '../../validators/exists.validator';
+import Designation from '../../models/designation';
+import Department from '../../models/department';
 
 export class CreateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'Please enter the name' })
@@ -53,4 +56,12 @@ export class CreateUserDto extends BaseDto{
         module_id: number | string; 
         permission_id: number[] | string[]
     }[];
+
+    @IsNotEmpty({ message: 'Please select the department' })
+    @IsExists(Department, { message: 'The department id is not valid.' })
+    department_id!: number;
+
+    @IsNotEmpty({ message: 'Please select the designation' })
+    @IsExists(Designation, { message: 'The designation_id id is not valid.' })
+    designation_id!: number;
 }

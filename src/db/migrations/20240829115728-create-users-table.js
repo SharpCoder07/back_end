@@ -66,6 +66,16 @@ module.exports = {
           type: Sequelize.BOOLEAN(),
           defaultValue: false
         },
+        department_id:{
+          allowNull: true,
+          type: Sequelize.INTEGER,
+          references: { model: 'departments', key: 'id' }
+        },
+        designation_id:{
+          allowNull: true,
+          type: Sequelize.INTEGER,
+          references: { model: 'designations', key: 'id' }
+        },
         verifiedAt: {
           allowNull: true,
           type: Sequelize.DATE,
