@@ -4,7 +4,7 @@ const { DataTypes } = require('sequelize');
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up(queryInterface, Sequelize) {
     await queryInterface.createTable('leads', {
       id: {
         allowNull: false,
@@ -61,9 +61,9 @@ module.exports = {
         allowNull: true
       },
       status: {
-        type: DataTypes.ENUM('call-done','follow-up','in-progress','invalid','loss','mail-done','no-action','on-hold','price-awaited','quotation-shared','won'),
+        type: DataTypes.ENUM('call-done', 'follow-up', 'in-progress', 'invalid', 'loss', 'mail-done', 'no-action', 'on-hold', 'price-awaited', 'quotation-shared', 'won'),
         allowNull: false,
-        defaultValue: 'open'
+        defaultValue: 'no-action'
       },
       source: {
         type: DataTypes.STRING(100),
@@ -107,6 +107,17 @@ module.exports = {
         onUpdate: 'CASCADE',
         index: true
       },
+      created_by: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        index: true
+      },
       createdAt: {
         allowNull: false,
         type: DataTypes.DATE,
@@ -124,7 +135,7 @@ module.exports = {
     });
   },
 
-  async down (queryInterface, Sequelize) {
+  async down(queryInterface, Sequelize) {
 
     await queryInterface.dropTable('leads');
   }
