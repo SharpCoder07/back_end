@@ -16,8 +16,6 @@ export default class CheckListRepository extends BaseRepository<CheckList> {
                         { label: { [Op.like]: `%${search}%` } },
                         { name: { [Op.like]: `%${search}%` } },
                         { description: { [Op.like]: `%${search}%` } },
-                        { '$group.name$': { [Op.like]: `%${search}%` } },
-
                     ],
                 } : {};
                 if(filters) {
@@ -57,7 +55,7 @@ export default class CheckListRepository extends BaseRepository<CheckList> {
 
         } catch (error: Error | any) {
             log.error("Error in fetching checklists", error);
-            throw new Error("Error in fetching checklists");
+            throw new Error(error.message || "Error in fetching checklists");
         }
     }
     public async show(id: number): Promise<CheckList | any> {

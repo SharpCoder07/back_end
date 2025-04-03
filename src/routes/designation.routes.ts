@@ -14,6 +14,6 @@ designationRoutes.get("/:id", checkPermission('designation', 'view'), designatio
 designationRoutes.post("/", checkPermission('designation', 'write'), designationsController.create.bind(designationsController));
 designationRoutes.put("/:id", checkPermission('designation', 'edit'), designationsController.update.bind(designationsController));
 designationRoutes.delete("/:id", checkPermission('designation', 'delete'), designationsController.delete.bind(designationsController));
-designationRoutes.get("/list", checkPermission('designation', 'read'), designationsController.designationList.bind(designationsController));
+designationRoutes.get("/list/:id?", checkPermission('designation', 'read'), designationsController.designationList.bind(designationsController));
 
 export default designationRoutes

@@ -26,7 +26,7 @@ export interface RowData {
     city: string,
     state: string,
     country: string,
-    groups: string,
+    industry_type: string,
     address: string,
     zipcode: string,
 }
@@ -151,7 +151,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 gst_no: row[1] as string,
                 phone: row[2] as string,
                 website: row[3] as string,
-                groups: row[4] as string,
+                industry_type: row[4] as string,
                 currency: row[5] as string,
                 address: row[6] as string,
                 city: row[7] as string,

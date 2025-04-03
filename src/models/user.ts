@@ -9,6 +9,8 @@ import { UserModulePermission } from './user.module.permission';
 import TaskUser from './task.user';
 import { Module } from './module';
 import { UserRole } from './user.role';
+import Designation from './designation';
+import Department from './department';
 
 @Table({tableName: 'users', timestamps: true})
 export default class User extends Model{
@@ -52,7 +54,7 @@ export default class User extends Model{
     status?:STATUS
 
     @Column({type: DataType.STRING(100), allowNull: true, field: "verification_code"})
-    verification_code?:string 
+    verification_code?:string
 
     @Default(false)
     @Column({type: DataType.BOOLEAN, field: "is_verified"})
@@ -64,8 +66,22 @@ export default class User extends Model{
     @Column({type: DataType.BOOLEAN, field: "is_super_admin"})
     is_super_admin?: boolean
 
+    @ForeignKey(() => Department)
+    @Column({type: DataType.INTEGER, allowNull: true, field: "department_id"})
+    department_id?:number
+
+    @ForeignKey(() => Designation)
+    @Column({type: DataType.INTEGER, allowNull: true, field: "designation_id"})
+    designation_id?:number
+
     @BelongsTo(() => Company, { onDelete: "NO ACTION", foreignKey: "company_id" })
     company!: Company;
+
+    @BelongsTo(() => Department, { onDelete: "NO ACTION", foreignKey: "department_id" })
+    department!: Department;
+
+    @BelongsTo(() => Designation, { onDelete: "NO ACTION", foreignKey: "designation_id" })
+    designation!: Designation;
 
     @BelongsToMany(() => Task, { 
         through: () => TaskUser,

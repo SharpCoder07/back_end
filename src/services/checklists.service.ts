@@ -12,7 +12,7 @@ export class CheckListService {
             return await this.checklistRepository.index(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
             log.error("Error in CheckListService index method", error);
-            throw error;
+            throw new Error(error.message || "Error in fetching checklists");
         }
     }
     public async create(data: any) {

@@ -65,3 +65,11 @@ export const LIMIT = 20
 export const OFFSET = 0
 export const SORT_BY = 'createdAt'
 export const SORT_ORDER = 'DESC'
+
+export enum GatePassStatus {
+    Pending = 'Pending',
+    Approved = 'Approved',
+    Released = 'Released',
+    Checked = 'Checked',
+    Cancelled = 'Cancelled',
+  }

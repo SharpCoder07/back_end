@@ -114,9 +114,9 @@ export class Lead extends Model<Lead> {
 
   @AllowNull(false)
   @Column({
-    type: DataType.ENUM('open', 'converted', 'closed', 'lost'),
+    type: DataType.ENUM('call-done','follow-up','in-progress','invalid','loss','mail-done','no-action','on-hold','price-awaited','quotation-shared','won'),
     field: 'status',
-    defaultValue: 'open',
+    defaultValue: 'no-action',
   })
   status!: string;
 
