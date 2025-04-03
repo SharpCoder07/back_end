@@ -113,7 +113,7 @@
 
 // export default Profiling;
 
-import { DataType, Model, Table, Column, ForeignKey, BelongsTo, HasOne } from 'sequelize-typescript';
+import { DataType, Model, Table, Column, ForeignKey, BelongsTo, AllowNull } from 'sequelize-typescript';
 import User from './user';
 import Product from './product';
 
@@ -198,6 +198,18 @@ export class Profiling extends Model<Profiling> {
     type: DataType.STRING(255)
   })
   public designation?: string;
+
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(255), field: "specify_other" })
+  specify_other!: string;
+
+  @AllowNull(false)
+  @Column({ type: DataType.ENUM('agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'), field: "industry_type" })
+  industry_type!: string;
+
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(255), field: "employee_count" })
+  employee_count!: string;
 
   @Column({
     type: DataType.STRING(100)

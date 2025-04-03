@@ -54,9 +54,13 @@ module.exports = {
         ),
         allowNull: true,
       },
-      specifiy_other: {
+      specify_other: {
         type: Sequelize.STRING(255),
         allowNull: true,
+      },
+      employee_count: {
+        type: Sequelize.STRING(15),
+        allowNull: false,
       },
       currency: {
         type: Sequelize.STRING(10),

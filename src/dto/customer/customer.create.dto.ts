@@ -71,5 +71,5 @@ export class CreateCustomerDto extends BaseDto{
     @IsOptional()
     @IsString()
     @MaxLength(255, { message: 'The specify other field must be less than 255 characters.' })
-    specifiy_other!:string
+    specify_other!:string
 }
