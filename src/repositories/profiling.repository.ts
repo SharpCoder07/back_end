@@ -8,6 +8,7 @@ import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
+import { Lead } from "../models/lead";
 
 export interface RowData {
     name?: string;
@@ -59,8 +60,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
 
     async create(data: any): Promise<Profiling> {
         try {
-            data.assigned_by = data.user?.id;
-            return await Profiling.create(data);
+            const userId = data.user?.id;
+            return await Profiling.create(data, { hooks: true, individualHooks: true, userId });
         } catch (error: Error | any) {
             log.error('Create Profiling Error:', error);
             throw new Error(error.message);
@@ -202,6 +203,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const result = await Profiling.findByPk(id);
             if (!result) return null;
             if (result.status === "verified") return "alreadyVerified";
+            // if (status === "convert") {
+            //     await this.convertToLead(result);
+            // }
             return await result.update({ status: status });
         } catch (error:any) {
             log.error('Change Status Profiling Error:', error);
@@ -219,5 +223,15 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             log.error('Assign Profiling To User Error:', error);
             throw new Error(error.message);
         }
+    }
+    private  convertToLead = async(data:any) => {
+        try {
+            const lead = await Lead.create(data);
+            return lead;
+        } catch (error:any) {
+            log.error('Convert To Lead Error:', error);
+            throw new Error(error.message);
+        }
+
     }
 }

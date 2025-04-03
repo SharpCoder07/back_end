@@ -98,7 +98,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async create(data: any): Promise<Customer | any> {
         try {
-            const customer = await Customer.create(data);
+            const userId = data.user?.id;
+            const customer = await Customer.create(data, { hooks:true, individualHooks: true, userId});
             if (!customer) {
                 return false;
             }

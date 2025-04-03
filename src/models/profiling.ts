@@ -113,7 +113,7 @@
 
 // export default Profiling;
 
-import { DataType, Model, Table, Column, ForeignKey, BelongsTo, AllowNull } from 'sequelize-typescript';
+import { DataType, Model, Table, Column, ForeignKey, BelongsTo, AllowNull, BeforeCreate } from 'sequelize-typescript';
 import User from './user';
 import Product from './product';
 
@@ -204,7 +204,7 @@ export class Profiling extends Model<Profiling> {
   specify_other!: string;
 
   @AllowNull(false)
-  @Column({ type: DataType.ENUM('agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'), field: "industry_type" })
+  @Column({ type: DataType.ENUM('agriculture', 'automotive', 'banking', 'construction', 'consulting', 'education', 'energy', 'finance', 'government', 'healthcare', 'hospitality', 'manufacturing', 'media', 'retail', 'research', 'staffing-and-recruiting', 'information-technology', 'transportation', 'other'), field: "industry_type" })
   industry_type!: string;
 
   @AllowNull(true)
@@ -237,6 +237,15 @@ export class Profiling extends Model<Profiling> {
   })
   public assigned_by?: number;
 
+  @ForeignKey(() => User)
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true
+  })
+  public created_by?: number
+
+
+
   @Column({
     type: DataType.STRING(10)
   })
@@ -250,4 +259,11 @@ export class Profiling extends Model<Profiling> {
 
   @BelongsTo(() => User, { as: 'assignedBy', foreignKey: 'assigned_by' })
   assignedBy?: User;
-}
+
+  @BeforeCreate
+  static setCreatedBy(instance: Profiling, options: any) {
+    if (options.userId) {
+      instance.created_by = options.userId;
+    }
+  }
+}  
