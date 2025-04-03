@@ -2,8 +2,8 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
-     await queryInterface.createTable('customers', {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.createTable('customers', {
       id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
@@ -104,6 +104,17 @@ module.exports = {
         allowNull: false,
         defaultValue: 'active',
       },
+      created_by: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        index: true
+      },
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,
@@ -121,7 +132,7 @@ module.exports = {
     });
   },
 
-  async down (queryInterface, Sequelize) {
-     await queryInterface.dropTable('customers');
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('customers');
   }
 };
