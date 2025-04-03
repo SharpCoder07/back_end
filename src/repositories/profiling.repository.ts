@@ -87,12 +87,12 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             if (!profiling) {
                 return false;
             }
-           return await Profiling.destroy({ where: { id: id } });
+            return await Profiling.destroy({ where: { id: id } });
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
     }
-    async uploadFile(filePath: string, requestData:any): Promise<any> {
+    async uploadFile(filePath: string, requestData: any): Promise<any> {
         try {
             const absolutePath = path.resolve(filePath,);
             if (!fs.existsSync(absolutePath)) {
@@ -123,7 +123,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
 
             await Profiling.bulkCreate(data as any);
             return data;
-        } catch (error:any) {
+        } catch (error: any) {
             log.error("Error in uploading excel file in Profiling", error);
             throw new Error(error.message);
         }
@@ -186,14 +186,14 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     },
                 ]
             });
-            
+
 
             return {
                 totalRecords,
                 filteredRecords,
                 data,
             };
-        } catch (error:any) {
+        } catch (error: any) {
             log.error('Fetch Profiling Table Error:', error);
             throw new Error(error.message);
         }
@@ -202,12 +202,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         try {
             const result = await Profiling.findByPk(id);
             if (!result) return null;
-            if (result.status === "verified") return "alreadyVerified";
-            // if (status === "convert") {
-            //     await this.convertToLead(result);
-            // }
+
+            if (result.status === "convert") return "converted";
             return await result.update({ status: status });
-        } catch (error:any) {
+        } catch (error: any) {
             log.error('Change Status Profiling Error:', error);
             throw new Error(error.message);
         }
@@ -219,19 +217,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             if (!result) return false;
             data.assigned_by = data.user.id;
             return await result.update(data);
-        } catch (error:any) {
+        } catch (error: any) {
             log.error('Assign Profiling To User Error:', error);
             throw new Error(error.message);
         }
-    }
-    private  convertToLead = async(data:any) => {
-        try {
-            const lead = await Lead.create(data);
-            return lead;
-        } catch (error:any) {
-            log.error('Convert To Lead Error:', error);
-            throw new Error(error.message);
-        }
-
     }
 }

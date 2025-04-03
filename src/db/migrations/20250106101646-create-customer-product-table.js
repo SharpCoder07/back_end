@@ -41,6 +41,34 @@ module.exports = {
         allowNull: false,
         defaultValue: 'active'
       },
+      purchase_date: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
+      start_date: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
+      expiry_date: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
+      licence_no: {
+        type: Sequelize.STRING(100),
+        allowNull: true
+      },
+      proposal_no: {
+        type: Sequelize.STRING(100),
+        allowNull: true
+      },
+      invoice_no: {
+        type: Sequelize.STRING(100),
+        allowNull: true
+      },
+      billing_cycle: {
+        type: Sequelize.STRING(20),
+        allowNull: true
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE

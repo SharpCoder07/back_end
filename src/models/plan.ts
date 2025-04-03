@@ -3,7 +3,7 @@ import { AllowNull, BelongsToMany, Column, DataType, Default, Length, Model, Tab
 import CheckList from './checklist';
 import PlanCheckList from './plan.checklist';
 
-@Table({ tableName: 'plans', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'plans', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 
 export default class Plan extends Model {
 

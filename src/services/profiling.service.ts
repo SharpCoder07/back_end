@@ -128,7 +128,7 @@ export class ProfilingService {
             const result = await this.repository.changeStatus(id, data.status);
             if (!result) return null;
 
-            if (result === "alreadyVerified") return result;
+            if (result === "converted") return result;
 
             // Log the status change
             await this.logsService.create({
@@ -142,7 +142,7 @@ export class ProfilingService {
                 message: `Profiling id: ${id} status changed to: ${data.status}`
             });
 
-            if (result.status === "verified") {
+            if (result.status === "convert") {
                 await this.handleVerifiedStatus(result, data);
             }
 

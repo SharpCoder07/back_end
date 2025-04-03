@@ -217,7 +217,7 @@ export class Profiling extends Model<Profiling> {
   public source?: string;
 
   @Column({
-    type: DataType.ENUM('pending', 'verified'),
+    type: DataType.ENUM('pending', 'verified', 'convert', 'unverified'),
     allowNull: false,
     defaultValue: 'pending'
   })
