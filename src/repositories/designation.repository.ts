@@ -116,10 +116,15 @@ export class DesignationRepository extends BaseRepository<Designation> {
         }
     }
 
-    public async designationList(): Promise<Designation[]> {
+    public async designationList(id:number): Promise<Designation[]> {
         try {
+            const whereClause:any = {};
+            if (id) {
+                whereClause['department_id'] = id
+            }
             const result = await Designation.findAll({
-                attributes: ['id', 'name']
+                attributes: ['id', 'name'],
+                where: whereClause
             });
             return result;
         } catch (error: Error | any) {

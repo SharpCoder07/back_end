@@ -5,6 +5,8 @@ import User from "../models/user";
 import { BaseRepository } from "./base.repository";
 import Role from "../models/role";
 import { UserModulePermission } from "../models/user.module.permission";
+import Department from "../models/department";
+import Designation from "../models/designation";
 
 export class UsersRepository extends BaseRepository<User>{
     public async get(attributes?: any[]): Promise<User[] | any>{
@@ -48,6 +50,16 @@ export class UsersRepository extends BaseRepository<User>{
                         model: Role,
                         as: 'roles',
                         attributes: ['id', 'name', 'label']
+                    },
+                    {
+                        model: Department,
+                        as: 'department',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: Designation,
+                        as: 'designation',
+                        attributes: ['id', 'name']
                     }
                 ] 
             });

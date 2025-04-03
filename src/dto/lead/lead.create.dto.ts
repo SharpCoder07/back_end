@@ -1,6 +1,6 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber  } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
-import  User  from "../../models/user";
+import User from "../../models/user";
 
 export class CreateLeadDto {
     @IsNotEmpty({ message: 'The name field is required.' })
@@ -26,7 +26,7 @@ export class CreateLeadDto {
 
     @IsString()
     @IsNotEmpty({ message: 'The source field is required.' })
-    @MaxLength(50, { message: 'The source must be less than 50 characters.' })
+    @MaxLength(100, { message: 'The source must be less than 100 characters.' })
     source?: string;
 
     @IsString()
@@ -84,8 +84,24 @@ export class CreateLeadDto {
 
     @IsString()
     @IsOptional()
-    @IsIn(['open', 'converted', 'closed', 'lost'], { message: 'The status must be open, converted or closed.' }) 
+    @IsIn(
+        [
+            'call-done',
+            'follow-up',
+            'in-progress',
+            'invalid',
+            'loss',
+            'mail-done',
+            'no-action',
+            'on-hold',
+            'price-awaited',
+            'quotation-shared',
+            'won'
+        ],
+        { message: 'The status must be one of the following: Call Done, Follow Up, In Progress, Invalid, Loss, Mail Done, No Action, On Hold, Price Awaited, Quotation Shared, or Won.' }
+    )
     status?: string;
+
 
     @IsNumber()
     @IsExists(User, { message: 'The assigned user id is not valid.' })

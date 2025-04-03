@@ -56,6 +56,38 @@ module.exports = {
         type: Sequelize.STRING(10),
         allowNull: true
       },
+      industry_type: {
+        type: Sequelize.ENUM(
+          'agriculture',
+          'automotive',
+          'banking',
+          'construction',
+          'consulting',
+          'education',
+          'energy',
+          'finance',
+          'government',
+          'healthcare',
+          'hospitality',
+          'manufacturing',
+          'media',
+          'retail',
+          'research',
+          'staffing-and-recruiting',
+          'information-technology',
+          'transportation',
+          'other'
+        ),
+        allowNull: true,
+      },
+      specify_other: {
+        type: Sequelize.STRING(255),
+        allowNull: true,
+      },
+      employee_count: {
+        type: Sequelize.STRING(15),
+        allowNull: true,
+      },
       company: {
         type: Sequelize.STRING(50),
         allowNull: true

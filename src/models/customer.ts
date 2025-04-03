@@ -31,10 +31,6 @@ export default class Customer extends Model {
     website!: string | null;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(50), field: "groups" })
-    groups!: string | null;
-
-    @AllowNull(true)
     @Column({ type: DataType.STRING(10), field: "currency" })
     currency!: string;
 
@@ -57,6 +53,14 @@ export default class Customer extends Model {
     @AllowNull(false)
     @Column({ type: DataType.STRING(60), field: "country" })
     country!: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: "specify_other" })
+    specify_other!: string;
+
+    @AllowNull(false)
+    @Column({ type: DataType.ENUM('agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'), field: "industry_type" })
+    industry_type!: string;
 
     @AllowNull(false)
     @Column({ type: DataType.ENUM('YES', 'NO'), field: "is_admin_company", defaultValue: 'NO' })
