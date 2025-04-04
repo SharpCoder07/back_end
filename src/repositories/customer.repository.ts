@@ -176,14 +176,21 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
-    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number }): Promise<CustomerProduct[] | any> {
+    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, proposal_no: string, purchase_date: Date, start_date: Date, expiry_date: Date, invoice_no: string, billing_cycle: string, licence_no: string }): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, quantity } = data;
+            const { customer_id, product_id, quantity, proposal_no, purchase_date, start_date, expiry_date, invoice_no, billing_cycle, licence_no } = data;
 
             const customerProducts = product_id.map((productId) => ({
                 customer_id,
                 product_id: productId,
                 quantity,
+                proposal_no,
+                purchase_date,
+                start_date,
+                expiry_date,
+                invoice_no,
+                billing_cycle,
+                licence_no,
             }));
 
             const result = await CustomerProduct.bulkCreate(customerProducts);
