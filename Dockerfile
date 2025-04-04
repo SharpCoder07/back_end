@@ -14,4 +14,4 @@ ENV EXPOSE 3001
 
 ENV EXPOSE 3000
 
-CMD ["sh", "-c", "npx sequelize-cli db:migrate && npm start"]
+# CMD ["sh", "-c", "npm run migrate && npm run start:dev"]
