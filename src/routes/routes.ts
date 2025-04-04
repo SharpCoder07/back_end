@@ -30,7 +30,6 @@ import productTicketRoutes from "./product.ticket.routes";
 import replyRoutes from "./reply.routes";
 import feedbackRoutes from "./feedback.routes";
 import feedbackLinksRoutes from "./feedback.link.routes";
-import { checkZohoAuth } from "../middlewares/zoho.auth";
 import gatepassRouter from "./gatepass.routes";
 
 export default class Routes{
@@ -73,6 +72,5 @@ export default class Routes{
         this.app.use('/api/v1/product-tickets', CheckJwt.check, productTicketRoutes)
         this.app.use('/api/v1/replies', CheckJwt.check, replyRoutes)
         this.app.use('/api/v1/gatepass', CheckJwt.check, gatepassRouter)
-        // this.app.use('/api/v1/estimates', checkZohoAuth, CheckJwt.check, replyRoutes)
     }
 }
