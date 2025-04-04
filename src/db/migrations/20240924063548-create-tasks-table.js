@@ -33,10 +33,6 @@ module.exports = {
         type: Sequelize.STRING(50),
         allowNull: true,
       },
-      attachment: {
-        type: Sequelize.STRING(255),
-        allowNull: true,
-      },
       subject: {
         type: Sequelize.STRING(150),
         allowNull: false,
