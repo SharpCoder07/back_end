@@ -36,7 +36,7 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.STRING(100), field: "invoice_no", defaultValue: '' })
     invoice_no!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.ENUM('addon', 'fresh', 'renewal'), field: "product_type" })
     product_type!: string;
 

@@ -9,6 +9,7 @@ import { ValidationErrorResponse } from '../responses/validation.error.response'
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { LeadImportDto } from "../dto/lead/lead.import.dto";
+import { ChangeLeadStatusDto} from "../dto/lead/change.lead.status.dto";
 
 export class LeadsController {
     protected leadService: LeadService
@@ -133,18 +134,16 @@ export class LeadsController {
         }
     }
 
-    public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
-            const leadId = parseInt(req.params.id);
-            const status = req.body.data.status;
-            if (!status) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
-            } else {
-                if (status !== 'open' && status !== 'closed' && status !== 'converted' && status !== 'lost') {
-                    return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], " The status must be open, converted or closed or lost");
-                }
+            const id = parseInt(req.params.id);
+            const data = req.body.data || {};
+            const leadDto = plainToClass(ChangeLeadStatusDto, { ...data, id: id });
+            const errors = await validate(leadDto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.leadService.changeStatus(leadId, req.body.data);
+            const result = await this.leadService.changeStatus(id, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not found");
             }
