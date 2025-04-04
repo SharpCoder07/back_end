@@ -53,7 +53,12 @@ class App{
     public middlewares(): void{
         console.log("App url is " + `http://${this.host}:${process.env.APP_PORT}`);
         this.app.use(cors({ 
-            origin: [ `http://${this.host}:${process.env.APP_PORT}`, `https://${this.host}`, 'https://wroffycrm.com/', 'http://worldtimeapi.org'], 
+            origin: [
+                `http://${this.host}:${process.env.APP_PORT}`, 
+                `https://${this.host}`, 
+                'https://wroffycrm.com', 
+                'http://worldtimeapi.org'
+            ], 
             credentials: true,
             methods: 'GET, POST, PUT, PATCH, DELETE', 
             allowedHeaders: 'Content-Type, Authorization, Cache-Control',
