@@ -65,7 +65,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(255), field: "specify_other" })
     specify_other!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.ENUM('agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'), field: "industry_type" })
     industry_type!: string;
 
