@@ -23,9 +23,6 @@ export class Task extends Model<Task> {
   @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
   public is_billable!: boolean;
 
-  @Column({ type: DataType.STRING(255), allowNull: true })
-  public attachment!: string | null;
-
   @Column({ type: DataType.STRING(150), allowNull: false })
   public subject!: string;
 

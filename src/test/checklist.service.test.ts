@@ -92,7 +92,7 @@ describe('CheckListService', () => {
 
     describe('findAll', () => {
         it('should retrieve all checklists', async () => {
-            const result = await checklistService.index('test', 10, 0, 'name', 'asc');
+            const result = await checklistService.index('test', 10, 0, 'name', 'asc', '');
             expect(result).toEqual({
                 totalRecords: 0,
                 filteredRecords: 0,
@@ -121,7 +121,7 @@ describe('CheckListService', () => {
                         attributes: ['id', 'name']
                     }
                 ],
-                order: [['name', 'ASC']],
+                order: [['name', 'asc']],
             });
             expect(mockCheckListFindAll).toHaveBeenCalledTimes(1);
             expect(mockCheckListCount).toHaveBeenCalledTimes(2);

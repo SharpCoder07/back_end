@@ -15,7 +15,8 @@ import User from "../models/user";
 import CheckList from "../models/checklist";
 import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
-import { ProductService } from "../services/product.service";
+import { log } from "../config/logger.config";
+import { Op } from 'sequelize';
 
 export interface RowData {
     company: string,
@@ -31,7 +32,6 @@ export interface RowData {
     zipcode: string,
 }
 export class CustomerRepository extends BaseRepository<Customer> {
-    private productService = new ProductService();
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[]> {
         try {
             return await Customer.findAll({ order: [["id", "DESC"]], include: [BillingAddress, ShippingAddress, Employee, Subscription] });
@@ -98,7 +98,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async create(data: any): Promise<Customer | any> {
         try {
-            const customer = await Customer.create(data);
+            const userId = data.user?.id;
+            const customer = await Customer.create(data, { hooks:true, individualHooks: true, userId});
             if (!customer) {
                 return false;
             }
@@ -175,14 +176,18 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
-    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number }): Promise<CustomerProduct[] | any> {
+    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type:string }): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, quantity } = data;
+            const { customer_id, product_id, quantity, start_date, expiry_date, invoice_no, product_type } = data;
 
             const customerProducts = product_id.map((productId) => ({
                 customer_id,
                 product_id: productId,
                 quantity,
+                start_date,
+                expiry_date,
+                invoice_no,
+                product_type
             }));
 
             const result = await CustomerProduct.bulkCreate(customerProducts);
@@ -243,6 +248,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         include: [{ model: Product, attributes: ['id', 'name'] }],
                     },
                 ],
+                group: ['product_id'],
             });
     
             if (!result) return false;
@@ -253,6 +259,24 @@ export class CustomerRepository extends BaseRepository<Customer> {
             }));
         } catch (error:any) {
             throw new Error(error.message);
+        }
+    }
+    public fetchValidCustomerProducts = async (customerId: number): Promise<CustomerProduct | null> => {
+        try {
+            const currentDate = new Date().toISOString().split('T')[0];
+            let whereClause: any = {
+                expiry_date: { [Op.gt]: currentDate },
+                invoice_no: { [Op.ne]: null },
+                status: { [Op.eq]: 'active' },
+                customer_id: { [Op.eq]: customerId },
+            };
+            const customerProducts = await CustomerProduct.findOne({
+                where: whereClause,
+            });
+            return customerProducts;
+        } catch (error:any) {
+            log.error("Error in fetching customer products", error);
+            throw new Error(error.message || "Error in fetching customer products");
         }
     }
 }
