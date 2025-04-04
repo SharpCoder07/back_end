@@ -148,7 +148,7 @@ describe('PlanService', () => {
                 },
                 limit: 10,
                 offset: 0,
-                order: [['id', 'DESC']],
+                order: [['name', 'ASC']],
             });
             expect(mockPlanFindAll).toHaveBeenCalledTimes(1);
             expect(mockPlanCount).toHaveBeenCalledTimes(0);

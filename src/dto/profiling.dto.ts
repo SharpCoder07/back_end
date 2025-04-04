@@ -76,10 +76,16 @@ export class CreateProfilingDto {
     assigned_by!: number
 }
 
-export class UpdateProfilingDto  extends CreateProfilingDto {
+export class UpdateProfilingDto extends CreateProfilingDto {
     @IsNumber()
     @Min(1, { message: 'ID must be a positive number' })
     @IsNotEmpty({ message: 'The id field is required.' })
     id?: number;
-    
+
+}
+
+export class ProfilingStatusChangeDto {
+    @IsString()
+    @IsIn(['pending', 'verified', 'unverified', 'convert'], { message: 'The status must be pending, verified, convert or unverified.' })
+    status?: string;
 }

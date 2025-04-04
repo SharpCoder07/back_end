@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
-import { CreateProfilingDto, UpdateProfilingDto } from "../dto/profiling.dto";
+import { CreateProfilingDto, UpdateProfilingDto, ProfilingStatusChangeDto } from "../dto/profiling.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
@@ -109,20 +109,23 @@ export class ProfilingsController {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
-   async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+   async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const id = Number(req.params.id);
-         const status = req.body.data.status;
-         if (!status || !['verified', 'pending', 'unverified'].includes(status)) {
-            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Valid status field is required");
+         const data = req.body.data || {};
+         const dto = plainToClass(ProfilingStatusChangeDto, { ...data, id: id });
+         const errors = await validate(dto);
+
+         if (errors.length > 0) {
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
 
          const result = await this.profilingService.changeStatus(id, req.body.data);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         if (result === 'alreadyVerified') {
-            return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Profiling already verified");
+         if (result === 'converted') {
+            return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Profiling already converted");
          }
 
          return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling status changed successfully");

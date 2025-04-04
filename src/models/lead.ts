@@ -1,4 +1,4 @@
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BeforeCreate, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import User from "./user";
 import Product from "./product";
 @Table({
@@ -140,6 +140,13 @@ export class Lead extends Model<Lead> {
   })
   assigned_by!: number;
 
+  @ForeignKey(() => User)
+  @Column({
+    type: DataType.INTEGER,
+    field: 'created_by',
+  })
+  created_by!: number;
+
   @Column({
     type: DataType.DATE,
     field: 'lastContact',
@@ -154,4 +161,11 @@ export class Lead extends Model<Lead> {
 
   @BelongsTo(() => Product)
   product!: Product;
+
+  @BeforeCreate
+  static setCreatedBy(instance: Lead, options: any) {
+    if (options.userId) {
+      instance.created_by = options.userId;
+    }
+  }
 }

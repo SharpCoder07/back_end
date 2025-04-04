@@ -56,7 +56,6 @@ export class TaskRepository extends BaseRepository<Task> {
                 is_public: data.is_public,
                 is_billable: data.is_billable,
                 tags: data.tags,
-                attachment: data.attachment,
                 description: data.description,
                 priority: data.priority,
                 status: data.status,

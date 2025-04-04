@@ -58,7 +58,8 @@ export class LeadRepository extends BaseRepository<Lead> {
     }
     async create(data: any): Promise<Lead> {
         try {
-            return await Lead.create({ ...data });
+            const userId = data.user?.id;
+            return await Lead.create({ ...data }, { hooks: true, individualHooks: true, userId });
         } catch (error: Error | any) {
             log.error("Error in creating leads", error);
             throw new Error(error.message);
@@ -214,7 +215,7 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             const { status, user, ipAddress, userAgent } = data;
 
-            if (status === 'converted' || status === 'closed') {
+            if (status === 'won') {
                 const existingCustomer = await Customer.findOne({ where: { company: lead.company } });
 
                 if (!existingCustomer) {

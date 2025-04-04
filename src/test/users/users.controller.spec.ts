@@ -42,6 +42,8 @@ describe('UsersController', () => {
                 "password": "$2b$10$k7KmLzfNmbPzGRpjm.MgVOirWfLkjijHkDQAyovJl32SZr2z5bEOy",
                 "otp": null,
                 "remember_token": null,
+                "department_id": null,
+                "designation": null,
                 "status": "inactive",
                 "verification_code": null,
                 "is_verified": false,
@@ -133,6 +135,8 @@ describe('UsersController', () => {
                     "phone": "9234569870",
                     "password": "qwaszx@123",
                     "company_id": 1,
+                    "department_id": 1,
+                    "designation": 1,
                     "status": "active",
                     "is_verified": true,
                     "roles": [1]
@@ -165,6 +169,8 @@ describe('UsersController', () => {
                     "phone": "8279852133",
                     "password": "qwaszx@123",
                     "company_id": 1,
+                    "department_id": 1,
+                    "designation": 1,
                     "status": "active",
                     "is_verified": true,
                     "roles": [1]
@@ -198,6 +204,8 @@ describe('UsersController', () => {
                     "phone": "8279852133",
                     "password": "qwaszx@123",
                     "company_id": 1,
+                    "department_id": 1,
+                    "designation": 1,
                     "status": "active",
                     "is_verified": true,
                     "roles": [1]
@@ -239,6 +247,8 @@ describe('UsersController', () => {
                     "phone": "8279852182",
                     "password": "qwaszx@123",
                     "company_id": 1,
+                    "department_id": 1,
+                    "designation": 1,
                     "status": "active",
                     "is_verified": true,
                     "roles": [1]
@@ -280,6 +290,8 @@ describe('UsersController', () => {
                     "phone": "8279852133",
                     "password": "qwaszx@123",
                     "company_id": 1,
+                    "department_id": 1,
+                    "designation": 1,
                     "status": "active",
                     "is_verified": true,
                     "roles": [1]
@@ -322,6 +334,8 @@ describe('UsersController', () => {
                     "phone": "8279852133",
                     "password": "qwaszx@123",
                     "company_id": 1,
+                    "department_id": 1,
+                    "designation": 1,
                     "status": "active",
                     "is_verified": true,
                     "roles": [1]

@@ -21,5 +21,6 @@ customerRoutes.post('/products', checkPermission('customer_product', 'write'), c
 customerRoutes.get('/products/:id', checkPermission('customer_product', 'view'), customersController.showCustomerProduct.bind(customersController));
 customerRoutes.put('/products/:id', checkPermission('customer_product', 'edit'), customersController.updateCustomerProduct.bind(customersController));
 customerRoutes.get('/products-list/:id', checkPermission('customer_product', 'read'), customersController.listCustomerProduct);
+customerRoutes.get('/valid-products-list/:id', checkPermission('customer_product', 'read'), customersController.fetchValidCustomerProducts);
 
 export default customerRoutes;

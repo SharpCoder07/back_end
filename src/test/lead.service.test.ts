@@ -83,7 +83,7 @@ describe('LeadService', () => {
         it('should create a new lead entry', async () => {
             const result = await leadService.create(dto);
             expect(result).toEqual(dto);
-            expect(mockLeadCreate).toHaveBeenCalledWith(dto);
+            expect(mockLeadCreate).toHaveBeenCalledWith(dto,  {"hooks": true, "individualHooks": true, "userId": 1});
         });
     });
 

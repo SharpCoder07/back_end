@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, Column, DataType, HasMany, Model, Table } from "sequelize-typescript";
+import { AllowNull, Column, DataType, HasMany, Model, Table, ForeignKey, BeforeCreate } from "sequelize-typescript";
 import User from './user';
 import BillingAddress from './billing.address';
 import ShippingAddress from './shipping.address';
@@ -54,6 +54,13 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(60), field: "country" })
     country!: string;
 
+     @ForeignKey(() => User)
+      @Column({
+        type: DataType.INTEGER,
+        field: 'created_by',
+      })
+      created_by!: number;
+
     @AllowNull(true)
     @Column({ type: DataType.STRING(255), field: "specify_other" })
     specify_other!: string;
@@ -83,4 +90,11 @@ export default class Customer extends Model {
 
     @HasMany(() => CustomerProduct, { onDelete: "no action", foreignKey: "customer_id" })
     products!: CustomerProduct[];
+
+      @BeforeCreate
+      static setCreatedBy(instance: Customer, options: any) {
+        if (options.userId) {
+          instance.created_by = options.userId;
+        }
+      }
 }

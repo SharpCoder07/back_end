@@ -1,17 +1,16 @@
 import Plan from "../models/plan";
 import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
-import { Op, where } from 'sequelize';
+import { Op } from 'sequelize';
 import PlanCheckList from "../models/plan.checklist";
 import CheckList from "../models/checklist";
 import Group from "../models/group";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 
 export class PlansRepository extends BaseRepository<Plan> {
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Plan[] | any> {
         try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
-
             const whereClause = search
                 ? 
                 {
@@ -29,8 +28,8 @@ export class PlansRepository extends BaseRepository<Plan> {
                     {
                         model: CheckList,
                         as: 'checklists',
-                        attributes: ['id', 'name', 'group_id'], // Include group_id to structure the hierarchy
-                        through: { attributes: [] }, // Exclude junction table details
+                        attributes: ['id', 'name', 'group_id'],
+                        through: { attributes: [] },
                         include: [
                             {
                                 model: Group,
@@ -41,9 +40,9 @@ export class PlansRepository extends BaseRepository<Plan> {
                     },
                 ],
                 where: whereClause,
-                order: [['id', 'DESC']],
-                limit,
-                offset,
+                order: [[ sortBy|| SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
             });
         } catch (error: Error | any) {
             log.error("Error in fetching plans", error);

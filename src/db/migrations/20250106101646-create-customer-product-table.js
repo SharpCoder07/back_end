@@ -41,6 +41,22 @@ module.exports = {
         allowNull: false,
         defaultValue: 'active'
       },
+      start_date: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
+      expiry_date: {
+        type: Sequelize.DATE,
+        allowNull: true
+      },
+      invoice_no: {
+        type: Sequelize.STRING(100),
+        allowNull: true
+      },
+      product_type: {
+        type: Sequelize.ENUM('fresh', 'renewal', 'addon'),
+        allowNull: true
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE

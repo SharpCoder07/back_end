@@ -21,7 +21,6 @@ const createDto = {
     due_date: new Date('2022-01-02'),
     type: 'public',
     tags: ['tag1', 'tag2'],
-    attachment: 'attachment1',
     created_by: 1,
     company_id: 1,
 };
@@ -38,7 +37,6 @@ const updateDto = {
     due_date: new Date('2022-01-02'),
     type: 'billable',
     tags: ['tag3', 'tag4'],
-    attachment: 'attachment2',
     created_by: 1,
     company_id: 2,
     user: {
