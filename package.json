@@ -7,7 +7,7 @@
     "clean": "rm -rf dist",
     "test": "jest",
     "test:watch": "jest --watch",
-    "build": "tsc --project ./tsconfig.json",
+    "build": "tsc --project ./tsconfig.json --noEmitOnError false",
     "start": "npm run clean && npm run build && node dist/app.js",
     "start:dev": "nodemon --watch 'src/**/*' --exec ts-node src/app.ts",
     "start:ts": "nodemon --watch 'src/**/*' --exec ts-node src/app.ts",
