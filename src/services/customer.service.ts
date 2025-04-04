@@ -203,4 +203,13 @@ export class CustomerService {
             throw new Error(error.message);
         }
     }
+
+    public async fetchValidCustomerProducts(id:number) {
+        try {
+            return await this.customerRepository.fetchValidCustomerProducts(id);
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService listValidProduct method", error);
+            throw new Error(error.message);
+        }
+    }
 }

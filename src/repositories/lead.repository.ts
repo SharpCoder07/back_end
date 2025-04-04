@@ -215,7 +215,7 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             const { status, user, ipAddress, userAgent } = data;
 
-            if (status === 'converted') {
+            if (status === 'won') {
                 const existingCustomer = await Customer.findOne({ where: { company: lead.company } });
 
                 if (!existingCustomer) {

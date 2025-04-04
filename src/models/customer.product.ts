@@ -25,10 +25,6 @@ export default class CustomerProduct extends Model {
     quantity!: number;
 
     @AllowNull(true)
-    @Column({ type: DataType.DATE, field: "purchase_date" })
-    purchase_date!: Date | null;
-
-    @AllowNull(true)
     @Column({ type: DataType.DATE, field: "start_date" })
     start_date!: Date | null;
 
@@ -37,30 +33,15 @@ export default class CustomerProduct extends Model {
     expiry_date!: Date | null;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(100), field: "licence_no", defaultValue: '' })
-    licence_no!: string;
-
-    @AllowNull(true)
-    @Column({ type: DataType.STRING(100), field: "proposal_no", defaultValue: '' })
-    proposal_no!: string;
-
-    @AllowNull(true)
     @Column({ type: DataType.STRING(100), field: "invoice_no", defaultValue: '' })
     invoice_no!: string;
 
     @AllowNull(false)
-    @Column({
-        type: DataType.ENUM('monthly', '3-monthly', '6-monthly', 'yearly', 'custom'),
-        field: "billing_cycle"
-    })
-    billing_cycle!: string;
+    @Column({ type: DataType.ENUM('addon', 'fresh', 'renewal'), field: "product_type" })
+    product_type!: string;
 
     @AllowNull(false)
-    @Column({
-        type: DataType.ENUM('active', 'inactive'),
-        field: "status",
-        defaultValue: 'active'
-    })
+    @Column({ type: DataType.ENUM('active', 'inactive'), field: "status", defaultValue: 'active'})
     status!: string;
 
     @BelongsTo(() => Customer)
