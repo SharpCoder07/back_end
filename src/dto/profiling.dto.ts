@@ -59,7 +59,7 @@ export class CreateProfilingDto {
 
     @IsString()
     @IsOptional()
-    @IsIn(['pending', 'verified', 'unverified'], { message: 'The status must be pending, verified or unverified.' })
+    @IsIn(['pending', 'verified', 'unverified', 'convert'], { message: 'The status must be pending, verified, convert or unverified.' })
     status?: string;
 
     @IsString()
@@ -74,6 +74,10 @@ export class CreateProfilingDto {
     // @IsNumber()
     @IsOptional()
     assigned_by!: number
+
+    @IsNotEmpty({ message: 'The employee count field is required.' })
+    @IsString()
+    employee_count!: string;
 }
 
 export class UpdateProfilingDto extends CreateProfilingDto {
