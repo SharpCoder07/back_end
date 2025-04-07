@@ -69,6 +69,10 @@ export default class Customer extends Model {
     @Column({ type: DataType.ENUM('agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'), field: "industry_type" })
     industry_type!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: "employee_count" })
+    employee_count!: string;
+
     @AllowNull(false)
     @Column({ type: DataType.ENUM('YES', 'NO'), field: "is_admin_company", defaultValue: 'NO' })
     is_admin_company!: string;
