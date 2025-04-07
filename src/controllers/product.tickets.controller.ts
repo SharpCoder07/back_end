@@ -10,6 +10,7 @@ import { ValidationErrorResponse } from "../responses/validation.error.response"
 import { UpdateProductTicketDto } from "../dto/product-ticket/update.product.ticket.dto";
 import { ChangeStatusPriorityDto } from "../dto/subscription-ticket/change.status.priority.dto";
 import { LIMIT, OFFSET } from "../utils/enum.data";
+import { UpdateReferenceTicketDto } from "../dto/product-ticket/update.reference.ticket.dto";
 
 
 export class ProductTicketsController {
@@ -40,7 +41,7 @@ export class ProductTicketsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    
+
     public async store(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
@@ -63,20 +64,31 @@ export class ProductTicketsController {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            const updateDto = plainToClass(UpdateProductTicketDto, { ...data, id: id });
+            const isReference = !!data.reference_ticket;
+
+            // Choose the correct DTO and service method
+            const dtoClass = isReference ? UpdateReferenceTicketDto : UpdateProductTicketDto;
+            const serviceMethod = isReference ? this.productTicketService.updateReferenceTicket : this.productTicketService.update;
+
+            // Prepare and validate DTO
+            const updateDto = plainToClass(dtoClass, { ...data, id });
             const errors = await validate(updateDto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.productTicketService.update(id, updateDto);
+            // Call the appropriate service method
+            const result = await serviceMethod.call(this.productTicketService, id, updateDto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Product ticket not updated");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "Product ticket updated successfully");
+            const message = isReference ? "Product ticket reference updated successfully" : "Product ticket updated successfully";
+            // Return success response
+            return new SuccessResponse(res, HttpStatusCode.OK, result, message);
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
 
     public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
@@ -104,27 +116,27 @@ export class ProductTicketsController {
     }
 
     public async changeStatusOrPriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
-            try {
-                const id = Number(req.params.id);
-                const data = req.body.data || {};
-                const field = req.params.field;
-                if (field !== "status" && field !== "priority") {
-                    return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid field");
-                }
-                const dto = plainToClass(ChangeStatusPriorityDto, data);
-                const errors = await validate(dto);
-                if (errors.length > 0) {
-                    return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
-                }
-                const ticket = await this.productTicketService.changeStatusOrPriority(id, data, field);
-                if (!ticket) {
-                    return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
-                }
-                return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Product ticket ${field} changed successfully`);
-            } catch (error: any) {
-                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        try {
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const field = req.params.field;
+            if (field !== "status" && field !== "priority") {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Invalid field");
             }
+            const dto = plainToClass(ChangeStatusPriorityDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const ticket = await this.productTicketService.changeStatusOrPriority(id, data, field);
+            if (!ticket) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, ticket, `Product ticket ${field} changed successfully`);
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
+    }
 
     public async changeAssignee(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {

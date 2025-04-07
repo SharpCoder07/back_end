@@ -40,6 +40,10 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: true,
       },
+      reference_ticket: {
+        type: Sequelize.STRING(60),
+        allowNull: true,
+      },
       document: {
         type: Sequelize.STRING(255),
         allowNull: true

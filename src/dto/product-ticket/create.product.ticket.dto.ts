@@ -22,6 +22,10 @@ export class CreateProductTicketDto {
     @MaxLength(255, { message: 'The description must be at most 255 characters long' })
     description!: string;
 
+    @MaxLength(60, { message: 'The reference ticket must be at most 60 characters long' })
+    @IsOptional()
+    reference_ticket!: string;
+
     @IsOptional()
     document?: string[];
 
