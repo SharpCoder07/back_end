@@ -72,4 +72,8 @@ export class UpdateCustomerDto extends BaseDto implements Partial<CreateCustomer
     @IsString()
     @MaxLength(255, { message: 'The specify other field must be less than 255 characters.' })
     specify_other!:string
+
+    @IsNotEmpty({ message: 'The employee count field is required.' })
+    @IsString()
+    employee_count!: string;
 }
