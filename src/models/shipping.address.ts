@@ -23,7 +23,7 @@ export default class ShippingAddress extends Model{
   @Column({type: DataType.STRING(10), allowNull: false, field: "zipcode"})
   public zipcode!: string;
 
-  @Default(STATUS.INACTIVE)
+  @Default(STATUS.ACTIVE)
   @Column({type: DataType.ENUM(... Object.values(STATUS)), allowNull: true, field: "status"})
   status?:STATUS
 
