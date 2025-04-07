@@ -29,6 +29,10 @@ export class ProductTicket extends Model {
     @Column({ type: DataType.STRING(60), field: "title" })
     title!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(60), field: "reference_ticket" })
+    reference_ticket!: string;
+
     @AllowNull(false)
     @Column({ type: DataType.STRING(255), field: "description" })
     description!: string;

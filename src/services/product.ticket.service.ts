@@ -152,4 +152,29 @@ export class ProductTicketService {
     public async findByTicketNumber(ticket_no: string) {
         return await this.productTicketRepository.findByTicketNumber(ticket_no);
     }
+
+    public updateReferenceTicket = async (id: number, data: any) => {
+        try {
+            const result = await this.productTicketRepository.update(id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: "Product ticket id: " + id + "Reference ticket: " + data.reference_ticket || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Product ticket reference ticket updated successfully'
+                }
+                await this.systemLogsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in ProductTicketService updateReferenceTicket method", error);
+            throw new Error(error.message);
+        }
+    }
 }
