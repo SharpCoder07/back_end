@@ -1,0 +1,35 @@
+{
+  "development": {
+    "username": "admin",
+    "password": "Wroffy@2024#Crm",
+    "database": "wroffycrm",
+    "host": "127.0.0.1",
+    "dialect": "mysql",
+    "dialectOptions": {
+      "bigNumberStrings": true
+    },
+    "migrationStorageTableName": "migrations"
+  },
+  "test": {
+    "username": "admin",
+    "password": "Wroffy@2024#Crm",
+    "database": "wroffycrm",
+    "host": "127.0.0.1",
+    "dialect": "mysql",
+    "dialectOptions": {
+      "bigNumberStrings": true
+    },
+    "migrationStorageTableName": "migrations"
+  },
+  "production": {
+    "username": "admin",
+    "password": "Wroffy@2024#Crm",
+    "database": "wroffycrm",
+    "host": "127.0.0.1",
+    "dialect": "mysql",
+    "dialectOptions": {
+      "bigNumberStrings": true
+    },
+    "migrationStorageTableName": "migrations"
+  }
+}
