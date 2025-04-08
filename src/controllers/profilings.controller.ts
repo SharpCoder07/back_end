@@ -124,9 +124,6 @@ export class ProfilingsController {
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
-         if (result === 'converted') {
-            return new ErrorResponse(res, HttpStatusCode.CONFLICT, [], "Profiling already converted");
-         }
 
          return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling status changed successfully");
       } catch (error: Error | any) {
