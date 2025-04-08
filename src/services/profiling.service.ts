@@ -4,6 +4,7 @@ import { ACTION } from "../utils/enum.data";
 import { LeadService } from "./lead.service";
 import { ProductService } from "./product.service";
 import { log } from '../config/logger.config';
+import { Lead } from "../models/lead";
 export class ProfilingService {
     private readonly module = 'profiling';
     protected productService = new ProductService();
@@ -126,9 +127,7 @@ export class ProfilingService {
     public async changeStatus(id: number, data: any) {
         try {
             const result = await this.repository.changeStatus(id, data.status);
-            if (!result) return null;
-
-            if (result === "converted") return result;
+            if (!result) return false;
 
             // Log the status change
             await this.logsService.create({
@@ -142,7 +141,7 @@ export class ProfilingService {
                 message: `Profiling id: ${id} status changed to: ${data.status}`
             });
 
-            if (result.status === "convert") {
+            if (result.status === "verified" && data.status === "convert") {
                 await this.handleVerifiedStatus(result, data);
             }
 
@@ -169,32 +168,37 @@ export class ProfilingService {
             });
 
         }
+        const existlead = await Lead.findOne({ where: { email: result.email, phone: result.phone, name: result.name, company: result.company } });
 
-        const leadData = {
-            name: result.name,
-            email: result.email,
-            phone: result.phone,
-            company: result.company,
-            value: null,
-            department: result.department,
-            designation: result.designation,
-            website: null,
-            address: result.address,
-            zipcode: result.zipcode,
-            city: result.city,
-            state: result.state,
-            country: result.country,
-            source: result.source,
-            assigned_to: null,
-            assigned_by: null,
-            product_id: product.id || null,
-            ipAddress: data.ipAddress,
-            userAgent: data.userAgent,
-            user: {
-                id: data.user.id
-            }
-        };
-        await this.leadService.create(leadData);
+        if (!existlead) {
+            const leadData = {
+                name: result.name,
+                email: result.email,
+                phone: result.phone,
+                company: result.company,
+                value: null,
+                department: result.department,
+                designation: result.designation,
+                website: null,
+                address: result.address,
+                zipcode: result.zipcode,
+                city: result.city,
+                state: result.state,
+                country: result.country,
+                source: result.source,
+                assigned_to: null,
+                assigned_by: null,
+                product_id: product.id || null,
+                ipAddress: data.ipAddress,
+                userAgent: data.userAgent,
+                user: {
+                    id: data.user.id
+                }
+            };
+            await this.leadService.create(leadData);
+        }
+        return;
+
     }
 
     public async assignProfilingToUser(id: number, data: any) {

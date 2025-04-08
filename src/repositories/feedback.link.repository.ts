@@ -3,15 +3,37 @@ import FeedbackLink from "../models/feedback.link";
 import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import Product from "../models/product";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+
 
 export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
 
-    public async index(): Promise<FeedbackLink[] | null> {
+    public async index(limit: number, offset: number, sortBy: string, sortOrder: string, page: number): Promise<FeedbackLink[] | any> {
         try {
-            return await FeedbackLink.findAll({
-                include: [{ model: Customer, as: 'customer', attributes: ['id', 'company'] },
-                { model: Product, as: 'product', attributes: ['id', 'name'] }]
+            const newLimit = limit > 0 ? limit : LIMIT;
+            const newPage = page > 0 ? page : 1;
+            const newOffset = (newPage - 1) * newLimit;
+            const totalRecords = await FeedbackLink.count();
+            const totalPages = Math.ceil(totalRecords / newLimit);
+            const currentPage = newPage;
+            const feedbackLinks = await FeedbackLink.findAll({
+                include: [
+                    { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                    { model: Product, as: 'product', attributes: ['id', 'name'] }
+                ],
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: newLimit,
+                offset: newOffset,
             });
+
+            return {
+                feedbackLinks,
+                meta: {
+                    totalRecords,
+                    totalPages,
+                    currentPage,
+                },
+            };
         } catch (error: any) {
             log.error("Error in FeedbackLinkRepository index method", error);
             throw new Error(error);
@@ -72,18 +94,18 @@ export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
         }
     }
 
-    public checkValidUrl = async(data: any): Promise<any> => {
+    public checkValidUrl = async (data: any): Promise<any> => {
         try {
-            return await FeedbackLink.findOne({ where: { link: data.link, product_id: data.product_id, status:'active' } });
+            return await FeedbackLink.findOne({ where: { link: data.link, product_id: data.product_id, status: 'active' } });
         } catch (error: any) {
             log.error("Error in FeedbackLinkRepository checkValidUrl method", error);
             throw new Error(error);
         }
     }
 
-    public checkAcitveUrl = async(data: any): Promise<any> => {
+    public checkAcitveUrl = async (data: any): Promise<any> => {
         try {
-            const result =  await FeedbackLink.findOne({ where: { customer_id: data.customer_id, product_id: data.product_id, status:'active' } });
+            const result = await FeedbackLink.findOne({ where: { customer_id: data.customer_id, product_id: data.product_id, status: 'active' } });
             if (!result) {
                 return false;
             }

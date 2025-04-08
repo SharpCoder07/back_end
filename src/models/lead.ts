@@ -159,6 +159,9 @@ export class Lead extends Model<Lead> {
   @BelongsTo(() => User)
   assignedBy!: User;
 
+  @BelongsTo(() => User)
+  createdBy!: User;
+
   @BelongsTo(() => Product)
   product!: Product;
 

@@ -203,8 +203,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const result = await Profiling.findByPk(id);
             if (!result) return null;
 
-            if (result.status === "convert") return "converted";
-            return await result.update({ status: status });
+            if (status !== "convert") {
+                return await result.update({ status: status });
+            }
+            return result;
         } catch (error: any) {
             log.error('Change Status Profiling Error:', error);
             throw new Error(error.message);
