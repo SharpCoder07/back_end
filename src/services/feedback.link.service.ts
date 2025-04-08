@@ -8,9 +8,9 @@ export class FeedbackLinkService {
     protected feedbackLinkRepository = new FeedbackLinkRepository();
     protected logsService = new SystemLogsService();
 
-    public async index() {
+    public async index(limit:number, offset:number, sortBy:string, sortOrder:string, page:number) {
         try {
-            return await this.feedbackLinkRepository.index();
+            return await this.feedbackLinkRepository.index(limit, offset, sortBy, sortOrder, page);
         } catch (error: any) {
             log.error("Error in FeedbackLinkService index method", error);
             throw new Error(error);

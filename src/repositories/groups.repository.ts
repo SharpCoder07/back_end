@@ -3,19 +3,18 @@ import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
 import CheckList from "../models/checklist";
-import { LIMIT, OFFSET } from '../utils/enum.data';
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from '../utils/enum.data';
 
 export default class GroupRepository extends BaseRepository<Group> {
-    public async findAll(search: string, limit: number, offset: number, sortBy: string = 'id', sortOrder: string = 'ASC', checklist:boolean): Promise<any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checklist:boolean): Promise<any> {
         try {
             if (!checklist) {
-                const order: [string, string][] = [[sortBy, sortOrder.toUpperCase() || 'ASC']];
-
             const whereClause = search
                 ? {
                     [Op.or]: [
                         { label: { [Op.like]: `%${search}%` } },
                         { name: { [Op.like]: `%${search}%` } },
+                        { status: { [Op.like]: `%${search}%` } },
                         { description: { [Op.like]: `%${search}%` } },
                     ],
                 }
@@ -26,10 +25,9 @@ export default class GroupRepository extends BaseRepository<Group> {
 
             const groups = await Group.findAll({
                 where: whereClause,
-                order,
+                order:[[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit|| LIMIT,
                 offset: offset || OFFSET,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
             });
 
             return {
