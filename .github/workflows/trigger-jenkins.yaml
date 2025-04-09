@@ -14,7 +14,7 @@ jobs:
         env:
           JENKINS_URL: 'http://wroffycrm.com:8090/'
           JENKINS_USER: "wroffy"
-          JENKINS_TOKEN: "11d934db258887c224ddb960c8086956ab"
+          JENKINS_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
           JOB_NAME: 'wroffycrm-pipeline-backend'
         run: |
           echo "Requesting Jenkins Crumb..."
