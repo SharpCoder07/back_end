@@ -10,11 +10,12 @@ jobs:
   trigger-jenkins:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Jenkins Job
-        uses: appleboy/jenkins-action@v0.0.4
-        with:
-          url: 'http://wroffycrm.com:8090/'
-          user: "wroffy"
-          token: ${{ secrets.JENKINS_TOKEN }}
-          job: 'wroffycrm-pipeline-frontend'
-          wait: true
+      - name: Trigger Jenkins Job via API
+        env:
+          JENKINS_URL: 'http://wroffycrm.com:8090/'
+          JENKINS_USER: "wroffy"
+          JENKINS_TOKEN: ${{ secrets.JENKINS_TOKEN }}
+          JOB_NAME: 'wroffycrm-pipeline-frontend'
+        run: |
+          curl -X POST "${JENKINS_URL}/job/${JOB_NAME}/build" \
+            --user "${JENKINS_USER}:${JENKINS_TOKEN}"
