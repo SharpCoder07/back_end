@@ -9,6 +9,7 @@ import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
 import { Lead } from "../models/lead";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 export interface RowData {
     name?: string;
@@ -130,8 +131,6 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
     }
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
         try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
-
             const whereClause: any = search
                 ? {
                     [Op.or]: [
@@ -162,12 +161,14 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const totalRecords = await Profiling.count();
 
             const filteredRecords = await Profiling.count({ where: whereClause, include: [{ model: User, as: 'assignedTo', attributes: ['id', 'name'] }] });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
 
             const data = await Profiling.findAll({
                 where: whereClause,
-                order,
-                // limit,
-                offset,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
                 include: [
                     {
                         model: User,
@@ -191,6 +192,11 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             return {
                 totalRecords,
                 filteredRecords,
+                totalPages,
+                currentPage,
+                perPage: limit,
+                hasNextPage: currentPage < totalPages,
+                hasPrevPage: currentPage > 1,
                 data,
             };
         } catch (error: any) {

@@ -174,7 +174,8 @@ export class TaskRepository extends BaseRepository<Task> {
                     }
                 ]
             });
-
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
             const task = await Task.findAll({
                 where: whereClause,
                 order,
@@ -193,7 +194,12 @@ export class TaskRepository extends BaseRepository<Task> {
             });
 
             return {
+                totalPages,
+                currentPage,
                 totalRecords,
+                perPage: limit,
+                hasNextPage: currentPage < totalPages,
+                hasPrevPage: currentPage > 1,
                 filteredRecords,
                 task,
                 counts: await this.taskStatusCounter()
