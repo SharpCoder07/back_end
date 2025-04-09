@@ -1,0 +1,20 @@
+name: Trigger Jenkins CI/CD For frontend
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+    branches:
+      - dev
+jobs:
+  trigger-jenkins:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Jenkins Job
+        uses: wroffy/jenkins-action@v0.0.4
+        with:
+          url: 'http://wroffycrm.com:8090/'
+          user: "wroffy"
+          token: ${{ secrets.JENKINS_TOKEN }}
+          job: 'wroffycrm-pipeline-frontend'
+          wait: true
