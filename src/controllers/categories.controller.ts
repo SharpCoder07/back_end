@@ -18,7 +18,8 @@ export class CategoriesController {
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const categories = await this.categoryService.index();
+            const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
+            const categories = await this.categoryService.index(search as string, Number(limit as string), Number(offset as string), sortBy as string, sortOrder as string, filters as any);
             if (!categories) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Categories not found");
             }

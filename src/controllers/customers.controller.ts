@@ -20,7 +20,7 @@ export class CustomerController {
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
-            const result = await this.customerService.index(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filters as any);
+            const result = await this.customerService.index(search as string, parseInt(limit as any), parseInt(offset as any), sortBy as any, sortOrder as any, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No customers found");
             }
