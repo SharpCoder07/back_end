@@ -19,3 +19,4 @@ jobs:
         run: |
           curl -X POST "${JENKINS_URL}/job/${JOB_NAME}/build" \
             --user "${JENKINS_USER}:${JENKINS_TOKEN}"
+            -H "Jenkins-Crumb:$CRUMB"
