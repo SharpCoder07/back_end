@@ -4,31 +4,34 @@ import { Op } from "sequelize";
 import { log } from "../config/logger.config";
 import Category from "../models/category";
 import * as XLSX from "xlsx";
+import { LIMIT, OFFSET, ProductAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { applyFilters } from "../utils/filters.helper";
 
 export class ProductRepository extends BaseRepository<Product> {
 
-    public async table(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checkSku: string): Promise<any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checkSku: string, filters: any): Promise<any> {
         try {
             if (checkSku && checkSku !== 'null' && checkSku !== 'undefined') {
                 return await this.checkSku(checkSku);
             }
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'DESC']];
             const whereClause = search
                 ? {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
                         { description: { [Op.like]: `%${search}%` } },
-                        { label: { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
+            if (filters) {
+                applyFilters(filters, whereClause, ProductAllowedFields);
+            }
             const totalRecords = await Product.count();
             const filteredRecords = await Product.count({ where: whereClause });
             const products = await Product.findAll({
                 where: whereClause,
-                order,
-                limit,
-                offset,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
                 include: [
                     {
                         model: Category,

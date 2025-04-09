@@ -1,4 +1,4 @@
-export enum STATUS{
+export enum STATUS {
     ACTIVE = 'active',
     INACTIVE = 'inactive'
 }
@@ -72,8 +72,10 @@ export enum GatePassStatus {
     Released = 'Released',
     Checked = 'Checked',
     Cancelled = 'Cancelled',
-  }
+}
 
-  export const LeadAllowedFields = [ 'name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'tags', 'source', 'status'];
-  export const ProfilingAllowedFields = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
-  export const CustomerAllowedFields = [ 'company', 'gst_no', 'phone', 'official_email', 'website', 'currency','address', 'city', 'state', 'zipcode', 'country', 'specify_other','industry_type', 'employee_count', 'is_admin_company'];
+export const LeadAllowedFields = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'tags', 'source', 'status'];
+export const ProfilingAllowedFields = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
+export const CustomerAllowedFields = ['company', 'gst_no', 'phone', 'official_email', 'website', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'specify_other', 'industry_type', 'employee_count', 'is_admin_company'];
+export const ProductAllowedFields = ["name", "category_id", "type", "quantity", "sku", "identification_code", "display_price", "selling_price", "image", "weight", "description", "in_stock", "tags", "status"];
+

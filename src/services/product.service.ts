@@ -13,9 +13,9 @@ export class ProductService {
         this.logsService = new SystemLogsService();
     }
 
-    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checkSku: string) {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checkSku: string, filters: any) {
         try {
-            return await this.productRepository.table(search, limit, offset, sortBy, sortOrder, checkSku);
+            return await this.productRepository.findAll(search, limit, offset, sortBy, sortOrder, checkSku, filters);
         } catch (error: Error | any) {
             log.error("Error in ProductService index method", error);
             throw new Error(error.message);
