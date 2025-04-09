@@ -9,7 +9,7 @@
     "test:watch": "jest --watch",
     "build": "tsc --project ./tsconfig.json",
     "start": "npm run clean && npm run build && node dist/app.js",
-    "start:dev": "nodemon --watch 'src/**/*' --exec ts-node src/app.ts",
+    "start:dev": "nodemon --watch src --ext ts,json --exec ts-node src/app.ts",
     "start:ts": "nodemon --watch 'src/**/*' --exec ts-node src/app.ts",
     "serve": "node dist/app.js",
     "migration:create": "npx sequelize-cli migration:create --name",

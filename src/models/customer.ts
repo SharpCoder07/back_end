@@ -8,7 +8,7 @@ import Subscription from './subscription';
 import { SubscriptionTicket } from './subscription.ticket';
 import CustomerProduct from './customer.product';
 
-@Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
     @AllowNull(false)
     @Column({ type: DataType.STRING(250), field: "company" })
@@ -47,8 +47,8 @@ export default class Customer extends Model {
     state!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(10), field: "zipCode" })
-    zipCode!: string;
+    @Column({ type: DataType.STRING(10), field: "zipcode" })
+    zipcode!: string;
 
     @AllowNull(false)
     @Column({ type: DataType.STRING(60), field: "country" })

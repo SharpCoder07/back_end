@@ -17,6 +17,8 @@ import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { log } from "../config/logger.config";
 import { Op } from 'sequelize';
+import { applyFilters } from "../utils/filters.helper";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 export interface RowData {
     company: string,
@@ -32,9 +34,74 @@ export interface RowData {
     zipcode: string,
 }
 export class CustomerRepository extends BaseRepository<Customer> {
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[]> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[] | any> {
         try {
-            return await Customer.findAll({ order: [["id", "DESC"]], include: [BillingAddress, ShippingAddress, Employee, Subscription] });
+            const whereClause: any = search
+                ? {
+                    [Op.or]: [
+                        { company: { [Op.like]: `%${search}%` } },
+                        { gst_no: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
+                        { official_email: { [Op.like]: `%${search}%` } },
+                        { website: { [Op.like]: `%${search}%` } },
+                        { currency: { [Op.like]: `%${search}%` } },
+                        { address: { [Op.like]: `%${search}%` } },
+                        { city: { [Op.like]: `%${search}%` } },
+                        { state: { [Op.like]: `%${search}%` } },
+                        { zipcode: { [Op.like]: `%${search}%` } },
+                        { country: { [Op.like]: `%${search}%` } },
+                        { specify_other: { [Op.like]: `%${search}%` } },
+                        { industry_type: { [Op.like]: `%${search}%` } },
+                        { employee_count: { [Op.like]: `%${search}%` } },
+                        { is_admin_company: { [Op.like]: `%${search}%` } },
+                    ]
+                }
+                : {};
+            if (filters) {
+                const allowedFilters = [
+                    'company', 'gst_no', 'phone', 'official_email', 'website', 'currency',
+                    'address', 'city', 'state', 'zipcode', 'country', 'specify_other',
+                    'industry_type', 'employee_count', 'is_admin_company'
+                ];
+                applyFilters(filters, whereClause, allowedFilters);
+            }
+            const totalRecords = await Customer.count();
+
+            const filteredRecords = await Customer.count({
+                where: whereClause,
+                include: [
+                    { model: Employee },
+                    { model: Subscription }
+                ]
+            });
+
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
+
+            const customers = await Customer.findAll({
+                where: whereClause,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
+                include: [
+                    { model: BillingAddress },
+                    { model: ShippingAddress },
+                    { model: Employee },
+                    { model: Subscription }
+                ]
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                totalPages,
+                currentPage,
+                perPage: limit,
+                hasNextPage: currentPage < totalPages,
+                hasPrevPage: currentPage > 1,
+                customers
+            };
+
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -72,11 +139,12 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                     { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
                                     { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                                     { model: CheckList, attributes: ['id', 'name'] },
-                                    { model: Subscription,
+                                    {
+                                        model: Subscription,
                                         include: [
                                             { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
                                         ],
-                                     },
+                                    },
                                 ],
                             },
                         ],
@@ -99,7 +167,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
     public async create(data: any): Promise<Customer | any> {
         try {
             const userId = data.user?.id;
-            const customer = await Customer.create(data, { hooks:true, individualHooks: true, userId});
+            const customer = await Customer.create(data, { hooks: true, individualHooks: true, userId });
             if (!customer) {
                 return false;
             }
@@ -176,7 +244,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
-    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type:string }): Promise<CustomerProduct[] | any> {
+    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type: string }): Promise<CustomerProduct[] | any> {
         try {
             const { customer_id, product_id, quantity, start_date, expiry_date, invoice_no, product_type } = data;
 
@@ -250,14 +318,14 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 ],
                 group: ['product_id'],
             });
-    
+
             if (!result) return false;
-    
+
             return result.products.map((cp) => ({
                 id: cp.product.id,
                 name: cp.product.name,
             }));
-        } catch (error:any) {
+        } catch (error: any) {
             throw new Error(error.message);
         }
     }
@@ -274,7 +342,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 where: whereClause,
             });
             return customerProducts;
-        } catch (error:any) {
+        } catch (error: any) {
             log.error("Error in fetching customer products", error);
             throw new Error(error.message || "Error in fetching customer products");
         }
