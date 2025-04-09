@@ -1,11 +1,16 @@
 import { log } from '../config/logger.config';
 import { Op } from 'sequelize';
+import User from '../models/user';
 
 export class BaseService {
     constructor() { }
 
     static getListByField = async (model: any, searchTerm: string, nameField: string = 'name'): Promise<any> => {
         try {
+            if (nameField === 'assign_to' || nameField === 'created_by' || nameField === 'assigned_by') {
+                model = User;
+                nameField = 'name';
+            }
             const results = await model.findAll({
                 where: {
                     [nameField]: {
