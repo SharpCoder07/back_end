@@ -9,7 +9,7 @@ import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
 import { Lead } from "../models/lead";
-import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 export interface RowData {
     name?: string;
@@ -155,8 +155,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 whereClause.status = 'verified';
             }
             if (filters) {
-                const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
-                applyFilters(filters, whereClause, allowedFilters);
+                applyFilters(filters, whereClause, ProfilingAllowedFields);
             }
             const totalRecords = await Profiling.count();
 

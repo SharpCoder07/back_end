@@ -7,6 +7,7 @@ import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { ProfilingAllowedFields } from "../utils/enum.data";
 
 export class ProfilingsController {
    protected profilingService: ProfilingService
@@ -142,6 +143,18 @@ export class ProfilingsController {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not assigned");
          }
          return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling assigned successfully");
+      } catch (error: Error | any) {
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+      }
+   }
+   public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+      try {
+         const { search = '', field } = req.query || {};
+            if (!ProfilingAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+         const result = await this.profilingService.getListByField(search as string, field as string);
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Profilings retrieved successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
