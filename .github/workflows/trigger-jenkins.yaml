@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Jenkins Job
-        uses: wroffy/jenkins-action@v0.0.4
+        uses: appleboy/jenkins-action@v0.0.4
         with:
           url: 'http://wroffycrm.com:8090/'
           user: "wroffy"
