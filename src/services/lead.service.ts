@@ -2,6 +2,8 @@ import { LeadRepository } from "../repositories/lead.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
+import { BaseService } from "./base.service";
+import { Lead } from "../models/lead";
 
 const logsService = new SystemLogsService();
 export class LeadService {
@@ -183,6 +185,16 @@ export class LeadService {
             return await this.leadRepository.getList();
         } catch (error: any) {
             log.error("Error in LeadService getList method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public getListByField = async(searchTerm: string, nameField:string = 'name') => {
+        try {
+            const model = Lead
+            return await BaseService.getListByField(model, searchTerm, nameField);
+        } catch (error: any) {
+            log.error("Error in LeadService dynamicList method", error);
             throw new Error(error.message);
         }
     }

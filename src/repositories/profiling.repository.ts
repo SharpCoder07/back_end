@@ -9,7 +9,7 @@ import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
 import { Lead } from "../models/lead";
-import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 export interface RowData {
     name?: string;
@@ -24,7 +24,7 @@ export interface RowData {
     department?: string;
     designation?: string;
     source?: string;
-    product_name?: string;
+    product_id?: string;
     zipcode?: string;
     status?: string;
 }
@@ -117,7 +117,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 department: row[9] as string,
                 designation: row[10] as string,
                 source: row[11] as string || requestData?.source,
-                product_name: row[12] as string,
+                // product_id: row[12] as string,
                 zipcode: row[13] as string,
                 status: requestData?.status,
             }));
@@ -136,7 +136,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
                         { email: { [Op.like]: `%${search}%` } },
-                        { phone_no: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
                         { mobile_no: { [Op.like]: `%${search}%` } },
                         { address: { [Op.like]: `%${search}%` } },
                         { city: { [Op.like]: `%${search}%` } },
@@ -147,7 +147,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         { designation: { [Op.like]: `%{search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
-                        { product_name: { [Op.like]: `%${search}%` } },
+                        { product_id: { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
@@ -155,8 +155,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 whereClause.status = 'verified';
             }
             if (filters) {
-                const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'tags', 'source', 'status'];
-                applyFilters(filters, whereClause, allowedFilters);
+                applyFilters(filters, whereClause, ProfilingAllowedFields);
             }
             const totalRecords = await Profiling.count();
 

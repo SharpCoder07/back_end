@@ -2,6 +2,8 @@ import { CustomerRepository } from "../repositories/customer.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
+import Customer from "../models/customer";
+import { BaseService } from "./base.service";
 
 const logsService = new SystemLogsService();
 
@@ -209,6 +211,16 @@ export class CustomerService {
             return await this.customerRepository.fetchValidCustomerProducts(id);
         } catch (error: Error | any) {
             log.error("Error in CustomerService listValidProduct method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public getListByField= async(searchTerm: string, field: string) => {
+        try {
+            const model = Customer
+            return await BaseService.getListByField(model, searchTerm, field);
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService getListByField method", error);
             throw new Error(error.message);
         }
     }

@@ -7,6 +7,7 @@ import TaskUser from "../models/task.user";
 import User from "../models/user";
 import { fn, col } from 'sequelize';
 import Company from "../models/company";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 
 const STATUSES = [
@@ -151,7 +152,6 @@ export class TaskRepository extends BaseRepository<Task> {
                         { priority: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
                         { description: { [Op.like]: `%${search}%` } },
-                        { '$company.name$': { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
@@ -178,9 +178,9 @@ export class TaskRepository extends BaseRepository<Task> {
             const currentPage = offset / limit + 1;
             const task = await Task.findAll({
                 where: whereClause,
-                order,
-                limit,
-                offset,
+                order:[[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
                 include: [
                     { model: Company, as: 'company', attributes: ['id', 'name'] },
                     { model: User, as: 'createdBy', attributes: ['id', 'name'] },

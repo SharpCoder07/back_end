@@ -119,7 +119,7 @@ export default class CompanyRepository extends BaseRepository<Company> {
             const companies = await Company.findAll({
                 where: whereClause,
                 order,
-                limit,
+                // limit,
                 offset,
             });
             return companies
