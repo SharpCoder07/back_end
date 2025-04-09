@@ -18,7 +18,7 @@ jobs:
           JOB_NAME: 'wroffycrm-pipeline-backend'
         run: |
           echo "Requesting Jenkins Crumb..."
-          CRUMB=$(curl -s --user "$JENKINS_USER:$JENKINS_TOKEN" "$JENKINS_URL/crumbIssuer/api/json" | grep -oP '"crumb"\s*:\s*"\K[^"]+')
+          CRUMB=$(curl -s --user "$JENKINS_USER:$JENKINS_TOKEN" "$JENKINS_URL/crumbIssuer/api/json" | jq -r '.crumb')
 
           echo "Triggering Jenkins job '$JOB_NAME'..."
           curl -X POST "${JENKINS_URL}/job/${JOB_NAME}/build" \
