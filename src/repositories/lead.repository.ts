@@ -8,7 +8,7 @@ import User from "../models/user";
 import Customer from "../models/customer";
 import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
-import { ACTION } from "../utils/enum.data";
+import { ACTION, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { SystemLogsService } from "../services/system.logs.services";
 
 export interface RowData {
@@ -98,23 +98,23 @@ export class LeadRepository extends BaseRepository<Lead> {
             const productMap = await this.getProductMap();
             const leadData = sheetData.map((row: any) => {
                 return {
-                    name:               row["Name"] || row['name'] || null,
-                    company:            row["Company"] || row['company'] || null,
-                    email:              row["Email"] || row['email'] || null,
-                    phone:              row["Phone"] || row['phone'] || null,
-                    value:              row["Value"] || row['value'] || null,
-                    tags:               row["Tags"] || row['tags'] || null,
-                    source:             row["Source"] || row['source'] || null,
-                    address:            row["Address"] || row['address'] || null,
-                    city:               row["City"] || row['city'] || null,
-                    state:              row["State"] || row['state'] || null,
-                    country:            row["Country"] || row['country'] || null,
-                    zipcode:            row["Zipcode"] || row['zipcode'] || null,
-                    department:         row["Department"] || row['department'] || null,
-                    designation:        row["Designation"] || row['designation'] || null,
-                    website:            row["Website"] || row['website'] || null,
-                    lastContact:        row["Last Contact"] || row['last_contact'] || null,
-                    product_id:          productMap[row["Product Name"] || row['product_name']] || null
+                    name:           row["Name"] || row['name'] || null,
+                    company:        row["Company"] || row['company'] || null,
+                    email:          row["Email"] || row['email'] || null,
+                    phone:          row["Phone"] || row['phone'] || null,
+                    value:          row["Value"] || row['value'] || null,
+                    tags:           row["Tags"] || row['tags'] || null,
+                    source:         row["Source"] || row['source'] || null,
+                    address:        row["Address"] || row['address'] || null,
+                    city:           row["City"] || row['city'] || null,
+                    state:          row["State"] || row['state'] || null,
+                    country:        row["Country"] || row['country'] || null,
+                    zipcode:        row["Zipcode"] || row['zipcode'] || null,
+                    department:     row["Department"] || row['department'] || null,
+                    designation:    row["Designation"] || row['designation'] || null,
+                    website:        row["Website"] || row['website'] || null,
+                    lastContact:    row["Last Contact"] || row['last_contact'] || null,
+                    product_id: productMap[row["Product Name"] || row['product_name']] || null
                 };
             });
             const result = await Lead.bulkCreate(leadData as unknown as Lead[], { validate: true });
@@ -141,7 +141,6 @@ export class LeadRepository extends BaseRepository<Lead> {
 
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
             const whereClause = search
                 ? {
@@ -170,24 +169,45 @@ export class LeadRepository extends BaseRepository<Lead> {
                     ],
                 }
                 : {};
+
             if (filters) {
-                const allowedFilters = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'tags', 'source', 'status'];
+                const allowedFilters = [
+                    'name', 'email', 'phone', 'company', 'value',
+                    'city', 'state', 'country', 'address', 'zipcode',
+                    'department', 'designation', 'website', 'tags', 'source', 'status'
+                ];
                 applyFilters(filters, whereClause, allowedFilters);
             }
 
+            const totalRecords = await Lead.count();
+            const filteredRecords = await Lead.count({ where: whereClause });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
+
             const leads = await Lead.findAll({
                 where: whereClause,
-                order,
-                // limit,
-                offset,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                     { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                     { model: Product, as: 'product', attributes: ['id', 'name'] }
                 ]
             });
 
-            return leads;
+            return {
+                totalRecords,
+                filteredRecords,
+                totalPages,
+                currentPage,
+                perPage: limit,
+                hasNextPage: currentPage < totalPages,
+                hasPrevPage: currentPage > 1,
+                leads,
+            };
+
         } catch (error: any) {
             log.error("Error in fetching leads table", error);
             throw new Error(error.message);
@@ -231,8 +251,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                         zipCode: lead.zipcode ?? null,
                         source: lead.source ?? null,
                         currency: 'INR',
-                        industry_type:  null,
-                        employee_count:  null,
+                        industry_type: null,
+                        employee_count: null,
                         created_by: data.user.id,
                     });
 
