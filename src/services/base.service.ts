@@ -1,5 +1,5 @@
 import { log } from '../config/logger.config';
-const { Op } = require('sequelize'); // Sequelize operators
+import { Op } from 'sequelize';
 
 export class BaseService {
     constructor() { }
