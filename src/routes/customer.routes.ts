@@ -22,5 +22,6 @@ customerRoutes.get('/products/:id', checkPermission('customer_product', 'view'),
 customerRoutes.put('/products/:id', checkPermission('customer_product', 'edit'), customersController.updateCustomerProduct.bind(customersController));
 customerRoutes.get('/products-list/:id', checkPermission('customer_product', 'read'), customersController.listCustomerProduct);
 customerRoutes.get('/valid-products-list/:id', checkPermission('customer_product', 'read'), customersController.fetchValidCustomerProducts);
+customerRoutes.get('/dynamic/list', checkPermission('customer', 'read'), customersController.getListByField);
 
 export default customerRoutes;

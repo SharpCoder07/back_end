@@ -18,7 +18,7 @@ import Product from "../models/product";
 import { log } from "../config/logger.config";
 import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
-import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 export interface RowData {
     company: string,
@@ -58,12 +58,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 }
                 : {};
             if (filters) {
-                const allowedFilters = [
-                    'company', 'gst_no', 'phone', 'official_email', 'website', 'currency',
-                    'address', 'city', 'state', 'zipcode', 'country', 'specify_other',
-                    'industry_type', 'employee_count', 'is_admin_company'
-                ];
-                applyFilters(filters, whereClause, allowedFilters);
+                applyFilters(filters, whereClause, CustomerAllowedFields);
             }
             const totalRecords = await Customer.count();
 

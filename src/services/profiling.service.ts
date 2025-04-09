@@ -5,6 +5,8 @@ import { LeadService } from "./lead.service";
 import { ProductService } from "./product.service";
 import { log } from '../config/logger.config';
 import { Lead } from "../models/lead";
+import { Profiling } from "../models/profiling";
+import { BaseService } from "./base.service";
 export class ProfilingService {
     private readonly module = 'profiling';
     protected productService = new ProductService();
@@ -218,6 +220,15 @@ export class ProfilingService {
             return result;
         } catch (error: any) {
             log.error("Error in assignProfilingToUser:", error);
+            throw new Error(error.message);
+        }
+    }
+    public getListByField = async (searchTerm: string, nameField: string) => {
+        try {
+            const model = Profiling;
+            return await BaseService.getListByField(model, searchTerm, nameField);
+        } catch (error: any) {
+            log.error("Error in getListByField:", error);
             throw new Error(error.message);
         }
     }

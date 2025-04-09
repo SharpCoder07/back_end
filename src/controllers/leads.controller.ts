@@ -10,6 +10,7 @@ import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { LeadImportDto } from "../dto/lead/lead.import.dto";
 import { ChangeLeadStatusDto} from "../dto/lead/change.lead.status.dto";
+import { LeadAllowedFields } from "../utils/enum.data";
 
 export class LeadsController {
     protected leadService: LeadService
@@ -19,9 +20,9 @@ export class LeadsController {
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit = '100', offset = '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
-
-            const result = await this.leadService.findAll(search as string, limit ? parseInt(limit as string,) : 100, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
+            const { search = '', limit, offset, sortBy, sortOrder, filters } = req.query || {};
+            console.log("Filters: ", req.query);
+            const result = await this.leadService.findAll(search as string, parseInt(limit as string,), parseInt(offset as string), sortBy as string, sortOrder as string, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Leads not found', "");
             }
@@ -155,6 +156,19 @@ export class LeadsController {
     public getList = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const result = await this.leadService.getList();
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Leads retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getListByField = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { search = '', field } = req.query || {};
+            if (!LeadAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const result = await this.leadService.getListByField(search as string, field as string);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Leads retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
