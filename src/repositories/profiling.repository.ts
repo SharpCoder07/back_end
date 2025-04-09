@@ -24,7 +24,7 @@ export interface RowData {
     department?: string;
     designation?: string;
     source?: string;
-    product_name?: string;
+    product_id?: string;
     zipcode?: string;
     status?: string;
 }
@@ -117,7 +117,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 department: row[9] as string,
                 designation: row[10] as string,
                 source: row[11] as string || requestData?.source,
-                product_name: row[12] as string,
+                // product_id: row[12] as string,
                 zipcode: row[13] as string,
                 status: requestData?.status,
             }));
@@ -136,7 +136,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
                         { email: { [Op.like]: `%${search}%` } },
-                        { phone_no: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
                         { mobile_no: { [Op.like]: `%${search}%` } },
                         { address: { [Op.like]: `%${search}%` } },
                         { city: { [Op.like]: `%${search}%` } },
@@ -147,7 +147,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         { designation: { [Op.like]: `%{search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
-                        { product_name: { [Op.like]: `%${search}%` } },
+                        { product_id: { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
