@@ -15,8 +15,12 @@ jobs:
           JENKINS_URL: 'http://wroffycrm.com:8090/'
           JENKINS_USER: "wroffy"
           JENKINS_TOKEN: ${{ secrets.JENKINS_TOKEN }}
-          JOB_NAME: 'wroffycrm-pipeline-frontend'
+          JOB_NAME: 'wroffycrm-pipeline'
         run: |
+          echo "Requesting Jenkins Crumb..."
+          CRUMB=$(curl -s --user "$JENKINS_USER:$JENKINS_TOKEN" "$JENKINS_URL/crumbIssuer/api/json" | grep -oP '"crumb"\s*:\s*"\K[^"]+')
+
+          echo "Triggering Jenkins job '$JOB_NAME'..."
           curl -X POST "${JENKINS_URL}/job/${JOB_NAME}/build" \
-            --user "${JENKINS_USER}:${JENKINS_TOKEN}"
+            --user "${JENKINS_USER}:${JENKINS_TOKEN}" \
             -H "Jenkins-Crumb:$CRUMB"
