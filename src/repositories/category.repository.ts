@@ -1,10 +1,39 @@
 import Category from "../models/category";
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
+import { applyFilters } from "../utils/filters.helper";
+import { CategoryAllowedFields,LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { Op } from "sequelize";
 
 export class CategoryRepository extends BaseRepository<Category> {
-    async findAll(): Promise<Category | any> {
-        return await Category.findAll();
+    public async findAllWithFilters(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Category[] | any> {
+        try {
+            const whereClause: any = search
+                ? {
+                    [Op.or]: [
+                        { name: { [Op.like]: `%${search}%` } },
+                        { description: { [Op.like]: `%${search}%` } }
+                    ]
+                }
+                : {};
+            if (filters) {
+                applyFilters(filters, whereClause, CategoryAllowedFields);
+            }
+            const totalRecords = await Category.count();
+            const filteredRecords = await Category.count({ where: whereClause });
+            const categories = await Category.findAll({
+                where: whereClause,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET
+            });
+            return { categories, totalRecords, filteredRecords };
+
+        } catch (error: any) {
+            log.error("Error to fetch data from category", error);
+            throw new Error(error);
+
+        }
     }
 
     public async show(id: number): Promise<Category | any> {

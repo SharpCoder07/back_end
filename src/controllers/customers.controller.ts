@@ -9,6 +9,7 @@ import { CreateCustomerDto } from "../dto/customer/customer.create.dto";
 import { UpdateCustomerDto } from "../dto/customer/customer.update.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { CreateCustomerProductDto } from "../dto/customer/customer.product.dto";
+import { CustomerAllowedFields } from "../utils/enum.data";
 
 export class CustomerController {
     protected customerService: CustomerService
@@ -18,8 +19,8 @@ export class CustomerController {
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search, limit, offset, sortBy, sortOrder, filter } = req.query || {};
-            const result = await this.customerService.index(search as string, limit ? parseInt(limit as any) : 10, offset ? parseInt(offset as any) : 0, sortBy as any, sortOrder as any, filter as any);
+            const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
+            const result = await this.customerService.index(search as string, parseInt(limit as any), parseInt(offset as any), sortBy as any, sortOrder as any, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No customers found");
             }
@@ -194,6 +195,23 @@ export class CustomerController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Products retrieved successfully");
         } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { search = '', field } = req.query || {};
+            if (!CustomerAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const result = await this.customerService.getListByField(search as string, field as string);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No customers found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Customers retrieved successfully");
+        }
+        catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

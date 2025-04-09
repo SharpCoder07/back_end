@@ -17,8 +17,8 @@ export class ProductsController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit = '50', offset = '0', sortBy = 'id', sortOrder = 'ASC', checkSku = '' } = req.query || {};
-            const products = await this.productService.index(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, checkSku as string);
+            const { search = '', limit, offset, sortBy, sortOrder, checkSku = '', filters } = req.query || {};
+            const products = await this.productService.index(search as string, parseInt(limit as string),parseInt(offset as string), sortBy as string, sortOrder as string, checkSku as string, filters as any);
             if (!products) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Products not found');
             }

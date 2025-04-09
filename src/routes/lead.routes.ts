@@ -22,5 +22,6 @@ leadRoutes.delete('/:id',  leadsController.delete.bind(leadsController));
 leadRoutes.post('/upload', upload.single('file'), metadata, CheckJwt.check, leadsController.uploadFile.bind(leadsController));
 leadRoutes.post('/assign/:id', leadsController.assignLeadToUser.bind(leadsController));
 leadRoutes.post('/change/status/:id', leadsController.changeStatus.bind(leadsController));
+leadRoutes.get('/dynamic/list', leadsController.getListByField);
 
 export default leadRoutes
