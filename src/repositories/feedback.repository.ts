@@ -4,11 +4,13 @@ import { log } from "../config/logger.config";
 import Employee from "../models/employee";
 import Product from "../models/product";
 import Customer from "../models/customer";
-import { LIMIT, OFFSET } from "../utils/enum.data";
+import { FeedbackAllowedFields, LIMIT, OFFSET } from "../utils/enum.data";
 import FeedbackLink from "../models/feedback.link";
+import { Op } from "sequelize";
+import { applyFilters } from "../utils/filters.helper";
 
 export class FeedbackRepository extends BaseRepository<Feedback> {
-    public async getAll(limit: number, offset: number, sortBy: string, sortOrder: string, page: number): Promise<Feedback[] | Error | any> {
+    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, page: number, filters: any): Promise<Feedback[] | Error | any> {
         try {
             const newLimit = limit > 0 ? limit : LIMIT;
             const newPage = page > 0 ? page : 1;
@@ -16,7 +18,21 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
             const totalRecords = await Feedback.count();
             const totalPages = Math.ceil(totalRecords / newLimit);
             const currentPage = newPage;
+            let whereClause: any = {};
+            if (search) {
+                whereClause = {
+                    [Op.or]: [
+                        { firstName: { [Op.like]: `%${search}%` } },
+                        { lastName: { [Op.like]: `%${search}%` } },
+                        { email: { [Op.like]: `%${search}%` } },
+                    ],
+                };
+            }
+            if (filters) {
+                applyFilters(filters, whereClause, FeedbackAllowedFields);
+            }
             const feedbacks = await Feedback.findAll({
+                where: whereClause,
                 include: [
                     {
                         model: Employee,

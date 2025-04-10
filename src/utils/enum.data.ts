@@ -85,3 +85,5 @@ export const GroupAllowedFields = ['label', 'name', 'status', 'description'];
 export const EmployeeAllowedFields = ['first_name', 'last_name', 'gender', 'department', 'designation','phone'];
 export const TaskAllowedFields = ['subject', 'start_date', 'due_date', 'type', 'description', 'priority', 'status', 'related_to'];
 export const UserAllowedFields = ['name', 'email', 'phone', 'status'];
+export const RoleAllowedFields = ['name', 'label'];
+export const FeedbackAllowedFields = ['feedback', 'rating'];

@@ -30,8 +30,8 @@ export class FeedbacksController {
 
     public getAll = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
-            const { limit, offset, sortBy, sortOrder, page } = req.query || {};
-            const feedbacks = await this.feedbackService.getAll( parseInt(limit as string), parseInt  (offset as string), sortBy as string, sortOrder as string, parseInt(page as string));
+            const {search='', limit, offset, sortBy, sortOrder, page, filters } = req.query || {};
+            const feedbacks = await this.feedbackService.getAll(search as string,  parseInt(limit as string), parseInt  (offset as string), sortBy as string, sortOrder as string, parseInt(page as string), filters as any);
             if (feedbacks) {
                 return new SuccessResponse(res, HttpStatusCode.OK, feedbacks, 'Feedbacks retrieved successfully.');
             } else {

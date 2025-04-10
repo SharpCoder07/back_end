@@ -24,7 +24,8 @@ export class RolesController {
      */
     public get = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
-            const roles = await this.rolesService.getAll();
+            const { search = '', limit, offset, sortBy, sortOrder, filters } = req.query || {};
+            const roles = await this.rolesService.getAll(search as string, Number(limit as string), Number(offset as string), sortBy as string, sortOrder as string, filters as any);
             return new SuccessResponse(res, HttpStatusCode.OK, roles, 'Role list');
         } catch (error: any) {
             console.log("Error in getting roles", error);
