@@ -17,9 +17,9 @@ export class FeedbackLinksController{
     }
     public index = async(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
-            const { limit, offset, sortBy, sortOrder, page } = req.query || {};
+            const {search, limit, offset, sortBy, sortOrder, page, filters } = req.query || {};
 
-            const feedbackLinks = await this.feedbackLinkService.index(parseInt(limit as string), parseInt  (offset as string), sortBy as string, sortOrder as string, parseInt(page as string));
+            const feedbackLinks = await this.feedbackLinkService.index(search as string, parseInt(limit as string), parseInt  (offset as string), sortBy as string, sortOrder as string, parseInt(page as string), filters as any);
             if (!feedbackLinks) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Feedback links not found");
             }
