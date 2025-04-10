@@ -26,7 +26,8 @@ export default class GroupRepository extends BaseRepository<Group> {
 
             const totalRecords = await Group.count();
             const filteredRecords = await Group.count({ where: whereClause });
-
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
             const groups = await Group.findAll({
                 where: whereClause,
                 order:[[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
@@ -37,6 +38,11 @@ export default class GroupRepository extends BaseRepository<Group> {
             return {
                 totalRecords,
                 filteredRecords,
+                totalPages,
+                currentPage,
+                perPage: limit,
+                hasNextPage: currentPage < totalPages,
+                hasPrevPage: currentPage > 1,
                 groups,
             };
             } else {

@@ -13,7 +13,7 @@ export class PlansRepository extends BaseRepository<Plan> {
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Plan[] | any> {
         try {
             const whereClause = search
-                ? 
+                ?
                 {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
@@ -21,14 +21,18 @@ export class PlansRepository extends BaseRepository<Plan> {
                         { label: { [Op.like]: `%${search}%` } },
                     ],
                 }
-                : 
+                :
                 {};
 
             if (filters) {
                 applyFilters(filters, whereClause, PlanAllowedFields);
             }
+            const totalRecords = await Plan.count();
+            const filteredRecords = await Plan.count({ where: whereClause });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
 
-            return await Plan.findAll({
+            const plans = await Plan.findAll({
                 include: [
                     {
                         model: CheckList,
@@ -45,10 +49,22 @@ export class PlansRepository extends BaseRepository<Plan> {
                     },
                 ],
                 where: whereClause,
-                order: [[ sortBy|| SORT_BY, sortOrder || SORT_ORDER]],
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
             });
+            return {
+                plans,
+                meta: {
+                    totalRecords,
+                    filteredRecords,
+                    totalPages,
+                    currentPage,
+                    perPage: limit,
+                    hasNextPage: currentPage < totalPages,
+                    hasPrevPage: currentPage > 1,
+                }
+            };
         } catch (error: Error | any) {
             log.error("Error in fetching plans", error);
             throw error;
@@ -91,7 +107,7 @@ export class PlansRepository extends BaseRepository<Plan> {
                         checklist_id: checklist
                     }
                 })
-               await PlanCheckList.bulkCreate(planChecklistData, { transaction });
+                await PlanCheckList.bulkCreate(planChecklistData, { transaction });
             }
             await transaction?.commit();
             return result;
@@ -141,71 +157,4 @@ export class PlansRepository extends BaseRepository<Plan> {
         }
     }
 
-// public async getSubscriptionPlans(id?: number) {
-//     try {
-//         const plans = await Plan.findAll({
-//             attributes: ['id', 'name', 'is_billing_cycle', 'duration', 'no_of_tickets'],
-//             where: id ? { id } : undefined,
-//             include: [
-//                 {
-//                     model: CheckList,
-//                     as: 'checklists',
-//                     attributes: ['id', 'name', 'group_id'], // Include group_id to structure the hierarchy
-//                     through: { attributes: [] }, // Exclude junction table details
-//                     include: [
-//                         {
-//                             model: Group,
-//                             as: 'group',
-//                             attributes: ['id', 'name'],
-//                         },
-//                     ],
-//                 },
-//             ],
-//             order: [['id', 'DESC']],
-//         });
-
-//         // Transform the data to group checklists under their respective groups
-//         const result = plans.map((plan) => {
-//             const groupedChecklists = plan.checklists.reduce((acc: { [key: string]: any }, checklist) => {
-//                 const groupId = checklist.group?.id;
-//                 if (!groupId) return acc;
-
-//                 // Add group if not already in the accumulator
-//                 if (!acc[groupId]) {
-//                     acc[groupId] = {
-//                         id: groupId,
-//                         name: checklist.group.name,
-//                         checklists: [],
-//                     };
-//                 }
-
-//                 // Add checklist to the respective group
-//                 acc[groupId].checklists.push({
-//                     id: checklist.id,
-//                     name: checklist.name,
-//                 });
-
-//                 return acc;
-//             }, {});
-
-//             // Convert grouped checklists object to array
-//             const groups = Object.values(groupedChecklists);
-
-//             return {
-//                 id: plan.id,
-//                 name: plan.name,
-//                 is_billing_cycle: plan.is_billing_cycle,
-//                 duration: plan.duration,
-//                 no_of_tickets: plan.no_of_tickets,
-//                 groups,
-//             };
-//         });
-
-//         return result;
-//     } catch (error: any) {
-//         log.error("Error in fetching subscription plans", error);
-//         throw error;
-//     }
-// }
-    
 }

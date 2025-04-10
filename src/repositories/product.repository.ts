@@ -27,6 +27,8 @@ export class ProductRepository extends BaseRepository<Product> {
             }
             const totalRecords = await Product.count();
             const filteredRecords = await Product.count({ where: whereClause });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
             const products = await Product.findAll({
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
@@ -45,8 +47,12 @@ export class ProductRepository extends BaseRepository<Product> {
                 meta: {
                     totalRecords,
                     filteredRecords,
-                    limit,
-                    offset,
+                    totalPages,
+                    currentPage,
+                    perPage: limit,
+                    hasNextPage: currentPage < totalPages,
+                    hasPrevPage: currentPage > 1,
+
                 },
             };
         } catch (error: Error | any) {
