@@ -7,45 +7,70 @@ import Employee from "../models/employee";
 import CheckList from "../models/checklist";
 import User from "../models/user";
 import Subscription from "../models/subscription";
+import { Op } from "sequelize";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, SubscriptionTicketAllowedFields } from "../utils/enum.data";
+import { applyFilters } from "../utils/filters.helper";
 
 export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTicket> {
-    public async findAll(limit: number): Promise<SubscriptionTicket[] | any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<SubscriptionTicket[] | any> {
         try {
-            const result = await SubscriptionTicket.findAll({
-                order: [["createdAt", "DESC"]],
-                include: [
-                    {
-                        model: CheckList,
-                        attributes: ['id', 'name'],
-                    },
-                    {
-                        model: Employee,
-                        attributes: ['id', 'first_name', 'last_name'],
-                    },
-                    {
-                        model: User,
-                        as: 'assignedTo',
-                        attributes: ['id', 'name'],
-                    },
-                    {
-                        model: User,
-                        as: 'assignedBy',
-                        attributes: ['id', 'name'],
-                    },
-                    {
-                        model: Subscription,
-                        include: [
-                            { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
-                            { model: Customer, as: 'customer', attributes: ['id', 'company'] },
-                        ],
-                    }
-                ],
-                limit: limit
-            });
-            if (!result) {
-                return false;
+            const whereClause: any = {};
+            if (search) {
+                whereClause[Op.or] = [
+                    { ticket_no: { [Op.like]: `%${search}%` } },
+                    { title: { [Op.like]: `%${search}%` } },
+                    { description: { [Op.like]: `%${search}%` } },
+                    { reference_ticket: { [Op.like]: `%${search}%` } },
+                    { priority: { [Op.like]: `%${search}%` } },
+                    { status: { [Op.like]: `%${search}%` } },
+                ];
             }
-            return result;
+            if (filters) {
+                applyFilters(filters, whereClause, SubscriptionTicketAllowedFields);
+            }
+            const includeOptions = [
+                {
+                    model: CheckList,
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: Employee,
+                    attributes: ['id', 'first_name', 'last_name'],
+                },
+                {
+                    model: User,
+                    as: 'assignedTo',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'assignedBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: Subscription,
+                    include: [
+                        { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
+                        { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                    ],
+                }
+            ];
+            const totalRecords = await SubscriptionTicket.count();
+            const filteredRecords = await SubscriptionTicket.count({
+                where: whereClause,
+                include: includeOptions
+            });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
+            const tickets = await SubscriptionTicket.findAll({
+                where: whereClause,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
+                include: includeOptions
+            });
+            return { tickets, meta: { totalRecords, filteredRecords, totalPages, currentPage } };
+
         } catch (error: Error | any) {
             log.error("Error in find all subscription tickets", error);
             throw new Error(error.message);

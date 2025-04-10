@@ -9,8 +9,8 @@ export class ProductTicketService {
     protected systemLogsService = new SystemLogsService();
     protected module = 'product_ticket';
 
-    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string) {
-        return await this.productTicketRepository.getAll(search, limit, offset, sortBy, sortOrder);
+    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string, filters:any) {
+        return await this.productTicketRepository.getAll(search, limit, offset, sortBy, sortOrder, filters);
     }
     public async show(id: number) {
         return await this.productTicketRepository.show(id);
