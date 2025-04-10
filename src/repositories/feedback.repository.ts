@@ -4,7 +4,7 @@ import { log } from "../config/logger.config";
 import Employee from "../models/employee";
 import Product from "../models/product";
 import Customer from "../models/customer";
-import { FeedbackAllowedFields, LIMIT, OFFSET } from "../utils/enum.data";
+import { FeedbackAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import FeedbackLink from "../models/feedback.link";
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
@@ -22,9 +22,10 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
             if (search) {
                 whereClause = {
                     [Op.or]: [
-                        { firstName: { [Op.like]: `%${search}%` } },
-                        { lastName: { [Op.like]: `%${search}%` } },
-                        { email: { [Op.like]: `%${search}%` } },
+                        { feedback: { [Op.like]: `%${search}%` } },
+                        { rating: { [Op.like]: `%${search}%` } },
+                        { product_id: { [Op.like]: `%${search}%` } },
+                        { employee_id: { [Op.like]: `%${search}%` } },
                     ],
                 };
             }
@@ -52,7 +53,7 @@ export class FeedbackRepository extends BaseRepository<Feedback> {
                         attributes: ['id', 'name'],
                     },
                 ],
-                order: [[sortBy || 'createdAt', sortOrder || 'DESC']],
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: newLimit,
                 offset: newOffset,
             });
