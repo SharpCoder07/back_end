@@ -13,33 +13,24 @@ import { SystemLogsService } from "./system.logs.services";
 import { log } from "../config/logger.config";
 import Permission from "../models/permission";
 
-export class UsersService{
+export class UsersService {
     private module = 'user';
     private readonly usersRepository: UsersRepository;
     protected logService: SystemLogsService;
 
-    constructor(){
+    constructor() {
         this.usersRepository = new UsersRepository();
         this.logService = new SystemLogsService();
     }
 
-    public async getAll(attributes?: any[]): Promise<User[] | any>{
+    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<User[] | any> {
         try {
-            const response = await this.usersRepository.get();
-            if (response.length > 0) {
-                const users = response.map(
-                    (user: User) => plainToInstance(UserDto, user.get({ plain: true }), {
-                        enableCircularCheck: true,
-                    })
-                );
-                return users;
-            }else{
-                log.error("Error in get all users due to no users found");
-                throw new NotFoundException("No users");
-            }
+            const response = await this.usersRepository.get(search, limit, offset, sortBy, sortOrder, filters);
+
+            return response;
         } catch (error: any) {
             log.error("Error in get all users", error);
-            throw new Error(error); 
+            throw new Error(error);
         }
     }
 
@@ -51,10 +42,10 @@ export class UsersService{
             }
             attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
             const user = await this.usersRepository.store(attributes);
-            if(attributes.roles){
+            if (attributes.roles) {
                 await user.$set('roles', attributes.roles)
             }
-            if(attributes.permissions && attributes.permissions.length > 0){
+            if (attributes.permissions && attributes.permissions.length > 0) {
                 await this.usersRepository.filleUserRoleAndModulePermission(user, attributes);
             }
             if (user) {
@@ -70,33 +61,33 @@ export class UsersService{
                 };
                 await this.logService.create(logData);
 
-                return plainToInstance(UserDto, user, {excludeExtraneousValues: true});
+                return plainToInstance(UserDto, user, { excludeExtraneousValues: true });
             } else {
                 log.error("Error in store user due to some error occured");
                 throw new NotFoundException("Some error occured");
             }
         } catch (error: any) {
             log.error("Error in store user", error);
-            throw new Error(error); 
+            throw new Error(error);
         }
     }
 
-    public async getById(id: number | string): Promise<User | any>{
+    public async getById(id: number | string): Promise<User | any> {
         try {
             return await this.usersRepository.getById(id);
         } catch (error: any) {
             log.error("Error in get user by id", error);
-            throw new Error(error); 
+            throw new Error(error);
         }
-    } 
+    }
 
-    public async getByEmail(email: string): Promise<User | any>{
+    public async getByEmail(email: string): Promise<User | any> {
         try {
             return await this.usersRepository.getByEmail(email);
         } catch (error: any) {
             log.error("Error in get user by email", error);
-            throw new Error(error); 
-        }    
+            throw new Error(error);
+        }
     }
 
     public async update(id: number | string, attributes: UpdateUserDto): Promise<User | any> {
@@ -104,20 +95,20 @@ export class UsersService{
             const existingUser = await this.usersRepository.getByEmailOrPhoneNeId(id, attributes.email, attributes.phone);
             if (existingUser) {
                 log.error("Error in update user", existingUser);
-                throw new Error("An unknown error due to email or phone is already in use!"); 
+                throw new Error("An unknown error due to email or phone is already in use!");
             }
 
             const [affectedRowsCount] = await this.usersRepository.update(id, attributes);
-            if(affectedRowsCount > 0){
+            if (affectedRowsCount > 0) {
                 const user = await this.getById(id);
                 if (!user) {
                     console.error(`CRITICAL ERROR: User with ID ${id} DOES NOT EXIST in the database!`);
-                    throw new Error(`User with ID ${id} not found in the database.`); 
+                    throw new Error(`User with ID ${id} not found in the database.`);
                 }
-                if(attributes.roles){
+                if (attributes.roles) {
                     await user.$set('roles', attributes.roles)
                 }
-                if(attributes.permissions){
+                if (attributes.permissions) {
                     await this.usersRepository.filleUserRoleAndModulePermission(user, attributes);
                 }
                 const logData = {
@@ -132,13 +123,22 @@ export class UsersService{
                 };
                 await this.logService.create(logData);
                 return await this.getById(id);;
-            }else{
+            } else {
                 log.error("Error in update user due to some issue!");
                 throw new Error("Error in update user due to some issue!")
             }
         } catch (error: any) {
             log.error("Error in update user", error);
-            throw new Error(error); 
+            throw new Error(error);
+        }
+    }
+
+    public list = async (): Promise<User[] | any> => {
+        try {
+            return await this.usersRepository.list();
+        } catch (error: any) {
+            log.error("Error in list user", error);
+            throw new Error(error);
         }
     }
 }

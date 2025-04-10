@@ -17,8 +17,8 @@ export class GroupsController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit, offset, sortBy = 'id', sortOrder = 'DESC', checklists } = req.query || {};
-            const result = await this.groupService.index(search as string, parseInt(limit as string),  parseInt(offset as string), sortBy as string, sortOrder as string, !!checklists);
+            const { search = '', limit, offset, sortBy, sortOrder, checklists, filters } = req.query || {};
+            const result = await this.groupService.index(search as string, parseInt(limit as string),  parseInt(offset as string), sortBy as string, sortOrder as string, !!checklists, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Failed to get groups');
             }

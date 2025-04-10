@@ -7,9 +7,12 @@ import { Module } from "../models/module";
 import { RoleModulePermission } from "../models/role.module.permission";
 import { QueryTypes } from "sequelize";
 import database from "../config/database";
+import { RoleAllowedFields } from "../utils/enum.data";
+import { applyFilters } from "../utils/filters.helper";
+import { Op } from "sequelize";
 
 export class RolesRepository extends BaseRepository<Role>{
-    public async findAll(attributes?: any[]): Promise<Role[] | any>{
+    public async findAllWithFilters(search:string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Role[] | any>{
         try{
             const qry = `
             SELECT 
@@ -61,6 +64,80 @@ export class RolesRepository extends BaseRepository<Role>{
         }catch(error: any){
             log.error("Error in fetching roles", error);
             throw new Error(error.message); 
+        }
+    }
+
+    public getAll = async (search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Role[] | any> => {
+        try {
+            const whereClause: any = {};
+            if (search) {
+                whereClause[Op.or] = [
+                    { name: { [Op.like]: `%${search}%` } },
+                    { label: { [Op.like]: `%${search}%` } },
+                ];
+            }
+            if (filters) {
+                applyFilters(filters, whereClause, RoleAllowedFields);
+            }
+            const totalRecords = await Role.count();
+            const filteredRecords = await Role.count({
+                where: whereClause,
+                include: [
+                    {
+                        model: Module,
+                        as: 'modules',
+                        through: { attributes: [] },
+                        attributes: ['id', 'name', 'parent_id'],
+                        include: [
+                            {
+                                model: Permission,
+                                as: 'permissions',
+                                attributes: ['id', 'name', 'parent_id'],
+                                through: { attributes: [] }
+                            }
+                        ]
+                    }
+                ]
+            });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
+            const roles = await Role.findAll({
+                where: whereClause,
+                attributes: ['id', 'name', 'label', 'parent_id'],
+                include: [
+                    {
+                        model: Module,
+                        as: 'modules',
+                        through: { attributes: [] },
+                        attributes: ['id', 'name', 'parent_id'],
+                        include: [
+                            {
+                                model: Permission,
+                                as: 'permissions',
+                                attributes: ['id', 'name', 'parent_id'],
+                                through: { attributes: [] }
+                            }
+                        ]
+                    }
+                ],
+                order: [[sortBy, sortOrder]],
+                limit: limit || 10,
+                offset: offset || 0,
+            });
+            return {
+                data: roles,
+                meta: {
+                    totalRecords,
+                    filteredRecords,
+                    totalPages,
+                    currentPage,
+                    perPage: limit || 10,
+                    hasNextPage: currentPage < totalPages,
+                    hasPrevPage: currentPage > 1,
+                }
+            };
+        } catch (error: any) {
+            throw new Error(error);
         }
     }
 

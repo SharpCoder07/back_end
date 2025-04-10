@@ -80,4 +80,10 @@ export const ProfilingAllowedFields = ['name', 'email', 'phone', 'company', 'val
 export const CustomerAllowedFields = ['company', 'gst_no', 'phone', 'official_email', 'website', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'specify_other', 'industry_type', 'employee_count', 'created_by'];
 export const ProductAllowedFields = ["name", "category_id", "type", "quantity", "sku", "identification_code", "display_price", "selling_price", "image", "weight", "description", "in_stock", "tags", "status"];
 export const CategoryAllowedFields = ["name", "description", "status"];
-
+export const PlanAllowedFields = ["name", "description", "status", "price", "level", "duration", "is_billing_cycle", "no_of_tickets", "label"];
+export const GroupAllowedFields = ['label', 'name', 'status', 'description'];
+export const EmployeeAllowedFields = ['first_name', 'last_name', 'gender', 'department', 'designation','phone'];
+export const TaskAllowedFields = ['subject', 'start_date', 'due_date', 'type', 'description', 'priority', 'status', 'related_to'];
+export const UserAllowedFields = ['name', 'email', 'phone', 'status'];
+export const RoleAllowedFields = ['name', 'label'];
+export const FeedbackAllowedFields = ['feedback', 'rating'];

@@ -36,8 +36,8 @@ export class ConfigurationsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Configuration not found");
             }
-            let parsedValue = JSON.parse(result.value);
-            result.value = parsedValue;
+            // let parsedValue = JSON.parse(result.value);
+            // result.value = parsedValue;
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Configuration retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);

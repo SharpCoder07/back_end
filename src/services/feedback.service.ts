@@ -2,6 +2,7 @@ import { FeedbackRepository } from "../repositories/feedback.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
+import Feedback from "../models/feedback";
 
 export class FeedbackService {
     protected module = 'feedback'
@@ -12,9 +13,9 @@ export class FeedbackService {
         this.systemLogsService = new SystemLogsService();
     }
 
-    public async getAll(limit:number, offset:number, sortBy:string, sortOrder:string, page:number) {
+    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string, page:number, filters:any): Promise<Feedback[] | any> {
         try {
-            return  await this.feedbackRepository.getAll(limit, offset, sortBy, sortOrder, page);
+            return  await this.feedbackRepository.getAll(search, limit, offset, sortBy, sortOrder, page, filters);
         } catch (error: any) {
             log.error('Error in FeedbackService getAll method', error);
             throw new Error(error);

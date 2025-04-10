@@ -17,9 +17,9 @@ export class RolesService{
         this.logService = new SystemLogsService();
     }
 
-    public async getAll(attributes?: any[]): Promise<Role[] | any>{
+    public async getAll(search:string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Role[] | any>{
         try {
-            return await this.rolesRepository.findAll();
+            return await this.rolesRepository.findAllWithFilters( search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: any) {
             throw new Error(error); 
         }

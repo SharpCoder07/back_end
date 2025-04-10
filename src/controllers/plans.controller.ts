@@ -17,8 +17,8 @@ export class PlansController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search, limit, offset, sortBy, sortOrder } = req.query || {};
-            const plans = await this.plansService.index(search as string, Number(limit), Number(offset), sortBy as string, sortOrder as string);
+            const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
+            const plans = await this.plansService.index(search as string, Number(limit), Number(offset), sortBy as string, sortOrder as string, filters as any);
             if (!plans) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Plans not found');
             }
