@@ -4,19 +4,33 @@ import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import Product from "../models/product";
 import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { Op } from "sequelize";
+import { applyFilters } from "../utils/filters.helper";
 
 
 export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
 
-    public async index(limit: number, offset: number, sortBy: string, sortOrder: string, page: number): Promise<FeedbackLink[] | any> {
+    public async index(search:string, limit: number, offset: number, sortBy: string, sortOrder: string, page: number, filters: any): Promise<FeedbackLink[] | any> {
         try {
             const newLimit = limit > 0 ? limit : LIMIT;
             const newPage = page > 0 ? page : 1;
-            const newOffset = (newPage - 1) * newLimit;
+            const newOffset = (newPage - 1) * newLimit || offset || OFFSET;
             const totalRecords = await FeedbackLink.count();
             const totalPages = Math.ceil(totalRecords / newLimit);
             const currentPage = newPage;
+            const whereClause:any = {};
+            if (search) {
+                whereClause[Op.or] = [
+                    { link: { [Op.like]: `%${search}%` } },
+                    { status: { [Op.like]: `%${search}%` } },
+                    { type: { [Op.like]: `%${search}%` } },
+                ];
+            }
+            if (filters) {
+                applyFilters(filters, whereClause, ['link', 'status', 'type']);
+            }
             const feedbackLinks = await FeedbackLink.findAll({
+                where: whereClause,
                 include: [
                     { model: Customer, as: 'customer', attributes: ['id', 'company'] },
                     { model: Product, as: 'product', attributes: ['id', 'name'] }
