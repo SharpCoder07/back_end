@@ -37,6 +37,7 @@ export class UsersRepository extends BaseRepository<User> {
             const currentPage = offset / limit + 1;
             const users = await User.findAll({
                 where: whereClause,
+                attributes: ['id', 'name', 'email', 'phone', 'status','company_id', 'status', 'is_verified'],
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
