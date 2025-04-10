@@ -7,7 +7,7 @@ import TaskUser from "../models/task.user";
 import User from "../models/user";
 import { fn, col } from 'sequelize';
 import Company from "../models/company";
-import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, TaskAllowedFields } from "../utils/enum.data";
 
 
 const STATUSES = [
@@ -141,7 +141,6 @@ export class TaskRepository extends BaseRepository<Task> {
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; task: any[]; }> {
 
         try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -156,8 +155,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 }
                 : {};
             if (filters) {
-                const allowedFilters = ['type', 'subject', 'start_date', 'due_date', 'priority', 'related_to', 'description', 'status'];
-                applyFilters(filters, whereClause, allowedFilters);
+                applyFilters(filters, whereClause, TaskAllowedFields);
             }
             const totalRecords = await Task.count();
 
