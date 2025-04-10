@@ -16,12 +16,11 @@ export class CreateProfilingDto {
     email?: string;
 
     @IsOptional()
-    @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
-    @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
+    @IsString()
+    @MaxLength(10, { message: 'The mobile number must be a 10-digit number.' })
     phone?: string;
 
     @IsNotEmpty({ message: 'The mobile number field is required.' })
-    @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
     mobile_no?: string;
 
