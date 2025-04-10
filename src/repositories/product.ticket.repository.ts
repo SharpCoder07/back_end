@@ -4,22 +4,48 @@ import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
 import User from "../models/user";
 import Customer from "../models/customer";
+import { Op } from "sequelize";
+import { LIMIT, OFFSET, ProductTicketAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { applyFilters } from "../utils/filters.helper";
 
 export class ProductTicketRepository extends BaseRepository<ProductTicket> {
-    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string): Promise<any> {
+    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string, filters:any): Promise<any> {
         try {
-            const supports = await ProductTicket.findAll({
-                include: [
-                    { model: Product, as: 'product', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: Customer, as: 'customer', attributes: ['id', 'company'] }
-                ],
-                offset:offset,
-            });
-            if (!supports) {
-                return false;
+            const whereClause: any = {};
+            if (search) {
+                whereClause[Op.or] = [
+                    { ticket_no: { [Op.like]: `%${search}%` } },
+                    { title: { [Op.like]: `%${search}%` } },
+                    { description: { [Op.like]: `%${search}%` } },
+                    { reference_ticket: { [Op.like]: `%${search}%` } },
+                    { priority: { [Op.like]: `%${search}%` } },
+                    { status: { [Op.like]: `%${search}%` } },
+                ];
             }
-            return supports;
+            if (filters) {
+                applyFilters(filters, whereClause, ProductTicketAllowedFields);
+            }
+            const includeOptions = [
+                { model: Product, as: 'product', attributes: ['id', 'name'] },
+                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                { model: Customer, as: 'customer', attributes: ['id', 'company'] }
+            ];
+            const totalRecords = await ProductTicket.count();
+            const filteredRecords = await ProductTicket.count({
+                where: whereClause,
+                include: includeOptions
+            });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
+            const tickets = await ProductTicket.findAll({
+                where: whereClause,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
+                include: includeOptions
+            });
+            
+            return { tickets, meta: { totalRecords, filteredRecords, totalPages, currentPage } };
         } catch (error: any) {
             log.error(error.message);
             throw new Error(error.message);
