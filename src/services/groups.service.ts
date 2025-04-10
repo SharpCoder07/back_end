@@ -11,9 +11,9 @@ export class GroupService {
     constructor() {
         this.groupsReposigory = new GroupsRepository();
     }
-    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checklist: boolean) {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checklist: boolean, filters: any) {
        try {
-        return await this.groupsReposigory.findAll(search, limit, offset, sortBy, sortOrder, checklist);
+        return await this.groupsReposigory.findAll(search, limit, offset, sortBy, sortOrder, checklist, filters);
        } catch (error: any) {
         log.error("Error in GroupService index method", error);
            throw new Error(error.message);

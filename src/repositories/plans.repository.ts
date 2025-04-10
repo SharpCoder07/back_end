@@ -5,11 +5,12 @@ import { Op } from 'sequelize';
 import PlanCheckList from "../models/plan.checklist";
 import CheckList from "../models/checklist";
 import Group from "../models/group";
-import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, PlanAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { applyFilters } from "../utils/filters.helper";
 
 
 export class PlansRepository extends BaseRepository<Plan> {
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<Plan[] | any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Plan[] | any> {
         try {
             const whereClause = search
                 ? 
@@ -22,6 +23,10 @@ export class PlansRepository extends BaseRepository<Plan> {
                 }
                 : 
                 {};
+
+            if (filters) {
+                applyFilters(filters, whereClause, PlanAllowedFields);
+            }
 
             return await Plan.findAll({
                 include: [

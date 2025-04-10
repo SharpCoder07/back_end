@@ -7,6 +7,7 @@ import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import Sequelize from "sequelize";
+import { EmployeeAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 export class EmployeeRepository extends BaseRepository<Employee> {
     public async show(id: number): Promise<Employee | any> {
         try {
@@ -57,8 +58,8 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             if (!result) {
                 return false;
             }
-             await Employee.update(data, { where: { id: id } });
-             return this.show(id);
+            await Employee.update(data, { where: { id: id } });
+            return this.show(id);
         } catch (error: Error | any) {
             log.error('Update Employee Error:', error);
             throw new Error(error.message);
@@ -76,16 +77,9 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             throw new Error(error.message);
         }
     }
-    public async findAll(
-        search: string,
-        limit: number,
-        offset: number,
-        sortBy: string,
-        sortOrder: string,
-        filters: any
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any
     ): Promise<{ totalRecords: number; filteredRecords: number; employees: any[] }> {
         try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -94,21 +88,13 @@ export class EmployeeRepository extends BaseRepository<Employee> {
                         { email: { [Op.like]: `%${search}%` } },
                         { phone: { [Op.like]: `%${search}%` } },
                         { gender: { [Op.like]: `%${search}%` } },
-                        {
-                            [Op.or]: [
-                                { '$department.name$': { [Op.like]: `%${search}%` } },
-                                { '$designation.name$': { [Op.like]: `%${search}%` } },
-                                { '$customer.company$': { [Op.like]: `%${search}%` } }
-                            ]
-                        }
+
                     ]
                 }
                 : {};
 
             if (filters) {
-                // Apply filters
-                const allowedFilters = ['first_name', 'last_name', 'gender', 'department', 'designation'];
-                applyFilters(filters, whereClause, allowedFilters);
+                applyFilters(filters, whereClause, EmployeeAllowedFields);
             }
             const totalRecords = await Employee.count();
 
@@ -135,9 +121,9 @@ export class EmployeeRepository extends BaseRepository<Employee> {
 
             const employees = await Employee.findAll({
                 where: whereClause,
-                order,
-                limit,
-                offset,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
                 include: [
                     {
                         model: Department,
@@ -170,10 +156,12 @@ export class EmployeeRepository extends BaseRepository<Employee> {
 
     public list = async (id: number | any) => {
         try {
-            return await Employee.findAll({ where: { customer_id: id }, attributes: ['id',
-                [Sequelize.literal("CONCAT(first_name, ' ', last_name)"), 'name']
+            return await Employee.findAll({
+                where: { customer_id: id }, attributes: ['id',
+                    [Sequelize.literal("CONCAT(first_name, ' ', last_name)"), 'name']
 
-            ] });
+                ]
+            });
         } catch (error: any) {
             log.error("Error in EmployeeService list method", error);
             throw new Error(error.message);

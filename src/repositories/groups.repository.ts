@@ -3,10 +3,11 @@ import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
 import CheckList from "../models/checklist";
-import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from '../utils/enum.data';
+import { GroupAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from '../utils/enum.data';
+import { applyFilters } from "../utils/filters.helper";
 
 export default class GroupRepository extends BaseRepository<Group> {
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checklist:boolean): Promise<any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checklist:boolean, filters: any): Promise<any> {
         try {
             if (!checklist) {
             const whereClause = search
@@ -19,6 +20,9 @@ export default class GroupRepository extends BaseRepository<Group> {
                     ],
                 }
                 : {};
+            if (filters) {
+                applyFilters(filters, whereClause, GroupAllowedFields);
+            }
 
             const totalRecords = await Group.count();
             const filteredRecords = await Group.count({ where: whereClause });

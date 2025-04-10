@@ -11,9 +11,9 @@ export class PlansService {
     constructor() {
         this.plansRepository = new PlansRepository();
     }
-    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         try {
-            return await this.plansRepository.findAll(search, limit, offset, sortBy, sortOrder);
+            return await this.plansRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
             log.error("Error in PlansService index method", error);
             throw error;
