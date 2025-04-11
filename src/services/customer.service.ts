@@ -4,13 +4,16 @@ import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import { BaseService } from "./base.service";
+import { AddressService } from "./address.service";
 
 const logsService = new SystemLogsService();
+const addressService = new AddressService();
 
 export class CustomerService {
     public customerRepository: CustomerRepository;
     public logsService: SystemLogsService;
     public module = "customer";
+    public addressModule = "billing_address";
     constructor() {
         this.customerRepository = new CustomerRepository();
         this.logsService = new SystemLogsService();
@@ -34,33 +37,59 @@ export class CustomerService {
     }
     public async create(data: any) {
         try {
-            const result = await this.customerRepository.create(data);
-            if (!result) {
-                throw new Error("Customer not created");
-            } else {
-                const logData = {
-                    actioned_by: data.user.id,
-                    type: this.module,
-                    type_id: result!.id,
-                    action: ACTION.CREATE,
-                    data: data || {},
-                    ip_address: data.ipAddress,
-                    user_agent: data.userAgent,
-                    message: 'Customer created successfully'
-                }
-                await this.logsService.create(logData);
-            }
-            return result;
-        } catch (error: Error | any) {
+            // Step 1: Create customer
+            const customer = await this.customerRepository.create(data);
+            if (!customer) throw new Error("Customer not created");
+            console.log("customer", customer)
+            // Step 2: Prepare and create billing address
+            const billingAddressData = {
+                address: customer.address || '',
+                city: customer.city || '',
+                state: customer.state || '',
+                country: customer.country || '',
+                zipcode: customer.zipcode || '',
+                customer_id: customer.id
+            };
+
+            const billingAddress = await addressService.create('billing', billingAddressData);
+            if (!billingAddress) throw new Error("Billing address not created");
+
+            // Step 3: Log billing address creation
+            await this.logsService.create({
+                actioned_by: data.user?.id,
+                type: this.addressModule,
+                type_id: billingAddress.id,
+                action: ACTION.CREATE,
+                data: billingAddressData,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: 'Billing address created successfully',
+            });
+
+            // Step 4: Log customer creation
+            await this.logsService.create({
+                actioned_by: data.user?.id,
+                type: this.module,
+                type_id: customer.id,
+                action: ACTION.CREATE,
+                data,
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: 'Customer created successfully',
+            });
+
+            return customer;
+        } catch (error: any) {
             log.error("Error in CustomerService create method", error);
-            throw new Error(error.message);
+            throw new Error(error?.message || "Something went wrong during customer creation");
         }
     }
+
     public async update(id: number, data: any) {
         try {
             const result = await this.customerRepository.update(id, data);
             if (!result) {
-               throw new Error("Customer not found");
+                throw new Error("Customer not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -80,11 +109,11 @@ export class CustomerService {
             throw new Error(error.message);
         }
     }
-    public async delete(id: number, data:any) {
+    public async delete(id: number, data: any) {
         try {
-            const result =  await this.customerRepository.delete(id);
+            const result = await this.customerRepository.delete(id);
             if (!result) {
-               throw new Error("Customer not found");
+                throw new Error("Customer not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id || "",
@@ -197,7 +226,7 @@ export class CustomerService {
         }
     }
 
-    public async listCustomerProduct(id:number) {
+    public async listCustomerProduct(id: number) {
         try {
             return await this.customerRepository.listCustomerProduct(id);
         } catch (error: Error | any) {
@@ -206,7 +235,7 @@ export class CustomerService {
         }
     }
 
-    public async fetchValidCustomerProducts(id:number) {
+    public async fetchValidCustomerProducts(id: number) {
         try {
             return await this.customerRepository.fetchValidCustomerProducts(id);
         } catch (error: Error | any) {
@@ -215,7 +244,7 @@ export class CustomerService {
         }
     }
 
-    public getListByField= async(searchTerm: string, field: string) => {
+    public getListByField = async (searchTerm: string, field: string) => {
         try {
             const model = Customer
             return await BaseService.getListByField(model, searchTerm, field);

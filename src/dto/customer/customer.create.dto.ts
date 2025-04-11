@@ -30,10 +30,6 @@ export class CreateCustomerDto extends BaseDto{
     website!: string;
 
     @IsString()
-    @IsOptional()
-    group!: string;
-
-    @IsString()
     @IsNotEmpty({ message: 'The currency field is required.' })
     @MaxLength(10, { message: 'The currency must be less than 10 characters.' })
     currency!: string;
@@ -42,10 +38,9 @@ export class CreateCustomerDto extends BaseDto{
     @IsOptional()
     address!: string;
 
-    @IsNumber()
     @IsOptional()
-    @Min(6, { message: 'The zipcode must be a 6-digit number.' })
-    zipcode!: number;
+    @MaxLength(6, { message: 'The zipcode must be less than 6 characters.' })
+    zipcode!: string;
 
     @IsString()
     @IsOptional()
