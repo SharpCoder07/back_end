@@ -166,9 +166,6 @@ export class CustomerRepository extends BaseRepository<Customer> {
             if (!customer) {
                 return false;
             }
-            if (data.product_id) {
-                await CustomerProduct.create({ customer_id: customer.id, product_id: data.product_id, quantity: data.quantity });
-            }
             return customer;
         } catch (error: Error | any) {
             throw new Error(error.message);

@@ -48,9 +48,9 @@ export class UpdateCustomerDto extends BaseDto implements Partial<CreateCustomer
     @IsOptional()
     address!: string;
 
-    @IsNumber()
     @IsOptional()
-    zipcode!: number;
+    @MaxLength(6, { message: 'The zipcode must be at most 6 characters long.' })
+    zipcode!: string;
 
     @IsString()
     @IsOptional()
