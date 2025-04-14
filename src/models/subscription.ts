@@ -34,8 +34,8 @@ export default class Subscription extends Model {
     @BelongsTo(() => Plan)
     plan!: Plan[]
 
-    @BelongsTo(() => Customer)
-    customer!: Customer
+    @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
+    customer!: Customer;
 
     @HasMany(() => SubscriptionTicket, { foreignKey: 'subscription_id' })
     subscriptionTickets!: SubscriptionTicket

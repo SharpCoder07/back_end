@@ -344,7 +344,6 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public latestPlan = async (id: number): Promise<Subscription | any> => {
         try {
-            console.log('id', id);
             const subscription = await Subscription.findOne({
                 where: {
                     customer_id: id,
@@ -359,9 +358,12 @@ export class CustomerRepository extends BaseRepository<Customer> {
             if (!subscription) {
                 return null;
             }
-            console.log("subscription", subscription);
             const plan = await planservice.show(subscription.plan_id);
-            return plan;
+            const result = {
+                ...plan.toJSON(),
+                subscription_id: subscription.id,
+              };
+              return result;
         } catch (error: Error | any) {
             log.error("Error in CustomerService latestPlan method", error);
             throw new Error(error.message);
