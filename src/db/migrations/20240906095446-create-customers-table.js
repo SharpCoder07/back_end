@@ -60,7 +60,7 @@ module.exports = {
       },
       employee_count: {
         type: Sequelize.STRING(15),
-        allowNull: false,
+        allowNull: true,
       },
       currency: {
         type: Sequelize.STRING(10),

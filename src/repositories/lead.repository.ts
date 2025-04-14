@@ -246,7 +246,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         source: lead.source ?? null,
                         currency: 'INR',
                         industry_type: null,
-                        employee_count: null,
+                        employee_count: lead.employee_count || null,
                         created_by: data.user.id,
                     });
 

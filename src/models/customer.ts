@@ -70,7 +70,7 @@ export default class Customer extends Model {
     industry_type!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(255), field: "employee_count" })
+    @Column({ type: DataType.STRING(15), field: "employee_count" })
     employee_count!: string;
 
     @AllowNull(false)
