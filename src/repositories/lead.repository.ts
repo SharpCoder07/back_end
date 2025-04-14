@@ -254,7 +254,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                         await CustomerProduct.create({
                             customer_id: newCustomer.id,
                             product_id: lead.product_id,
-                            product_type: null
+                            product_type: null,
+                            quantity: lead.value || 0
                         });
                     }
 
