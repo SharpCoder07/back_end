@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, Column, DataType, HasMany, Model, Table, ForeignKey, BeforeCreate } from "sequelize-typescript";
+import { AllowNull, Column, DataType, HasMany, Model, Table, ForeignKey, BeforeCreate, BelongsTo } from "sequelize-typescript";
 import User from './user';
 import BillingAddress from './billing.address';
 import ShippingAddress from './shipping.address';
@@ -70,7 +70,7 @@ export default class Customer extends Model {
     industry_type!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(255), field: "employee_count" })
+    @Column({ type: DataType.STRING(15), field: "employee_count" })
     employee_count!: string;
 
     @AllowNull(false)
@@ -101,4 +101,7 @@ export default class Customer extends Model {
           instance.created_by = options.userId;
         }
       }
+
+  @BelongsTo(() => User)
+    createdBy!: User;
 }

@@ -190,6 +190,7 @@ export class ProfilingService {
                 source: result.source,
                 assigned_to: null,
                 assigned_by: null,
+                employee_count: result.employee_count || null,
                 product_id: product.id || null,
                 ipAddress: data.ipAddress,
                 userAgent: data.userAgent,

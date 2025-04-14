@@ -230,7 +230,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             const { status, user, ipAddress, userAgent } = data;
 
             if (status === 'won') {
-                const existingCustomer = await Customer.findOne({ where: { company: lead.company } });
+                const existingCustomer = await Customer.findOne({ where: { company: lead.company, official_email: lead.email } });
 
                 if (!existingCustomer) {
                     const newCustomer = await Customer.create({
@@ -246,7 +246,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         source: lead.source ?? null,
                         currency: 'INR',
                         industry_type: null,
-                        employee_count: null,
+                        employee_count: lead.employee_count || null,
                         created_by: data.user.id,
                     });
 
@@ -254,7 +254,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                         await CustomerProduct.create({
                             customer_id: newCustomer.id,
                             product_id: lead.product_id,
-                            product_type: null
+                            product_type: null,
+                            quantity: lead.value || 0
                         });
                     }
 

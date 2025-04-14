@@ -153,6 +153,10 @@ export class Lead extends Model<Lead> {
   })
   lastContact!: Date;
 
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(15), field: "employee_count" })
+  employee_count!: string;
+
   @BelongsTo(() => User)
   assignedTo!: User;
 

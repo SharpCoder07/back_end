@@ -260,6 +260,9 @@ export class Profiling extends Model<Profiling> {
   @BelongsTo(() => User, { as: 'assignedBy', foreignKey: 'assigned_by' })
   assignedBy?: User;
 
+  @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
+  createdBy?: User;
+
   @BeforeCreate
   static setCreatedBy(instance: Profiling, options: any) {
     if (options.userId) {

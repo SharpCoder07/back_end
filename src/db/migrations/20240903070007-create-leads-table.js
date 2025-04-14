@@ -52,6 +52,10 @@ module.exports = {
         type: DataTypes.STRING(10),
         allowNull: true
       },
+      employee_count: {
+        type: Sequelize.STRING(15),
+        allowNull: true,
+      },
       value: {
         type: DataTypes.STRING(50),
         allowNull: true

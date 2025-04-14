@@ -42,7 +42,13 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         model: User,
                         as: 'assignedBy',
                         attributes: ['id', 'name']
-                    }, {
+                    },
+                    {
+                        model: User,
+                        as: 'createdBy',
+                        attributes: ['id', 'name']
+                    },
+                    {
                         model: Product,
                         as: 'product',
                         attributes: ['id', 'name']
@@ -177,6 +183,11 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     {
                         model: User,
                         as: 'assignedBy',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: User,
+                        as: 'createdBy',
                         attributes: ['id', 'name']
                     },
                     {

@@ -116,4 +116,8 @@ export class CreateLeadDto {
     @IsNumber()
     @IsOptional()
     product_id!: number;
+
+    @IsNotEmpty({ message: 'The employee count field is required.' })
+    @IsString()
+    employee_count!: string;
 }
