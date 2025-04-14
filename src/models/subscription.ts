@@ -4,7 +4,7 @@ import Plan from './plan';
 import { DateWithTime } from '../utils/date.with.time';
 import { SubscriptionTicket } from './subscription.ticket';
 import Customer from './customer';
-@Table({ tableName: 'subscriptions', paranoid: true, defaultScope: { attributes: { exclude: ['plan_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'subscriptions', paranoid: true, defaultScope: { attributes: { exclude: [ 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
 export default class Subscription extends Model {
     @AllowNull(false)

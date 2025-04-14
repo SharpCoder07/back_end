@@ -19,6 +19,7 @@ import { log } from "../config/logger.config";
 import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { PlansService } from "../services/plans.service";
 
 export interface RowData {
     company: string,
@@ -33,6 +34,7 @@ export interface RowData {
     address: string,
     zipcode: string,
 }
+const planservice = new PlansService();
 export class CustomerRepository extends BaseRepository<Customer> {
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[] | any> {
         try {
@@ -337,6 +339,32 @@ export class CustomerRepository extends BaseRepository<Customer> {
         } catch (error: any) {
             log.error("Error in fetching customer products", error);
             throw new Error(error.message || "Error in fetching customer products");
+        }
+    }
+
+    public latestPlan = async (id: number): Promise<Subscription | any> => {
+        try {
+            console.log('id', id);
+            const subscription = await Subscription.findOne({
+                where: {
+                    customer_id: id,
+                    status: 'active',
+                    end_date: {
+                        [Op.gte]: new Date(),
+                    },
+                },
+                order: [['createdAt', 'DESC']],
+            });
+
+            if (!subscription) {
+                return null;
+            }
+            console.log("subscription", subscription);
+            const plan = await planservice.show(subscription.plan_id);
+            return plan;
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService latestPlan method", error);
+            throw new Error(error.message);
         }
     }
 }

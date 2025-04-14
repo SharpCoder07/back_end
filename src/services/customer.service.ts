@@ -40,7 +40,6 @@ export class CustomerService {
             // Step 1: Create customer
             const customer = await this.customerRepository.create(data);
             if (!customer) throw new Error("Customer not created");
-            console.log("customer", customer)
             // Step 2: Prepare and create billing address
             const billingAddressData = {
                 address: customer.address || '',
@@ -250,6 +249,15 @@ export class CustomerService {
             return await BaseService.getListByField(model, searchTerm, field);
         } catch (error: Error | any) {
             log.error("Error in CustomerService getListByField method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public latestPlan = async (id: number) => {
+        try {
+            return await this.customerRepository.latestPlan(id);
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService latestPlan method", error);
             throw new Error(error.message);
         }
     }

@@ -215,4 +215,18 @@ export class CustomerController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public latestPlan = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const id = Number(req.params.id);
+            const result = await this.customerService.latestPlan(id);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No latest plan found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Plans retrieved successfully");
+        }
+        catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
