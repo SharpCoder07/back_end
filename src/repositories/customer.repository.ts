@@ -302,27 +302,38 @@ export class CustomerRepository extends BaseRepository<Customer> {
     }
 
     public async listCustomerProduct(id: number): Promise<{ id: number; name: string }[] | false> {
+
         try {
-            const result = await Customer.findByPk(id, {
+            const customerProducts = await CustomerProduct.findAll({
+                where: { customer_id: id },
                 include: [
                     {
-                        model: CustomerProduct,
-                        include: [{ model: Product, attributes: ['id', 'name'] }],
+                        model: Product,
+                        attributes: ['id', 'name'],
+                        as: 'product',
                     },
+
                 ],
-                group: ['product_id'],
+                attributes: [], // Don't need fields from CustomerProduct
+                raw: true,
+                nest: true,
             });
 
-            if (!result) return false;
+            // Deduplicate by product ID
+            const uniqueProductsMap = new Map<number, { id: number; name: string }>();
+            customerProducts.forEach((cp) => {
+                const product = cp.product;
+                if (product && !uniqueProductsMap.has(product.id)) {
+                    uniqueProductsMap.set(product.id, { id: product.id, name: product.name });
+                }
 
-            return result.products.map((cp) => ({
-                id: cp.product.id,
-                name: cp.product.name,
-            }));
+            });
+            return Array.from(uniqueProductsMap.values());
         } catch (error: any) {
             throw new Error(error.message);
         }
     }
+
     public fetchValidCustomerProducts = async (customerId: number): Promise<CustomerProduct | null> => {
         try {
             const currentDate = new Date().toISOString().split('T')[0];
@@ -362,8 +373,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const result = {
                 ...plan.toJSON(),
                 subscription_id: subscription.id,
-              };
-              return result;
+            };
+            return result;
         } catch (error: Error | any) {
             log.error("Error in CustomerService latestPlan method", error);
             throw new Error(error.message);

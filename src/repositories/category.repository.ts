@@ -21,13 +21,15 @@ export class CategoryRepository extends BaseRepository<Category> {
             }
             const totalRecords = await Category.count();
             const filteredRecords = await Category.count({ where: whereClause });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
             const categories = await Category.findAll({
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET
             });
-            return { categories, totalRecords, filteredRecords };
+            return { categories, totalRecords, filteredRecords, totalPages, currentPage };
 
         } catch (error: any) {
             log.error("Error to fetch data from category", error);
