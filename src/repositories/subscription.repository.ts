@@ -18,7 +18,6 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
                         { status: { [Op.like]: `%${search}%` } },
                         { start_date: { [Op.like]: `%${search}%` } },
                         { end_date: { [Op.like]: `%${search}%` } },
-                        { '$plan.name$': { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
@@ -37,7 +36,6 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
                 order,
                 limit,
                 offset,
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
                 include: [
                     { model: Plan, as: 'plan', attributes: ['id', 'name'] }
                 ]

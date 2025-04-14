@@ -4,7 +4,7 @@ import Plan from './plan';
 import { DateWithTime } from '../utils/date.with.time';
 import { SubscriptionTicket } from './subscription.ticket';
 import Customer from './customer';
-@Table({ tableName: 'subscriptions', paranoid: true, defaultScope: { attributes: { exclude: ['plan_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'subscriptions', paranoid: true, defaultScope: { attributes: { exclude: [ 'createdAt', 'updatedAt', 'deletedAt'] } } })
 
 export default class Subscription extends Model {
     @AllowNull(false)
@@ -34,8 +34,8 @@ export default class Subscription extends Model {
     @BelongsTo(() => Plan)
     plan!: Plan[]
 
-    @BelongsTo(() => Customer)
-    customer!: Customer
+    @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
+    customer!: Customer;
 
     @HasMany(() => SubscriptionTicket, { foreignKey: 'subscription_id' })
     subscriptionTickets!: SubscriptionTicket

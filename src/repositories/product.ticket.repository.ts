@@ -45,7 +45,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 include: includeOptions
             });
             
-            return { tickets, meta: { totalRecords, filteredRecords, totalPages, currentPage } };
+            return {  totalRecords, filteredRecords, totalPages, currentPage, tickets };
         } catch (error: any) {
             log.error(error.message);
             throw new Error(error.message);

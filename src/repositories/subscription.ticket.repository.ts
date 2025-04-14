@@ -124,8 +124,6 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
 
     public async create(data: any): Promise<SubscriptionTicket | any> {
         try {
-            const assignedBy = data.user?.id;
-            data.assigned_by = assignedBy;
             data.created_by = data.user?.id;
             const result = await SubscriptionTicket.create(data);
             if (!result) {
@@ -140,8 +138,6 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
 
     public async update(id: number, data: any): Promise<SubscriptionTicket | any> {
         try {
-            const assignedBy = data.user?.id;
-            data.assigned_by = assignedBy;
             const result = await SubscriptionTicket.update(data, { where: { id: id } });
             if (!result) {
                 return false;
