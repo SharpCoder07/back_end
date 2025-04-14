@@ -221,7 +221,7 @@ export class CustomerController {
             const id = Number(req.params.id);
             const result = await this.customerService.latestPlan(id);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No latest plan found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan not subscribed.");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Plans retrieved successfully");
         }
