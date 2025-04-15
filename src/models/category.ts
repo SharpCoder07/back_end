@@ -11,4 +11,8 @@ export default class Category extends Model {
     @Column({ type: DataType.STRING(255), field: "description" })
     description!: number;
 
+    @AllowNull(false)
+    @Column({  type: DataType.ENUM('active', 'inactive'),  field: 'status',  defaultValue: 'active'})
+    status!: string;
+
 }

@@ -84,7 +84,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     { model: BillingAddress },
                     { model: ShippingAddress },
                     { model: Employee },
-                    { model: Subscription }
+                    { model: Subscription },
+                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                 ]
             });
 
