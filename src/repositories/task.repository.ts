@@ -8,6 +8,7 @@ import User from "../models/user";
 import { fn, col } from 'sequelize';
 import Company from "../models/company";
 import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, TaskAllowedFields } from "../utils/enum.data";
+import Sequelize from "sequelize";
 
 
 const STATUSES = [
@@ -146,7 +147,8 @@ export class TaskRepository extends BaseRepository<Task> {
                     [Op.or]: [
                         { subject: { [Op.like]: `%${search}%` } },
                         { type: { [Op.like]: `%${search}%` } },
-                        { start_date: { [Op.like]: `%${search}%` } },
+                        Sequelize.literal(`DATE_FORMAT(start_date, '%Y-%m-%d') LIKE '%${search}%'`),
+                        Sequelize.literal(`DATE_FORMAT(due_date, '%Y-%m-%d') LIKE '%${search}%'`),
                         { due_date: { [Op.like]: `%${search}%` } },
                         { priority: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },

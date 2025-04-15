@@ -242,7 +242,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         city: lead.city ?? null,
                         state: lead.state ?? null,
                         country: lead.country ?? null,
-                        zipCode: lead.zipcode ?? null,
+                        zipcode: lead.zipcode ?? null,
                         source: lead.source ?? null,
                         currency: 'INR',
                         industry_type: null,
@@ -255,7 +255,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                             customer_id: newCustomer.id,
                             product_id: lead.product_id,
                             product_type: null,
-                            quantity: lead.value || 0
+                            quantity: lead.value || "0"
                         });
                     }
 
