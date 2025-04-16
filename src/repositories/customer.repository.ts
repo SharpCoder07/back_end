@@ -56,6 +56,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         { industry_type: { [Op.like]: `%${search}%` } },
                         { employee_count: { [Op.like]: `%${search}%` } },
                         { is_admin_company: { [Op.like]: `%${search}%` } },
+                        { '$createdBy.name$': { [Op.like]: `%${search}%` } },
                     ]
                 }
                 : {};
@@ -63,13 +64,16 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 applyFilters(filters, whereClause, CustomerAllowedFields);
             }
             const totalRecords = await Customer.count();
-
+            const includeClause = [
+                { model: BillingAddress },
+                { model: ShippingAddress },
+                { model: Employee },
+                { model: Subscription },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: search ? true: false },
+            ];
             const filteredRecords = await Customer.count({
                 where: whereClause,
-                include: [
-                    { model: Employee },
-                    { model: Subscription }
-                ]
+                include: includeClause,
             });
 
             const totalPages = Math.ceil(filteredRecords / limit);
@@ -80,13 +84,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: [
-                    { model: BillingAddress },
-                    { model: ShippingAddress },
-                    { model: Employee },
-                    { model: Subscription },
-                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                ]
+                include: includeClause
             });
 
             return {
