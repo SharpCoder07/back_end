@@ -114,7 +114,7 @@ export class Lead extends Model<Lead> {
 
   @AllowNull(false)
   @Column({
-    type: DataType.ENUM('call-done','follow-up','in-progress','invalid','loss','mail-done','no-action','on-hold','price-awaited','quotation-shared','won'),
+    type: DataType.ENUM('call-done', 'follow-up', 'in-progress', 'invalid', 'loss', 'mail-done', 'no-action', 'on-hold', 'price-awaited', 'quotation-shared', 'won'),
     field: 'status',
     defaultValue: 'no-action',
   })
@@ -157,17 +157,18 @@ export class Lead extends Model<Lead> {
   @Column({ type: DataType.STRING(15), field: "employee_count" })
   employee_count!: string;
 
-  @BelongsTo(() => User)
+  @BelongsTo(() => User, { as: 'assignedTo', foreignKey: 'assigned_to' })
   assignedTo!: User;
 
-  @BelongsTo(() => User)
+  @BelongsTo(() => User, { as: 'assignedBy', foreignKey: 'assigned_by' })
   assignedBy!: User;
 
-  @BelongsTo(() => User)
+  @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
   createdBy!: User;
 
-  @BelongsTo(() => Product)
+  @BelongsTo(() => Product, { as: 'product', foreignKey: 'product_id' })
   product!: Product;
+
 
   @BeforeCreate
   static setCreatedBy(instance: Lead, options: any) {

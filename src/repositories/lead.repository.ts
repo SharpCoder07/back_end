@@ -142,6 +142,13 @@ export class LeadRepository extends BaseRepository<Lead> {
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
 
+            const includeClause = [
+                { model: User, as: 'assignedTo', attributes: ['id', 'name']},
+                { model: User, as: 'assignedBy', attributes: ['id', 'name']},
+                { model: User, as: 'createdBy', attributes: ['id', 'name']},
+                { model: Product, as: 'product', attributes: ['id', 'name']}
+            ];
+
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -160,6 +167,11 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { country: { [Op.like]: `%${search}%` } },
                         { tags: { [Op.like]: `%${search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
+                        { status: { [Op.like]: `%${search}%` } },
+                        { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                        { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                        { '$createdBy.name$': { [Op.like]: `%${search}%` } },
+                        { '$product.name$': { [Op.like]: `%${search}%` } }
                     ],
                 }
                 : {};
@@ -174,7 +186,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             }
 
             const totalRecords = await Lead.count();
-            const filteredRecords = await Lead.count({ where: whereClause });
+            const filteredRecords = await Lead.count({ where: whereClause, include: includeClause });
             const totalPages = Math.ceil(filteredRecords / limit);
             const currentPage = offset / limit + 1;
 
@@ -183,12 +195,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: [
-                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
-                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                    { model: Product, as: 'product', attributes: ['id', 'name'] }
-                ]
+                include: includeClause
             });
 
             return {
