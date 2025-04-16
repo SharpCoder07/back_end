@@ -78,7 +78,7 @@ export class SubscriptionTicket extends Model {
     @BelongsTo(() => Employee, { foreignKey: 'employee_id' })
     employee!: Employee[]
 
-    @BelongsTo(() => CheckList, {as: 'checkList', foreignKey: 'checklist_id' })
+    @BelongsTo(() => CheckList, {as: 'checklist', foreignKey: 'checklist_id' })
     checkList!: CheckList
 
     @BelongsTo(() => User, { as: 'assignedTo', foreignKey: 'assigned_to' })
