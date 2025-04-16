@@ -137,7 +137,7 @@ module.exports = {
         parent_id: null,
         status: 'active',
       },
-    ], {});
+    ], {ignoreDuplicates: true});
   },
 
   async down(queryInterface, Sequelize) {

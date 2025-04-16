@@ -36,7 +36,7 @@ module.exports = {
         name: 'call',
         parent_id: null,
 
-      },], {});
+      },], {ignoreDuplicates: true});
   },
 
   async down (queryInterface, Sequelize) {

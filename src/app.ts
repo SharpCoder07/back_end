@@ -43,7 +43,7 @@ class App{
     public async dbconnect(): Promise<void>{
         try{
            const connect = await database.authenticate();
-           console.log("Successfully connected", connect);
+           console.log("Successfully connected");
         }catch(error){
             console.log("Error in connection", error)
             console.log(error);
@@ -61,7 +61,7 @@ class App{
             ], 
             credentials: true,
             methods: 'GET, POST, PUT, PATCH, DELETE', 
-            allowedHeaders: 'Content-Type, Authorization, Cache-Control',
+            allowedHeaders: ['Content-Type, Authorization, Cache-Control'],
         }));
         this.app.use(cookieParser());
         this.app.use(express.urlencoded({extended: true}));
