@@ -53,9 +53,6 @@ export class Task extends Model<Task> {
   @Column({ type: DataType.DATE, allowNull: false, defaultValue: DataType.NOW })
   public updatedAt!: Date;
 
-  @Column({ type: DataType.DATE, allowNull: true })
-  public deletedAt!: Date;
-
   @BelongsTo(() => Company, { foreignKey: 'company_id', as: 'company' })
   public company!: Company;
 
