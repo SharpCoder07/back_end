@@ -33,8 +33,8 @@ module.exports = {
         onUpdate: 'CASCADE'
       },
       quantity: {
-        type: Sequelize.INTEGER,
-        allowNull: false
+        type: Sequelize.STRING(20),
+        allowNull: true
       },
       status: {
         type: Sequelize.ENUM('active', 'inactive'),
