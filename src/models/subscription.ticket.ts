@@ -90,7 +90,7 @@ export class SubscriptionTicket extends Model {
     @BelongsTo(() => User, { foreignKey: 'created_by' })
     createdBy!: User
 
-    @BelongsTo(() => Subscription, { foreignKey: 'subscription_id' })
+    @BelongsTo(() => Subscription, { as: 'subscription', foreignKey: 'subscription_id' })
     subscription!: Subscription
 
 }

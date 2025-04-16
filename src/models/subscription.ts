@@ -31,7 +31,7 @@ export default class Subscription extends Model {
     @Column({ type: DataType.ENUM('active', 'inactive'), field: "status",  defaultValue: 'active' })
     status!: string;
 
-    @BelongsTo(() => Plan)
+    @BelongsTo(() => Plan, { foreignKey: 'plan_id', as: 'plan' })
     plan!: Plan[]
 
     @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })

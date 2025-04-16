@@ -22,6 +22,13 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                     { description: { [Op.like]: `%${search}%` } },
                     { priority: { [Op.like]: `%${search}%` } },
                     { status: { [Op.like]: `%${search}%` } },
+                    { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                    { '$employee.first_name$': { [Op.like]: `%${search}%` } },
+                    { '$employee.last_name$': { [Op.like]: `%${search}%` } },
+                    { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$checklist.name$': { [Op.like]: `%${search}%` } },
+                    { '$subscription.plan.name$': { [Op.like]: `%${search}%` } },
+                    { '$subscription.customer.company$': { [Op.like]: `%${search}%` } },
                 ];
             }
             if (filters) {
@@ -48,9 +55,10 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 },
                 {
                     model: Subscription,
+                     as: 'subscription',
                     include: [
-                        { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
-                        { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                        { model: Plan, as: 'plan', attributes: ['id', 'name', 'no_of_tickets'], required: search ? true: false },
+                        { model: Customer, as: 'customer', attributes: ['id', 'company'],  required: search ? true: false },
                     ],
                 }
             ];
