@@ -122,7 +122,7 @@ export class TaskRepository extends BaseRepository<Task> {
             }
         } catch (error: any) {
             log.error('Error in task repository assigning task to users:', error);
-            throw new Error('Failed to assign users to task');
+            throw new Error(error.message);
         }
     }
 
@@ -147,50 +147,53 @@ export class TaskRepository extends BaseRepository<Task> {
                     [Op.or]: [
                         { subject: { [Op.like]: `%${search}%` } },
                         { type: { [Op.like]: `%${search}%` } },
-                        Sequelize.literal(`DATE_FORMAT(start_date, '%Y-%m-%d') LIKE '%${search}%'`),
-                        Sequelize.literal(`DATE_FORMAT(due_date, '%Y-%m-%d') LIKE '%${search}%'`),
+                        Sequelize.literal(`DATE_FORMAT(start_date, '%Y-%m-%d-%H:%i') LIKE '%${search}%'`),
+                        Sequelize.literal(`DATE_FORMAT(due_date, '%Y-%m-%d-%H:%i') LIKE '%${search}%'`),
                         { due_date: { [Op.like]: `%${search}%` } },
                         { priority: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
                         { description: { [Op.like]: `%${search}%` } },
+                        { '$createdBy.name$': { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
             if (filters) {
                 applyFilters(filters, whereClause, TaskAllowedFields);
             }
+            const includeClause = [
+                {
+                    model: Company,
+                    as: 'company',
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: User,
+                    as: 'createdBy',
+                    attributes: ['id', 'name'],
+                    required: search ? true : false
+                },
+                {
+                    model: User,
+                    as: 'users',
+                    attributes: ['id', 'name'],
+                    through: { attributes: [] },
+                    required: search ? true : false
+                }
+            ]
             const totalRecords = await Task.count();
 
             const filteredRecords = await Task.count({
                 where: whereClause,
-                include: [
-                    { model: Company, as: 'company', attributes: ['id', 'name'] },
-                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                    {
-                        model: User,
-                        as: 'users',
-                        attributes: ['id', 'name'],
-                        through: { attributes: [] }
-                    }
-                ]
+                include: includeClause
             });
             const totalPages = Math.ceil(filteredRecords / limit);
             const currentPage = offset / limit + 1;
             const task = await Task.findAll({
                 where: whereClause,
-                order:[[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: [
-                    { model: Company, as: 'company', attributes: ['id', 'name'] },
-                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                    {
-                        model: User,
-                        as: 'users',
-                        attributes: ['id', 'name'],
-                        through: { attributes: [] }
-                    }
-                ]
+                include: includeClause
             });
 
             return {

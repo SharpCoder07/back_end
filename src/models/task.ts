@@ -1,7 +1,6 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany, BelongsToMany } from 'sequelize-typescript';
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany, BelongsToMany, AllowNull } from 'sequelize-typescript';
 import  Customer  from './customer';
 import  User  from './user';
-import { DateWithTime } from '../utils/date.with.time';
 import Company from './company';
 
 @Table({ tableName: 'tasks', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
@@ -14,9 +13,6 @@ export class Task extends Model<Task> {
   @Column({ type: DataType.INTEGER, allowNull: true })
   public company_id!: number | null;
 
-  @Column({ type: DataType.ENUM('public', 'billable'), allowNull: true })
-  public type!: string;
-
   @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
   public is_public!: boolean;
 
@@ -26,10 +22,12 @@ export class Task extends Model<Task> {
   @Column({ type: DataType.STRING(150), allowNull: false })
   public subject!: string;
 
-  @DateWithTime({allowNull: false})
+  @AllowNull(true)
+  @Column({ type: DataType.DATE, field: 'start_date' })
   public start_date!: Date;
 
-  @DateWithTime({allowNull: true})
+  @AllowNull(true)
+  @Column({ type: DataType.DATE, field: 'due_date' })
   public due_date!: Date | null;
 
   @Column({ type: DataType.ENUM('low', 'medium', 'high', 'urgent'), allowNull: false })
@@ -52,9 +50,6 @@ export class Task extends Model<Task> {
 
   @Column({ type: DataType.DATE, allowNull: false, defaultValue: DataType.NOW })
   public updatedAt!: Date;
-
-  @Column({ type: DataType.DATE, allowNull: true })
-  public deletedAt!: Date;
 
   @BelongsTo(() => Company, { foreignKey: 'company_id', as: 'company' })
   public company!: Company;

@@ -20,6 +20,9 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     { reference_ticket: { [Op.like]: `%${search}%` } },
                     { priority: { [Op.like]: `%${search}%` } },
                     { status: { [Op.like]: `%${search}%` } },
+                    { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                    { '$customer.company$': { [Op.like]: `%${search}%` } },
+                    { '$product.name$': { [Op.like]: `%${search}%` } }
                 ];
             }
             if (filters) {

@@ -102,6 +102,6 @@ export default class Customer extends Model {
         }
       }
 
-  @BelongsTo(() => User)
+  @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User;
 }

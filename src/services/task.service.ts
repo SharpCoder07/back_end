@@ -143,7 +143,7 @@ export class TaskService {
 
     public async assignTaskToUser(taskId: number | string, data: any) {
         try {
-            const result = await this.taskRepository.assignTaskToUser(taskId, data.assignee, 'update');
+            const result = await this.taskRepository.assignTaskToUser(taskId, data.assignee);
             if (!result) {
                 return false;
             }

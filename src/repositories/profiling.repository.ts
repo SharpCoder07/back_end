@@ -153,7 +153,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         { designation: { [Op.like]: `%{search}%` } },
                         { source: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
-                        { product_id: { [Op.like]: `%${search}%` } },
+                        { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                        { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                        { '$createdBy.name$': { [Op.like]: `%${search}%` } },
+                        { '$product.name$': { [Op.like]: `%${search}%` } }
                     ],
                 }
                 : {};
@@ -163,9 +166,31 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             if (filters) {
                 applyFilters(filters, whereClause, ProfilingAllowedFields);
             }
+            const includeClause = [
+                {
+                    model: User,
+                    as: 'assignedTo',
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: User,
+                    as: 'assignedBy',
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: User,
+                    as: 'createdBy',
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: Product,
+                    as: 'product',
+                    attributes: ['id', 'name']
+                },
+            ]
             const totalRecords = await Profiling.count();
 
-            const filteredRecords = await Profiling.count({ where: whereClause, include: [{ model: User, as: 'assignedTo', attributes: ['id', 'name'] }] });
+            const filteredRecords = await Profiling.count({ where: whereClause, include: includeClause });
             const totalPages = Math.ceil(filteredRecords / limit);
             const currentPage = offset / limit + 1;
 
@@ -174,28 +199,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: [
-                    {
-                        model: User,
-                        as: 'assignedTo',
-                        attributes: ['id', 'name']
-                    },
-                    {
-                        model: User,
-                        as: 'assignedBy',
-                        attributes: ['id', 'name']
-                    },
-                    {
-                        model: User,
-                        as: 'createdBy',
-                        attributes: ['id', 'name']
-                    },
-                    {
-                        model: Product,
-                        as: 'product',
-                        attributes: ['id', 'name']
-                    },
-                ]
+                include: includeClause
             });
 
 
