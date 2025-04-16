@@ -20,9 +20,9 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.INTEGER, field: "product_id" })
     product_id!: number;
 
-    @AllowNull(false)
-    @Column({ type: DataType.INTEGER, field: "quantity", defaultValue: 0 })
-    quantity!: number;
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(10), field: "quantity", defaultValue: 0 })
+    quantity!: string;
 
     @AllowNull(true)
     @Column({ type: DataType.DATE, field: "start_date" })

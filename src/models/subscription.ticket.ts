@@ -78,16 +78,16 @@ export class SubscriptionTicket extends Model {
     @BelongsTo(() => Employee, { foreignKey: 'employee_id' })
     employee!: Employee[]
 
-    @BelongsTo(() => CheckList, { foreignKey: 'checklist_id' })
+    @BelongsTo(() => CheckList, {as: 'checklist', foreignKey: 'checklist_id' })
     checkList!: CheckList
 
-    @BelongsTo(() => User, { foreignKey: 'assigned_to' })
+    @BelongsTo(() => User, { as: 'assignedTo', foreignKey: 'assigned_to' })
     assignedTo!: User
 
-    @BelongsTo(() => User, { foreignKey: 'assigned_by' })
+    @BelongsTo(() => User, { as: 'assignedBy', foreignKey: 'assigned_by' })
     assignedBy!: User
 
-    @BelongsTo(() => User, { foreignKey: 'created_by' })
+    @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User
 
     @BelongsTo(() => Subscription, { as: 'subscription', foreignKey: 'subscription_id' })

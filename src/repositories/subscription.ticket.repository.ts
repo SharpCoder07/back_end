@@ -37,10 +37,12 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             const includeOptions = [
                 {
                     model: CheckList,
+                    as: 'checklist',
                     attributes: ['id', 'name'],
                 },
                 {
                     model: Employee,
+                    as: 'employee',
                     attributes: ['id', 'first_name', 'last_name'],
                 },
                 {
