@@ -1,10 +1,12 @@
-import { IsNotEmpty, IsOptional, IsString, MinLength, MaxLength, IsIn, Matches, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MinLength, MaxLength, IsIn, Matches, ValidateIf } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import { IsUnique } from '../../validators/unique.validator';
 import { Employee }  from '../../models/employee';
 import  Designation  from '../../models/designation';
 import Department from '../../models/department';
 import Customer from '../../models/customer';
+import { Transform } from 'class-transformer';
+
 
 
 export class CreateEmployeeDto {
@@ -31,7 +33,8 @@ export class CreateEmployeeDto {
     @IsUnique(Employee, 'phone', 'id', { message: 'The phone no has already been taken.' })
     phone?: string;
    
-    @IsOptional()
+    @ValidateIf((obj) => obj.department_id !== null && obj.department_id !== undefined && obj.department_id !== '')
+    @Transform(({ value }) => value === '' ? null : Number(value))
     @IsExists(Department, { message: 'Department id is not valid.' })
     department_id?: number;
 
