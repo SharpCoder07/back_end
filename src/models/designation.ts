@@ -1,11 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  DataType,
-  ForeignKey,
-  BelongsTo,
-} from "sequelize-typescript";
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from "sequelize-typescript";
 import Department from "./department";
 
 @Table({ tableName: "designations", paranoid: true, defaultScope: { attributes: { exclude: ["department_id","createdAt", "updatedAt", "deletedAt"] } } })
@@ -19,7 +12,7 @@ export default class Designation extends Model {
     @ForeignKey(() => Department)
     @Column({
         type: DataType.INTEGER,
-        allowNull: false,
+        allowNull: true,
     })
     public department_id!: number;
 
