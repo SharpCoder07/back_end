@@ -10,8 +10,8 @@ COPY . .
 
 # RUN npm run build
 
-ENV EXPOSE 3001
+ENV EXPOSE=3001
 
-ENV EXPOSE 3000
+ENV EXPOSE=3000
 
 # CMD ["sh", "-c", "npm run migrate && npm run start:dev"]
