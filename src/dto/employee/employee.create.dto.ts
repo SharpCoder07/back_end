@@ -31,7 +31,7 @@ export class CreateEmployeeDto {
     @IsUnique(Employee, 'phone', 'id', { message: 'The phone no has already been taken.' })
     phone?: string;
    
-    @IsNotEmpty({ message: 'The department field is required.' })
+    @IsOptional()
     @IsExists(Department, { message: 'Department id is not valid.' })
     department_id?: number;
 
