@@ -19,7 +19,6 @@ module.exports = {
       name: {
         type: Sequelize.STRING(50),
         allowNull: false,
-        unique: true,
       },
       description: {
         type: Sequelize.STRING(255),
@@ -29,6 +28,10 @@ module.exports = {
         type: Sequelize.ENUM('active', 'inactive'),
         allowNull: false,
         defaultValue: 'active',
+      },
+      visibility: {
+        type: Sequelize.ENUM('admin', 'global'),
+        allowNull: true,
       },
       createdAt: {
         type: Sequelize.DATE,

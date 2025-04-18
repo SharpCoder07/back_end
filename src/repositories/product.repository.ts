@@ -100,7 +100,8 @@ export class ProductRepository extends BaseRepository<Product> {
             if (!product) {
                 return false;
             }
-            return await Product.update(data, { where: { id } });
+            await Product.update(data, { where: { id } });
+            return this.show(id);
         } catch (error: Error | any) {
             log.error("Error to update product", error);
             throw new Error(error.message);
