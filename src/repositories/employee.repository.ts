@@ -46,7 +46,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
             if (!result) {
                 return false;
             }
-            return result;
+            return this.show(result.id);
         } catch (error: Error | any) {
             log.error('Create Employee Error:', error);
             throw new Error(error.message);

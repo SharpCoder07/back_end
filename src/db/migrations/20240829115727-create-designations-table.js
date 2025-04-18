@@ -29,6 +29,10 @@ module.exports = {
         allowNull: false,
         defaultValue: 'active',
       },
+      visibility: {
+        type: Sequelize.ENUM('admin', 'global'),
+        allowNull: true,
+      },
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,
