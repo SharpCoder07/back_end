@@ -6,7 +6,7 @@ import Product from "./product";
   paranoid: true,
   defaultScope: {
     attributes: {
-      exclude: ['createdAt', 'updatedAt', 'deletedAt', 'assigned_by', 'assigned_to']
+      exclude: ['createdAt', 'updatedAt', 'deletedAt']
     }
   }
 })

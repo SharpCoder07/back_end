@@ -1,15 +1,23 @@
 import { log } from '../config/logger.config';
 import { Op } from 'sequelize';
 import User from '../models/user';
+import Product from '../models/product';
 
 export class BaseService {
     constructor() { }
 
     static getListByField = async (model: any, searchTerm: string, nameField: string = 'name'): Promise<any> => {
         try {
-            if (nameField === 'assign_to' || nameField === 'created_by' || nameField === 'assigned_by') {
+            let whereClause: any = {};
+            if (nameField === 'assigned_to' || nameField === 'created_by' || nameField === 'assigned_by') {
                 model = User;
                 nameField = 'name';
+                whereClause['status'] = 'active';
+            }
+            if (nameField === 'product_id') {
+                model = Product;
+                nameField = 'name';
+                whereClause['status'] = 'published';
             }
             const results = await model.findAll({
                 where: {
