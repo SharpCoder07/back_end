@@ -8,7 +8,7 @@ import User from "../models/user";
 import Customer from "../models/customer";
 import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
-import { ACTION, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { ACTION, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { SystemLogsService } from "../services/system.logs.services";
 
 export interface RowData {
@@ -98,22 +98,22 @@ export class LeadRepository extends BaseRepository<Lead> {
             const productMap = await this.getProductMap();
             const leadData = sheetData.map((row: any) => {
                 return {
-                    name:           row["Name"] || row['name'] || null,
-                    company:        row["Company"] || row['company'] || null,
-                    email:          row["Email"] || row['email'] || null,
-                    phone:          row["Phone"] || row['phone'] || null,
-                    value:          row["Value"] || row['value'] || null,
-                    tags:           row["Tags"] || row['tags'] || null,
-                    source:         row["Source"] || row['source'] || null,
-                    address:        row["Address"] || row['address'] || null,
-                    city:           row["City"] || row['city'] || null,
-                    state:          row["State"] || row['state'] || null,
-                    country:        row["Country"] || row['country'] || null,
-                    zipcode:        row["Zipcode"] || row['zipcode'] || null,
-                    department:     row["Department"] || row['department'] || null,
-                    designation:    row["Designation"] || row['designation'] || null,
-                    website:        row["Website"] || row['website'] || null,
-                    lastContact:    row["Last Contact"] || row['last_contact'] || null,
+                    name: row["Name"] || row['name'] || null,
+                    company: row["Company"] || row['company'] || null,
+                    email: row["Email"] || row['email'] || null,
+                    phone: row["Phone"] || row['phone'] || null,
+                    value: row["Value"] || row['value'] || null,
+                    tags: row["Tags"] || row['tags'] || null,
+                    source: row["Source"] || row['source'] || null,
+                    address: row["Address"] || row['address'] || null,
+                    city: row["City"] || row['city'] || null,
+                    state: row["State"] || row['state'] || null,
+                    country: row["Country"] || row['country'] || null,
+                    zipcode: row["Zipcode"] || row['zipcode'] || null,
+                    department: row["Department"] || row['department'] || null,
+                    designation: row["Designation"] || row['designation'] || null,
+                    website: row["Website"] || row['website'] || null,
+                    lastContact: row["Last Contact"] || row['last_contact'] || null,
                     product_id: productMap[row["Product Name"] || row['product_name']] || null
                 };
             });
@@ -143,10 +143,10 @@ export class LeadRepository extends BaseRepository<Lead> {
         try {
 
             const includeClause = [
-                { model: User, as: 'assignedTo', attributes: ['id', 'name']},
-                { model: User, as: 'assignedBy', attributes: ['id', 'name']},
-                { model: User, as: 'createdBy', attributes: ['id', 'name']},
-                { model: Product, as: 'product', attributes: ['id', 'name']}
+                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+                { model: Product, as: 'product', attributes: ['id', 'name'] }
             ];
 
             const whereClause = search
@@ -177,12 +177,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 : {};
 
             if (filters) {
-                const allowedFilters = [
-                    'name', 'email', 'phone', 'company', 'value',
-                    'city', 'state', 'country', 'address', 'zipcode',
-                    'department', 'designation', 'website', 'tags', 'source', 'status'
-                ];
-                applyFilters(filters, whereClause, allowedFilters);
+                applyFilters(filters, whereClause, LeadAllowedFields);
             }
 
             const totalRecords = await Lead.count();

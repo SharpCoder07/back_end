@@ -7,7 +7,7 @@ export class BaseService {
 
     static getListByField = async (model: any, searchTerm: string, nameField: string = 'name'): Promise<any> => {
         try {
-            if (nameField === 'assign_to' || nameField === 'created_by' || nameField === 'assigned_by') {
+            if (nameField === 'assigned_to' || nameField === 'created_by' || nameField === 'assigned_by') {
                 model = User;
                 nameField = 'name';
             }
