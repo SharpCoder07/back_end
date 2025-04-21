@@ -115,9 +115,9 @@ export class DesignationService {
             throw new Error(error.message);
         }
     }
-    public async designationList(id:number) {
+    public async designationList(id:number, search: string) {
         try {
-            return await this.designationRepository.designationList(id);
+            return await this.designationRepository.designationList(id, search);
         } catch (error: Error | any) {
             log.error("Error in DesignationService designationList method", error);
             throw new Error(error.message);

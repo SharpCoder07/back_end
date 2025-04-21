@@ -35,6 +35,12 @@ export class DesignationRepository extends BaseRepository<Designation> {
 
     public async create(data: any): Promise<Designation | any> {
         try {
+            if (data.department_id) {
+                const isExist = await Designation.findOne({ where: { name: data.name, department_id: data.department_id } });
+                if (isExist) {
+                    throw new Error('Designation with this department already exist');
+                }
+            }
             const result = await Designation.create(data);
             if (!result) {
                 return false;
@@ -116,11 +122,14 @@ export class DesignationRepository extends BaseRepository<Designation> {
         }
     }
 
-    public async designationList(id:number): Promise<Designation[]> {
+    public async designationList(id:number, search: string ): Promise<Designation[]> {
         try {
             const whereClause:any = {};
             if (id) {
                 whereClause['department_id'] = id
+            }
+            if (search) {
+                whereClause['name'] = { [Op.like]: `%${search}%` };
             }
             const result = await Designation.findAll({
                 attributes: ['id', 'name'],

@@ -5,7 +5,9 @@ import { Model } from 'sequelize';
 export class IsExistsConstraint implements ValidatorConstraintInterface {
     async validate(value: number | number[], args: any) {
         const [model] = args.constraints;
-
+        if (value === null || value === undefined) {
+            return true; // ✅ Skip validation when value is null or undefined
+        }
         if (Array.isArray(value)) {
             const entities = await model.findAll({ where: { id: value } });
             return entities.length === value.length;
