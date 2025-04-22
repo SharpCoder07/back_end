@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We'd Love Your Feedback!</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1;
+            color: #333;
+        }
+        h2 {
+            color: #28a745;
+        }
+        .button {
+            display: inline-block;
+            padding: 8px 15px;
+            margin-top: 20px;
+            color: #fff;
+            background-color: #28a745;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <h2>We'd Love Your Feedback</h2>
+    <p>Hi <%= name %>,</p>
+    <p>Thanks for choosing Wroffy! We hope you had a great experience.</p>
+    <p>We’re always looking to improve, and your feedback means a lot to us.</p>
+    <p>Please take a moment to let us know how we did:</p>
+    <p>
+        <a href="<%= feedbackLink %>" class="button">Give Feedback</a>
+    </p>
+    <p>If the button doesn’t work, you can also click or copy the link below into your browser:</p>
+    <p><a href="<%= feedbackLink %>"><%= feedbackLink %></a></p>
+    <p>Thanks again for your support!</p>
+    <p>Warm regards,</p>
+    <p>The Wroffy Team</p>
+</body>
+</html>
