@@ -23,6 +23,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     { status: { [Op.like]: `%${search}%` } },
                     { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
                     { '$createdBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
                     { '$customer.company$': { [Op.like]: `%${search}%` } },
                     { '$customerProduct.quantity$': { [Op.like]: `%${search}%` } },
                     { '$customerProduct.product.name$': { [Op.like]: `%${search}%` } }
@@ -61,6 +62,11 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 {
                     model: User,
                     as: 'createdBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'assignedBy',
                     attributes: ['id', 'name'],
                 },
             ];
@@ -116,6 +122,11 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     {
                         model: User,
                         as: 'createdBy',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: User,
+                        as: 'assignedBy',
                         attributes: ['id', 'name'],
                     },
                 ]
