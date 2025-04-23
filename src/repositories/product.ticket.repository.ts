@@ -7,9 +7,10 @@ import Customer from "../models/customer";
 import { Op } from "sequelize";
 import { LIMIT, OFFSET, ProductTicketAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
+import CustomerProduct from "../models/customer.product";
 
 export class ProductTicketRepository extends BaseRepository<ProductTicket> {
-    public async getAll(search:string, limit:number, offset:number, sortBy:string, sortOrder:string, filters:any): Promise<any> {
+    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<any> {
         try {
             const whereClause: any = {};
             if (search) {
@@ -22,21 +23,46 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     { status: { [Op.like]: `%${search}%` } },
                     { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
                     { '$customer.company$': { [Op.like]: `%${search}%` } },
-                    { '$product.name$': { [Op.like]: `%${search}%` } }
+                    { '$customerProduct.quantity$': { [Op.like]: `%${search}%` } },
+                    { '$customerProduct.product.name$': { [Op.like]: `%${search}%` } }
                 ];
+
             }
             if (filters) {
                 applyFilters(filters, whereClause, ProductTicketAllowedFields);
             }
             const includeOptions = [
-                { model: Product, as: 'product', attributes: ['id', 'name'] },
-                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                { model: Customer, as: 'customer', attributes: ['id', 'company'] }
+                {
+                    model: Customer,
+                    as: 'customer',
+                    attributes: ['id', 'company'],
+                    required: search ? true : false,
+                },
+                {
+                    model: CustomerProduct,
+                    as: 'customerProduct',
+                    attributes: ['id', 'quantity'],
+                    required: search ? true : false,
+                    include: [
+                        {
+                            model: Product,
+                            as: 'product',
+                            attributes: ['id', 'name'],
+                            required: search ? true : false
+                        }
+                    ]
+                },
+                {
+                    model: User,
+                    as: 'assignedTo',
+                    attributes: ['id', 'name'],
+                },
             ];
+            console.log('includeOptions', includeOptions);
             const totalRecords = await ProductTicket.count();
             const filteredRecords = await ProductTicket.count({
                 where: whereClause,
-                include: includeOptions
+                include: includeOptions,
             });
             const totalPages = Math.ceil(filteredRecords / limit);
             const currentPage = offset / limit + 1;
@@ -45,12 +71,13 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: includeOptions
+                include: includeOptions,
+                logging: true
             });
-            
-            return {  totalRecords, filteredRecords, totalPages, currentPage, tickets };
+
+            return { totalRecords, filteredRecords, totalPages, currentPage, tickets };
         } catch (error: any) {
-            log.error(error.message);
+            log.error("Error in get all product tickets", error);
             throw new Error(error.message);
         }
     }
@@ -59,10 +86,28 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
         try {
             const support = await ProductTicket.findByPk(id, {
                 include: [
-                    { model: Product, as: 'product', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                    { model: Customer, as: 'customer', attributes: ['id', 'company'] }
+                    {
+                        model: Customer,
+                        as: 'customer',
+                        attributes: ['id', 'company'],
+                    },
+                    {
+                        model: CustomerProduct,
+                        as: 'customerProduct',
+                        attributes: ['id', 'quantity'],
+                        include: [
+                            {
+                                model: Product,
+                                as: 'product',
+                                attributes: ['id', 'name'],
+                            }
+                        ]
+                    },
+                    {
+                        model: User,
+                        as: 'assignedTo',
+                        attributes: ['id', 'name'],
+                    },
                 ]
             });
             if (!support) {
@@ -119,16 +164,30 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
 
     public async fetchByCustomerId(id: number): Promise<ProductTicket | any> {
         try {
-            const support = await ProductTicket.findAll({ where: { customer_id: id },
+            const support = await ProductTicket.findAll({
+                where: { customer_id: id },
                 order: [['createdAt', 'DESC']],
                 include: [
-                    { model: Product, as: 'product', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    {
+                        model: CustomerProduct,
+                        as: 'customerProduct',
+                        attributes: ['id', 'quantity'],
+                        include: [
+                            {
+                                model: Product,
+                                as: 'product',
+                                attributes: ['id', 'name']
+                            }
+                        ]
+                    },
+                    {
+                        model: User,
+                        as: 'assignedTo',
+                        attributes: ['id', 'name']
+                    },
                 ]
-             });
-            if (!support) {
-                return false;
-            }
+            });
+
             return support;
         } catch (error: any) {
             log.error(error.message);
@@ -137,34 +196,34 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
     }
 
     public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<ProductTicket | any> {
-            try {
-                const updateData = { [field]: data[field] };
-                const result = await ProductTicket.findByPk(id);
-                if (!result) {
-                    return false;
-                }
-                await ProductTicket.update(updateData, { where: { id } });
-                return this.show(id);
-            } catch (error: Error | any) {
-                log.error(error.message);
-                throw new Error(error.message);
+        try {
+            const updateData = { [field]: data[field] };
+            const result = await ProductTicket.findByPk(id);
+            if (!result) {
+                return false;
             }
+            await ProductTicket.update(updateData, { where: { id } });
+            return this.show(id);
+        } catch (error: Error | any) {
+            log.error(error.message);
+            throw new Error(error.message);
         }
+    }
 
-        public async assign(id: number, data: any): Promise<ProductTicket | any> {
-            try {
-                const updateData = { assigned_to: data.assigned_to, assigned_by: data.user?.id };
-                const result = await ProductTicket.findByPk(id);
-                if (!result) {
-                    return false;
-                }
-                await ProductTicket.update(updateData, { where: { id } });
-                return this.show(result!.id);
-            } catch (error: Error | any) {
-                log.error(error.message);
-                throw new Error(error.message);
+    public async assign(id: number, data: any): Promise<ProductTicket | any> {
+        try {
+            const updateData = { assigned_to: data.assigned_to, assigned_by: data.user?.id };
+            const result = await ProductTicket.findByPk(id);
+            if (!result) {
+                return false;
             }
+            await ProductTicket.update(updateData, { where: { id } });
+            return this.show(result!.id);
+        } catch (error: Error | any) {
+            log.error(error.message);
+            throw new Error(error.message);
         }
+    }
 
     public async findByTicketNumber(ticket_no: string): Promise<ProductTicket | any> {
         try {

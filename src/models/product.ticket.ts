@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import Customer from './customer';
 import User from './user';
-import Product from './product';
+import CustomerProduct from './customer.product';
 
 @Table({ tableName: 'product_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'deletedAt'] } } })
 
@@ -12,9 +12,9 @@ export class ProductTicket extends Model {
     id!: number;
 
     @AllowNull(false)
-    @ForeignKey(() => Product)
-    @Column({ type: DataType.INTEGER, field: "product_id" })
-    product_id!: number;
+    @ForeignKey(() => CustomerProduct)
+    @Column({ type: DataType.INTEGER, field: "customer_product_id" })
+    customer_product_id!: number;
 
     @AllowNull(false)
     @ForeignKey(() => Customer)
@@ -39,7 +39,7 @@ export class ProductTicket extends Model {
 
     @AllowNull(true)
     @Column({ type: DataType.JSON, field: "document" })
-    document!: string;
+    document?: string;
 
     @AllowNull(false)
     @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened'), field: "status",  defaultValue: 'open' })
@@ -66,19 +66,19 @@ export class ProductTicket extends Model {
     @Column({ type: DataType.ENUM('employee', 'customer', 'user'), field: "creator", defaultValue: 'user' })
     creator!: string;
 
-    @BelongsTo(() => Product, { foreignKey: 'product_id' })
-    product!: Product[]
+    @BelongsTo(() => CustomerProduct, {as: 'customerProduct', foreignKey: 'customer_product_id' })
+    customerProduct!: CustomerProduct
 
-    @BelongsTo(() => Customer , { foreignKey: 'customer_id' })
-    customer!: Customer[]
+    @BelongsTo(() => Customer , {as: 'customer', foreignKey: 'customer_id' })
+    customer!: Customer
 
-    @BelongsTo(() => User, { foreignKey: 'assigned_to' })
+    @BelongsTo(() => User, {as: 'assignedTo', foreignKey: 'assigned_to' })
     assignedTo!: User
 
-    @BelongsTo(() => User, { foreignKey: 'assigned_by' })
+    @BelongsTo(() => User, {as: 'assignedBy', foreignKey: 'assigned_by' })
     assignedBy!: User
 
-    @BelongsTo(() => User, { foreignKey: 'created_by' })
+    @BelongsTo(() => User, {as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User
 
 }

@@ -95,12 +95,12 @@ export default class Customer extends Model {
     @HasMany(() => CustomerProduct, { onDelete: "no action", foreignKey: "customer_id" })
     products!: CustomerProduct[];
 
-      @BeforeCreate
-      static setCreatedBy(instance: Customer, options: any) {
-        if (options.userId) {
-          instance.created_by = options.userId;
-        }
+    @BeforeCreate
+    static setCreatedBy(instance: Customer, options: any) {
+      if (options.userId) {
+        instance.created_by = options.userId;
       }
+    }
 
   @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User;

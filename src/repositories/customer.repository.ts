@@ -313,17 +313,17 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     },
 
                 ],
-                attributes: [], // Don't need fields from CustomerProduct
+                attributes: ['id'], // Don't need fields from CustomerProduct
                 raw: true,
                 nest: true,
             });
 
             // Deduplicate by product ID
-            const uniqueProductsMap = new Map<number, { id: number; name: string }>();
+            const uniqueProductsMap = new Map<number, { id: number; product_id: number; name: string }>();
             customerProducts.forEach((cp) => {
                 const product = cp.product;
                 if (product && !uniqueProductsMap.has(product.id)) {
-                    uniqueProductsMap.set(product.id, { id: product.id, name: product.name });
+                    uniqueProductsMap.set(product.id, { id: cp.id, product_id: product.id, name: product.name });
                 }
 
             });
