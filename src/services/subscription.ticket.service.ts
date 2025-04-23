@@ -3,6 +3,8 @@ import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { generateTicketNumber } from "../utils/generate.ticket.number";
 import { log } from "../config/logger.config";
+import { SubscriptionTicket } from "../models/subscription.ticket";
+import { BaseService } from "./base.service";
 
 const logsService = new SystemLogsService();
 
@@ -14,7 +16,7 @@ export class SubscriptionTicketService {
         this.subscriptionTicketRepository = new SubscriptionTicketRepository();
     }
 
-    public async index(search:string, limit:number, offset:number, sortBy:string, sortOrder:string, filters:any) {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         try {
             return this.subscriptionTicketRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
@@ -163,5 +165,18 @@ export class SubscriptionTicketService {
 
     public async findByTicketNumber(ticket_no: string) {
         return await this.subscriptionTicketRepository.findByTicketNumber(ticket_no);
+    }
+    public async getListByField(field: string, nameField: string) {
+        try {
+            const model = SubscriptionTicket;
+            const result = await BaseService.getListByField(model, field, nameField);
+            if (!result) {
+                return false;
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in SubscriptionTicketService getListByField method", error);
+            throw new Error(error.message);
+        }
     }
 }
