@@ -115,7 +115,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     },
                     {
                         model: User,
-                        as: 'CreatedBy',
+                        as: 'createdBy',
                         attributes: ['id', 'name'],
                     },
                 ]
@@ -197,7 +197,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     },
                     {
                         model: User,
-                        as: 'CreatedBy',
+                        as: 'createdBy',
                         attributes: ['id', 'name'],
                     },
                 ]
