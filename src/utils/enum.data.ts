@@ -1,4 +1,3 @@
-import Category from '../models/category';
 export enum STATUS {
     ACTIVE = 'active',
     INACTIVE = 'inactive'
