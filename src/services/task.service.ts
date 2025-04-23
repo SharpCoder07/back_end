@@ -2,6 +2,8 @@ import { TaskRepository } from "../repositories/task.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
+import { Task } from "../models/task";
+import { BaseService } from "./base.service";
 
 const logsService = new SystemLogsService();
 
@@ -45,7 +47,7 @@ export class TaskService {
         try {
             const result = await this.taskRepository.update(id, data);
             if (!result) {
-                throw new Error ("Task not found");
+                throw new Error("Task not found");
             } else {
                 const logData = {
                     actioned_by: data.user.id,
@@ -161,6 +163,20 @@ export class TaskService {
             return true;
         } catch (error: any) {
             log.error("Error in TaskService assignTaskToUser method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getListByField(field: string, nameField: string) {
+        try {
+            const model = Task;
+            const result = await BaseService.getListByField(model, field, nameField);
+            if (!result) {
+                return false;
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in SubscriptionTicketService getListByField method", error);
             throw new Error(error.message);
         }
     }

@@ -4,7 +4,7 @@ import Customer from './customer';
 import User from './user';
 import CustomerProduct from './customer.product';
 
-@Table({ tableName: 'product_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'deletedAt'] } } })
+@Table({ tableName: 'product_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'deletedAt'] } } })
 
 export class ProductTicket extends Model {
     @AllowNull(false)

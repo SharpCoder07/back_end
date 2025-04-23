@@ -13,5 +13,6 @@ taskRoutes.delete('/:id', checkPermission('task', 'delete'), tasksController.des
 taskRoutes.post('/change-status/:id', checkPermission('task', 'change_field'), tasksController.changeStatus.bind(tasksController));
 taskRoutes.post('/change-priority/:id', checkPermission('task', 'change_field'), tasksController.changePriority.bind(tasksController));
 taskRoutes.post('/assign/:id', checkPermission('task', 'assign'), tasksController.assignTaskToUser.bind(tasksController));
+taskRoutes.post('/dynamic/list', checkPermission('task', 'read'), tasksController.getListByField);
 
 export default taskRoutes;

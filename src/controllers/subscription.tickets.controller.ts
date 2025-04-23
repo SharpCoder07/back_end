@@ -143,7 +143,7 @@ export class SubscriptionTicketsController {
             }
             const result = await this.subscriptionTicketService.getListByField(search as string, field as string);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `Product ${field} not found`);
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `Subscription ${field} not found`);
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, `${field} list retrieved successfully`);
         } catch (error: any) {
