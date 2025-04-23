@@ -22,6 +22,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     { priority: { [Op.like]: `%${search}%` } },
                     { status: { [Op.like]: `%${search}%` } },
                     { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                    { '$createdBy.name$': { [Op.like]: `%${search}%` } },
                     { '$customer.company$': { [Op.like]: `%${search}%` } },
                     { '$customerProduct.quantity$': { [Op.like]: `%${search}%` } },
                     { '$customerProduct.product.name$': { [Op.like]: `%${search}%` } }
@@ -57,8 +58,12 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     as: 'assignedTo',
                     attributes: ['id', 'name'],
                 },
+                {
+                    model: User,
+                    as: 'createdBy',
+                    attributes: ['id', 'name'],
+                },
             ];
-            console.log('includeOptions', includeOptions);
             const totalRecords = await ProductTicket.count();
             const filteredRecords = await ProductTicket.count({
                 where: whereClause,
@@ -106,6 +111,11 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     {
                         model: User,
                         as: 'assignedTo',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: User,
+                        as: 'CreatedBy',
                         attributes: ['id', 'name'],
                     },
                 ]
@@ -184,6 +194,11 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                         model: User,
                         as: 'assignedTo',
                         attributes: ['id', 'name']
+                    },
+                    {
+                        model: User,
+                        as: 'CreatedBy',
+                        attributes: ['id', 'name'],
                     },
                 ]
             });
