@@ -3,6 +3,8 @@ import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
 import { generateTicketNumber } from "../utils/generate.ticket.number";
 import { log } from "../config/logger.config";
+import { BaseService } from "./base.service";
+import { ProductTicket } from "../models/product.ticket";
 
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
@@ -174,6 +176,20 @@ export class ProductTicketService {
             return result;
         } catch (error: any) {
             log.error("Error in ProductTicketService updateReferenceTicket method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getListByField(field: string, nameField: string) {
+        try {
+            const model = ProductTicket;
+            const result = await BaseService.getListByField(model, field, nameField);
+            if (!result) {
+                return false;
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in ProductTicketService getListByField method", error);
             throw new Error(error.message);
         }
     }

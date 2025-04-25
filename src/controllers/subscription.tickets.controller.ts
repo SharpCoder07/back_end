@@ -9,6 +9,7 @@ import { validate } from "class-validator";
 import { CreateSubscriptionTicketDto } from "../dto/subscription-ticket/subscription.ticket.create.dto";
 import { UpdateSubscriptionTicketDto } from "../dto/subscription-ticket/subscription.ticket.update.dto";
 import { ChangeStatusPriorityDto } from "../dto/subscription-ticket/change.status.priority.dto";
+import { SubscriptionTicketAllowedFields } from "../utils/enum.data";
 
 export class SubscriptionTicketsController {
     protected subscriptionTicketService: SubscriptionTicketService
@@ -30,7 +31,7 @@ export class SubscriptionTicketsController {
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = req.params.id;
-            if(!id) {
+            if (!id) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "Unknown subscription plan ticket");
             }
             const result = await this.subscriptionTicketService.show(id);
@@ -115,7 +116,7 @@ export class SubscriptionTicketsController {
         }
     }
 
-    public async assign(req:Request, res:Response): Promise<SuccessResponse | ErrorResponse> {
+    public async assign(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id) || 0;
             const assignee_to = req.body.data.assigned_to || 0;
@@ -128,9 +129,25 @@ export class SubscriptionTicketsController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, `Plan ticket assigned successfully`);
 
-        } catch (error:any) {
+        } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
 
+        }
+    }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { search = '', field } = req.query || {};
+            if (!SubscriptionTicketAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const result = await this.subscriptionTicketService.getListByField(search as string, field as string);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `Subscription ${field} not found`);
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, `${field} list retrieved successfully`);
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 }

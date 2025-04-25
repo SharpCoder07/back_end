@@ -2,6 +2,8 @@ import { log } from '../config/logger.config';
 import { Op } from 'sequelize';
 import User from '../models/user';
 import Product from '../models/product';
+import Customer from '../models/customer';
+import CheckList from '../models/checklist';
 
 export class BaseService {
     constructor() { }
@@ -18,6 +20,14 @@ export class BaseService {
                 model = Product;
                 nameField = 'name';
                 whereClause['status'] = 'published';
+            }
+            if (nameField === 'customer_id') {
+                model = Customer;
+                nameField = 'company';
+            }
+            if (nameField === 'checklist_id') {
+                model = CheckList;
+                nameField = 'name';
             }
             const results = await model.findAll({
                 where: {

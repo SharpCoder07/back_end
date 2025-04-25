@@ -7,7 +7,7 @@ import Employee from './employee';
 import User from './user';
 import Subscription from './subscription';
 
-@Table({ tableName: 'subscription_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'assigned_by', 'plan_id', 'employee_id', 'customer_id', 'checklist_id', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'subscription_tickets', paranoid: true, defaultScope: { attributes: { exclude: [  'deletedAt'] } } })
 
 export class SubscriptionTicket extends Model {
     @AllowNull(false)
