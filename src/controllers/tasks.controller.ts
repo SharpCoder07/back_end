@@ -8,7 +8,7 @@ import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { LIMIT, OFFSET } from "../utils/enum.data";
+import { LIMIT, OFFSET, TaskAllowedFields } from "../utils/enum.data";
 
 export class TasksController {
     protected taskService: TaskService;
@@ -140,7 +140,23 @@ export class TasksController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, [], "Task assigned successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [],  error.message);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { search = '', field } = req.query || {};
+            if (!TaskAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const result = await this.taskService.getListByField(search as string, field as string);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `Task ${field} not found`);
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, `${field} list retrieved successfully`);
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
 

@@ -9,7 +9,7 @@ import { CreateProductTicketDto } from "../dto/product-ticket/create.product.tic
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { UpdateProductTicketDto } from "../dto/product-ticket/update.product.ticket.dto";
 import { ChangeStatusPriorityDto } from "../dto/subscription-ticket/change.status.priority.dto";
-import { LIMIT, OFFSET } from "../utils/enum.data";
+import { LIMIT, OFFSET, ProductTicketAllowedFields } from "../utils/enum.data";
 import { UpdateReferenceTicketDto } from "../dto/product-ticket/update.reference.ticket.dto";
 
 
@@ -150,6 +150,22 @@ export class ProductTicketsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, `Product ticket assigned successfully`);
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { search = '', field } = req.query || {};
+            if (!ProductTicketAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const result = await this.productTicketService.getListByField(search as string, field as string);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `Product ${field} not found`);
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, `Product ${field} list retrieved successfully`);
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

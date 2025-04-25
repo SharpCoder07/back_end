@@ -6,11 +6,13 @@ import Product from "../models/product";
 import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
+import Employee from "../models/employee";
+import { sendEmail } from "../email/send.email";
 
 
 export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
 
-    public async index(search:string, limit: number, offset: number, sortBy: string, sortOrder: string, page: number, filters: any): Promise<FeedbackLink[] | any> {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, page: number, filters: any): Promise<FeedbackLink[] | any> {
         try {
             const newLimit = limit > 0 ? limit : LIMIT;
             const newPage = page > 0 ? page : 1;
@@ -18,7 +20,7 @@ export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
             const totalRecords = await FeedbackLink.count();
             const totalPages = Math.ceil(totalRecords / newLimit);
             const currentPage = newPage;
-            const whereClause:any = {};
+            const whereClause: any = {};
             if (search) {
                 whereClause[Op.or] = [
                     { link: { [Op.like]: `%${search}%` } },
@@ -72,8 +74,8 @@ export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
     public async create(data: any): Promise<FeedbackLink | any> {
         try {
             const result = await FeedbackLink.create(data);
-            if (!result) {
-                return false;
+            if (result && data.send_email && data.employee_id) {
+                await this.sendEmail(data);
             }
             return this.show(result.id);
         } catch (error: any) {
@@ -126,6 +128,28 @@ export class FeedbackLinkRepository extends BaseRepository<FeedbackLink> {
             return result;
         } catch (error: any) {
             log.error("Error in FeedbackLinkRepository checkAcitveUrl method", error);
+            throw new Error(error);
+        }
+    }
+
+    public sendEmail = async (data: any): Promise<any> => {
+        try {
+            if (data && data.employee_id) {
+                const employee = await Employee.findByPk(data.employee_id);
+                if (employee && employee.email) {
+                    data.email = employee.email;
+                    data.name = employee.first_name + ' ' + employee.last_name;
+                    data.feedbackLink = data.link;
+                    await sendEmail(employee.email, "We'd Love Your Feedback!", 'feedback.email', data);
+                } else {
+                    throw new Error('Employee email not found');
+                }
+            } else {
+                throw new Error('Employee id not found');
+            }
+
+        } catch (error: any) {
+            log.error("Error in FeedbackLinkRepository sendEmail method", error);
             throw new Error(error);
         }
     }

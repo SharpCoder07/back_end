@@ -1,13 +1,13 @@
 import { IsNotEmpty, IsString, IsOptional, IsIn, MaxLength } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
-import Product from "../../models/product";
 import Customer from "../../models/customer";
+import CustomerProduct from "../../models/customer.product";
 
 export class CreateProductTicketDto {
     
-    @IsNotEmpty({ message: 'The product id field is required.' })
-    @IsExists(Product, { message: 'The product id is not valid.' })
-    product_id?: number
+    @IsNotEmpty({ message: 'The customer product id field is required.' })
+    @IsExists(CustomerProduct, { message: 'The customer product id is not valid.' })
+    customer_product_id?: number
 
     @IsNotEmpty({ message: 'The customer id field is required.' })
     @IsExists(Customer, { message: 'The customer id is not valid.' })
