@@ -82,7 +82,8 @@ export function checkPermission(moduleName: string, action: string){
             if(hasPermission(plainCurrentUser!.modules, moduleName, action) || hasRolePermission(plainCurrentUser!.roles, moduleName, action)){
                 return next();
             }
-            const record = await toPascalCase(moduleName).findOne({
+            const ModuleModel = require(`../models/${toPascalCase(moduleName)}`).default;
+            const record = await ModuleModel.findOne({
                 where: {
                     id: req.params.id,
                 }
