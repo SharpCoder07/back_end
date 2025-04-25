@@ -71,7 +71,7 @@ export function checkPermission(moduleName: string, action: string){
                         ]
                     },
                 ]
-            })
+            }) 
             if(!currentUser){
                 return next(new UnauthorizedRequestException());
             }
@@ -80,6 +80,17 @@ export function checkPermission(moduleName: string, action: string){
                 return next();
             }
             if(hasPermission(plainCurrentUser!.modules, moduleName, action) || hasRolePermission(plainCurrentUser!.roles, moduleName, action)){
+                return next();
+            }
+            const record = await toPascalCase(moduleName).findOne({
+                where: {
+                    id: req.params.id,
+                }
+            });
+            if(!record){
+                return next(new ForbiddenRequestException('Unknown record'));
+            }
+            if(record.assigned_to === req.user.id){
                 return next();
             }
 
@@ -115,4 +126,11 @@ export function hasRolePermission(roles: object[] | any[], moduleName: string, p
     }else{
         return false;
     }
+}
+
+function toPascalCase(str: string): string {
+  return str
+    .split('_')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join('');
 }
