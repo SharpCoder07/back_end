@@ -4,6 +4,8 @@ import User from '../models/user';
 import Product from '../models/product';
 import Customer from '../models/customer';
 import CheckList from '../models/checklist';
+import CustomerProduct from '../models/customer.product';
+import { ProductTicket } from '../models/product.ticket';
 
 export class BaseService {
     constructor() { }
@@ -28,6 +30,23 @@ export class BaseService {
             if (nameField === 'checklist_id') {
                 model = CheckList;
                 nameField = 'name';
+            }
+            if (nameField === 'customer_product_id') {
+                const tickets = await ProductTicket.findAll({ attributes: ['customer_product_id'], raw: true });
+                const customerProducts = await CustomerProduct.findAll({
+                    attributes: ['product_id'],
+                    where: { id: tickets.map(t => t.customer_product_id) },
+                    raw: true,
+                });
+                const products = await Product.findAll({
+                    attributes: ['id', 'name'],
+                    where: {
+                        id: customerProducts.map(cp => cp.product_id),
+                        name: { [Op.like]: `%${searchTerm}%` }
+                    },
+                    raw: true,
+                });
+                return products;
             }
             const results = await model.findAll({
                 where: {
