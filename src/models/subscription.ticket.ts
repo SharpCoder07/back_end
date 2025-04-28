@@ -69,12 +69,6 @@ export class SubscriptionTicket extends Model {
     @Column({ type: DataType.INTEGER, field: "subscription_id" })
     subscription_id!: number | string;
 
-    @BelongsTo(() => Plan, { foreignKey: 'plan_id' })
-    plan!: Plan[]
-
-    @BelongsTo(() => Customer , { foreignKey: 'customer_id' })
-    customer!: Customer[]
-
     @BelongsTo(() => Employee, { foreignKey: 'employee_id' })
     employee!: Employee[]
 

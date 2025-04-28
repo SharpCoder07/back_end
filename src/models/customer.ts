@@ -7,6 +7,7 @@ import Employee from './employee';
 import Subscription from './subscription';
 import { SubscriptionTicket } from './subscription.ticket';
 import CustomerProduct from './customer.product';
+import { ProductTicket } from './product.ticket';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -73,11 +74,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(15), field: "employee_count" })
     employee_count!: string;
 
-    @AllowNull(false)
-    @Column({ type: DataType.ENUM('YES', 'NO'), field: "is_admin_company", defaultValue: 'NO' })
-    is_admin_company!: string;
-
-    @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "customer_id" })
+   @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "customer_id" })
     billingaddresses!: BillingAddress[];
 
     @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "customer_id" })
@@ -89,8 +86,8 @@ export default class Customer extends Model {
     @HasMany(() => Subscription, { onDelete: "no action", foreignKey: "customer_id" })
     subscriptions!: Subscription[];
 
-    @HasMany(() => SubscriptionTicket, { onDelete: "no action", foreignKey: "customer_id" })
-    planTickets!: SubscriptionTicket[];
+    @HasMany(() => ProductTicket, { onDelete: "no action", foreignKey: "customer_id" })
+    productTickets!: ProductTicket[];
 
     @HasMany(() => CustomerProduct, { onDelete: "no action", foreignKey: "customer_id" })
     products!: CustomerProduct[];
