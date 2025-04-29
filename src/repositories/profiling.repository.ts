@@ -9,7 +9,11 @@ import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
 import { Lead } from "../models/lead";
-import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, PERMISSIONS, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { UserModulePermission } from "../models/user.module.permission";
+import Permission from "../models/permission";
+import { hasPermission, hasRolePermission } from "../middlewares/check.permission";
+import { request } from "express";
 
 export interface RowData {
     name?: string;
@@ -135,9 +139,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string) {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string, user?: any) {
         try {
-            const whereClause: any = search
+            let whereClause: any = search
                 ? {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
@@ -160,6 +164,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     ],
                 }
                 : {};
+
+            if (!user?.is_super_admin && !hasPermission(user?.modules || [], 'profiling', 'read') && !hasRolePermission(user?.roles || [], 'profiling', 'read')) {   
+                whereClause = { ...whereClause, assigned_to: user?.id };
+            }            
             if (type === 'verified') {
                 whereClause.status = 'verified';
             }
@@ -201,8 +209,6 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 offset: offset || OFFSET,
                 include: includeClause
             });
-
-
             return {
                 totalRecords,
                 filteredRecords,

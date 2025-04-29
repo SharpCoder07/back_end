@@ -18,7 +18,7 @@ export class ProfilingsController {
    async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const { search = '', limit, offset, sortBy, sortOrder, filters, type = '' } = req.query || {};
-         const result = await this.profilingService.findAll(search as string, limit ? parseInt(limit as string,) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any, type as string);
+         const result = await this.profilingService.findAll(search as string, limit ? parseInt(limit as string,) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any, type as string, req.user);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
          }
