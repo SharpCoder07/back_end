@@ -81,12 +81,14 @@ export const ProductAllowedFields = ["name", "category_id", "type", "quantity", 
 export const CategoryAllowedFields = ["name", "description", "status"];
 export const PlanAllowedFields = ["name", "description", "status", "price", "level", "duration", "is_billing_cycle", "no_of_tickets", "label"];
 export const GroupAllowedFields = ['label', 'name', 'status', 'description'];
+export const CheckListAllowedFields = ['name', 'description', 'status', 'group_id', 'created_by'];
 export const EmployeeAllowedFields = ['first_name', 'last_name', 'gender', 'department', 'designation','phone'];
-export const TaskAllowedFields = ['subject', 'start_date', 'due_date', 'type', 'description', 'priority', 'status', 'related_to', 'created_by'];
+export const TaskAllowedFields = ['subject', 'start_date', 'due_date', 'type', 'description', 'priority', 'status', 'related_to', 'created_by', 'company_id'];
 export const UserAllowedFields = ['name', 'email', 'phone', 'status'];
 export const RoleAllowedFields = ['name', 'label'];
 export const FeedbackAllowedFields = ['feedback', 'rating'];
 export const FeedbackLinkAllowedFields = ['link', 'status'];
+
 // export const SubscriptionAllowedFields = ['customer_id', 'plan_id', 'start_date', 'end_date', 'status', 'description'];
 export const SubscriptionTicketAllowedFields = ['ticket_no', 'checklist_id', 'assigned_to', 'assigned_by', 'status', 'description', 'title', 'priority'];
 export const ProductTicketAllowedFields = ['ticket_no', 'customer_product_id', 'title', 'reference_ticket', 'assigned_to', 'assigned_by', 'status', 'description', 'priority', 'customer_id'];

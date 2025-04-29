@@ -32,21 +32,25 @@ export class BaseService {
                 nameField = 'name';
             }
             if (nameField === 'customer_product_id') {
-                const tickets = await ProductTicket.findAll({ attributes: ['customer_product_id'], raw: true });
-                const customerProducts = await CustomerProduct.findAll({
-                    attributes: ['product_id'],
-                    where: { id: tickets.map(t => t.customer_product_id) },
-                    raw: true,
-                });
                 const products = await Product.findAll({
                     attributes: ['id', 'name'],
                     where: {
-                        id: customerProducts.map(cp => cp.product_id),
                         name: { [Op.like]: `%${searchTerm}%` }
                     },
                     raw: true,
                 });
-                return products;
+                const customerProducts = await CustomerProduct.findAll({
+                    attributes: ['id', 'product_id'],
+                    where: {
+                        product_id: products.map((product: any) => product.id),
+                        status: 'active',
+                    },
+                    raw: true,
+                });
+                return customerProducts.map((customerProduct: any) => {
+                    return { id: customerProduct.id, name: products.find((product: any) => product.id === customerProduct.product_id)?.name };
+                });
+
             }
             const results = await model.findAll({
                 where: {
