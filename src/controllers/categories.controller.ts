@@ -8,6 +8,7 @@ import { plainToClass } from "class-transformer";
 import { CreateCategoryDto } from "../dto/category/category.create.dto";
 import { UpdateCategoryDto } from "../dto/category/category.update.dto";
 import { validate } from "class-validator";
+import { CategoryAllowedFields } from "../utils/enum.data";
 
 
 export class CategoriesController {
@@ -96,6 +97,21 @@ export class CategoriesController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Categories not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, categories, "Categories retrieved successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
+        try {
+            const { search= '', field } = req.query || {};
+            if (!CategoryAllowedFields.includes(field as string)) {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Invalid field for search");
+            }
+            if (!search) {
+            const categories = await this.categoryService.getListByField(search as string, field as string);
+            return new SuccessResponse(res, HttpStatusCode.OK, categories, "Categories retrieved successfully");
+            }
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

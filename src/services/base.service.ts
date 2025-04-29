@@ -5,7 +5,6 @@ import Product from '../models/product';
 import Customer from '../models/customer';
 import CheckList from '../models/checklist';
 import CustomerProduct from '../models/customer.product';
-import { ProductTicket } from '../models/product.ticket';
 
 export class BaseService {
     constructor() { }

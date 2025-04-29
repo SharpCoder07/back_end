@@ -1,6 +1,8 @@
 import { CategoryRepository } from "../repositories/category.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
+import { BaseService } from "./base.service";
+import Category from "../models/category";
 
 export class CategoryService {
     public categoryRepository: CategoryRepository;
@@ -50,6 +52,14 @@ export class CategoryService {
     public async categoryList() {
         try {
             return await this.categoryRepository.categoryList();
+        } catch (error:any) {
+            throw new Error(error);
+        }
+    }
+    public async getListByField(searchTerm: string, nameField: string) {
+        try {
+            const model = Category;
+            return await BaseService.getListByField(model, searchTerm, nameField);
         } catch (error:any) {
             throw new Error(error);
         }
