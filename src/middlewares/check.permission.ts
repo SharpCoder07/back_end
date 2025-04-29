@@ -85,7 +85,7 @@ export function checkPermission(moduleName: string, action: string){
             if(!Model){
                 return next(new ForbiddenRequestException('Invalid module model'));
             }
-            if('assigned_to' in Model.attributes){
+            if('assigned_to' in Model.getAttributes()){
                 const assign_count = await Model.count({
                     where: {
                         assigned_to: req.user.id,
