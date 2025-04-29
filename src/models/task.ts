@@ -42,6 +42,9 @@ export class Task extends Model<Task> {
   @Column({ type: DataType.STRING(50), allowNull: false, defaultValue: 'not_started' })
   public status!: string;
 
+  @Column({ type: DataType.STRING(50), allowNull: true })
+  public type!: string | null;
+
   @Column({ type: DataType.INTEGER, allowNull: false })
   public created_by!: number;
 
