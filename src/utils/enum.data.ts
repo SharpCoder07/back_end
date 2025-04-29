@@ -28,7 +28,7 @@ export enum PERMISSIONS {
     VIEW = 'view',
     UPLOAD = 'upload',
     ASSIGN = 'assign',
-    CALL_LOG = 'call_log',
+    CHANGE_FIELD = 'change_field',
 }
 
 export const MODULES = [
