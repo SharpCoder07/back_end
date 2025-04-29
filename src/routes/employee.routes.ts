@@ -16,6 +16,6 @@ employeeRoutes.route('/:id')
 
 employeeRoutes.route('/').post(uploadEmployee.single('avatar'), checkPermission('employee', 'write'), employeesController.create.bind(employeesController));
 employeeRoutes.get('/?:filters', checkPermission('employee', 'read'), employeesController.findAll.bind(employeesController));
-employeeRoutes.get('/list/:id', checkPermission('employee', 'read'), employeesController.list);
+employeeRoutes.get('/list/:id', employeesController.list);
 
 export default employeeRoutes;

@@ -5,7 +5,7 @@ import { checkPermission } from "../middlewares/check.permission";
 const departmentRoutes = Router();
 const departmentsController  = new DepartmentsController();
 
-departmentRoutes.get('/list', checkPermission('department', 'read'), departmentsController.departmentList.bind(departmentsController));
+departmentRoutes.get('/list', departmentsController.departmentList.bind(departmentsController));
 departmentRoutes.get('/', checkPermission('department', 'read'), departmentsController.index.bind(departmentsController));
 departmentRoutes.get('/:id', checkPermission('department', 'view'), departmentsController.show.bind(departmentsController));
 departmentRoutes.post('/', checkPermission('department', 'write'), departmentsController.create.bind(departmentsController));
