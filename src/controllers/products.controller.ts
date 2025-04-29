@@ -8,6 +8,7 @@ import { ValidationErrorResponse } from "../responses/validation.error.response"
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { ProductService } from "../services/product.service";
+import { ProductAllowedFields } from "../utils/enum.data";
 
 export class ProductsController {
     protected productService: ProductService;
@@ -141,6 +142,19 @@ export class ProductsController {
             }
             return new SuccessResponse(res, HttpStatusCode.CREATED, response, "Products imported successfully");
         } catch (error:any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { search = '', field } = req.query;
+            if (!ProductAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const products = await this.productService.getListByField(search as string, field as string);
+            return new SuccessResponse(res, HttpStatusCode.OK, products, 'Products retrieved successfully');
+        } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

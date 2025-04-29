@@ -2,6 +2,8 @@ import { ProductRepository } from "../repositories/product.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
+import { BaseService } from "./base.service";
+import Product from "../models/product";
 
 export class ProductService {
     public productRepository: ProductRepository;
@@ -161,6 +163,16 @@ export class ProductService {
             return result;
         } catch (error: Error | any) {
             log.error("Error in ProductService importProducts method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getListByField(searchTerm: string, field: string) {
+        try {
+            const model = Product;
+            return await BaseService.getListByField(model, searchTerm, field);
+        } catch (error: Error | any) {
+            log.error("Error in ProductService getListByField method", error);
             throw new Error(error.message);
         }
     }
