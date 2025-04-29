@@ -1,12 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
-import User from '../models/user';
 import { UnauthorizedRequestException } from '../exceptions/errors/unauthorized.request.exception';
-import Company from '../models/company';
-import Role from '../models/role';
-import Permission from '../models/permission';
 import { ForbiddenRequestException } from '../exceptions/errors/forbidden.request.exception';
 import { log } from '../config/logger.config';
-import { Module } from '../models/module';
+import Models from "../models";
 
 export function checkPermission(moduleName: string, action: string){
     return async(req: Request, res: Response, next: NextFunction) =>{
@@ -14,37 +10,37 @@ export function checkPermission(moduleName: string, action: string){
             if(!req.user){
                 return next(new UnauthorizedRequestException());
             }
-            const currentUser = await User.findOne({ 
+            const currentUser = await Models.User.findOne({ 
                 where: {
                     id: req.user.id,
                     status: 'active', 
                 }, 
                 include: [
                     {
-                        model: Company,
+                        model: Models.Company,
                         attributes: ['id', 'name', 'is_admin_company']
                     },
                     {
-                        model: Role,
+                        model: Models.Role,
                         attributes: ['id', 'name'],
                         as: 'roles',
                         through: {attributes: []},
                         include: [
                             {
-                                model: Module,
+                                model: Models.Module,
                                 attributes: ['id', 'name', 'parent_id'],
                                 through:{ attributes: [] },
                                 include: [
-                                    { model: Module, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                                    { model: Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                                    { model: Models.Module, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
+                                    { model: Models.Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
                                     {
-                                        model: Permission,
+                                        model: Models.Permission,
                                         as:"permissions",
                                         attributes: ['id', 'name', 'parent_id'],
                                         through: {attributes: []},
                                         include: [
-                                            { model: Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                                            { model: Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                                            { model: Models.Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
+                                            { model: Models.Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
                                         ]
                                     }
                                 ]
@@ -52,20 +48,20 @@ export function checkPermission(moduleName: string, action: string){
                         ]
                     },
                     {
-                        model: Module,
+                        model: Models.Module,
                         attributes: ['id', 'name', 'parent_id'],
                         through:{ attributes: [] },
                         include: [
-                            { model: Module, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                            { model: Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                            { model: Models.Module, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
+                            { model: Models.Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
                             {
-                                model: Permission,
+                                model: Models.Permission,
                                 as: 'user_permissions',
                                 attributes: ['id', 'name', 'parent_id'],
                                 through:{attributes: []},
                                 include: [
-                                    { model: Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                                    { model: Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                                    { model: Models.Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
+                                    { model: Models.Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
                                 ]
                             },
                         ]
@@ -75,23 +71,26 @@ export function checkPermission(moduleName: string, action: string){
             if(!currentUser){
                 return next(new UnauthorizedRequestException());
             }
-            const plainCurrentUser = currentUser?.get({ plain: true });
-            if(plainCurrentUser?.company?.is_admin_company === 'yes' && plainCurrentUser.is_super_admin){
+            req.user = currentUser?.get({ plain: true });
+            if(req.user?.company?.is_admin_company === 'yes' && req.user.is_super_admin){
                 return next();
             }
-            if(hasPermission(plainCurrentUser!.modules, moduleName, action) || hasRolePermission(plainCurrentUser!.roles, moduleName, action)){
+            if(hasPermission(req.user!.modules, moduleName, action) || hasRolePermission(req.user!.roles, moduleName, action)){
                 return next();
             }
-            const ModuleModel = require(`../models/${toPascalCase(moduleName)}`).default;
-            const record = await ModuleModel.findOne({
+            const modelKey = toPascalCase(moduleName);
+            const Model = (Models as Record<string, any>)[modelKey];
+            console.log("Route path:", req.originalUrl, "Module Name:", moduleName);
+
+            if(!Model){
+                return next(new ForbiddenRequestException('Invalid module model'));
+            }
+            const assign_count = await Model.count({
                 where: {
-                    id: req.params.id,
+                    assigned_to: req.user.id,
                 }
             });
-            if(!record){
-                return next(new ForbiddenRequestException('Unknown record'));
-            }
-            if(record.assigned_to === req.user.id){
+            if(assign_count > 0){
                 return next();
             }
 

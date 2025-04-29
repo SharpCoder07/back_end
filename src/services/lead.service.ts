@@ -122,9 +122,9 @@ export class LeadService {
         throw new Error(error.message);
        }
     }
-    async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, user: any) {
         try {
-            return await this.leadRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
+            return await this.leadRepository.findAll(search, limit, offset, sortBy, sortOrder, filters, user);
         } catch (error: any) {
             log.error("Error in LeadService findAll method", error);
             throw new Error(error.message);

@@ -10,6 +10,8 @@ import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { ACTION, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { SystemLogsService } from "../services/system.logs.services";
+import { hasPermission, hasRolePermission } from "../middlewares/check.permission";
+import { request } from "express";
 
 export interface RowData {
     name?: string;
@@ -139,9 +141,8 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, user: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
-
             const includeClause = [
                 { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                 { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
@@ -149,7 +150,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: Product, as: 'product', attributes: ['id', 'name'] }
             ];
 
-            const whereClause = search
+            let whereClause: any = search
                 ? {
                     [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
@@ -175,7 +176,9 @@ export class LeadRepository extends BaseRepository<Lead> {
                     ],
                 }
                 : {};
-
+            if(!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')){   
+                whereClause = {assigned_to: request?.user?.id };
+            }               
             if (filters) {
                 applyFilters(filters, whereClause, LeadAllowedFields);
             }
