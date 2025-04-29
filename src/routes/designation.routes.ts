@@ -9,7 +9,7 @@ const designationRoutes = Router();
 
 const designationsController = new DesignationsController();
 
-designationRoutes.get("/list/:id?", checkPermission('designation', 'read'), designationsController.designationList.bind(designationsController));
+designationRoutes.get("/list/:id?", designationsController.designationList.bind(designationsController));
 designationRoutes.get("/", checkPermission('designation', 'read'), designationsController.index.bind(designationsController));
 designationRoutes.get("/:id", checkPermission('designation', 'view'), designationsController.show.bind(designationsController));
 designationRoutes.post("/", checkPermission('designation', 'write'), designationsController.create.bind(designationsController));

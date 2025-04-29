@@ -10,7 +10,7 @@ const customerUpload = configureMulter('customers', 50 * 1024 * 1024, ['text/csv
 const singleUpload = customerUpload.single('file');
 
 
-customerRoutes.get('/list', checkPermission('customer', 'read'), customersController.customerList.bind(customersController));
+customerRoutes.get('/list', customersController.customerList.bind(customersController));
 customerRoutes.get('/', checkPermission('customer', 'read'), customersController.index.bind(customersController));
 customerRoutes.get('/:id', checkPermission('customer', 'view'), customersController.show.bind(customersController));
 customerRoutes.post('/', checkPermission('customer', 'write'), customersController.create.bind(customersController));
