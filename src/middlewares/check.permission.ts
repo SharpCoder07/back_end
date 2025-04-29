@@ -85,15 +85,16 @@ export function checkPermission(moduleName: string, action: string){
             if(!Model){
                 return next(new ForbiddenRequestException('Invalid module model'));
             }
-            const assign_count = await Model.count({
-                where: {
-                    assigned_to: req.user.id,
+            if('assigned_to' in Model.attributes){
+                const assign_count = await Model.count({
+                    where: {
+                        assigned_to: req.user.id,
+                    }
+                });
+                if(assign_count > 0){
+                    return next();
                 }
-            });
-            if(assign_count > 0){
-                return next();
             }
-
             return next(new ForbiddenRequestException('You do not have the required permission'));
         }catch(error: any){
             log.error("Error on checking permission", error);
