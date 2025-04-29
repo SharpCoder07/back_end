@@ -5,7 +5,7 @@ import { checkPermission } from "../middlewares/check.permission";
 const userRoutes = Router();
 const usersController = new UsersController();
 
-userRoutes.get('/list', checkPermission('user', 'read'), usersController.list);
+userRoutes.get('/list', usersController.list);
 userRoutes.get('/', checkPermission('user', 'read'), usersController.get);
 userRoutes.post('/', checkPermission('user', 'write'), usersController.store);
 userRoutes.put('/:id', checkPermission('user', 'edit'), usersController.update);
