@@ -33,7 +33,7 @@ module.exports = {
         parent_id: null,
       },
       {
-        name: 'call',
+        name: 'change_field',
         parent_id: null,
 
       },], {ignoreDuplicates: true});
