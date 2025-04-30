@@ -30,26 +30,56 @@ export class BaseService {
                 model = CheckList;
                 nameField = 'name';
             }
+            // if (nameField === 'customer_product_id') {
+            //     const products = await Product.findAll({
+            //         attributes: ['id', 'name'],
+            //         where: {
+            //             name: { [Op.like]: `%${searchTerm}%` }
+            //         },
+            //         raw: true,
+            //     });
+            //     const customerProducts = await CustomerProduct.findAll({
+            //         attributes: ['id', 'product_id'],
+            //         where: {
+            //             product_id: products.map((product: any) => product.id),
+            //             status: 'active',
+            //         },
+            //         raw: true,
+            //     });
+            //     return customerProducts.map((customerProduct: any) => {
+            //         return { id: customerProduct.id, name: products.find((product: any) => product.id === customerProduct.product_id)?.name };
+            //     });
+
+            // }
             if (nameField === 'customer_product_id') {
-                const products = await Product.findAll({
-                    attributes: ['id', 'name'],
-                    where: {
-                        name: { [Op.like]: `%${searchTerm}%` }
-                    },
-                    raw: true,
-                });
                 const customerProducts = await CustomerProduct.findAll({
-                    attributes: ['id', 'product_id'],
+                    attributes: ['id'],
+                    include: [{
+                        model: Product,
+                        attributes: ['id', 'name'],
+                        where: {
+                            name: { [Op.like]: `%${searchTerm}%` }
+                        },
+                        required: true, // ensures INNER JOIN
+                    }],
                     where: {
-                        product_id: products.map((product: any) => product.id),
                         status: 'active',
                     },
-                    raw: true,
-                });
-                return customerProducts.map((customerProduct: any) => {
-                    return { id: customerProduct.id, name: products.find((product: any) => product.id === customerProduct.product_id)?.name };
+                    raw: false,
                 });
 
+                return customerProducts.map((customerProduct: any) => {
+                    return {
+                        id: customerProduct.id,
+                        name: customerProduct.Product.name
+                    };
+                });
+            }
+
+            if (nameField === 'unassigned') {
+                nameField = 'company';
+                whereClause['status'] = 'active';
+                whereClause['assigned_to'] = null;
             }
             const results = await model.findAll({
                 where: {
