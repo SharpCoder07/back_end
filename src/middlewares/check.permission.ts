@@ -83,7 +83,7 @@ export function checkPermission(moduleName: string, action: string){
             console.log("Route path:", req.originalUrl, "Module Name:", moduleName);
 
             if(!Model){
-                return next(new ForbiddenRequestException('Invalid module model'));
+                return next(new ForbiddenRequestException('Invalid model'));
             }
             if('assigned_to' in Model.getAttributes()){
                 const assign_count = await Model.count({
