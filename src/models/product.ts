@@ -3,7 +3,7 @@ import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsT
 import Category from "./category";
 import { Profiling } from './profiling';
 
-@Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['category_id','createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Product extends Model {
     @AllowNull(false)
     @Length({ min: 1, max: 50 })
