@@ -6,15 +6,15 @@ import { Module } from './module';
 @Table({ tableName: 'role_module_permission', timestamps: false, freezeTableName: true })
 export class RoleModulePermission extends Model {
   @ForeignKey(() => Role)
-  @Column(DataType.INTEGER)
+  @Column({type: DataType.INTEGER, primaryKey: true} )
   role_id!: number | string;
 
   @ForeignKey(() => Permission)
-  @Column(DataType.INTEGER)
+  @Column({type: DataType.INTEGER, primaryKey: true} )
   permission_id!: number | string;
 
   @ForeignKey(() => Module)
-  @Column(DataType.INTEGER)
+  @Column({type: DataType.INTEGER, primaryKey: true} )
   module_id!: number | string;
 
   @BelongsTo(() => Role)

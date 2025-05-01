@@ -3,6 +3,7 @@ import { UnauthorizedRequestException } from '../exceptions/errors/unauthorized.
 import { ForbiddenRequestException } from '../exceptions/errors/forbidden.request.exception';
 import { log } from '../config/logger.config';
 import Models from "../models";
+import { Column } from 'sequelize-typescript';
 
 export function checkPermission(moduleName: string, action: string){
     return async(req: Request, res: Response, next: NextFunction) =>{
@@ -27,25 +28,22 @@ export function checkPermission(moduleName: string, action: string){
                         through: {attributes: []},
                         include: [
                             {
-                                model: Models.Module,
-                                attributes: ['id', 'name', 'parent_id'],
-                                through:{ attributes: [] },
+                                model: Models.RoleModulePermission,
+                                as: 'roleModulePermissions',
+                                attributes: ['role_id', 'module_id', 'permission_id'],
                                 include: [
-                                    { model: Models.Module, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                                    { model: Models.Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                                    {
+                                        model: Models.Module,
+                                        attributes: ['id', 'name', 'parent_id']
+                                    },
                                     {
                                         model: Models.Permission,
-                                        as:"permissions",
-                                        attributes: ['id', 'name', 'parent_id'],
-                                        through: {attributes: []},
-                                        include: [
-                                            { model: Models.Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                                            { model: Models.Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
-                                        ]
+                                        attributes: ['id', 'name', 'parent_id']
                                     }
                                 ]
                             },
                         ]
+
                     },
                     {
                         model: Models.Module,
@@ -56,21 +54,24 @@ export function checkPermission(moduleName: string, action: string){
                             { model: Models.Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
                             {
                                 model: Models.Permission,
-                                as: 'user_permissions',
+                                as:"user_permissions",
                                 attributes: ['id', 'name', 'parent_id'],
-                                through:{attributes: []},
+                                through: {
+                                    attributes: []
+                                },                                        
                                 include: [
                                     { model: Models.Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
                                     { model: Models.Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
                                 ]
-                            },
+                            }
                         ]
-                    },
-                ]
+                    },                
+                ] 
             }) 
             if(!currentUser){
                 return next(new UnauthorizedRequestException());
             }
+            console.log("Current User:", JSON.stringify(currentUser));  
             req.user = currentUser?.get({ plain: true });
             if(req.user?.company?.is_admin_company === 'yes' && req.user.is_super_admin){
                 return next();
@@ -118,10 +119,8 @@ export function hasPermission(modules: object[] | any[], moduleName: string, per
 export function hasRolePermission(roles: object[] | any[], moduleName: string, permissionName: string): boolean{
     if(roles?.length > 0){
         return roles.some(role => 
-            role.modules?.some((module: any) => 
-                module.name === moduleName &&
-                (module.user_permissions?.some((permission: any) => permission.name === permissionName) ||
-                module.permissions?.some((permission: any) => permission.name === permissionName))
+            role.roleModulePermissions?.some((data: any) => 
+                (data.module?.name === moduleName && data.permission?.name === permissionName)
             )
         );
     }else{

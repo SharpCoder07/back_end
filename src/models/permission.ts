@@ -25,15 +25,6 @@ export default class Permission extends Model{
     })
     child!: Permission;
 
-    @BelongsToMany(() => Module, { 
-        through: () => RoleModulePermission,
-        foreignKey: 'permission_id', 
-        otherKey: 'module_id', 
-        as: 'modules', 
-        timestamps: false 
-    })
-    public modules!: Module[]; 
-
     // @BelongsToMany(() => Module, { 
     //     through: () => UserModulePermission,
     //     foreignKey: 'permission_id', 
@@ -43,6 +34,6 @@ export default class Permission extends Model{
     // })
     // public user_modules!: Module[]; 
 
-    @HasMany(() => RoleModulePermission)
+    @HasMany(() => RoleModulePermission, {foreignKey: 'permission_id'})
     roleModulePermissions!: RoleModulePermission[];  
 }
