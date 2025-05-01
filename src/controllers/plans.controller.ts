@@ -8,7 +8,7 @@ import { UpdatePlansDto } from "../dto/plan/plans.update.dto";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
-import CheckList from "../models/checklist";
+import { PlanAllowedFields } from "../utils/enum.data";
 
 export class PlansController {
     private plansService: PlansService;
@@ -65,7 +65,7 @@ export class PlansController {
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = req.params.id;
-            if(!id || typeof id === 'undefined') {
+            if (!id || typeof id === 'undefined') {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], 'Unknown plan');
             }
             const plans = await this.plansService.show(id);
@@ -90,7 +90,7 @@ export class PlansController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
     }
-    
+
     // public async getSubscriptionPlans(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
     //     try {
     //         const id = Number(req.params.id);
@@ -103,4 +103,18 @@ export class PlansController {
     //         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
     //     }
     // }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { search = '', field } = req.query;
+            if (!PlanAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const plans = await this.plansService.getListByField(search as string, field as string);
+            return new SuccessResponse(res, HttpStatusCode.OK, plans, 'Plans retrieved successfully');
+        }
+        catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong' + error.message);
+        }
+    }
 }

@@ -8,6 +8,7 @@ import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
+import { GroupAllowedFields } from "../utils/enum.data";
 
 export class GroupsController {
     private groupService: GroupService;
@@ -18,7 +19,7 @@ export class GroupsController {
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const { search = '', limit, offset, sortBy, sortOrder, checklists, filters } = req.query || {};
-            const result = await this.groupService.index(search as string, parseInt(limit as string),  parseInt(offset as string), sortBy as string, sortOrder as string, !!checklists, filters as any);
+            const result = await this.groupService.index(search as string, parseInt(limit as string), parseInt(offset as string), sortBy as string, sortOrder as string, !!checklists, filters as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Failed to get groups');
             }
@@ -47,7 +48,7 @@ export class GroupsController {
     public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = req.body.data || {};
-            const dto = plainToClass(UpdateGroupDto, {...data, id: Number(req.params.id)});
+            const dto = plainToClass(UpdateGroupDto, { ...data, id: Number(req.params.id) });
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -92,6 +93,19 @@ export class GroupsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'No groups');
             }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, 'Groups retrieved successfully');
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { search = '', field } = req.query;
+            if (!GroupAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const result = await this.groupService.getListByField(search as string, field as string);
             return new SuccessResponse(res, HttpStatusCode.OK, result, 'Groups retrieved successfully');
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
