@@ -20,6 +20,7 @@ import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
+import e from 'express';
 
 export interface RowData {
     company: string,
@@ -105,8 +106,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async show(id: number): Promise<Customer | any> {
         try {
-            const customer = await Customer.findOne({
-                where: { id, status: { [Op.ne]: 'blacklisted' } },
+            const customer = await Customer.findByPk(id, {
                 include: [
                     { model: CustomerProduct, include: [{ model: Product, as: 'product' }] },
                     BillingAddress,
@@ -233,7 +233,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async list(): Promise<Customer | any> {
         try {
-            return await Customer.findAll({ order: [["id", "DESC"]], attributes: ["id", "company"] });
+            return await Customer.findAll({ where: { status: { [Op.eq]: 'active' } }, order: [["id", "DESC"]], attributes: ["id", "company"] });
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
