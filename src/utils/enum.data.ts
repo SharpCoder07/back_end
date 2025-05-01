@@ -61,6 +61,7 @@ export const MODULES = [
     'purchase',
     'system_log',
     'call_log',
+    'anonymous_ticket'
 ]
 export const LIMIT = 20
 export const OFFSET = 0
