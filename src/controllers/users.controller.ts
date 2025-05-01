@@ -28,7 +28,7 @@ export class UsersController {
             const users = await this.usersService.getAll(search as string, Number(limit as string), Number(offset as string), sortBy as string, sortOrder as string, filters as any);
             return new SuccessResponse(res, HttpStatusCode.OK, users, 'Users list');
         } catch (error: any) {
-            console.log("Error in list user", error)
+            console.error("Error in list user", error)
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
         }
     }
@@ -52,7 +52,7 @@ export class UsersController {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
         } catch (error: any) {
-            console.log("Error in store user", error);
+            console.error("Error in store user", error);
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
@@ -72,7 +72,7 @@ export class UsersController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "User not found");
             }
         } catch (error: any) {
-            console.log(error);
+            console.error(error);
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
         }
     }
@@ -97,7 +97,7 @@ export class UsersController {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
             }
         } catch (error: any) {
-            console.log("Error in update user", error);
+            console.error("Error in update user", error);
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
@@ -117,7 +117,7 @@ export class UsersController {
                 return new SuccessResponse(res, HttpStatusCode.OK, user, 'User list retrieved successfully.');
             }
         } catch (error: any) {
-            console.log(error);
+            console.error(error);
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

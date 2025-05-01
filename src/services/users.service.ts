@@ -46,7 +46,7 @@ export class UsersService {
                 await user.$set('roles', attributes.roles)
             }
             if (attributes.permissions && attributes.permissions.length > 0) {
-                await this.usersRepository.filleUserRoleAndModulePermission(user, attributes);
+                await this.usersRepository.fillUserRoleAndModulePermission(user, attributes);
             }
             if (user) {
                 const logData = {
@@ -109,7 +109,7 @@ export class UsersService {
                     await user.$set('roles', attributes.roles)
                 }
                 if (attributes.permissions) {
-                    await this.usersRepository.filleUserRoleAndModulePermission(user, attributes);
+                    await this.usersRepository.fillUserRoleAndModulePermission(user, attributes);
                 }
                 const logData = {
                     actioned_by: attributes.user.id,

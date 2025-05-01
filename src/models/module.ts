@@ -1,6 +1,5 @@
 import { Model, DataType, Column, BelongsTo, ForeignKey, Table, HasMany, Unique, HasOne, Length, BelongsToMany } from 'sequelize-typescript';
 import Permission from './permission';
-import Role from './role';
 import { RoleModulePermission } from './role.module.permission';
 import { UserModulePermission } from './user.module.permission';
 
@@ -53,32 +52,14 @@ export class Module extends Model {
     child!: Module;
 
     @BelongsToMany(() => Permission, { 
-        through: () => RoleModulePermission,
-        foreignKey: 'module_id', 
-        otherKey: 'permission_id', 
-        as: 'permissions', 
-        timestamps: false 
-    })
-    public permissions!: Permission[];
-
-    @BelongsToMany(() => Role, { 
-        through: () => RoleModulePermission,
-        foreignKey: 'module_id', 
-        otherKey: 'role_id', 
-        as: 'roles', 
-        timestamps: false 
-    })
-    public roles!: Role[];
-
-    @BelongsToMany(() => Permission, { 
         through: () => UserModulePermission,
         foreignKey: 'module_id', 
         otherKey: 'permission_id', 
         as: 'user_permissions', 
         timestamps: false 
-    })
+    })  
     public user_permissions!: Permission[];
 
-    @HasMany(() => RoleModulePermission)
+    @HasMany(() => RoleModulePermission, {foreignKey: 'module_id'})
     roleModulePermissions!: RoleModulePermission[];  
 }

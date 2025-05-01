@@ -128,7 +128,7 @@ export class UsersRepository extends BaseRepository<User> {
         }
     }
 
-    public async filleUserRoleAndModulePermission(data: User, attributes: any): Promise<any> {
+    public async fillUserRoleAndModulePermission(data: User, attributes: any): Promise<any> {
         try {
             if (attributes.roles && attributes.roles.length > 0) {
                 await data.$set('roles', attributes.roles);
