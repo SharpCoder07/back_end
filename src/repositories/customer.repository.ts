@@ -105,7 +105,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async show(id: number): Promise<Customer | any> {
         try {
-            const customer = await Customer.findByPk(id, {
+            const customer = await Customer.findOne({
+                where: { id, status: { [Op.ne]: 'blacklisted' } },
                 include: [
                     { model: CustomerProduct, include: [{ model: Product, as: 'product' }] },
                     BillingAddress,
@@ -117,7 +118,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     {
                         model: Subscription,
                         separate: true, // Forces Sequelize to fetch subscriptions in a separate query
-                        order: [['createdAt', 'DESC']], // Orders subscriptions by createdAt DESC
+                        order: [[SORT_BY, SORT_ORDER]], // Orders subscriptions by createdAt DESC
                         include: [
                             {
                                 model: Plan,

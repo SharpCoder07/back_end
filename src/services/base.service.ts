@@ -6,6 +6,7 @@ import Customer from '../models/customer';
 import CheckList from '../models/checklist';
 import CustomerProduct from '../models/customer.product';
 import Group from '../models/group';
+import Category from '../models/category';
 
 export class BaseService {
     constructor() { }
@@ -33,6 +34,10 @@ export class BaseService {
             }
             if (fieldName === 'group_id') {
                 model = Group;
+                fieldName = 'name';
+            }
+            if (fieldName === 'category_id') {
+                model = Category;
                 fieldName = 'name';
             }
             // if (fieldName === 'customer_product_id') {
