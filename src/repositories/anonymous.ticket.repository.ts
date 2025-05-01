@@ -1,0 +1,198 @@
+import { AnonymousTicket } from "../models/anonymous.ticket";
+import { BaseRepository } from "./base.repository";
+import Customer from "../models/customer";
+import Product from "../models/product";
+import { Op } from "sequelize";
+import { LIMIT, OFFSET, AnonymousTicketAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { applyFilters } from "../utils/filters.helper";
+import User from "../models/user";
+import { log } from "../config/logger.config";
+
+export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
+
+    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+        try {
+            const whereClause: any = {};
+            if (search) {
+                whereClause[Op.or] = [
+                    { ticket_no: { [Op.like]: `%${search}%` } },
+                    { title: { [Op.like]: `%${search}%` } },
+                    { description: { [Op.like]: `%${search}%` } },
+                    { reference_ticket: { [Op.like]: `%${search}%` } },
+                    { priority: { [Op.like]: `%${search}%` } },
+                    { status: { [Op.like]: `%${search}%` } },
+                    { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                    { '$createdBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$customer.company$': { [Op.like]: `%${search}%` } },
+                    { '$product.name$': { [Op.like]: `%${search}%` } }
+                ];
+
+            }
+            if (filters) {
+                applyFilters(filters, whereClause, AnonymousTicketAllowedFields);
+            }
+            const includeOptions = [
+                {
+                    model: Customer,
+                    as: 'customer',
+                    attributes: ['id', 'company'],
+                    required: search ? true : false,
+                },
+                {
+                    model: Product,
+                    as: 'product',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'assignedTo',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'createdBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'assignedBy',
+                    attributes: ['id', 'name'],
+                },
+            ];
+            const totalRecords = await AnonymousTicket.count();
+            const filteredRecords = await AnonymousTicket.count({
+                where: whereClause,
+                include: includeOptions,
+            });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
+            const tickets = await AnonymousTicket.findAll({
+                where: whereClause,
+                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
+                include: includeOptions,
+            });
+
+            return { totalRecords, filteredRecords, totalPages, currentPage, tickets };
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository getAll method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async create(data: any): Promise<AnonymousTicket | any> {
+        try {
+
+            data.created_by = data.user.id;
+            const result = await AnonymousTicket.create(data);
+            return await this.show(result.id);
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository create method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async update(id: number, data: any): Promise<AnonymousTicket | any> {
+        try {
+            const ticket = await AnonymousTicket.findByPk(id);
+            if (!ticket) {
+                return false;
+            }
+            data.updated_by = data.user.id;
+            await ticket.update(id, data);
+            return await this.show(id);
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository update method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async show(id: number): Promise<AnonymousTicket | any> {
+        try {
+            const ticket = await AnonymousTicket.findByPk(id, {
+                include: [
+                    {
+                        model: Customer,
+                        as: 'customer',
+                        attributes: ['id', 'company'],
+                    },
+                    {
+                        model: Product,
+                        as: 'product',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: User,
+                        as: 'assignedTo',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: User,
+                        as: 'createdBy',
+                        attributes: ['id', 'name'],
+                    },
+                    {
+                        model: User,
+                        as: 'assignedBy',
+                        attributes: ['id', 'name'],
+                    },
+                ]
+            });
+            if (!ticket) {
+                return false;
+            }
+            return ticket;
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository show method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async findByTicketNumber(ticket_no: string): Promise<AnonymousTicket | any> {
+        try {
+            const ticket = await AnonymousTicket.findOne({
+                where: { ticket_no: ticket_no },
+            });
+            if (!ticket) {
+                return false;
+            }
+            return ticket;
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository findByTicketNumber method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async assign(id: number, data: any): Promise<AnonymousTicket | any> {
+        try {
+            const ticket = await AnonymousTicket.findByPk(id);
+            if (!ticket) {
+                return false;
+            }
+            data.assigned_by = data.user.id;
+            await ticket.update(data);
+            return await this.show(id);
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository assign method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async changeStatusOrPriority(id: number, data: any, field: string): Promise<AnonymousTicket | any> {
+        try {
+            const updateData = { [field]: data[field] };
+            const result = await AnonymousTicket.findByPk(id);
+            if (!result) {
+                return false;
+            }
+            await AnonymousTicket.update(updateData, { where: { id } });
+            return this.show(id);
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository changeStatusOrPriority method", error);
+            throw new Error(error.message);
+        }
+    }
+
+}

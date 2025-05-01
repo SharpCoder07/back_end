@@ -31,6 +31,7 @@ import replyRoutes from "./reply.routes";
 import feedbackRoutes from "./feedback.routes";
 import feedbackLinksRoutes from "./feedback.link.routes";
 import gatepassRouter from "./gatepass.routes";
+import anonymousTicketRoutes from "./anonymous.ticket.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -72,5 +73,6 @@ export default class Routes{
         this.app.use('/api/v1/product-tickets', CheckJwt.check, productTicketRoutes)
         this.app.use('/api/v1/replies', CheckJwt.check, replyRoutes)
         this.app.use('/api/v1/gatepass', CheckJwt.check, gatepassRouter)
+        this.app.use('/api/v1/anonymous-tickets', CheckJwt.check, anonymousTicketRoutes)
     }
 }
