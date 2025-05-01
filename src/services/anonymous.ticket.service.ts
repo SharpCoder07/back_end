@@ -4,6 +4,7 @@ import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { BaseService } from "./base.service";
 import { generateTicketNumber } from "../utils/generate.ticket.number";
+import { AnonymousTicket } from "../models/anonymous.ticket";
 
 export class AnonymousTicketService{
     private anonymousTicketRepository: AnonymousTicketRepository;
@@ -133,6 +134,16 @@ export class AnonymousTicketService{
             }
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketService changeStatusOrPriority method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getListByField(search: string, field: string) {
+        try {
+            const model = AnonymousTicket;
+            return await BaseService.getListByField(model, search, field);
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketService getListByField method", error);
             throw new Error(error.message);
         }
     }

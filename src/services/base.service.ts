@@ -9,28 +9,28 @@ import CustomerProduct from '../models/customer.product';
 export class BaseService {
     constructor() { }
 
-    static getListByField = async (model: any, searchTerm: string, nameField: string = 'name'): Promise<any> => {
+    static getListByField = async (model: any, searchTerm: string, fieldName: string = 'name'): Promise<any> => {
         try {
             let whereClause: any = {};
-            if (nameField === 'assigned_to' || nameField === 'created_by' || nameField === 'assigned_by') {
+            if (fieldName === 'assigned_to' || fieldName === 'created_by' || fieldName === 'assigned_by') {
                 model = User;
-                nameField = 'name';
+                fieldName = 'name';
                 whereClause['status'] = 'active';
             }
-            if (nameField === 'product_id') {
+            if (fieldName === 'product_id') {
                 model = Product;
-                nameField = 'name';
+                fieldName = 'name';
                 whereClause['status'] = 'published';
             }
-            if (nameField === 'customer_id') {
+            if (fieldName === 'customer_id') {
                 model = Customer;
-                nameField = 'company';
+                fieldName = 'company';
             }
-            if (nameField === 'checklist_id') {
+            if (fieldName === 'checklist_id') {
                 model = CheckList;
-                nameField = 'name';
+                fieldName = 'name';
             }
-            // if (nameField === 'customer_product_id') {
+            // if (fieldName === 'customer_product_id') {
             //     const products = await Product.findAll({
             //         attributes: ['id', 'name'],
             //         where: {
@@ -51,7 +51,7 @@ export class BaseService {
             //     });
 
             // }
-            if (nameField === 'customer_product_id') {
+            if (fieldName === 'customer_product_id') {
                 const customerProducts = await CustomerProduct.findAll({
                     attributes: ['id'],
                     include: [{
@@ -76,18 +76,18 @@ export class BaseService {
                 });
             }
 
-            if (nameField === 'unassigned') {
-                nameField = 'company';
+            if (fieldName === 'unassigned') {
+                fieldName = 'company';
                 whereClause['status'] = 'active';
                 whereClause['assigned_to'] = null;
             }
             const results = await model.findAll({
                 where: {
-                    [nameField]: {
+                    [fieldName]: {
                         [Op.like]: `%${searchTerm}%`
                     }
                 },
-                attributes: ['id', nameField],
+                attributes: ['id', fieldName],
             });
 
             return results;
