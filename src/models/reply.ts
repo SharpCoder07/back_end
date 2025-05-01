@@ -7,7 +7,7 @@ import User from './user';
 export default class Reply extends Model {
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('product', 'plan'), field: "ticket_type" })
+    @Column({ type: DataType.ENUM('product', 'subscription', 'anonymous'), field: "ticket_type" })
     ticket_type!: string;
 
     @AllowNull(false)
