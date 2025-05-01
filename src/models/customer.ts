@@ -67,6 +67,10 @@ export default class Customer extends Model {
     specify_other!: string;
 
     @AllowNull(true)
+    @Column({ type: DataType.ENUM('active','inactive', 'blacklisted'), field: "status", defaultValue: 'active' })
+    status!: string;
+
+    @AllowNull(true)
     @Column({ type: DataType.ENUM('agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'), field: "industry_type" })
     industry_type!: string;
 

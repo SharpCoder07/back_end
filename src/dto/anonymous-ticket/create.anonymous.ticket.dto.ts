@@ -4,8 +4,8 @@ import Customer from "../../models/customer";
 import Product from "../../models/product";
 
 export class CreateAnonymousTicketDto {
-    @IsNotEmpty({ message: 'The customer product id field is required.' })
-    @IsExists(Product, { message: 'The customer product id is not valid.' })
+    @IsNotEmpty({ message: 'The product id field is required.' })
+    @IsExists(Product, { message: 'The product id is not valid.' })
     product_id?: number
 
     @IsNotEmpty({ message: 'The customer id field is required.' })

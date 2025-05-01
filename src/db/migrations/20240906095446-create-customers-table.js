@@ -100,7 +100,7 @@ module.exports = {
         allowNull: false,
       },
       status: {
-        type: Sequelize.ENUM('active', 'inactive'),
+        type: Sequelize.ENUM('active', 'inactive', 'blacklisted'),
         allowNull: false,
         defaultValue: 'active',
       },
