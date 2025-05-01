@@ -3,7 +3,7 @@ import CheckList  from "../models/checklist";
 import Group from "../models/group";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
-import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { CheckListAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
 
 export default class CheckListRepository extends BaseRepository<CheckList> {
@@ -19,8 +19,7 @@ export default class CheckListRepository extends BaseRepository<CheckList> {
                     ],
                 } : {};
                 if(filters) {
-                    const allowedFilters = ['name', 'label'];
-                    applyFilters(filters, whereClause, allowedFilters);
+                    applyFilters(filters, whereClause, CheckListAllowedFields);
                 }
 
             const totalRecords = await CheckList.count();

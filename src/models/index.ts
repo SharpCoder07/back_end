@@ -36,10 +36,11 @@ import { UserRole } from "../models/user.role";
 import Feedback from "../models/feedback";
 import FeedbackLink from "../models/feedback.link";
 import Gatepass from "../models/gatepass";
+import { AnonymousTicket } from "./anonymous.ticket";
 
 
 const Models = {
-    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass
+    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket
 }
 
 export default Models;
