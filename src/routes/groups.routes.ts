@@ -11,5 +11,6 @@ groupRoutes.get('/:id', checkPermission('group', 'view'), groupsController.show.
 groupRoutes.post('/', checkPermission('group', 'write'), groupsController.create.bind(groupsController));
 groupRoutes.put('/:id', checkPermission('group', 'edit'), groupsController.update.bind(groupsController));
 groupRoutes.delete('/:id', checkPermission('group', 'delete'), groupsController.destroy.bind(groupsController));
+groupRoutes.get('/dynamic/list', checkPermission('group', 'read'), groupsController.getListByField);
 
 export default groupRoutes

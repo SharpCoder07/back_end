@@ -5,7 +5,6 @@ import Product from '../models/product';
 import Customer from '../models/customer';
 import CheckList from '../models/checklist';
 import CustomerProduct from '../models/customer.product';
-import { ProductTicket } from '../models/product.ticket';
 
 export class BaseService {
     constructor() { }
@@ -31,22 +30,56 @@ export class BaseService {
                 model = CheckList;
                 nameField = 'name';
             }
+            // if (nameField === 'customer_product_id') {
+            //     const products = await Product.findAll({
+            //         attributes: ['id', 'name'],
+            //         where: {
+            //             name: { [Op.like]: `%${searchTerm}%` }
+            //         },
+            //         raw: true,
+            //     });
+            //     const customerProducts = await CustomerProduct.findAll({
+            //         attributes: ['id', 'product_id'],
+            //         where: {
+            //             product_id: products.map((product: any) => product.id),
+            //             status: 'active',
+            //         },
+            //         raw: true,
+            //     });
+            //     return customerProducts.map((customerProduct: any) => {
+            //         return { id: customerProduct.id, name: products.find((product: any) => product.id === customerProduct.product_id)?.name };
+            //     });
+
+            // }
             if (nameField === 'customer_product_id') {
-                const tickets = await ProductTicket.findAll({ attributes: ['customer_product_id'], raw: true });
                 const customerProducts = await CustomerProduct.findAll({
-                    attributes: ['product_id'],
-                    where: { id: tickets.map(t => t.customer_product_id) },
-                    raw: true,
-                });
-                const products = await Product.findAll({
-                    attributes: ['id', 'name'],
+                    attributes: ['id'],
+                    include: [{
+                        model: Product,
+                        attributes: ['id', 'name'],
+                        where: {
+                            name: { [Op.like]: `%${searchTerm}%` }
+                        },
+                        required: true, // ensures INNER JOIN
+                    }],
                     where: {
-                        id: customerProducts.map(cp => cp.product_id),
-                        name: { [Op.like]: `%${searchTerm}%` }
+                        status: 'active',
                     },
-                    raw: true,
+                    raw: false,
                 });
-                return products;
+
+                return customerProducts.map((customerProduct: any) => {
+                    return {
+                        id: customerProduct.id,
+                        name: customerProduct.Product.name
+                    };
+                });
+            }
+
+            if (nameField === 'unassigned') {
+                nameField = 'company';
+                whereClause['status'] = 'active';
+                whereClause['assigned_to'] = null;
             }
             const results = await model.findAll({
                 where: {

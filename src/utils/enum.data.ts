@@ -75,20 +75,22 @@ export enum GatePassStatus {
     Cancelled = 'Cancelled',
 }
 
-export const LeadAllowedFields = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'source', 'status','created_by','assigned_by','assigned_to', 'product_id'];
-export const ProfilingAllowedFields = ['name', 'email', 'phone','mobile_no', 'company', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'source', 'status', 'department', 'designation','created_by','assigned_by','assigned_to', 'product_id'];
+export const LeadAllowedFields = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'source', 'status','created_by','assigned_by','assigned_to', 'product_id', 'unassigned'];
+export const ProfilingAllowedFields = ['name', 'email', 'phone','mobile_no', 'company', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'source', 'status', 'department', 'designation','created_by','assigned_by','assigned_to', 'product_id', 'unassigned', 'industry_type'];
 export const CustomerAllowedFields = ['company', 'gst_no', 'phone', 'official_email', 'website', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'specify_other', 'industry_type', 'employee_count', 'created_by'];
 export const ProductAllowedFields = ["name", "category_id", "type", "quantity", "sku", "identification_code", "display_price", "selling_price", "image", "weight", "description", "in_stock", "tags", "status"];
 export const CategoryAllowedFields = ["name", "description", "status"];
 export const PlanAllowedFields = ["name", "description", "status", "price", "level", "duration", "is_billing_cycle", "no_of_tickets", "label"];
 export const GroupAllowedFields = ['label', 'name', 'status', 'description'];
+export const CheckListAllowedFields = ['name', 'description', 'status', 'group_id', 'created_by'];
 export const EmployeeAllowedFields = ['first_name', 'last_name', 'gender', 'department', 'designation','phone'];
-export const TaskAllowedFields = ['subject', 'start_date', 'due_date', 'type', 'description', 'priority', 'status', 'related_to', 'created_by'];
+export const TaskAllowedFields = ['subject', 'start_date', 'due_date', 'type', 'description', 'priority', 'status', 'related_to', 'created_by', 'company_id'];
 export const UserAllowedFields = ['name', 'email', 'phone', 'status'];
 export const RoleAllowedFields = ['name', 'label'];
 export const FeedbackAllowedFields = ['feedback', 'rating'];
 export const FeedbackLinkAllowedFields = ['link', 'status'];
+
 // export const SubscriptionAllowedFields = ['customer_id', 'plan_id', 'start_date', 'end_date', 'status', 'description'];
-export const SubscriptionTicketAllowedFields = ['ticket_no', 'checklist_id', 'assigned_to', 'assigned_by', 'status', 'description', 'title', 'priority'];
-export const ProductTicketAllowedFields = ['ticket_no', 'customer_product_id', 'title', 'reference_ticket', 'assigned_to', 'assigned_by', 'status', 'description', 'priority', 'customer_id'];
+export const SubscriptionTicketAllowedFields = ['ticket_no', 'checklist_id', 'assigned_to', 'assigned_by', 'status', 'description', 'title', 'priority', 'plan_id', 'created_by'];
+export const ProductTicketAllowedFields = ['ticket_no', 'customer_product_id', 'title', 'reference_ticket', 'assigned_to', 'assigned_by', 'status', 'description', 'priority', 'customer_id', 'unassigned','created_by'];
 // export const ConfigurationAllowedFields = ['key', 'value'];

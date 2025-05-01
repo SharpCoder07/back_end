@@ -86,4 +86,17 @@ export class CheckListController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
         }
     }
+
+    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const { field, search = '' } = req.query;
+            const result = await this.checklistService.getListByField(search as string, field as string);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No checklist found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Checklist retrieved successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong');
+        }
+    }
 }

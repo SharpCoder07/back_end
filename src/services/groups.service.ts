@@ -2,6 +2,8 @@ import GroupsRepository from "../repositories/groups.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
+import { BaseService } from "./base.service";
+import Group from "../models/group";
 
 const logsService = new SystemLogsService();
 
@@ -93,6 +95,15 @@ export class GroupService {
             return await this.groupsReposigory.groupList();
         } catch (error: any) {
             log.error("Error in GroupService groupList method", error);
+            throw new Error(error.message);
+        }
+    }
+    public async getListByField(searchTerm: string, nameField: string) {
+        try {
+            const model = Group;
+            return await BaseService.getListByField(model, searchTerm, nameField);
+        } catch (error: any) {
+            log.error("Error in GroupService getListByField method", error);
             throw new Error(error.message);
         }
     }

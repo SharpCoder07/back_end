@@ -2,6 +2,8 @@ import { PlansRepository } from "../repositories/plans.repository";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
+import { BaseService } from "./base.service";
+import Plan from "../models/plan";
 
 const logsService = new SystemLogsService();
 
@@ -67,7 +69,7 @@ export class PlansService {
             throw error;
         }
     }
-    public async destroy(id: number, data:any) {
+    public async destroy(id: number, data: any) {
         try {
             const result = await this.plansRepository.destroy(id);
             const logData = {
@@ -84,6 +86,15 @@ export class PlansService {
             return result;
         } catch (error: Error | any) {
             log.error("Error in PlansService destroy method", error);
+            throw error;
+        }
+    }
+    public async getListByField(searchTerm: string, nameField: string) {
+        try {
+            const model = Plan;
+            return await BaseService.getListByField(model, searchTerm, nameField);
+        } catch (error: Error | any) {
+            log.error("Error in PlansService getListByField method", error);
             throw error;
         }
     }

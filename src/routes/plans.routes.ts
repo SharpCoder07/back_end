@@ -11,5 +11,6 @@ planRoutes.get('/:id', checkPermission('plan', 'view'),plansController.show.bind
 planRoutes.post('/', checkPermission('plan', 'write'),plansController.create.bind(plansController));
 planRoutes.put('/:id', checkPermission('plan', 'edit'),plansController.update.bind(plansController));
 planRoutes.delete('/:id', checkPermission('plan', 'delete'),plansController.destroy.bind(plansController));
+planRoutes.get('/dynamic/list', checkPermission('plan', 'read'), plansController.getListByField);
 
 export default planRoutes;

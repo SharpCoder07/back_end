@@ -2,6 +2,8 @@ import ChecklistRepository from '../repositories/checklists.repository';
 import { SystemLogsService } from './system.logs.services';
 import { ACTION } from '../utils/enum.data';
 import { log } from '../config/logger.config';
+import { BaseService } from './base.service';
+import CheckList from '../models/checklist';
 
 const logsService = new SystemLogsService();
 export class CheckListService {
@@ -82,6 +84,16 @@ export class CheckListService {
             return result;
         } catch (error: Error | any) {
             log.error("Error in CheckListService delete method", error);
+            throw error;
+        }
+    }
+
+    public async getListByField(field: string, value: string) {
+        try {
+            const model = CheckList
+            return await BaseService.getListByField(model, field, value);
+        } catch (error: Error | any) {
+            log.error("Error in CheckListService getListByField method", error);
             throw error;
         }
     }

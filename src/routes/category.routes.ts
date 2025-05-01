@@ -11,5 +11,6 @@ categoryRoutes.get('/:id', checkPermission('category', 'view'), categoriesContro
 categoryRoutes.post('/', checkPermission('category', 'write'), categoriesController.create.bind(categoriesController));
 categoryRoutes.put('/:id', checkPermission('category', 'edit'), categoriesController.update.bind(categoriesController));
 categoryRoutes.delete('/:id', checkPermission('category', 'delete'), categoriesController.delete.bind(categoriesController));
+categoryRoutes.get('/dynamic/list', checkPermission('category', 'read'), categoriesController.getListByField);
 
 export default categoryRoutes

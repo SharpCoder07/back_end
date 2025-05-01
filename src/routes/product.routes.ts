@@ -19,6 +19,7 @@ productRoutes.put("/:id", checkPermission('product', 'edit'), productsController
 productRoutes.delete("/:id", checkPermission('product', 'delete'), productsController.delete.bind(productsController));
 productRoutes.get('/upload', checkPermission('product', 'upload'), productsController.uploadFile.bind(productsController));
 productRoutes.post('/import', upload.single("file"), metadata, CheckJwt.check, checkPermission('product', 'upload'), productsController.importProducts);
+productRoutes.get('/dynamic/list', checkPermission('product', 'read'), productsController.getListByField);
 
 
 export default productRoutes
