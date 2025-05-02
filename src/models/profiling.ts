@@ -69,19 +69,15 @@ export class Profiling extends Model<Profiling> {
   })
   public country?: string;
 
-  @Column({
-    type: DataType.STRING(255)
-  })
+  @Column({  type: DataType.STRING(255) })
   public company?: string;
 
-  @Column({
-    type: DataType.STRING(255)
-  })
+  @AllowNull(true)
+  @Column({type: DataType.STRING(50)})
   public department?: string;
 
-  @Column({
-    type: DataType.STRING(255)
-  })
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(50)})
   public designation?: string;
 
   @AllowNull(true)

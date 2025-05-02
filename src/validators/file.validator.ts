@@ -6,10 +6,13 @@ export class FileValidator implements ValidatorConstraintInterface {
     if (!file || typeof file !== "object") return false;
 
     const allowedMimeTypes = [
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "application/vnd.ms-excel",
-      "application/octet-stream",
-      "application/kset",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // .xlsx
+      "application/vnd.ms-excel",       // .xls
+      "application/octet-stream",       // generic binary, often used in older uploads
+      "application/kset",               // uncommon
+      "text/csv",                       // ✅ CSV support
+      "application/csv",                // ✅ CSV support
+      "text/plain"                      // ✅ Sometimes CSV comes with this type
     ];
 
     if (!allowedMimeTypes.includes(file.mimetype)) {
