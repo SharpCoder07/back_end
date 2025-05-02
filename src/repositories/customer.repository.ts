@@ -20,7 +20,6 @@ import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
-import e from 'express';
 
 export interface RowData {
     company: string,
