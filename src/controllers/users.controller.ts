@@ -110,7 +110,7 @@ export class UsersController {
      */
     public list = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
-            const user = await this.usersService.list();
+            const user = await this.usersService.list(req?.body?.data || {});
             if (!user) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "User not found");
             } else {

@@ -2,12 +2,7 @@ import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import User from './user';
 
-@Table({
-    tableName: "call_logs",
-    paranoid: true,
-    defaultScope: {
-        attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }
-    }
+@Table({ tableName: "call_logs", paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }}
 })
 export default class CallLogs extends Model<CallLogs> {
 
@@ -93,6 +88,6 @@ export default class CallLogs extends Model<CallLogs> {
     @Column({ type: DataType.STRING(255), field: "remarks" })
     remarks!: string;
 
-    @BelongsTo(() => User)
+    @BelongsTo(() => User , { foreignKey: 'called_by', targetKey: 'id', as: 'calledBy' })
     calledBy!: User;
 }

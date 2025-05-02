@@ -8,12 +8,8 @@ import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
-import { Lead } from "../models/lead";
-import { LIMIT, OFFSET, PERMISSIONS, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
-import { UserModulePermission } from "../models/user.module.permission";
-import Permission from "../models/permission";
+import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { hasPermission, hasRolePermission } from "../middlewares/check.permission";
-import { request } from "express";
 
 export interface RowData {
     name?: string;
@@ -130,6 +126,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 // product_id: row[12] as string,
                 zipcode: row[13] as string,
                 status: requestData?.status,
+                industry_type: row[14] as string,
+                created_by: requestData?.user?.id || null,
             }));
 
             await Profiling.bulkCreate(data as any);

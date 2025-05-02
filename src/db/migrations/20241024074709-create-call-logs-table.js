@@ -47,7 +47,7 @@ module.exports = {
       called_by: {
         type: Sequelize.INTEGER,
         references: {
-          model: 'call_logs',
+          model: 'users',
           key: 'id'
         },
         allowNull: true
