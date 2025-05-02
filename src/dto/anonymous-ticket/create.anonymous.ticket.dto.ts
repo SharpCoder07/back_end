@@ -26,7 +26,7 @@ export class CreateAnonymousTicketDto {
 
     @IsString()
     @IsOptional()
-    @IsIn(['open', 'closed', 'disputed', 'reopened'], { message: 'The status must be open, closed, disputed or reopened.' })
+    @IsIn(['open', 'closed', 'disputed', 'reopened', 'observation', 'archive'], { message: 'The status must be open, closed, disputed or reopened.' })
     status!: string;
 
     @IsNotEmpty()
