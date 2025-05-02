@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
-import { CreateProfilingDto, UpdateProfilingDto, ProfilingStatusChangeDto } from "../dto/profiling.dto";
+import { CreateProfilingDto, UpdateProfilingDto, ProfilingStatusChangeDto, ProfilingImportDto } from "../dto/profiling.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
@@ -95,17 +95,20 @@ export class ProfilingsController {
       }
 
    }
-   async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+   async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
-         if (!req.file) {
-            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");
+         const file = req.file as Express.Multer.File || {};
+         const dto = new ProfilingImportDto();
+         dto.file = req.file as Express.Multer.File;
+         const errors = await validate(dto);
+         if (errors.length > 0) {
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
-         const response = await this.profilingService.uploadFile(req.file.path, req.body.data || {});
+         const response = await this.profilingService.uploadFile(file, req.body.data || {});
          if (!response) {
-            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not imported");
          }
-
-         return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File uploaded successfully");
+         return new SuccessResponse(res, HttpStatusCode.CREATED, response, "File imported successfully");
       } catch (error: any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }

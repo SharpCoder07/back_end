@@ -99,41 +99,52 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    async uploadFile(filePath: string, requestData: any): Promise<any> {
+    public async uploadFile(data: any, requestData: any): Promise<any> {
         try {
-            const absolutePath = path.resolve(filePath,);
-            if (!fs.existsSync(absolutePath)) {
-                throw new Error(`File not found: ${absolutePath}`);
-            }
-
-            const workbook = xlsx.readFile(absolutePath);
+            const workbook = xlsx.read(data.buffer, { type: "buffer" });
             const sheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[sheetName];
-            const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
-            const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
-                name: row[0] as string,
-                email: row[1] as string,
-                phone: row[2] as string,
-                mobile_no: row[3] as string,
-                address: row[4] as string,
-                city: row[5] as string,
-                state: row[6] as string,
-                country: row[7] as string,
-                company: row[8] as string,
-                department: row[9] as string,
-                designation: row[10] as string,
-                source: row[11] as string || requestData?.source,
-                // product_id: row[12] as string,
-                zipcode: row[13] as string,
-                status: requestData?.status,
-                industry_type: row[14] as string,
-                created_by: requestData?.user?.id || null,
-            }));
-
-            await Profiling.bulkCreate(data as any);
-            return data;
+            const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+            const productMap = await this.getProductMap();
+            const profilingData = sheetData.map((row: any) => {
+                return {
+                    name: row["Name"] || row['name'] || null,
+                    email: row["Email"] || row['email'] || null,
+                    phone: row["Phone"] || row['phone'] || null,
+                    mobile_no: row["Mobile No"] || row['mobile_no'] || null,
+                    address: row["Address"] || row['address'] || null,
+                    city: row["City"] || row['city'] || null,
+                    state: row["State"] || row['state'] || null,
+                    country: row["Country"] || row['country'] || null,
+                    zipcode: row["Zipcode"] || row['zipcode'] || null,
+                    company: row["Company"] || row['company'] || null,
+                    department: row["Department"] || row['department'] || null,
+                    designation: row["Designation"] || row['designation'] || null,
+                    source: row["Source"] || row['source'] || null,
+                    industry_type: row["Industry Type"] || row['industry_type'] || "Unknown",
+                    employee_count: row["Employee Count"] || row['employee_count'] || null,
+                    product_id: productMap[row["Product Name"] || row['product_name']] || null,
+                    status: requestData?.status,
+                    created_by: requestData?.user?.id || null
+                };
+            });
+            const result = await Profiling.bulkCreate(profilingData as unknown as Profiling[], { validate: true });
+            return result;
         } catch (error: any) {
             log.error("Error in uploading excel file in Profiling", error);
+            throw new Error(error);
+
+        }
+    }
+    private getProductMap = async () => {
+        try {
+            const products = await Product.findAll({ attributes: ['id', 'name'] });
+            const productMap = products.reduce((acc: any, product: any) => {
+                acc[product.name] = product.id;
+                return acc;
+            }, {});
+            return productMap;
+        } catch (error: Error | any) {
+            log.error("Error in getting product map", error);
             throw new Error(error.message);
         }
     }
@@ -163,9 +174,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 }
                 : {};
 
-            if (!user?.is_super_admin && !hasPermission(user?.modules || [], 'profiling', 'read') && !hasRolePermission(user?.roles || [], 'profiling', 'read')) {   
+            if (!user?.is_super_admin && !hasPermission(user?.modules || [], 'profiling', 'read') && !hasRolePermission(user?.roles || [], 'profiling', 'read')) {
                 whereClause = { ...whereClause, assigned_to: user?.id };
-            }            
+            }
             if (type === 'verified') {
                 whereClause.status = 'verified';
             }
