@@ -133,9 +133,9 @@ export class UsersService {
         }
     }
 
-    public list = async (): Promise<User[] | any> => {
+    public list = async (data:any): Promise<User[] | any> => {
         try {
-            return await this.usersRepository.list();
+            return await this.usersRepository.list(data);
         } catch (error: any) {
             log.error("Error in list user", error);
             throw new Error(error);
