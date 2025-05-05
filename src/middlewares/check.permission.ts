@@ -71,7 +71,6 @@ export function checkPermission(moduleName: string, action: string){
             if(!currentUser){
                 return next(new UnauthorizedRequestException());
             }
-            console.log("Current User:", JSON.stringify(currentUser));  
             req.user = currentUser?.get({ plain: true });
             if(req.user?.company?.is_admin_company === 'yes' && req.user.is_super_admin){
                 return next();
@@ -81,7 +80,6 @@ export function checkPermission(moduleName: string, action: string){
             }
             const modelKey = toPascalCase(moduleName);
             const Model = (Models as Record<string, any>)[modelKey];
-            console.log("Route path:", req.originalUrl, "Module Name:", moduleName);
 
             if(!Model){
                 return next(new ForbiddenRequestException('Invalid model'));

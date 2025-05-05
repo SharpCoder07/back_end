@@ -15,9 +15,9 @@ export class ProductService {
         this.logsService = new SystemLogsService();
     }
 
-    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checkSku: string, filters: any) {
+    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         try {
-            return await this.productRepository.findAll(search, limit, offset, sortBy, sortOrder, checkSku, filters);
+            return await this.productRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
             log.error("Error in ProductService index method", error);
             throw new Error(error.message);
@@ -33,6 +33,15 @@ export class ProductService {
         }
     }
 
+    public async getSku(sku: string) {
+        try {
+            console.log("sku", sku);
+            return await this.productRepository.getSku(sku);
+        } catch (error: Error | any) {
+            log.error("Error in ProductService getSku method", error);
+            throw new Error(error.message);
+        }
+    }
     public async create(data: any) {
         try {
             const result = await this.productRepository.create(data);

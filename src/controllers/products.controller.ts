@@ -18,8 +18,8 @@ export class ProductsController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit, offset, sortBy, sortOrder, checkSku = '', filters } = req.query || {};
-            const products = await this.productService.index(search as string, parseInt(limit as string),parseInt(offset as string), sortBy as string, sortOrder as string, checkSku as string, filters as any);
+            const { search = '', limit, offset, sortBy, sortOrder, sku = '', filters } = req.query || {};
+            const products = await this.productService.index(search as string, parseInt(limit as string), parseInt(offset as string), sortBy as string, sortOrder as string, filters as any);
             if (!products) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Products not found');
             }
@@ -37,6 +37,35 @@ export class ProductsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Product not found');
             }
             return new SuccessResponse(res, HttpStatusCode.OK, product, 'Product retrieved successfully');
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    /**
+     * @swagger
+     * /products/sku:
+     *   get:
+     *     summary: Get product by SKU
+     *     tags: [Products]
+     *     parameters:
+     *       - in: query
+     *         name: sku
+     *         required: true
+     *         description: SKU of the product
+     *         schema:
+     *           type: string
+     *     responses:
+     *       200:
+     *         description: Product retrieved successfully
+     *       404:
+     *         description: Product not found
+     */
+    public getSku = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> =>{
+        try {
+            const sku = await this.productService.getSku(req.params.sku);
+
+            return new SuccessResponse(res, HttpStatusCode.OK, sku, 'Product retrieved successfully');
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -119,7 +148,7 @@ export class ProductsController {
         }
     }
 
-    productList: (req: Request, res: Response) => Promise<SuccessResponse | ErrorResponse> = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+    productList = async (req: Request, res: Response) : Promise<SuccessResponse | ErrorResponse> => {
         try {
             const result = await this.productService.productList();
             if (!result) {
@@ -130,7 +159,7 @@ export class ProductsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    importProducts: (req: Request, res: Response) => Promise<SuccessResponse | ErrorResponse> = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+    importProducts = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             if(!req.file) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File field is required");

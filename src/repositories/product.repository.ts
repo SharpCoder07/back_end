@@ -9,11 +9,8 @@ import { applyFilters } from "../utils/filters.helper";
 
 export class ProductRepository extends BaseRepository<Product> {
 
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, checkSku: string, filters: any): Promise<any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<any> {
         try {
-            if (checkSku && checkSku !== 'null' && checkSku !== 'undefined') {
-                return await this.checkSku(checkSku);
-            }
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -155,19 +152,14 @@ export class ProductRepository extends BaseRepository<Product> {
             throw new Error(error.message);
         }
     }
-
-    public async checkSku(sku: string): Promise<string> {
-        try {
-            let product = await Product.findOne({ where: { sku } });
+    public async getSku(sku: string): Promise<Product | any> {
+        try{
             let lowerCaseSku = sku.toLowerCase().replace(/\s+/g, '-');
+            let product = await Product.findOne({ where: { sku: lowerCaseSku }, order: [['createdAt', 'DESC']] });
             if (!product) {
-                const latestRecord = await Product.findOne({
-                    order: [['id', 'DESC']],
-                });
-                const newSku = `${lowerCaseSku}`;
-                return newSku;
+                return `${lowerCaseSku}`;
             } else {
-                const newSku = `${lowerCaseSku}-${product.id}`;
+                const newSku = `${lowerCaseSku}-${product.id + 1}`;
                 return newSku;
             }
         } catch (error: Error | any) {
@@ -175,6 +167,7 @@ export class ProductRepository extends BaseRepository<Product> {
             throw new Error(error.message);
         }
     }
+    
     public async productList(): Promise<Product | any> {
         try {
             const products = await Product.findAll({ attributes: ['id', 'name'], where: { status: 'published' } });
