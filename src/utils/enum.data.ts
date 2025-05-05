@@ -26,7 +26,7 @@ export enum PERMISSIONS {
     EDIT = 'edit',
     DELETE = 'delete',
     VIEW = 'view',
-    UPLOAD = 'upload',
+    IMPORT = 'import',
     ASSIGN = 'assign',
     CHANGE_FIELD = 'change_field',
 }

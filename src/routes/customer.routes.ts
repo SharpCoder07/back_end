@@ -9,20 +9,30 @@ import { CheckJwt } from "../middlewares/check.jwt";
 const customerRoutes = Router();
 const customersController = new CustomerController();
 
-const customerUpload = configureMulter('customers', 50 * 1024 * 1024, ['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel']);
-const singleUpload = customerUpload.single('file');
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 }, // optional: 50MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      'text/csv',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only CSV or Excel files are allowed'));
+    }
+  },
+});
 
-
-
-customerRoutes.post('/import', upload.single('file'), metadata, CheckJwt.check, checkPermission('customer', 'write'), customersController.import);
+customerRoutes.post('/import', upload.single('file'), metadata, CheckJwt.check, checkPermission('customer', 'import'), customersController.import);
 customerRoutes.get('/list', customersController.customerList.bind(customersController));
 customerRoutes.get('/', checkPermission('customer', 'read'), customersController.index.bind(customersController));
 customerRoutes.get('/:id', checkPermission('customer', 'view'), customersController.show.bind(customersController));
 customerRoutes.post('/', checkPermission('customer', 'write'), customersController.create.bind(customersController));
 customerRoutes.put('/:id', checkPermission('customer', 'edit'), customersController.update.bind(customersController));
 customerRoutes.delete('/:id', checkPermission('customer', 'delete'), customersController.delete.bind(customersController));
-customerRoutes.post('/upload', singleUpload, checkPermission('customer', 'upload'), customersController.uploadFile.bind(customersController));
 customerRoutes.post('/products', checkPermission('customer_product', 'write'), customersController.createCustomerProduct.bind(customersController));
 customerRoutes.get('/products/:id', checkPermission('customer_product', 'view'), customersController.showCustomerProduct.bind(customersController));
 customerRoutes.put('/products/:id', checkPermission('customer_product', 'edit'), customersController.updateCustomerProduct.bind(customersController));

@@ -25,7 +25,7 @@ module.exports = {
         parent_id: null,
       },
       {
-        name: 'upload',
+        name: 'import',
         parent_id: null,
       },
       {
