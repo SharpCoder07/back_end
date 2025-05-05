@@ -272,7 +272,7 @@ export class CustomerService {
                     const logData = {
                         actioned_by: data.user.id,
                         type: this.module,
-                        type_id: customer.id,
+                        type_id: customer.dataValues.id,
                         action: ACTION.UPLOAD,
                         data: customer || {},
                         ip_address: data.ipAddress,

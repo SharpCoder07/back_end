@@ -390,7 +390,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     company: row["Company"] || row['company'] || null,
                     gst_no: row["GST No"] || row['gst_no'] || null,
                     phone: row["Phone"] || row['phone'] || null,
-                    official_email: row["Official Email"] || row['official_email'] || null,
+                    official_email: row["Official Email"] || row['official_email'] || 'info@' + row["Company"] || row['company'] + '.com' || null,
                     website: row["Website"] || row['website'] || null,
                     industry_type: row["Industry Type"] || row['industry_type'] || "other",
                     employee_count: row["Employee Count"] || row['employee_count'] || null,
@@ -406,11 +406,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     created_by: requestData?.user?.id || null
                 };
             });
-            const result = await Customer.bulkCreate(customerData, { validate: true });
+            const result = await Customer.bulkCreate(customerData, { validate: true, ignoreDuplicates: true });
             return result;
         } catch (error:any) {
             log.error("Error in CustomerService import method", error);
-            throw new Error(error.message);
+            throw new Error(error);
         }
     }
 }
