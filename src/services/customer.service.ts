@@ -142,7 +142,7 @@ export class CustomerService {
                 const logData = {
                     actioned_by: 1,
                     type: this.module,
-                    type_id: 0,
+                    type_id: result.id,
                     action: ACTION.UPLOAD,
                     data: result || {},
                     ip_address: '127.0.0.1',
@@ -258,6 +258,34 @@ export class CustomerService {
             return await this.customerRepository.latestPlan(id);
         } catch (error: Error | any) {
             log.error("Error in CustomerService latestPlan method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public import = async (file: Express.Multer.File, data:any) => {
+        try {
+            const result = await this.customerRepository.import(file, data);
+            if (!result) {
+                throw new Error("File not imported");
+            } else {
+               for (const customer of result) {
+                    const logData = {
+                        actioned_by: data.user.id,
+                        type: this.module,
+                        type_id: customer.id,
+                        action: ACTION.UPLOAD,
+                        data: customer || {},
+                        ip_address: data.ipAddress,
+                        user_agent: data.userAgent,
+                        message: 'Customer imported successfully'
+                    }
+                    await logsService.create(logData);
+                }
+            }
+            return result;
+
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService import method", error);
             throw new Error(error.message);
         }
     }

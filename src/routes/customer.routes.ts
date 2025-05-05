@@ -11,6 +11,7 @@ const singleUpload = customerUpload.single('file');
 
 
 customerRoutes.get('/list', customersController.customerList.bind(customersController));
+customerRoutes.get('/import', checkPermission('customer', 'write'), customersController.import);
 customerRoutes.get('/', checkPermission('customer', 'read'), customersController.index.bind(customersController));
 customerRoutes.get('/:id', checkPermission('customer', 'view'), customersController.show.bind(customersController));
 customerRoutes.post('/', checkPermission('customer', 'write'), customersController.create.bind(customersController));
