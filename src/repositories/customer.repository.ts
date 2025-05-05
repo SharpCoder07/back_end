@@ -379,4 +379,38 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
+
+    public async import(data:any, requestData: any): Promise<Customer[] | any> {
+        try {
+            const workbook = xlsx.read(data.buffer, { type: "buffer" });
+            const sheetName = workbook.SheetNames[0];
+            const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+            const customerData = sheetData.map((row: any) => {
+                return {
+                    company: row["Company"] || row['company'] || null,
+                    gst_no: row["GST No"] || row['gst_no'] || null,
+                    phone: row["Phone"] || row['phone'] || null,
+                    official_email: row["Official Email"] || row['official_email'] || 'info@' + row["Company"] || row['company'] + '.com' || null,
+                    website: row["Website"] || row['website'] || null,
+                    industry_type: row["Industry Type"] || row['industry_type'] || "other",
+                    employee_count: row["Employee Count"] || row['employee_count'] || null,
+                    currency: row["Currency"] || row['currency'] || null,
+                    is_admin_company: 'no',
+                    address: row["Address"] || row['address'] || null,
+                    city: row["City"] || row['city'] || null,
+                    state: row["State"] || row['state'] || null,
+                    country: row["Country"] || row['country'] || null,
+                    zipcode: row["Zipcode"] || row['zipcode'] || null,
+                    source: row["Source"] || row['source'] || null,
+                    status: 'active',
+                    created_by: requestData?.user?.id || null
+                };
+            });
+            const result = await Customer.bulkCreate(customerData, { validate: true, ignoreDuplicates: true });
+            return result;
+        } catch (error:any) {
+            log.error("Error in CustomerService import method", error);
+            throw new Error(error);
+        }
+    }
 }

@@ -4,7 +4,7 @@ import Customer from "../../models/customer";
 import Product from "../../models/product";
 
 export class CreateAnonymousTicketDto {
-    @IsNotEmpty({ message: 'The product id field is required.' })
+    @IsOptional()
     @IsExists(Product, { message: 'The product id is not valid.' })
     product_id?: number
 
@@ -26,7 +26,7 @@ export class CreateAnonymousTicketDto {
 
     @IsString()
     @IsOptional()
-    @IsIn(['open', 'closed', 'disputed', 'reopened'], { message: 'The status must be open, closed, disputed or reopened.' })
+    @IsIn(['open', 'closed', 'disputed', 'reopened', 'observation', 'archive'], { message: 'The status must be open, closed, disputed or reopened.' })
     status!: string;
 
     @IsNotEmpty()

@@ -15,7 +15,7 @@ export class AnonymousTicket extends Model {
     @Column({ type: DataType.INTEGER, field: "ticket_no", unique: true })
     ticket_no!: number;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @ForeignKey(() => Product)
     @Column({ type: DataType.INTEGER, field: "product_id" })
     product_id!: number;
@@ -38,7 +38,7 @@ export class AnonymousTicket extends Model {
     document?: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened'), field: "status",  defaultValue: 'open' })
+    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'), field: "status",  defaultValue: 'open' })
     status!: string;
 
     @AllowNull(false)

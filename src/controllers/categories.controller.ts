@@ -108,10 +108,8 @@ export class CategoriesController {
             if (!CategoryAllowedFields.includes(field as string)) {
                 return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], "Invalid field for search");
             }
-            if (!search) {
             const categories = await this.categoryService.getListByField(search as string, field as string);
             return new SuccessResponse(res, HttpStatusCode.OK, categories, "Categories retrieved successfully");
-            }
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
