@@ -10,6 +10,7 @@ import { UpdateCustomerDto } from "../dto/customer/customer.update.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { CreateCustomerProductDto } from "../dto/customer/customer.product.dto";
 import { CustomerAllowedFields } from "../utils/enum.data";
+import { CustomerImportDto } from "../dto/customer/customer.import.dto";
 
 export class CustomerController {
     protected customerService: CustomerService
@@ -221,6 +222,23 @@ export class CustomerController {
             const id = Number(req.params.id);
             const result = await this.customerService.latestPlan(id);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Plans retrieved successfully");
+        }
+        catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+    public import = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+        try {
+            const file = req.file as Express.Multer.File || {};
+            const dto = new CustomerImportDto();
+            dto.file = req.file as Express.Multer.File;
+
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const result = await this.customerService.import(file, req?.body?.data || {});
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Import completed successfully");
         }
         catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);

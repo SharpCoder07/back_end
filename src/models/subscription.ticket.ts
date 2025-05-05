@@ -40,7 +40,7 @@ export class SubscriptionTicket extends Model {
     document!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened'), field: "status",  defaultValue: 'open' })
+    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'), field: "status",  defaultValue: 'open' })
     status!: string;
 
     @AllowNull(false)

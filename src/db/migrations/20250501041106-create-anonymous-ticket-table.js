@@ -25,7 +25,7 @@ module.exports = {
       },
       product_id: {
         type: Sequelize.INTEGER,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'products',
           key: 'id'
@@ -45,7 +45,7 @@ module.exports = {
         allowNull: true
       },
       status: {
-        type: Sequelize.ENUM('open', 'closed', 'disputed', 'reopened'),
+        type: Sequelize.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'),
         allowNull: false,
         defaultValue: 'open',
       },

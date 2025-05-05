@@ -99,23 +99,25 @@ export class ProfilingService {
         }
 
     }
-    public async uploadFile(filePath: string, data: any) {
+    public async uploadFile(file: Express.Multer.File, data: any) {
         try {
-            const result = await this.repository.uploadFile(filePath, data);
+            const result = await this.repository.uploadFile(file, data);
             if (!result) {
                 return false;
             } else {
-                const logData = {
-                    actioned_by: data.user.id,
-                    type: this.module,
-                    type_id: result.id,
-                    action: ACTION.UPLOAD,
-                    data: result || {},
-                    ip_address: data.ipAddress,
-                    user_agent: data.userAgent,
-                    message: 'File uploaded successfully.'
+                for (const item of result) {
+                    const logData = {
+                        actioned_by: data.user.id,
+                        type: this.module,
+                        type_id: item.id,
+                        action: ACTION.UPLOAD,
+                        data: item || {},
+                        ip_address: data.ipAddress,
+                        user_agent: data.userAgent,
+                        message: 'Profiling uploaded successfully.'
+                    }
+                    await this.logsService.create(logData);
                 }
-                await this.logsService.create(logData);
             }
             return result;
         } catch (error: any) {
@@ -126,7 +128,7 @@ export class ProfilingService {
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string, user: any) {
         return await this.repository.findAll(search, limit, offset, sortBy, sortOrder, filters, type, user);
     }
-    
+
     public async changeStatus(id: number, data: any) {
         try {
             const result = await this.repository.changeStatus(id, data.status);

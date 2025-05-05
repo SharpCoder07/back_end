@@ -1,6 +1,7 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min, MaxLength, IsIn } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min, MaxLength, IsIn, Validate } from "class-validator";
 import { IsExists } from "../validators/exists.validator";
 import User from "../models/user";
+import { FileValidator } from "../validators/file.validator";
 
 export class CreateProfilingDto {
     @IsOptional()
@@ -91,4 +92,10 @@ export class ProfilingStatusChangeDto {
     @IsString()
     @IsIn(['pending', 'verified', 'unverified', 'convert'], { message: 'The status must be pending, verified, convert or unverified.' })
     status?: string;
+}
+
+export class ProfilingImportDto {
+    @IsNotEmpty({ message: "The file field is required" })
+    @Validate(FileValidator, { message: "Invalid file format or file missing" })
+    file!: Express.Multer.File;
 }

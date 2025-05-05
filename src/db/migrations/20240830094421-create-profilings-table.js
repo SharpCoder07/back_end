@@ -93,11 +93,11 @@ module.exports = {
         allowNull: true
       },
       department: {
-        type: Sequelize.STRING(30),
+        type: Sequelize.STRING(50),
         allowNull: true
       },
       designation: {
-        type: Sequelize.STRING(30),
+        type: Sequelize.STRING(50),
         allowNull: true
       },
       source: {
