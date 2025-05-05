@@ -91,7 +91,9 @@ export function checkPermission(moduleName: string, action: string){
                     }
                 });
                 if(assign_count > 0){
-                    return next();
+                    if(action === 'read' || action === 'view' || action === 'change_field'){
+                        return next();
+                    }
                 }
             }
             return next(new ForbiddenRequestException('You do not have the required permission'));

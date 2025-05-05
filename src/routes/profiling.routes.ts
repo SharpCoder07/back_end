@@ -13,7 +13,6 @@ const profilingsController = new ProfilingsController();
 
 const upload = multer({ storage: multer.memoryStorage() });
 
-
 profilingRoutes.get('/', checkPermission('profiling', 'read'), profilingsController.index.bind(profilingsController));
 profilingRoutes.get('/:id', checkPermission('profiling', 'view'), profilingsController.show.bind(profilingsController));
 profilingRoutes.post('/', checkPermission('profiling', 'write'), profilingsController.create.bind(profilingsController));
