@@ -15,7 +15,7 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 
 
-customerRoutes.get('/import', upload.single('file'), metadata, CheckJwt.check, checkPermission('customer', 'write'), customersController.import);
+customerRoutes.post('/import', upload.single('file'), metadata, CheckJwt.check, checkPermission('customer', 'write'), customersController.import);
 customerRoutes.get('/list', customersController.customerList.bind(customersController));
 customerRoutes.get('/', checkPermission('customer', 'read'), customersController.index.bind(customersController));
 customerRoutes.get('/:id', checkPermission('customer', 'view'), customersController.show.bind(customersController));

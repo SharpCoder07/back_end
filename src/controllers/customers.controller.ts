@@ -238,7 +238,7 @@ export class CustomerController {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
             const result = await this.customerService.import(file, req?.body?.data || {});
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "Import completed successfully");
+            return new SuccessResponse(res, HttpStatusCode.CREATED, result, "Import completed successfully");
         }
         catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
