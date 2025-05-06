@@ -36,6 +36,14 @@ export default class Role extends Model{
     })
     child!: Role;
 
+    @BelongsToMany(() => Module, { 
+        through: () => RoleModulePermission,
+        foreignKey: 'role_id', 
+        otherKey: 'module_id',
+        as: 'modules', 
+        timestamps: false 
+    })  
+
     @HasMany(() => RoleModulePermission, {foreignKey: 'role_id', as: 'roleModulePermissions'})
     roleModulePermissions!: RoleModulePermission[];  
 }

@@ -233,7 +233,7 @@ export class RolesRepository extends BaseRepository<Role>{
         }
     }
     
-    public async filleUserRoleAndModulePermission(data: Role, attributes: any): Promise<any>{
+    public async fillUserRoleAndModulePermission(data: Role, attributes: any): Promise<any>{
         try{
             if(attributes.permissions && attributes.permissions.length > 0){
                     const newPermissions: { permission_id: number; module_id: number }[] = attributes.permissions.flatMap((permission: { permission_id: number[]; module_id: number }) => 

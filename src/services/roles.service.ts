@@ -3,7 +3,6 @@ import { CreateRoleDto } from "../dto/roles/create.role.dto";
 import { UpdateRoleDto } from "../dto/roles/update.role.dto";
 import Role from "../models/role";
 import { RolesRepository } from "../repositories/roles.repository";
-import { NotFoundException } from "../exceptions/errors/not.found.exception";
 import { SystemLogsService } from "./system.logs.services";
 import { ACTION } from "../utils/enum.data";
 
@@ -29,7 +28,7 @@ export class RolesService{
         try {
             const role = await this.rolesRepository.create(attributes);
             if(attributes.permissions && attributes.permissions.length > 0){
-                await this.rolesRepository.filleUserRoleAndModulePermission(role, attributes);
+                await this.rolesRepository.fillUserRoleAndModulePermission(role, attributes);
             }
             const logData = {
                 actioned_by: attributes.user.id ?? 0,
@@ -73,7 +72,7 @@ export class RolesService{
             }
             await this.rolesRepository.update(id, attributes);
             if(attributes.permissions){
-                await this.rolesRepository.filleUserRoleAndModulePermission(role, attributes);
+                await this.rolesRepository.fillUserRoleAndModulePermission(role, attributes);
             }
             const logData = {
                 actioned_by: attributes.user.id,

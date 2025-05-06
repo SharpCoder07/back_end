@@ -2,6 +2,7 @@ import { Model, DataType, Column, BelongsTo, ForeignKey, Table, HasMany, Unique,
 import Permission from './permission';
 import { RoleModulePermission } from './role.module.permission';
 import { UserModulePermission } from './user.module.permission';
+import Role from './role';
 
 @Table({ tableName: 'modules', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] }} })
 export class Module extends Model {
@@ -51,6 +52,22 @@ export class Module extends Model {
     })
     child!: Module;
 
+    @BelongsToMany(() => Role, { 
+        through: () => RoleModulePermission,
+        foreignKey: 'module_id', 
+        otherKey: 'role_id', 
+        as: 'roles', 
+        timestamps: false 
+    })
+    @BelongsToMany(() => Permission, {
+        through: () => RoleModulePermission,
+        foreignKey: 'module_id',
+        as: 'permissions',
+        otherKey: 'permission_id',
+        timestamps: false
+    })
+    public permissions!: Permission[];
+    
     @BelongsToMany(() => Permission, { 
         through: () => UserModulePermission,
         foreignKey: 'module_id', 
