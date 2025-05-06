@@ -64,27 +64,31 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 applyFilters(filters, whereClause, CustomerAllowedFields);
             }
             const totalRecords = await Customer.count();
+
             const includeClause = [
                 { model: BillingAddress },
                 { model: ShippingAddress },
                 { model: Employee },
                 { model: Subscription },
-                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: search ? true: false },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: !!search },
             ];
+
             const filteredRecords = await Customer.count({
                 where: whereClause,
                 include: includeClause,
+                distinct: true,
             });
 
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const perPage = limit || LIMIT;
+            const currentPage = Math.floor((offset || OFFSET) / perPage) + 1;
+            const totalPages = Math.ceil(filteredRecords / perPage);
 
             const customers = await Customer.findAll({
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
+                limit: perPage,
                 offset: offset || OFFSET,
-                include: includeClause
+                include: includeClause,
             });
 
             return {
@@ -92,7 +96,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 filteredRecords,
                 totalPages,
                 currentPage,
-                perPage: limit,
+                perPage,
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
                 customers
@@ -347,7 +351,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-    public async import(data:any, requestData: any): Promise<Customer[] | any> {
+    public async import(data: any, requestData: any): Promise<Customer[] | any> {
         try {
             const workbook = xlsx.read(data.buffer, { type: "buffer" });
             const sheetName = workbook.SheetNames[0];
@@ -375,7 +379,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             });
             const result = await Customer.bulkCreate(customerData, { validate: true, ignoreDuplicates: true });
             return result;
-        } catch (error:any) {
+        } catch (error: any) {
             log.error("Error in CustomerService import method", error);
             throw new Error(error);
         }
