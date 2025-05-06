@@ -44,7 +44,7 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.ENUM('active', 'inactive'), field: "status", defaultValue: 'active'})
     status!: string;
 
-    @BelongsTo(() => Customer)
+    @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
     customer!: Customer;
 
     @BelongsTo(() => Product)

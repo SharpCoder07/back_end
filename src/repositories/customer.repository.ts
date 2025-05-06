@@ -20,6 +20,7 @@ import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
+import { sendEmail } from "../email/send.email";
 
 export interface RowData {
     company: string,
@@ -306,7 +307,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public fetchValidCustomerProducts = async (customerId: number): Promise<CustomerProduct | null> => {
         try {
-            const currentDate = new Date().toISOString().split('T')[0];
+            const currentDate = new Date().toISOString().split('T');
             let whereClause: any = {
                 expiry_date: { [Op.gt]: currentDate },
                 invoice_no: { [Op.ne]: null },
@@ -382,6 +383,40 @@ export class CustomerRepository extends BaseRepository<Customer> {
         } catch (error: any) {
             log.error("Error in CustomerService import method", error);
             throw new Error(error);
+        }
+    }
+    public async sendEmail(id: number): Promise<any> {
+        try {
+           const customerProduct = await CustomerProduct.findOne({
+                where: { id: id, expiry_date: { [Op.lt]: new Date() } },
+                include: [
+                    { 
+                        model: Customer, 
+                        as: 'customer',
+                        attributes: ['id', 'company', 'official_email'],},
+                    { 
+                        model: Product, 
+                        as: 'product',
+                        attributes: ['id', 'name'],
+                    },
+                ],
+                raw: true,
+                nest: true,
+           });
+           if (!customerProduct) {
+                return false;
+           }
+           const email = await sendEmail(customerProduct.customer.official_email, 'Product Expiry Reminder', 'product-expiry-reminder', { customer: customerProduct.customer.company, product: customerProduct.product.name, expiry_date: customerProduct.expiry_date });
+           if (!email) {
+               log.error("Error in sending email", email);
+                return false;
+           }
+           log.info(`Email sent to ${customerProduct.customer.official_email}`);
+           return true;
+
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService sendEmail method", error);
+            throw new Error(error.message);
         }
     }
 }

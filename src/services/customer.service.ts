@@ -264,4 +264,29 @@ export class CustomerService {
             throw new Error(error.message);
         }
     }
+
+    public sendEmail = async (id: number, data:any) => {
+        try {
+            const result = await this.customerRepository.sendEmail(id);
+            if (!result) {
+                throw new Error("Email not sent");
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.SEND_EMAIL,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Email sent successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService sendEmail method", error);
+            throw new Error(error.message);
+        }
+    }
 }

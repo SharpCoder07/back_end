@@ -228,4 +228,13 @@ export class CustomerController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    public sendEmail = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const id = Number(req.params.id);
+            const result = await this.customerService.sendEmail(id, req.body.data || {});
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Email sent successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

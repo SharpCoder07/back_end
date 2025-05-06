@@ -5,6 +5,7 @@ import { checkPermission } from "../middlewares/check.permission";
 import multer from "multer";
 import { metadata } from "../middlewares/metadata";
 import { CheckJwt } from "../middlewares/check.jwt";
+import { sendEmail } from '../email/send.email';
 
 const customerRoutes = Router();
 const customersController = new CustomerController();
@@ -40,5 +41,6 @@ customerRoutes.get('/products-list/:id', checkPermission('customer_product', 're
 customerRoutes.get('/valid-products-list/:id', checkPermission('customer_product', 'read'), customersController.fetchValidCustomerProducts);
 customerRoutes.get('/dynamic/list', checkPermission('customer', 'read'), customersController.getListByField);
 customerRoutes.get('/latest/plan/:id', checkPermission('customer', 'read'), customersController.latestPlan);
+customerRoutes.get('/send-email/:id', checkPermission('customer', 'read'), customersController.sendEmail);
 
 export default customerRoutes;
