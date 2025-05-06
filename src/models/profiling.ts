@@ -85,7 +85,7 @@ export class Profiling extends Model<Profiling> {
   specify_other!: string;
 
   @AllowNull(false)
-  @Column({ type: DataType.ENUM('agriculture', 'automotive', 'banking', 'construction', 'consulting', 'education', 'energy', 'finance', 'government', 'healthcare', 'hospitality', 'manufacturing', 'media', 'retail', 'research', 'staffing-and-recruiting', 'information-technology', 'transportation', 'other'), field: "industry_type" })
+  @Column({ type: DataType.ENUM('agriculture', 'automotive', 'banking', 'construction', 'consulting', 'education', 'energy', 'finance', 'government', 'healthcare', 'hospitality', 'manufacturing', 'media', 'retail', 'research', 'staffing-and-recruiting', 'information-technology', 'transportation', 'other'), field: "industry_type", defaultValue: 'other' })
   industry_type!: string;
 
   @AllowNull(true)

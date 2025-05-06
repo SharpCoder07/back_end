@@ -20,6 +20,7 @@ import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
+import { sendEmail } from "../email/send.email";
 
 export interface RowData {
     company: string,
@@ -64,27 +65,31 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 applyFilters(filters, whereClause, CustomerAllowedFields);
             }
             const totalRecords = await Customer.count();
+
             const includeClause = [
                 { model: BillingAddress },
                 { model: ShippingAddress },
                 { model: Employee },
                 { model: Subscription },
-                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: search ? true: false },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: !!search },
             ];
+
             const filteredRecords = await Customer.count({
                 where: whereClause,
                 include: includeClause,
+                distinct: true,
             });
 
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const perPage = limit || LIMIT;
+            const currentPage = Math.floor((offset || OFFSET) / perPage) + 1;
+            const totalPages = Math.ceil(filteredRecords / perPage);
 
             const customers = await Customer.findAll({
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
+                limit: perPage,
                 offset: offset || OFFSET,
-                include: includeClause
+                include: includeClause,
             });
 
             return {
@@ -92,7 +97,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 filteredRecords,
                 totalPages,
                 currentPage,
-                perPage: limit,
+                perPage,
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
                 customers
@@ -302,7 +307,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public fetchValidCustomerProducts = async (customerId: number): Promise<CustomerProduct | null> => {
         try {
-            const currentDate = new Date().toISOString().split('T')[0];
+            const currentDate = new Date().toISOString().split('T');
             let whereClause: any = {
                 expiry_date: { [Op.gt]: currentDate },
                 invoice_no: { [Op.ne]: null },
@@ -347,7 +352,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-    public async import(data:any, requestData: any): Promise<Customer[] | any> {
+    public async import(data: any, requestData: any): Promise<Customer[] | any> {
         try {
             const workbook = xlsx.read(data.buffer, { type: "buffer" });
             const sheetName = workbook.SheetNames[0];
@@ -357,7 +362,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     company: row["Company"] || row['company'] || null,
                     gst_no: row["GST No"] || row['gst_no'] || null,
                     phone: row["Phone"] || row['phone'] || null,
-                    official_email: row["Official Email"] || row['official_email'] || 'info@' + row["Company"] || row['company'] + '.com' || null,
+                    official_email: row["Official Email"] || row['official_email'] || 'info@' + row["Company"] || row['company'] + '.com',
                     website: row["Website"] || row['website'] || null,
                     industry_type: row["Industry Type"] || row['industry_type'] || "other",
                     employee_count: row["Employee Count"] || row['employee_count'] || null,
@@ -375,9 +380,54 @@ export class CustomerRepository extends BaseRepository<Customer> {
             });
             const result = await Customer.bulkCreate(customerData, { validate: true, ignoreDuplicates: true });
             return result;
-        } catch (error:any) {
+        } catch (error: any) {
             log.error("Error in CustomerService import method", error);
             throw new Error(error);
+        }
+    }
+    public async sendEmail(id: number, data:any): Promise<any> {
+        try {
+            const emailType = data.type;
+            const operator = emailType === 'expired' ? Op.lt : Op.gte;
+           const customerProduct = await CustomerProduct.findOne({
+                where: { id: id, expiry_date: { [operator]: new Date() } },
+                include: [
+                    { 
+                        model: Customer, 
+                        as: 'customer',
+                        attributes: ['id', 'company', 'official_email'],},
+                    { 
+                        model: Product, 
+                        as: 'product',
+                        attributes: ['id', 'name'],
+                    },
+                ],
+                raw: true,
+                nest: true,
+           });
+           if (!customerProduct) {
+                return false;
+           }
+           const template =
+            emailType === 'expired'
+                ? 'product-expiry-reminder'
+                : 'product-upcoming-expiry';
+
+        const subject =
+            emailType === 'expired'
+                ? 'Product Expired Notice'
+                : 'Upcoming Product Expiry Notice';
+           const email = await sendEmail(customerProduct.customer.official_email, subject, template, { customer: customerProduct.customer.company, product: customerProduct.product.name, expiry_date: customerProduct.expiry_date });
+           if (!email) {
+               log.error("Error in sending email", email);
+                return false;
+           }
+           log.info(`Email sent to ${customerProduct.customer.official_email}`);
+           return true;
+
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService sendEmail method", error);
+            throw new Error(error.message);
         }
     }
 }

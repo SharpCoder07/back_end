@@ -36,6 +36,7 @@ export const sendEmail = async (email: string, subject: string = '', template: s
         }
         await trasnporter.sendMail(mailOptions);
         log.info(`Email sent to ${email}`);
+        return true;
     } catch (error) {
         console.log(error);
         log.error("Error in sending email", error);
