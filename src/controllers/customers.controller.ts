@@ -97,22 +97,6 @@ export class CustomerController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-
-    public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
-        try {
-            if (!req.file) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The file field is required");
-            }
-            const response = await this.customerService.uploadFile(req.file.path);
-            if (!response) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "File not uploaded");
-            }
-            return new SuccessResponse(res, HttpStatusCode.OK, response, "File uploaded successfully");
-        } catch (error: Error | any) {
-            console.error('Error during file upload:', error);
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
-        }
-    }
     public async customerList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const result = await this.customerService.customerList();

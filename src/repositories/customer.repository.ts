@@ -197,39 +197,6 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-
-    public async uploadFile(filePath: any): Promise<Customer | any> {
-        try {
-            const absolutePath = path.resolve(filePath);
-            if (!fs.existsSync(absolutePath)) {
-                throw new Error(`File not found: ${absolutePath}`);
-            }
-            const workbook = xlsx.readFile(absolutePath);
-            const sheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[sheetName];
-            const rawData = xlsx.utils.sheet_to_json(sheet, { header: 1 });
-            const data: RowData[] = (rawData as any[][]).slice(1).map(row => ({
-                company: row[0] as string,
-                gst_no: row[1] as string,
-                phone: row[2] as string,
-                website: row[3] as string,
-                industry_type: row[4] as string,
-                currency: row[5] as string,
-                address: row[6] as string,
-                city: row[7] as string,
-                state: row[8] as string,
-                country: row[9] as string,
-                zipcode: row[10] as string,
-                source: row[11] as string,
-            }));
-
-            await Customer.bulkCreate(data as any);
-            return data;
-        } catch (error: Error | any) {
-            throw new Error(error.message);
-        }
-    }
-
     public async list(): Promise<Customer | any> {
         try {
             return await Customer.findAll({ where: { status: { [Op.eq]: 'active' } }, order: [["id", "DESC"]], attributes: ["id", "company"] });
