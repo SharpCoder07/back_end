@@ -361,7 +361,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     company: row["Company"] || row['company'] || null,
                     gst_no: row["GST No"] || row['gst_no'] || null,
                     phone: row["Phone"] || row['phone'] || null,
-                    official_email: row["Official Email"] || row['official_email'] || 'info@' + row["Company"] || row['company'] + '.com' || null,
+                    official_email: row["Official Email"] || row['official_email'] || 'info@' + row["Company"] || row['company'] + '.com',
                     website: row["Website"] || row['website'] || null,
                     industry_type: row["Industry Type"] || row['industry_type'] || "other",
                     employee_count: row["Employee Count"] || row['employee_count'] || null,
