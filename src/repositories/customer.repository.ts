@@ -385,10 +385,12 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error);
         }
     }
-    public async sendEmail(id: number): Promise<any> {
+    public async sendEmail(id: number, data:any): Promise<any> {
         try {
+            const emailType = data.type;
+            const operator = emailType === 'expired' ? Op.lt : Op.gte;
            const customerProduct = await CustomerProduct.findOne({
-                where: { id: id, expiry_date: { [Op.lt]: new Date() } },
+                where: { id: id, expiry_date: { [operator]: new Date() } },
                 include: [
                     { 
                         model: Customer, 
@@ -406,7 +408,16 @@ export class CustomerRepository extends BaseRepository<Customer> {
            if (!customerProduct) {
                 return false;
            }
-           const email = await sendEmail(customerProduct.customer.official_email, 'Product Expiry Reminder', 'product-expiry-reminder', { customer: customerProduct.customer.company, product: customerProduct.product.name, expiry_date: customerProduct.expiry_date });
+           const template =
+            emailType === 'expired'
+                ? 'product-expiry-reminder'
+                : 'product-upcoming-expiry';
+
+        const subject =
+            emailType === 'expired'
+                ? 'Product Expired Notice'
+                : 'Upcoming Product Expiry Notice';
+           const email = await sendEmail(customerProduct.customer.official_email, subject, template, { customer: customerProduct.customer.company, product: customerProduct.product.name, expiry_date: customerProduct.expiry_date });
            if (!email) {
                log.error("Error in sending email", email);
                 return false;

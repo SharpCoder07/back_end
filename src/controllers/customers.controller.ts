@@ -230,6 +230,7 @@ export class CustomerController {
     }
     public sendEmail = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
+            req.body.data.type = req?.query?.type
             const id = Number(req.params.id);
             const result = await this.customerService.sendEmail(id, req.body.data || {});
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Email sent successfully");

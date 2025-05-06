@@ -267,7 +267,7 @@ export class CustomerService {
 
     public sendEmail = async (id: number, data:any) => {
         try {
-            const result = await this.customerRepository.sendEmail(id);
+            const result = await this.customerRepository.sendEmail(id, data);
             if (!result) {
                 throw new Error("Email not sent");
             } else {
