@@ -133,31 +133,6 @@ export class CustomerService {
         }
     }
 
-    public async uploadFile(path: string) {
-        try {
-            const result = await this.customerRepository.uploadFile(path);
-            if (!result) {
-                throw new Error("File not uploaded");
-            } else {
-                const logData = {
-                    actioned_by: 1,
-                    type: this.module,
-                    type_id: result.id,
-                    action: ACTION.UPLOAD,
-                    data: result || {},
-                    ip_address: '127.0.0.1',
-                    user_agent: 'Chrome',
-                    message: 'File uploaded successfully'
-                }
-                await logsService.create(logData);
-            }
-            return result;
-        } catch (error: Error | any) {
-            log.error("Error in CustomerService uploadFile method", error);
-            throw new Error(error.message);
-        }
-    }
-
     public async customerList() {
         try {
             return await this.customerRepository.list();

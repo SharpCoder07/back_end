@@ -250,7 +250,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         zipcode: lead.zipcode ?? null,
                         source: lead.source ?? null,
                         currency: 'INR',
-                        industry_type: null,
+                        industry_type: 'other',
                         employee_count: lead.employee_count || "0",
                         created_by: data.user.id,
                     });

@@ -106,6 +106,12 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
             const productMap = await this.getProductMap();
             const profilingData = sheetData.map((row: any) => {
+                if (!row["Name"] && !row['name']) {
+                    throw new Error("Name is required in excel file");
+                }
+                if (!row["Mobile No"] && !row['mobile_no']) {
+                    throw new Error("Mobile No is required in excel file");
+                }
                 return {
                     name: row["Name"] || row['name'] || null,
                     email: row["Email"] || row['email'] || null,
@@ -120,7 +126,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     department: row["Department"] || row['department'] || null,
                     designation: row["Designation"] || row['designation'] || null,
                     source: row["Source"] || row['source'] || null,
-                    industry_type: row["Industry Type"] || row['industry_type'] || "Unknown",
+                    industry_type: row["Industry Type"] || row['industry_type'] || "other",
                     employee_count: row["Employee Count"] || row['employee_count'] || null,
                     product_id: productMap[row["Product Name"] || row['product_name']] || null,
                     status: requestData?.status,
