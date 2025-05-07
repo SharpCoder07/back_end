@@ -1,6 +1,8 @@
 import { IsNotEmpty, IsOptional, IsString, IsNumberString, Length, MaxLength, IsNumber, Min, IsEmail, IsEnum } from "class-validator";
 import { IsValidGST } from "../../validators/gst.validator";
 import { BaseDto } from "../base.dto";
+import { IsUnique } from "../../validators/unique.validator";
+import Customer from "../../models/customer";
 
 export class CreateCustomerDto extends BaseDto{
     @IsString()
@@ -22,6 +24,7 @@ export class CreateCustomerDto extends BaseDto{
     @IsNotEmpty({ message: 'The official email field is required.' })
     @IsString()
     @IsEmail()
+    @IsUnique(Customer, 'official_email', 'id', { message: 'The official email must be unique.' })
     @MaxLength(155, { message: 'The official email must be less than 155 characters.' })
     official_email!: string;
 
