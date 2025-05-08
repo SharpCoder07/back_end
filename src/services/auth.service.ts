@@ -10,6 +10,12 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { SystemLogsService } from "../services/system.logs.services";
 import { log } from "../config/logger.config";
+import { generateResetToken, hashToken } from "../utils/token.utils";
+import { ResetPasswordRepository } from "../repositories/reset.password.repository";
+import { sendEmail } from "../email/send.email";
+import dotenv from "dotenv";
+import config from "../config/config";
+dotenv.config();
 
 /**
  * Description placeholder
@@ -21,9 +27,12 @@ import { log } from "../config/logger.config";
 export class AuthService {
     private readonly usersService!: UsersService;
     private readonly logService!: SystemLogsService;
+    private readonly resetPasswordRepository!: ResetPasswordRepository;
+
     constructor() {
         this.usersService = new UsersService();
         this.logService = new SystemLogsService();
+        this.resetPasswordRepository = new ResetPasswordRepository();
     }
 
     public async register(attributes: RegisterDto): Promise<any> {
@@ -145,5 +154,109 @@ export class AuthService {
     
     public async verifyToken(token: string, secret: string): Promise<any>{
         return jwt.verify(token, secret);
+    }
+
+    public async requestPasswordReset(attributes: any): Promise<any> {
+        try {
+            const user = await this.usersService.getByEmail(attributes.email);
+            if (!user) {
+                log.error("Error in request password reset due to user not found");
+                throw new NotFoundException("User not found");
+            }
+            const {token, tokenHash, expires} = generateResetToken();
+            const reset_password = await this.resetPasswordRepository.store({
+                email: user.email,
+                token: tokenHash,
+                expiredAt: expires,
+            });
+            if (reset_password) {
+                const isProduction = process.env.NODE_ENV === 'production';
+                const app_url = isProduction ? `https://${process.env.APP_HOST}` : `http://${process.env.APP_HOST}:${process.env.APP_PORT}`;
+                const subject = 'Password Reset';
+                const template = 'reset.password.email';
+                const data = {
+                    name: user.name,
+                    email: user.email,
+                    password_reset_link: `${app_url}/reset-password?token=${token}`,
+                }
+                sendEmail(
+                    user.email,
+                    subject,
+                    template,
+                    data
+                );
+                
+                const logData = {
+                    actioned_by: user.id,
+                    type: 'auth',
+                    action: 'request_password_reset',
+                    data: user || {},
+                    ip_address: attributes.ipAddress,
+                    user_agent: attributes.userAgent,
+                    message: 'User requested password reset successfully.'
+                };
+                await this.logService.create(logData);
+                return user;
+            } else {
+                log.error("Error in request password reset due to user not found");
+                throw new NotFoundException("User not found");
+            }
+        } catch (error: any) {
+            log.error("Error in request password reset", error);
+            if (error.name == 'NotFoundException') {
+                throw new NotFoundException(error.message);
+            }
+            else {
+                throw new Error(error.message);
+            }
+        }
+    }
+
+    public async resetPassword(attributes: any): Promise<any> {
+        try {
+            const tokenHash = hashToken(attributes.token);
+            const data = await this.resetPasswordRepository.findByResetToken(tokenHash);
+            if (!data) throw new Error("Invalid or expired token");
+            const user = await this.usersService.getByEmail(data.email || '');
+            if (!user) {
+                log.error("User not found for email: " + data.email);
+                throw new NotFoundException("User not found");
+            }
+            const passwordMatch = await this.isPasswordMatch(attributes.password, user.password);
+            if (passwordMatch) {
+                log.error("Error in reset password due to same password");
+                throw new BadRequestException("Same password. Please use a different password.")
+            }
+            attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
+            const updatedUser = await this.usersService.update(user.id!, attributes);
+            if (updatedUser) {
+                const logData = {
+                    actioned_by: user.id,
+                    type: 'auth',
+                    action: 'reset_password',
+                    data: user || {},
+                    ip_address: attributes.ipAddress,
+                    user_agent: attributes.userAgent,
+                    message: 'User reset password successfully.'
+                };
+                await this.logService.create(logData);
+                return updatedUser;
+
+            } else {
+                log.error("Error in reset password due to user not found");
+                throw new NotFoundException("User not found");
+            }
+        } catch (error: any) {
+            log.error("Error in reset password", error);
+            if (error.name == 'BadRequestException') {
+                throw new BadRequestException(error.message);
+            }
+            if (error.name == 'NotFoundException') {
+                throw new NotFoundException(error.message);
+            }
+            else {
+                throw new Error(error.message);
+            }
+        }
     }
 }
