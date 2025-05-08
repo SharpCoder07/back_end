@@ -8,7 +8,8 @@ export enum ACTION {
     DELETE = 'deleted',
     UPLOAD = 'uploaded',
     ASSIGN = 'assigned',
-    CONVERT = 'converted'
+    CONVERT = 'converted',
+    SEND_EMAIL = 'send_email',
 }
 export enum DECISION {
     YES = 'ye',
