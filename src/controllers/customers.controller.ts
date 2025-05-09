@@ -99,7 +99,8 @@ export class CustomerController {
     }
     public async customerList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const result = await this.customerService.customerList();
+            const { search } = req.query || {};
+            const result = await this.customerService.customerList(search as string);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No customers found");
             }

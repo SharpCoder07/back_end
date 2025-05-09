@@ -202,9 +202,21 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-    public async list(): Promise<Customer | any> {
+    public async list(search: string): Promise<Customer[] | any> {
         try {
-            return await Customer.findAll({ where: { status: { [Op.eq]: 'active' } }, order: [["id", "DESC"]], attributes: ["id", "company"] });
+            let whereClause: any = {
+                status: { [Op.eq]: 'active' }
+            };
+
+            if (search) {
+                whereClause.company = { [Op.like]: `%${search}%` };
+            }
+
+            return await Customer.findAll({
+                where: whereClause,
+                order: [["id", "DESC"]],
+                attributes: ["id", "company"]
+            });
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
