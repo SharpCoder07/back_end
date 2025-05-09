@@ -30,7 +30,8 @@ export default class User extends Model{
     @Column({type: DataType.STRING(60), allowNull: false, field: "name"})
     name?:string
 
-    @Column({type: DataType.STRING(60), unique: true, field: "email"})
+    @Length({ min: 3, max: 100 })
+    @Column({type: DataType.STRING(100), unique: true, field: "email"})
     email?:string
 
     @Length({ min: 10, max: 16 })

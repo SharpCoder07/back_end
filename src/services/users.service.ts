@@ -92,7 +92,7 @@ export class UsersService {
 
     public async update(id: number | string, attributes: UpdateUserDto): Promise<User | any> {
         try {
-            const existingUser = await this.usersRepository.getByEmailOrPhoneNeId(id, attributes.email, attributes.phone);
+            const existingUser = attributes.email && attributes.phone ? await this.usersRepository.getByEmailOrPhoneNeId(id, attributes.email, attributes.phone) : '';
             if (existingUser) {
                 log.error("Error in update user", existingUser);
                 throw new Error("An unknown error due to email or phone is already in use!");
@@ -101,6 +101,7 @@ export class UsersService {
             const [affectedRowsCount] = await this.usersRepository.update(id, attributes);
             if (affectedRowsCount > 0) {
                 const user = await this.getById(id);
+                console.log("user", user);
                 if (!user) {
                     console.error(`CRITICAL ERROR: User with ID ${id} DOES NOT EXIST in the database!`);
                     throw new Error(`User with ID ${id} not found in the database.`);
@@ -112,7 +113,7 @@ export class UsersService {
                     await this.usersRepository.fillUserRoleAndModulePermission(user, attributes);
                 }
                 const logData = {
-                    actioned_by: attributes.user.id,
+                    actioned_by: attributes?.user?.id || user?.id || '',
                     type: this.module,
                     type_id: user.id,
                     action: ACTION.UPDATE,

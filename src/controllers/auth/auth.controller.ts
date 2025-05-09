@@ -12,6 +12,8 @@ import { LoginDto } from "../../dto/auth/login.dto";
 import { AuthService } from "../../services/auth.service";
 import { HttpStatusCode } from "../../utils/http.status.code";
 import { log } from "../../config/logger.config";
+import { RequestPasswordResetDto } from "../../dto/auth/request.password.reset";
+import { ResetPasswordDto } from "../../dto/auth/reset.password.dto";
 
 /**
  * Description placeholder
@@ -83,18 +85,74 @@ export class AuthController {
     }
 
     /**
-     * 
-     * @param req 
-     * @param res 
-     * @returns 
+     * Description placeholder
+     *
+     * @async
+     * @param {Request} req 
+     * @param {Response} res 
+     * @returns {Promise<SuccessResponse | ErrorResponse >} 
      */
     public refreshToken = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse > => {
         try{
-            console.log("cookies" , req.cookies);
             const refreshToken = await this.authService.refreshToken(req.cookies);
             return new SuccessResponse(res, HttpStatusCode.OK, refreshToken, 'New refresh token');
         }catch(error: any){
             log.error("Error in refresh token", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+   
+    /**
+     * Description placeholder
+     *
+     * @async
+     * @param {Request} req 
+     * @param {Response} res 
+     * @returns {Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse>} 
+     */
+    public requestPasswordReset = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+        try {
+            const errors = await validate(plainToClass(RequestPasswordResetDto, req.body.data || {}));
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const token = await this.authService.requestPasswordReset(req.body.data || {});
+            if (token) {
+                return new SuccessResponse(res, HttpStatusCode.OK, token, 'User password reset request successful.');
+            }
+            else {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
+            }
+        } catch (error: any) {
+            log.error("Error in request password reset", error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+    
+
+    /**
+     * Description placeholder
+     *
+     * @async
+     * @param {Request} req 
+     * @param {Response} res 
+     * @returns {Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse>} 
+     */
+    public resetPassword = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+        try {
+            const errors = await validate(plainToClass(ResetPasswordDto, req.body.data || {}));
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const user = await this.authService.resetPassword(req.body.data || {});
+            if (user) {
+                return new SuccessResponse(res, HttpStatusCode.OK, user, 'User reset password successful.');
+            }
+            else {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
+            }
+
+        } catch (error: any) {
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

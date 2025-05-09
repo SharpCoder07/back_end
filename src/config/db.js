@@ -1,9 +1,7 @@
-const { Console } = require('console');
 const dotenv = require('dotenv');
 const path = require('path');
 
 const envPath = path.resolve(__dirname, "../../.env");
-console.log("====environment path", envPath)
 dotenv.config({ path: envPath });
 
 module.exports = {
@@ -18,5 +16,4 @@ module.exports = {
       },
       "migrationStorageTableName": "migrations"
     },
-
 }

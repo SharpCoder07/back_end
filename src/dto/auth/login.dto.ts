@@ -1,9 +1,10 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsEmail, IsNotEmpty, IsString } from "class-validator";
 import { BaseDto } from "../base.dto";
 
 export class LoginDto extends BaseDto{
   @IsString()
-  @IsNotEmpty()
+  @IsEmail({}, { message: "Invalid email format" })
+  @IsNotEmpty({ message: "Email is required" })
   public email!: string;
 
   @IsString()
