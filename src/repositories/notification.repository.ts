@@ -2,6 +2,7 @@ import Notification from "../models/notification";
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
 import User from "../models/user";
+import { LIMIT, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 export class NotificationRepository extends BaseRepository<Notification> {
 
@@ -53,39 +54,22 @@ export class NotificationRepository extends BaseRepository<Notification> {
 
     public async getByUserId(id: number): Promise<Notification | any> {
         try {
-            // const data = [
-            //     {
-            //         id: 1,
-            //         title: "Lead Assigned",
-            //         message: "Vivek assigned you a new lead.",
-            //         avatar: "/assets/img/avatars/profiles/avatar-1.jpg",
-            //         createdAt: "2025-05-12T09:30:00Z"
-            //     },
-            //     {
-            //         id: 2,
-            //         title: "Meeting Reminder",
-            //         message: "Client meeting scheduled at 3 PM.",
-            //         avatar: "/assets/img/avatars/profiles/avatar-2.jpg",
-            //         createdAt: "2025-05-12T08:00:00Z"
-            //     },
-            //     {
-            //         id: 3,
-            //         title: "Document Uploaded",
-            //         message: "A new proposal has been uploaded to your project.",
-            //         avatar: "/assets/img/avatars/profiles/avatar-3.jpg",
-            //         createdAt: "2025-05-11T17:45:00Z"
-            //     },
-            //     {
-            //         id: 4,
-            //         title: "Comment Added",
-            //         message: "Ramesh commented on your task.",
-            //         avatar: "/assets/img/avatars/profiles/avatar-4.jpg",
-            //         createdAt: "2025-05-11T15:10:00Z"
-            //     }
-            // ]
-
-            // return data;
-            return await Notification.findAll({ where: { user_id: id } });
+            return await Notification.findAll({ where: { user_id: id },
+                include: [
+                    {
+                        model: User,
+                        as: 'user',
+                        attributes: ['id', 'name', 'avatar']
+                    },
+                    {
+                        model: User,
+                        as: 'triggeredBy',
+                        attributes: ['id', 'name', 'avatar']
+                    }
+                ],
+                order: [[SORT_BY, SORT_ORDER]],
+                limit: LIMIT
+            });
         } catch (error: any) {
             log.error("Error in NotificationService getByUserId method", error);
             throw new Error(error.message);
