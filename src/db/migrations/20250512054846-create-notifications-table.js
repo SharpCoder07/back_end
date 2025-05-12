@@ -11,7 +11,16 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       user_id: {
-        allowNull: false,
+        allowNull: true,
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      triggered_by: {
+        allowNull: true,
         type: Sequelize.INTEGER,
         references: {
           model: 'users',
@@ -28,7 +37,7 @@ module.exports = {
         type: Sequelize.STRING(255)
       },
       is_read: {
-        type: DataTypes.BOOLEAN,
+        type: Sequelize.BOOLEAN,
         defaultValue: false
       },
       createdAt: {

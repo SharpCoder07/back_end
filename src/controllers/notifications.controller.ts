@@ -78,4 +78,17 @@ export class NotificationsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public markAsRead = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const id = parseInt(req.params.id);
+            const notification = await this.notificationService.markAsRead(id, req.body.data || {});
+            if (!notification) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Notification not found');
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, notification, 'Notification marked as read successfully');
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

@@ -89,4 +89,29 @@ export class NotificationService {
             throw new Error(error.message);
         }
     }
+
+    public async markAsRead(id: number, data: any) {
+        try {
+            const result = await this.notificationRepository.markAsRead(id);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: result || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Notification marked as read successfully'
+                }
+                await this.logsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in NotificationService markAsRead method", error);
+            throw new Error(error.message);
+        }
+    }
 }

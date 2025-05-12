@@ -17,6 +17,9 @@ export class CreateNotificationDto {
     @IsExists(User, { message: 'The user id does not exist.' })
     user_id!: number;
 
+    @IsExists(User, { message: 'The triggered by does not exist.' })
+    triggered_by!: number;
+
     @IsOptional()
     @IsBoolean()
     is_read?: boolean;
