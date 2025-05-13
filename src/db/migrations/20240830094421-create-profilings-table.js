@@ -3,13 +3,6 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    /**
-     * Add altering commands here.
-     *
-     * Example:
-     * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
-     */
-
     await queryInterface.createTable('profilings', {
       id: {
         type: Sequelize.INTEGER,
@@ -25,7 +18,7 @@ module.exports = {
         allowNull: false
       },
       email: {
-        type: Sequelize.STRING,
+        type: Sequelize.STRING(255),
         allowNull: true,
       },
       phone: {
@@ -89,15 +82,15 @@ module.exports = {
         allowNull: true,
       },
       company: {
-        type: Sequelize.STRING(50),
+        type: Sequelize.STRING(255),
         allowNull: true
       },
       department: {
-        type: Sequelize.STRING(50),
+        type: Sequelize.STRING(100),
         allowNull: true
       },
       designation: {
-        type: Sequelize.STRING(50),
+        type: Sequelize.STRING(100),
         allowNull: true
       },
       source: {
