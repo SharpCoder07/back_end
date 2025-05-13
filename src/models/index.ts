@@ -38,10 +38,11 @@ import FeedbackLink from "../models/feedback.link";
 import Gatepass from "../models/gatepass";
 import { AnonymousTicket } from "./anonymous.ticket";
 import PasswordReset from "./password.reset";
+import Notification from "./notification";
 
 
 const Models = {
-    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket, PasswordReset
+    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket, PasswordReset, Notification
 }
 
 export default Models;

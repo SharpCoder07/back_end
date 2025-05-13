@@ -24,7 +24,7 @@ export default class Customer extends Model {
     phone!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.STRING(155), field: "official_email" })
+    @Column({ type: DataType.STRING(155), field: "official_email", unique: true })
     official_email!: string;
 
     @AllowNull(true)

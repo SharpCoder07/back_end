@@ -11,7 +11,22 @@ const profilingRoutes = Router();
 
 const profilingsController = new ProfilingsController();
 
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // optional: 50MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      'text/csv',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only CSV or Excel files are allowed'));
+    }
+  },
+});
 
 profilingRoutes.get('/', checkPermission('profiling', 'read'), profilingsController.index.bind(profilingsController));
 profilingRoutes.get('/:id', checkPermission('profiling', 'view'), profilingsController.show.bind(profilingsController));

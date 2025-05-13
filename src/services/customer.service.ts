@@ -133,9 +133,9 @@ export class CustomerService {
         }
     }
 
-    public async customerList() {
+    public async customerList(search: string) {
         try {
-            return await this.customerRepository.list();
+            return await this.customerRepository.list(search);
         } catch (error: Error | any) {
             log.error("Error in CustomerService customerList method", error);
             throw new Error(error.message);

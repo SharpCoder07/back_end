@@ -202,9 +202,21 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-    public async list(): Promise<Customer | any> {
+    public async list(search: string): Promise<Customer[] | any> {
         try {
-            return await Customer.findAll({ where: { status: { [Op.eq]: 'active' } }, order: [["id", "DESC"]], attributes: ["id", "company"] });
+            let whereClause: any = {
+                status: { [Op.eq]: 'active' }
+            };
+
+            if (search) {
+                whereClause.company = { [Op.like]: `%${search}%` };
+            }
+
+            return await Customer.findAll({
+                where: whereClause,
+                order: [["id", "DESC"]],
+                attributes: ["id", "company"]
+            });
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -352,17 +364,103 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-    public async import(data: any, requestData: any): Promise<Customer[] | any> {
+    // public async import(data: any, requestData: any): Promise<Customer[] | any> {
+    //     try {
+    //         const workbook = xlsx.read(data.buffer, { type: "buffer" });
+    //         const sheetName = workbook.SheetNames[0];
+    //         const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+    //         const customerData = sheetData.map((row: any) => ({
+    //             company: row["Company"] || row['company'] || null,
+    //             gst_no: row["GST No"] || row['gst_no'] || null,
+    //             phone: row["Phone"] || row['phone'] || null,
+    //             official_email: row["Official Email"] || row['official_email'] || ('info@' + (row["Company"] || row['company'] || 'default') + '.com'),
+    //             website: row["Website"] || row['website'] || null,
+    //             industry_type: row["Industry Type"] || row['industry_type'] || "other",
+    //             employee_count: row["Employee Count"] || row['employee_count'] || null,
+    //             currency: row["Currency"] || row['currency'] || null,
+    //             is_admin_company: 'no',
+    //             address: row["Address"] || row['address'] || null,
+    //             city: row["City"] || row['city'] || null,
+    //             state: row["State"] || row['state'] || null,
+    //             country: row["Country"] || row['country'] || null,
+    //             zipcode: row["Zipcode"] || row['zipcode'] || null,
+    //             source: row["Source"] || row['source'] || null,
+    //             status: 'active',
+    //             created_by: requestData?.user?.id || null
+    //         }));
+
+    //         const createCustomers = await Customer.bulkCreate(customerData, {
+    //             validate: true,
+    //             ignoreDuplicates: true,
+    //             returning: true,
+    //         });
+
+    //         const employeeData = createCustomers.map((customer: any, index: number): any => {
+    //             const row = sheetData[index] as any;
+    //             console.log("row", row);
+    //             console.log("customer", customer);
+    //             const firstName = row["First Name"] || row['first_name'] || 'N/A';
+    //             const lastName = row["Last Name"] || row['last_name'] || null;
+    //             const email = row["Email"] || row['email'] || ('info@' + (row["Company"] || row['company'] || 'default') + '.com');
+    //             const phone = row["Phone"] || row['phone'] || null;
+    //             const gender =row["Gender"] || row['gender'] || 'other';
+    //             const isContactPerson =  1;
+    //             const  avatar =  null;
+    //             const designationId =  null;
+    //             const departmentId =  null;
+    //             const customerId =  customer.dataValues.id;
+    //             if (!firstName || !email || !phone) {
+    //                 return null; // Skip this entry if firstName or customerId is missing
+    //             }
+    //             return {
+    //                 first_name: firstName,
+    //                 last_name: lastName,
+    //                 email: email,
+    //                 phone: phone,
+    //                 gender: gender,
+    //                 is_contact_person: isContactPerson,
+    //                 avatar: avatar,
+    //                 designation_id: designationId,
+    //                 department_id: departmentId,
+    //                 customer_id: customerId,
+    //             };
+    //         }).filter((employee: any) => employee !== null); // Filter out null entries
+
+    //         await Employee.bulkCreate(employeeData, {
+    //             validate: true,
+    //             ignoreDuplicates: true
+    //         });
+
+    //         return createCustomers;
+    //     } catch (error: any) {
+    //         log.error("Error in CustomerService import method", error);
+    //         throw new Error(error || "Customer import failed");
+    //     }
+    // }
+
+    public async import(data: any, requestData: any): Promise<Customer[]> {
         try {
+            // Parse Excel file
             const workbook = xlsx.read(data.buffer, { type: "buffer" });
             const sheetName = workbook.SheetNames[0];
             const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
-            const customerData = sheetData.map((row: any) => {
+
+            // Filter out rows with missing required fields and map to customer/employee objects
+            const validRows = sheetData.filter((row: any) => {
+                const company = row["Company"] || row['company'];
+                const phone = row["Phone"] || row['phone'];
+                return company && phone;
+            });
+
+            // Map data once instead of looping twice
+            const customerData = validRows.map((row: any) => {
+                const company = row["Company"] || row['company'];
                 return {
-                    company: row["Company"] || row['company'] || null,
+                    company,
                     gst_no: row["GST No"] || row['gst_no'] || null,
-                    phone: row["Phone"] || row['phone'] || null,
-                    official_email: row["Official Email"] || row['official_email'] || 'info@' + row["Company"] || row['company'] + '.com',
+                    phone: row["Phone"] || row['phone'],
+                    official_email: row["Official Email"] || row['official_email'] || `info@${company}.com`,
                     website: row["Website"] || row['website'] || null,
                     industry_type: row["Industry Type"] || row['industry_type'] || "other",
                     employee_count: row["Employee Count"] || row['employee_count'] || null,
@@ -378,52 +476,90 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     created_by: requestData?.user?.id || null
                 };
             });
-            const result = await Customer.bulkCreate(customerData, { validate: true, ignoreDuplicates: true });
-            return result;
+
+            // Bulk create customers
+            const createdCustomers = await Customer.bulkCreate(customerData, {
+                updateOnDuplicate: ['official_email'],
+                validate: true,
+                returning: true,
+                ignoreDuplicates: true,
+            });
+
+            // Create employees for each customer
+            const employeesToCreate = createdCustomers.map((customer: any, i: number) => {
+                const row = validRows[i] as any;
+                const company = customer.company;
+
+                return {
+                    first_name: row["First Name"] || row['first_name'] || 'N/A',
+                    last_name: row["Last Name"] || row['last_name'] || null,
+                    email: row["Email"] || row['email'] || `info@${company}.com`,
+                    phone: row["Phone"] || row['phone'],
+                    gender: row["Gender"] || row['gender'] || 'other',
+                    is_contact_person: 1,
+                    avatar: null,
+                    designation_id: null,
+                    department_id: null,
+                    customer_id: customer.id || customer.dataValues.id,
+                };
+            });
+
+            // Bulk create employees
+            if (employeesToCreate.find((employee: any) => employee.customer_id && employee.email && employee.phone)) {
+                await Employee.bulkCreate(employeesToCreate, {
+                    updateOnDuplicate: ['email', 'phone'],
+                    validate: true,
+                });
+            }
+
+
+            return createdCustomers;
         } catch (error: any) {
             log.error("Error in CustomerService import method", error);
             throw new Error(error);
         }
     }
-    public async sendEmail(id: number, data:any): Promise<any> {
+
+    public async sendEmail(id: number, data: any): Promise<any> {
         try {
             const emailType = data.type;
             const operator = emailType === 'expired' ? Op.lt : Op.gte;
-           const customerProduct = await CustomerProduct.findOne({
+            const customerProduct = await CustomerProduct.findOne({
                 where: { id: id, expiry_date: { [operator]: new Date() } },
                 include: [
-                    { 
-                        model: Customer, 
+                    {
+                        model: Customer,
                         as: 'customer',
-                        attributes: ['id', 'company', 'official_email'],},
-                    { 
-                        model: Product, 
+                        attributes: ['id', 'company', 'official_email'],
+                    },
+                    {
+                        model: Product,
                         as: 'product',
                         attributes: ['id', 'name'],
                     },
                 ],
                 raw: true,
                 nest: true,
-           });
-           if (!customerProduct) {
+            });
+            if (!customerProduct) {
                 return false;
-           }
-           const template =
-            emailType === 'expired'
-                ? 'product-expiry-reminder'
-                : 'product-upcoming-expiry';
+            }
+            const template =
+                emailType === 'expired'
+                    ? 'product-expiry-reminder'
+                    : 'product-upcoming-expiry';
 
-        const subject =
-            emailType === 'expired'
-                ? 'Product Expired Notice'
-                : 'Upcoming Product Expiry Notice';
-           const email = await sendEmail(customerProduct.customer.official_email, subject, template, { customer: customerProduct.customer.company, product: customerProduct.product.name, expiry_date: customerProduct.expiry_date });
-           if (!email) {
-               log.error("Error in sending email", email);
+            const subject =
+                emailType === 'expired'
+                    ? 'Product Expired Notice'
+                    : 'Upcoming Product Expiry Notice';
+            const email = await sendEmail(customerProduct.customer.official_email, subject, template, { customer: customerProduct.customer.company, product: customerProduct.product.name, expiry_date: customerProduct.expiry_date });
+            if (!email) {
+                log.error("Error in sending email", email);
                 return false;
-           }
-           log.info(`Email sent to ${customerProduct.customer.official_email}`);
-           return true;
+            }
+            log.info(`Email sent to ${customerProduct.customer.official_email}`);
+            return true;
 
         } catch (error: Error | any) {
             log.error("Error in CustomerService sendEmail method", error);
