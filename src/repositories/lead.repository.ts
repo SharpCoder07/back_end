@@ -11,7 +11,6 @@ import Product from "../models/product";
 import { ACTION, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { SystemLogsService } from "../services/system.logs.services";
 import { hasPermission, hasRolePermission } from "../middlewares/check.permission";
-import { request } from "express";
 import { NotificationService } from "../services/notification.service";
 
 export interface RowData {
@@ -183,7 +182,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 }
                 : {};
             if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
-                whereClause = { assigned_to: request?.user?.id };
+                whereClause = { assigned_to: user?.id };
             }
             if (filters) {
                 applyFilters(filters, whereClause, LeadAllowedFields);
@@ -236,7 +235,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                     title: 'Lead Assignment',
                     ipAddress: data.ipAddress,
                     userAgent: data.userAgent,
-                    message: `Lead ${lead.name} is assigned to you`
+                    message: `has assigned a lead to you`
                 });
             }
             return await lead.update(data);
