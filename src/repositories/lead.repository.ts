@@ -12,6 +12,7 @@ import { ACTION, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from ".
 import { SystemLogsService } from "../services/system.logs.services";
 import { hasPermission, hasRolePermission } from "../middlewares/check.permission";
 import { request } from "express";
+import { NotificationService } from "../services/notification.service";
 
 export interface RowData {
     name?: string;
@@ -37,6 +38,11 @@ export interface RowData {
 const logsService = new SystemLogsService();
 
 export class LeadRepository extends BaseRepository<Lead> {
+    private notificationService: NotificationService;
+    constructor() {
+        super();
+        this.notificationService = new NotificationService();
+    }
 
     async show(id: number): Promise<Lead | any> {
         try {
@@ -176,9 +182,9 @@ export class LeadRepository extends BaseRepository<Lead> {
                     ],
                 }
                 : {};
-            if(!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')){   
-                whereClause = {assigned_to: request?.user?.id };
-            }               
+            if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
+                whereClause = { assigned_to: request?.user?.id };
+            }
             if (filters) {
                 applyFilters(filters, whereClause, LeadAllowedFields);
             }
@@ -219,7 +225,20 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (!lead) {
                 return false;
             }
-            data.assigned_by = data.user.id;
+            const authUserId = data.user.id;
+            data.assigned_by = authUserId;
+            const assignToIds = data.assigned_to;
+            for (const userId of assignToIds) {
+                await this.notificationService.create({
+                    triggered_by: authUserId,
+                    actioned_by: authUserId,
+                    user_id: userId,
+                    title: 'Lead Assignment',
+                    ipAddress: data.ipAddress,
+                    userAgent: data.userAgent,
+                    message: `Lead ${lead.name} is assigned to you`
+                });
+            }
             return await lead.update(data);
         } catch (error: any) {
             log.error("Error in assigning lead to user", error);

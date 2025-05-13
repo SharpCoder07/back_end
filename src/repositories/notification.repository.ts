@@ -78,9 +78,11 @@ export class NotificationRepository extends BaseRepository<Notification> {
 
     public async create(data: any): Promise<any> {
         try {
-            data.triggered_by = data.user.id;
             const result = await Notification.create(data);
-             return this.show(result.id);
+            if (!result) {
+                return false;
+            }
+             return this.show(result?.dataValues?.id);
         } catch (error: any) {
             log.error("Error in NotificationService create method", error);
             throw new Error(error.message);

@@ -47,9 +47,9 @@ export class NotificationService {
                 return false;
             } else {
                 const logData = {
-                    actioned_by: data.user.id || "",
+                    actioned_by: data?.actioned_by ?? data.user.id,
                     type: this.module,
-                    type_id: result.id || "",
+                    type_id: result?.dataValues?.id ?? result?.id ?? null,
                     action: ACTION.CREATE,
                     data: result || {},
                     ip_address: data.ipAddress,
@@ -72,7 +72,7 @@ export class NotificationService {
                 return false;
             } else {
                 const logData = {
-                    actioned_by: data.user.id,
+                    actioned_by: data?.user?.id,
                     type: this.module,
                     type_id: id,
                     action: ACTION.DELETE,
