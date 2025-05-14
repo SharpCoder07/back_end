@@ -1,8 +1,6 @@
 import Customer from "../models/customer";
 import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
-import * as fs from 'fs';
-import * as path from 'path';
 import BillingAddress from "../models/billing.address";
 import ShippingAddress from "../models/shipping.address";
 import Employee from "../models/employee";

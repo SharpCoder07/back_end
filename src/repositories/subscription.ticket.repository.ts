@@ -31,6 +31,11 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                     { '$subscription.customer.company$': { [Op.like]: `%${search}%` } },
                 ];
             }
+             if (filters['start_date'] && filters['end_date']) {
+                whereClause.createdAt = {
+                    [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
+                };
+            }
             if (filters) {
                 applyFilters(filters, whereClause, SubscriptionTicketAllowedFields);
             }
@@ -78,7 +83,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 offset: offset || OFFSET,
                 include: includeOptions
             });
-            return { tickets, meta: { totalRecords, filteredRecords, totalPages, currentPage } };
+            return { tickets, totalRecords, filteredRecords, totalPages, currentPage };
 
         } catch (error: Error | any) {
             log.error("Error in find all subscription tickets", error);
