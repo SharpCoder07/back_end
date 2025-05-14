@@ -99,9 +99,6 @@ export class CallLogsController {
             }
             const id = Number(req.params.id);
             const result = await this.callLogsService.findByTypeAndTypeId(type, id);
-            if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No call logs found");
-            }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Call logs retrieved successfully");
         } catch (error) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");

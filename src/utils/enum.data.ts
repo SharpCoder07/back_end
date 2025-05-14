@@ -97,4 +97,4 @@ export const FeedbackLinkAllowedFields = ['link', 'status'];
 export const SubscriptionTicketAllowedFields = ['ticket_no', 'checklist_id', 'assigned_to', 'assigned_by', 'status', 'description', 'title', 'priority', 'created_by'];
 export const ProductTicketAllowedFields = ['ticket_no', 'customer_product_id', 'title', 'reference_ticket', 'assigned_to', 'assigned_by', 'status', 'description', 'priority', 'customer_id', 'unassigned','created_by'];
 export const AnonymousTicketAllowedFields = ['ticket_no', 'product_id', 'title', 'assigned_to', 'assigned_by', 'status', 'description', 'priority', 'customer_id', 'unassigned','created_by', 'type'];
-// export const ConfigurationAllowedFields = ['key', 'value'];
+export const CustomerProductAllowedFields  = ['product_id', 'customer_id', 'product_type', 'quantity', 'start_date', 'expiry_date', 'invoice_no'];

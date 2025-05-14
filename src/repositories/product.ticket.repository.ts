@@ -30,6 +30,11 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 ];
 
             }
+            if (filters && filters['start_date'] && filters['end_date']) {
+                whereClause.createdAt = {
+                    [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
+                };
+            }
             if (filters) {
                 applyFilters(filters, whereClause, ProductTicketAllowedFields);
             }
