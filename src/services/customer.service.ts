@@ -25,7 +25,7 @@ export class CustomerService {
     public index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, products: any) {
         try {
             if (products) {
-                return this.customerProductService.getAll(search, limit, offset, sortBy, sortOrder, filters);
+                return this.customerProductService.getAll(search, limit, offset, sortBy, sortOrder, filters, products);
             }
             return this.customerRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
