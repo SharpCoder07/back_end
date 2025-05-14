@@ -21,9 +21,9 @@ export class SubscriptionTicketsController {
             const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
             const tickets = await this.subscriptionTicketService.index(search as string, Number(limit as string), Number(offset as string), sortBy as string, sortOrder as string, filters as any);
             if (!tickets) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan tickets not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription tickets not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, tickets, "Plan tickets fetched successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, tickets, "Subscription tickets fetched successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -36,9 +36,9 @@ export class SubscriptionTicketsController {
             }
             const result = await this.subscriptionTicketService.show(id);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Plan ticket not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "Plan ticket fetched successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Subscription ticket fetched successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

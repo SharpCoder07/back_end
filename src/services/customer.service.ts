@@ -5,6 +5,7 @@ import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import { BaseService } from "./base.service";
 import { AddressService } from "./address.service";
+import {CustomerProductService} from './customer.product.service';
 
 const logsService = new SystemLogsService();
 const addressService = new AddressService();
@@ -14,13 +15,18 @@ export class CustomerService {
     public logsService: SystemLogsService;
     public module = "customer";
     public addressModule = "billing_address";
+    public customerProductService:CustomerProductService;
     constructor() {
         this.customerRepository = new CustomerRepository();
         this.logsService = new SystemLogsService();
+        this.customerProductService = new CustomerProductService();
     }
 
-    public index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    public index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, products: any) {
         try {
+            if (products) {
+                return this.customerProductService.getAll(search, limit, offset, sortBy, sortOrder, filters);
+            }
             return this.customerRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
             log.error("Error in CustomerService index method", error);
