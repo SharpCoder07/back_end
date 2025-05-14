@@ -6,18 +6,19 @@ import { Profiling } from './profiling';
 @Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Product extends Model {
     @AllowNull(false)
-    @Length({ min: 1, max: 50 })
-    @Column({ type: DataType.STRING(50), field: "name" })
+    @Length({ min: 1, max: 255 })
+    @Column({ type: DataType.STRING(255), field: "name" })
     name!: string;
 
     @ForeignKey(() => Category)
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.INTEGER, field: "category_id" })
     category_id!: number;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('drafted', 'published'), field: "type" })
+    @Column({ type: DataType.ENUM('service', 'goods'), field: "type" })
     type!: string;
+
 
     @AllowNull(false)
     @Column({ type: DataType.INTEGER, field: "quantity" })
