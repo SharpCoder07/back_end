@@ -212,7 +212,7 @@ export class AuthService {
         }
     }
 
-    public async resetPassword(attributes: any): Promise<any> {
+    public async resetPasswordWithToken(attributes: any): Promise<any> {
         try {
             const tokenHash = hashToken(attributes.token);
             const data = await this.resetPasswordRepository.findByResetToken(tokenHash);

@@ -9,6 +9,6 @@ authRoutes.post('/register', authController.register);
 authRoutes.post('/login', authController.login);
 authRoutes.post('/refresh-token', authController.refreshToken);
 authRoutes.post('/request-password-reset', authController.requestPasswordReset);
-authRoutes.post('/reset-password', authController.resetPassword);
+authRoutes.post('/reset-password', authController.resetPasswordWithToken);
 
 export default authRoutes;

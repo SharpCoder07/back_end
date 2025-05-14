@@ -8,6 +8,7 @@ import { validate } from "class-validator";
 import { CreateUserDto } from "../dto/users/create.user.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
 import { UpdateUserDto } from "../dto/users/update.user.dto";
+import { ChangePasswordDto } from "../dto/auth/change.password.dto";
 
 export class UsersController {
     private readonly usersService!: UsersService;
@@ -118,6 +119,34 @@ export class UsersController {
             }
         } catch (error: any) {
             console.error(error);
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    
+    /**
+     * Description placeholder
+     *
+     * @async
+     * @param {Request} req 
+     * @param {Response} res 
+     * @returns {Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse>} 
+     */
+    public changePassword = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+        try {
+            const errors = await validate(plainToClass(ChangePasswordDto, req.body.data || {}));
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const user = await this.usersService.changePassword(req.user?.id, req.body.data || {});
+            if (user) {
+                return new SuccessResponse(res, HttpStatusCode.OK, user, 'User change password successful.');
+            }
+            else {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
+            }
+
+        } catch (error: any) {
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

@@ -14,6 +14,7 @@ import { HttpStatusCode } from "../../utils/http.status.code";
 import { log } from "../../config/logger.config";
 import { RequestPasswordResetDto } from "../../dto/auth/request.password.reset";
 import { ResetPasswordDto } from "../../dto/auth/reset.password.dto";
+import { ChangePasswordDto } from "../../dto/auth/change.password.dto";
 
 /**
  * Description placeholder
@@ -138,13 +139,13 @@ export class AuthController {
      * @param {Response} res 
      * @returns {Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse>} 
      */
-    public resetPassword = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+    public resetPasswordWithToken = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
             const errors = await validate(plainToClass(ResetPasswordDto, req.body.data || {}));
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const user = await this.authService.resetPassword(req.body.data || {});
+            const user = await this.authService.resetPasswordWithToken(req.body.data || {});
             if (user) {
                 return new SuccessResponse(res, HttpStatusCode.OK, user, 'User reset password successful.');
             }

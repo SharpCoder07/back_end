@@ -142,4 +142,49 @@ export class UsersService {
             throw new Error(error);
         }
     }
+
+    public async changePassword(user_id: number | string , attributes: any): Promise<any> {
+        try {
+            const user = await this.getById(attributes.userId || user_id);
+            if (!user) {
+                log.error("Error in change password due to user not found");
+                throw new NotFoundException("User not found");
+            }
+            // const passwordMatch = await this.isPasswordMatch(attributes.old_password, user.password);
+            // if (!passwordMatch) {
+            //     log.error("Error in change password due to invalid credentials");
+            //     throw new BadRequestException("Invalid credentials")
+            // }
+            attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
+            console.log("attributes", attributes);
+            const updatedUser = await this.update(user.id, attributes);
+            if (updatedUser) {
+                const logData = {
+                    actioned_by: user_id,
+                    type: 'auth',
+                    action: 'change_password',
+                    data: user || {},
+                    ip_address: attributes.ipAddress,
+                    user_agent: attributes.userAgent,
+                    message: 'User changed password successfully.'
+                };
+                await this.logService.create(logData);
+                return updatedUser;
+            } else {
+                log.error("Error in change password due to user not found");
+                throw new NotFoundException("User not found");
+            }
+        } catch (error: any) {
+            log.error("Error in change password", error);
+            if (error.name == 'BadRequestException') {
+                throw new BadRequestException(error.message);
+            }
+            if (error.name == 'NotFoundException') {
+                throw new NotFoundException(error.message);
+            }
+            else {
+                throw new Error(error.message);
+            }
+        }
+    }
 }
