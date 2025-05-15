@@ -1,13 +1,12 @@
 import 'reflect-metadata';
 import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo } from "sequelize-typescript";
 import Category from "./category";
-import { Profiling } from './profiling';
 
 @Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Product extends Model {
     @AllowNull(false)
     @Length({ min: 1, max: 255 })
-    @Column({ type: DataType.STRING(255), field: "name" })
+    @Column({ type: DataType.STRING(255), field: "name", unique: true })
     name!: string;
 
     @ForeignKey(() => Category)

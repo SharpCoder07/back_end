@@ -492,7 +492,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     first_name: row["First Name"] || row['first_name'] || 'N/A',
                     last_name: row["Last Name"] || row['last_name'] || null,
                     email: row["Email"] || row['email'] || `info@${company}.com`,
-                    phone: row["Phone"] || row['phone'],
+                    phone: row["Contact Person Phone"] || row['contact_person_phone'] || null,
                     gender: row["Gender"] || row['gender'] || 'other',
                     is_contact_person: 1,
                     avatar: null,
@@ -501,12 +501,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     customer_id: customer.id || customer.dataValues.id,
                 };
             });
-
             // Bulk create employees
             if (employeesToCreate.find((employee: any) => employee.customer_id && employee.email && employee.phone)) {
                 await Employee.bulkCreate(employeesToCreate, {
                     updateOnDuplicate: ['email', 'phone'],
-                    validate: true,
                 });
             }
 

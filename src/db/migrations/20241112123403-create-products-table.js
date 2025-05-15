@@ -34,7 +34,7 @@ module.exports = {
       },
       type: {
         allowNull: true,
-        type: Sequelize.ENUM('product', 'service')
+        type: Sequelize.ENUM('goods', 'service')
       },
       identification_code: {
         allowNull: true,
