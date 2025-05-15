@@ -164,7 +164,7 @@ export class ProductService {
                         type: this.module,
                         type_id: product.id,
                         action: ACTION.UPLOAD,
-                        data: result || {},
+                        data: product || {},
                         ip_address: data.ipAddress,
                         user_agent: data.userAgent,
                         message: "Product imported successfully"

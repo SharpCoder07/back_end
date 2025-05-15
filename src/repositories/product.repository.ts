@@ -189,7 +189,7 @@ export class ProductRepository extends BaseRepository<Product> {
                     category_id: product["Category"] || null,
                     name: product["Name"]?.trim() || product["Item Name"]?.trim() || "Unknown",
                     quantity: product["Quantity"] || 1,
-                    sku: product["Sku"] || await generateSku(),
+                    sku: product["Sku"] || await generateSku(product["Name"]?.trim() || product["Item Name"]?.trim()),
                     type: product["Type"] || product['Product Type'] || 'goods',
                     identification_code: product["Identification Code"]  ?? product['HSN/SAC'],
                     display_price: product["Display Price"]  ?? product['Purchase Rate'],
