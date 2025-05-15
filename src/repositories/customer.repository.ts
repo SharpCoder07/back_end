@@ -501,12 +501,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     customer_id: customer.id || customer.dataValues.id,
                 };
             });
-
             // Bulk create employees
             if (employeesToCreate.find((employee: any) => employee.customer_id && employee.email && employee.phone)) {
                 await Employee.bulkCreate(employeesToCreate, {
                     updateOnDuplicate: ['email', 'phone'],
-                    validate: true,
                 });
             }
 
