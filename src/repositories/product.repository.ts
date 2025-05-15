@@ -6,6 +6,7 @@ import Category from "../models/category";
 import * as XLSX from "xlsx";
 import { LIMIT, OFFSET, ProductAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
+import { generateSku } from "../utils/generate.ticket.number";
 
 export class ProductRepository extends BaseRepository<Product> {
 
@@ -183,35 +184,26 @@ export class ProductRepository extends BaseRepository<Product> {
             const sheetName = workbook.SheetNames[0];
             const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
             const products = await Promise.all(sheetData.map(async (product: any, index: number) => {
-                if (!product.Category || !product.Sku || !product["Display Price"] || !product["Selling Price"]) {
-                    throw new Error(`Missing required fields in row: ${JSON.stringify(product)} at index: ${index}`);
-                }
-                const category = await Category.findOne({ where: { name: product.Category, status: 'active' }, attributes: ['id'] });
-                const existingProduct = await Product.findOne({ where: { sku: product.Sku } });
-
-                if (existingProduct) {
-                    console.log(`Skipping duplicate SKU: ${product.Sku}`);
-                    return null;
-                }
+                // console.log('product', product);
                 return {
-                    category_id: category ? category.id : null,
-                    name: product.Name,
-                    quantity: product.Quantity || 0,
-                    sku: product.Sku,
-                    type: product.Type || 'default',
-                    identification_type: product["Identification Type"],
-                    display_price: product["Display Price"],
-                    selling_price: product["Selling Price"],
-                    image: product.Image || [],
-                    weight: product.Weight || 0,
-                    description: product.Description || '',
+                    category_id: product["Category"] || null,
+                    name: product["Name"]?.trim() || product["Item Name"]?.trim() || "Unknown",
+                    quantity: product["Quantity"] || 1,
+                    sku: product["Sku"] || await generateSku(),
+                    type: product["Type"] || product['Product Type'] || 'goods',
+                    identification_code: product["Identification Code"]  ?? product['HSN/SAC'],
+                    display_price: product["Display Price"]  ?? product['Purchase Rate'],
+                    selling_price: product["Selling Price"]  ?? product['Rate'],
+                    image: product["Image"] || [],
+                    weight: product["Weight"] || 0,
+                    description: product['Description'] || '',
                     tags: product.Tags || [],
-                    in_stock: product["In Stock"] === "Yes" || product["In Stock"] === true,
+                    in_stock: true,
+                    status: 'published'
                 };
             }));
-
-            const filteredProducts = products.filter((product) => product !== null);
-            const product = await Product.bulkCreate(filteredProducts);
+            console.log('products', products);
+            const product = await Product.bulkCreate(products, { ignoreDuplicates: true });
             if (!product) {
                 return false;
             }

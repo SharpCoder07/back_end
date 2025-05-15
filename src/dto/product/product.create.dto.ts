@@ -16,7 +16,7 @@ export class CreateProductDto {
     category_id!:number
 
     @IsString()
-    @IsIn(['product', 'goods'], { message: "The type must be product or goods"})
+    @IsIn(['service', 'goods'], { message: "The type must be service or goods"})
     @IsNotEmpty({ message: "The type field is required"})
     type!:string
 
