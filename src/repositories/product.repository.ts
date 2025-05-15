@@ -6,7 +6,7 @@ import Category from "../models/category";
 import * as XLSX from "xlsx";
 import { LIMIT, OFFSET, ProductAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
-import { generateSku } from "../utils/generate.ticket.number";
+import { generateSku } from "../utils/generate.sku";
 
 export class ProductRepository extends BaseRepository<Product> {
 
