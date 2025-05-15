@@ -202,15 +202,15 @@ export class ProductRepository extends BaseRepository<Product> {
                     status: 'published'
                 };
             }));
-            console.log('products', products);
-            const product = await Product.bulkCreate(products, { ignoreDuplicates: true });
-            if (!product) {
-                return false;
-            }
+            const product = await Product.bulkCreate(products, {
+                ignoreDuplicates: true,
+                updateOnDuplicate: ['name'],
+            });
+
             return product;
         } catch (error: Error | any) {
             log.error("Error to import products", error);
-            throw new Error(error.message);
+            throw new Error(error);
         }
     }
 }

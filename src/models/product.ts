@@ -6,7 +6,7 @@ import Category from "./category";
 export default class Product extends Model {
     @AllowNull(false)
     @Length({ min: 1, max: 255 })
-    @Column({ type: DataType.STRING(255), field: "name" })
+    @Column({ type: DataType.STRING(255), field: "name", unique: true })
     name!: string;
 
     @ForeignKey(() => Category)

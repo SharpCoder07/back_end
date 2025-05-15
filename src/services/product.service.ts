@@ -66,7 +66,7 @@ export class ProductService {
 
     public async update(id: number, data: any) {
         try {
-            const result =  await this.productRepository.update(id, data);
+            const result = await this.productRepository.update(id, data);
             const logData = {
                 actioned_by: data.user.id,
                 type: this.module,
@@ -86,7 +86,7 @@ export class ProductService {
         }
     }
 
-    public async delete(id: number, data:any) {
+    public async delete(id: number, data: any) {
         try {
             const result = await this.productRepository.delete(id);
             const logData = {
@@ -157,18 +157,21 @@ export class ProductService {
     public async importProducts(fileData: any, data: any) {
         try {
             const result = await this.productRepository.importProducts(fileData);
-            const logData = {
-                actioned_by: data.user.id,
-                type: this.module,
-                type_id: data.id,
-                action: ACTION.UPLOAD,
-                data: result || {},
-                ip_address: data.ipAddress,
-                user_agent: data.userAgent,
-                message: "Products imported successfully"
+            if (result) {
+                for (let product of result) {
+                    const logData = {
+                        actioned_by: data.user.id,
+                        type: this.module,
+                        type_id: product.id,
+                        action: ACTION.UPLOAD,
+                        data: result || {},
+                        ip_address: data.ipAddress,
+                        user_agent: data.userAgent,
+                        message: "Product imported successfully"
+                    }
+                    await this.logsService.create(logData);
+                }
             }
-
-            await this.logsService.create(logData);
             return result;
         } catch (error: Error | any) {
             log.error("Error in ProductService importProducts method", error);
