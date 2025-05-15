@@ -11,7 +11,7 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       category_id: {
-        allowNull: false,
+        allowNull: true,
         type: Sequelize.INTEGER,
         references: {
           model: 'categories',
@@ -21,7 +21,7 @@ module.exports = {
       },
       name: {
         allowNull: false,
-        type: Sequelize.STRING(50),
+        type: Sequelize.STRING(255),
       },
       quantity: {
         allowNull: true,

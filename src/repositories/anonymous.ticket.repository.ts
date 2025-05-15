@@ -12,6 +12,7 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
     public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
         try {
+
             const whereClause: any = {};
             if (search) {
                 whereClause[Op.or] = [
@@ -29,7 +30,7 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 ];
 
             }
-             if (filters && filters['start_date'] && filters['end_date']) {
+            if (filters && filters['start_date'] && filters['end_date']) {
                 whereClause.createdAt = {
                     [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
                 };
@@ -70,13 +71,15 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 where: whereClause,
                 include: includeOptions,
             });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const pageLimit = limit ? limit : LIMIT;
+            const pageOffset = offset ? offset : OFFSET;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = pageOffset / pageLimit + 1;
             const tickets = await AnonymousTicket.findAll({
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
-                offset: offset || OFFSET,
+                limit: pageLimit,
+                offset: pageOffset,
                 include: includeOptions,
             });
 

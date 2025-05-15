@@ -1,12 +1,12 @@
 import CustomerProduct from '../models/customer.product';
 import { CustomerProductAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from '../utils/enum.data';
-import { Op } from 'sequelize';
+import { Op, where } from 'sequelize';
 import { applyFilters } from '../utils/filters.helper';
 import Customer from '../models/customer';
 import Product from '../models/product';
 
 export class CustomerProductService {
-    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, products: any) {
         try {
             const whereClause: any = search
                 ? {
@@ -23,18 +23,26 @@ export class CustomerProductService {
                     ]
                 }
                 : {};
+            const today = new Date();
+
+            if (products === 'active') {
+                whereClause.expiry_date = { [Op.gt]: today }; // Expiry date is in the future
+            } else if (products === 'expired') {
+                whereClause.expiry_date = { [Op.lte]: today }; // Expiry date is in the past or today
+            }
+
             if (filters) {
                 applyFilters(filters, whereClause, CustomerProductAllowedFields);
             }
             const totalRecords = await CustomerProduct.count();
 
             const includeClause = [
-                { 
+                {
                     model: Customer,
                     as: 'customer',
                     attributes: ['id', 'company']
                 },
-                { 
+                {
                     model: Product,
                     as: 'product',
                     attributes: ['id', 'name', 'type', 'identification_code']

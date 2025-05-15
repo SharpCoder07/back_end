@@ -7,7 +7,7 @@ import { IsUnique } from "../../validators/unique.validator";
 export class CreateProductDto {
     @IsNotEmpty({message: "The name field is required"})
     @IsString()
-    @MaxLength(50, { message: "The name must be at most 50 characters long "})
+    @MaxLength(255, { message: "The name must be at most 255 characters long "})
     name!:string
 
     @IsNumber()
@@ -16,7 +16,7 @@ export class CreateProductDto {
     category_id!:number
 
     @IsString()
-    @IsIn(['product', 'service'], { message: "The type must be product or service"})
+    @IsIn(['product', 'goods'], { message: "The type must be product or goods"})
     @IsNotEmpty({ message: "The type field is required"})
     type!:string
 

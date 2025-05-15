@@ -40,17 +40,14 @@ export class ProductRepository extends BaseRepository<Product> {
                 ]
             });
             return {
-                data: products,
-                meta: {
-                    totalRecords,
-                    filteredRecords,
-                    totalPages,
-                    currentPage,
-                    perPage: limit,
-                    hasNextPage: currentPage < totalPages,
-                    hasPrevPage: currentPage > 1,
-
-                },
+                products,
+                totalRecords,
+                filteredRecords,
+                totalPages,
+                currentPage,
+                perPage: limit,
+                hasNextPage: currentPage < totalPages,
+                hasPrevPage: currentPage > 1,
             };
         } catch (error: Error | any) {
             throw new Error(error.message);
@@ -153,7 +150,7 @@ export class ProductRepository extends BaseRepository<Product> {
         }
     }
     public async getSku(sku: string): Promise<Product | any> {
-        try{
+        try {
             let lowerCaseSku = sku.toLowerCase().replace(/\s+/g, '-');
             let product = await Product.findOne({ where: { sku: lowerCaseSku }, order: [['createdAt', 'DESC']] });
             if (!product) {
@@ -167,7 +164,7 @@ export class ProductRepository extends BaseRepository<Product> {
             throw new Error(error.message);
         }
     }
-    
+
     public async productList(): Promise<Product | any> {
         try {
             const products = await Product.findAll({ attributes: ['id', 'name'], where: { status: 'published' } });

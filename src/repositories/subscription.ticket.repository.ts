@@ -31,7 +31,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                     { '$subscription.customer.company$': { [Op.like]: `%${search}%` } },
                 ];
             }
-             if (filters && filters['start_date'] && filters['end_date']) {
+            if (filters && filters['start_date'] && filters['end_date']) {
                 whereClause.createdAt = {
                     [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
                 };
@@ -62,10 +62,10 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 },
                 {
                     model: Subscription,
-                     as: 'subscription',
+                    as: 'subscription',
                     include: [
-                        { model: Plan, as: 'plan', attributes: ['id', 'name', 'no_of_tickets'], required: search ? true: false },
-                        { model: Customer, as: 'customer', attributes: ['id', 'company'],  required: search ? true: false },
+                        { model: Plan, as: 'plan', attributes: ['id', 'name', 'no_of_tickets'], required: search ? true : false },
+                        { model: Customer, as: 'customer', attributes: ['id', 'company'], required: search ? true : false },
                     ],
                 }
             ];
@@ -74,13 +74,15 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 where: whereClause,
                 include: includeOptions
             });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const pageLimit = limit ? limit : LIMIT;
+            const pageOffset = offset ? offset : OFFSET;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = pageOffset / pageLimit + 1;
             const tickets = await SubscriptionTicket.findAll({
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
-                offset: offset || OFFSET,
+                limit: pageLimit,
+                offset: pageOffset,
                 include: includeOptions
             });
             return { tickets, totalRecords, filteredRecords, totalPages, currentPage };

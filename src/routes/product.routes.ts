@@ -7,8 +7,22 @@ import { checkPermission } from "../middlewares/check.permission";
 
 const productRoutes = Router();
 const productsController = new ProductsController();
-const upload = multer({ storage: multer.memoryStorage() });
-
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // optional: 50MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      'text/csv',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only CSV or Excel files are allowed'));
+    }
+  },
+});
 
 productRoutes.get('/list', productsController.productList);
 productRoutes.get('/sku/:sku', productsController.getSku);
