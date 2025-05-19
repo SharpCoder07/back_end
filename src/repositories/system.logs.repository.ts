@@ -3,6 +3,7 @@ import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
 import User from "../models/user";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 
 export class SystemLogsRepository extends BaseRepository<SystemLogs> {
     public async create(data: any): Promise<SystemLogs | any> {
@@ -46,7 +47,6 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
 
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
         try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
             const whereClause = search
                 ? {
@@ -69,10 +69,9 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
 
             const systemLogs = await SystemLogs.findAll({
                 where: whereClause,
-                order,
-                limit,
-                offset,
-                attributes: { exclude: ['updatedAt', 'deletedAt'] },
+                order:[[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
                 include: [
                     { model: User, as: 'user', attributes: ['id', 'name'] }
                 ]
@@ -101,7 +100,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
                     }
                 ],
                 order: [['createdAt', 'DESC']],
-                attributes: ['id', 'type', 'action', 'createdAt']
+                attributes: ['id', 'type', 'type_id', 'action', 'createdAt']
             });
             return result;
         } catch (error: Error | any) {
