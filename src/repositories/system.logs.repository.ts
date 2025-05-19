@@ -3,7 +3,8 @@ import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
 import User from "../models/user";
-import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, SystemLogsAllowedFields } from "../utils/enum.data";
+import { applyFilters } from "../utils/filters.helper";
 
 export class SystemLogsRepository extends BaseRepository<SystemLogs> {
     public async create(data: any): Promise<SystemLogs | any> {
@@ -45,9 +46,8 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         }
     }
 
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<any> {
         try {
-
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -58,28 +58,38 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
                 }
                 : {};
 
+            if (filters) {
+                applyFilters(filters, whereClause, SystemLogsAllowedFields);
+            }
             const totalRecords = await SystemLogs.count();
+            const includeClause = [
+                { model: User, as: 'user', attributes: ['id', 'name'] }
+            ]
 
             const filteredRecords = await SystemLogs.count({
                 where: whereClause,
-                include: [
-                    { model: User, as: 'user', attributes: ['id', 'name'] }
-                ]
-            });
+                include: includeClause,
 
+            });
+             const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
             const systemLogs = await SystemLogs.findAll({
                 where: whereClause,
                 order:[[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: [
-                    { model: User, as: 'user', attributes: ['id', 'name'] }
-                ]
+                include: includeClause,
+                attributes: {
+                    exclude: ['data']
+                },
+
             });
 
             return {
                 totalRecords,
                 filteredRecords,
+                totalPages,
+                currentPage,
                 systemLogs,
             };
         } catch (error: Error | any) {
