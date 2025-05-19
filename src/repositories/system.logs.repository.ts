@@ -1,4 +1,4 @@
-import  SystemLogs  from "../models/system.logs";
+import SystemLogs from "../models/system.logs";
 import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
@@ -15,7 +15,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         }
     }
 
-    public async update(id:number, data: any): Promise<SystemLogs | any> {
+    public async update(id: number, data: any): Promise<SystemLogs | any> {
         try {
             const result = await SystemLogs.update(data, { where: { id: id } });
             return result;
@@ -72,7 +72,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
                 order,
                 limit,
                 offset,
-                attributes: { exclude: [ 'updatedAt', 'deletedAt'] },
+                attributes: { exclude: ['updatedAt', 'deletedAt'] },
                 include: [
                     { model: User, as: 'user', attributes: ['id', 'name'] }
                 ]
@@ -89,20 +89,25 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         }
     }
 
-    public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs | any> {
+    public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs[] | any> {
         try {
-            const result = await SystemLogs.findAll({ where: { type: type, type_id: id },
+            const result = await SystemLogs.findAll({
+                where: { type, type_id: id },
                 include: [
                     {
                         model: User,
                         as: 'user',
                         attributes: ['id', 'name']
                     }
-                ]});
+                ],
+                order: [['createdAt', 'DESC']],
+                attributes: ['id', 'type', 'action', 'createdAt']
+            });
             return result;
         } catch (error: Error | any) {
             log.error("Error in fetching system logs", error);
             throw new Error(error.message);
         }
     }
+
 }
