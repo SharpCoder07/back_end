@@ -105,7 +105,8 @@ export class ProductTicketsController {
     public async fetchByCustomerId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = Number(req.params.id);
-            const result = await this.productTicketService.fetchByCustomerId(id);
+            const params = req.query || {};
+            const result = await this.productTicketService.fetchByCustomerId(id, params as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
             }
