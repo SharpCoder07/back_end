@@ -317,7 +317,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public fetchValidCustomerProducts = async (customerId: number): Promise<CustomerProduct | null> => {
         try {
-            const currentDate = new Date().toISOString().split('T');
+            const currentDate = new Date();
             let whereClause: any = {
                 expiry_date: { [Op.gt]: currentDate },
                 invoice_no: { [Op.ne]: null },

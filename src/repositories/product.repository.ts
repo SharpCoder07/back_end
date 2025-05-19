@@ -6,7 +6,7 @@ import Category from "../models/category";
 import * as XLSX from "xlsx";
 import { LIMIT, OFFSET, ProductAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
-import { generateSku } from "../utils/generate.ticket.number";
+import { generateSku } from "../utils/generate.sku";
 
 export class ProductRepository extends BaseRepository<Product> {
 
@@ -155,10 +155,12 @@ export class ProductRepository extends BaseRepository<Product> {
             let lowerCaseSku = sku.toLowerCase().replace(/\s+/g, '-');
             let product = await Product.findOne({ where: { sku: lowerCaseSku }, order: [['createdAt', 'DESC']] });
             if (!product) {
-                return `${lowerCaseSku}`;
+                return await generateSku(lowerCaseSku);
+                // return `${lowerCaseSku}`;
             } else {
                 const newSku = `${lowerCaseSku}-${product.id + 1}`;
-                return newSku;
+                // return newSku;
+                return await generateSku(product?.name);
             }
         } catch (error: Error | any) {
             log.error("Error to check SKU", error);

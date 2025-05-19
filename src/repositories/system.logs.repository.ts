@@ -1,8 +1,10 @@
-import  SystemLogs  from "../models/system.logs";
+import SystemLogs from "../models/system.logs";
 import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
 import { Op } from "sequelize";
 import User from "../models/user";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, SystemLogsAllowedFields } from "../utils/enum.data";
+import { applyFilters } from "../utils/filters.helper";
 
 export class SystemLogsRepository extends BaseRepository<SystemLogs> {
     public async create(data: any): Promise<SystemLogs | any> {
@@ -15,7 +17,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         }
     }
 
-    public async update(id:number, data: any): Promise<SystemLogs | any> {
+    public async update(id: number, data: any): Promise<SystemLogs | any> {
         try {
             const result = await SystemLogs.update(data, { where: { id: id } });
             return result;
@@ -44,10 +46,8 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         }
     }
 
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<any> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<any> {
         try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
-
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -58,29 +58,38 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
                 }
                 : {};
 
+            if (filters) {
+                applyFilters(filters, whereClause, SystemLogsAllowedFields);
+            }
             const totalRecords = await SystemLogs.count();
+            const includeClause = [
+                { model: User, as: 'user', attributes: ['id', 'name'] }
+            ]
 
             const filteredRecords = await SystemLogs.count({
                 where: whereClause,
-                include: [
-                    { model: User, as: 'user', attributes: ['id', 'name'] }
-                ]
-            });
+                include: includeClause,
 
+            });
+             const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
             const systemLogs = await SystemLogs.findAll({
                 where: whereClause,
-                order,
-                limit,
-                offset,
-                attributes: { exclude: [ 'updatedAt', 'deletedAt'] },
-                include: [
-                    { model: User, as: 'user', attributes: ['id', 'name'] }
-                ]
+                order:[[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                limit: limit || LIMIT,
+                offset: offset || OFFSET,
+                include: includeClause,
+                attributes: {
+                    exclude: ['data']
+                },
+
             });
 
             return {
                 totalRecords,
                 filteredRecords,
+                totalPages,
+                currentPage,
                 systemLogs,
             };
         } catch (error: Error | any) {
@@ -89,20 +98,25 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         }
     }
 
-    public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs | any> {
+    public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs[] | any> {
         try {
-            const result = await SystemLogs.findAll({ where: { type: type, type_id: id },
+            const result = await SystemLogs.findAll({
+                where: { type, type_id: id },
                 include: [
                     {
                         model: User,
                         as: 'user',
                         attributes: ['id', 'name']
                     }
-                ]});
+                ],
+                order: [['createdAt', 'DESC']],
+                attributes: ['id', 'type', 'type_id', 'action', 'createdAt']
+            });
             return result;
         } catch (error: Error | any) {
             log.error("Error in fetching system logs", error);
             throw new Error(error.message);
         }
     }
+
 }

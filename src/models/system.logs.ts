@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
 import User from './user';
 
-@Table({ tableName: "system_logs", paranoid:true })
+@Table({ tableName: "system_logs", paranoid:true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } } })
 export default class SystemLogs extends Model<SystemLogs> {
 
     @AllowNull(true)

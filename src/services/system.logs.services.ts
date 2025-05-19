@@ -40,9 +40,9 @@ export class SystemLogsService {
             throw new Error(error.message);
         }
     }
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string): Promise<SystemLogs> {
+    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<SystemLogs> {
         try {
-            return await this.systemLogsRepository.findAll(search, limit, offset, sortBy, sortOrder);
+            return await this.systemLogsRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
         } catch (error: Error | any) {
             log.error("Error in fetching system logs", error);
             throw new Error(error.message);
