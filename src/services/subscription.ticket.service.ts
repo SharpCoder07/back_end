@@ -16,9 +16,9 @@ export class SubscriptionTicketService {
         this.subscriptionTicketRepository = new SubscriptionTicketRepository();
     }
 
-    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    public async index(params: any) {
         try {
-            return this.subscriptionTicketRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
+            return this.subscriptionTicketRepository.findAll(params as any);
         } catch (error: Error | any) {
             log.error("Error in SubscriptionTicketService index method", error);
             throw new Error(error.message);

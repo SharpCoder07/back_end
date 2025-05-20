@@ -18,8 +18,8 @@ export class SubscriptionTicketsController {
     }
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
-            const tickets = await this.subscriptionTicketService.index(search as string, Number(limit as string), Number(offset as string), sortBy as string, sortOrder as string, filters as any);
+            const params = req.query || {};
+            const tickets = await this.subscriptionTicketService.index(params as any);
             if (!tickets) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription tickets not found");
             }
