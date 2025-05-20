@@ -12,13 +12,13 @@ export class CustomerProductService {
                 ? {
                     [Op.or]: [
                         { quantity: { [Op.like]: `%${search}%` } },
-                        { type: { [Op.like]: `%${search}%` } },
                         { product_type: { [Op.like]: `%${search}%` } },
                         { start_date: { [Op.like]: `%${search}%` } },
                         { expiry_date: { [Op.like]: `%${search}%` } },
                         { invoice_no: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
                         { '$product.name$': { [Op.like]: `%${search}%` } },
+                        { '$product.type$': { [Op.like]: `%${search}%` } },
                         { '$customer.company$': { [Op.like]: `%${search}%` } },
                     ]
                 }

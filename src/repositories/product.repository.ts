@@ -154,13 +154,11 @@ export class ProductRepository extends BaseRepository<Product> {
         try {
             let lowerCaseSku = sku.toLowerCase().replace(/\s+/g, '-');
             let product = await Product.findOne({ where: { sku: lowerCaseSku }, order: [['createdAt', 'DESC']] });
-            if (!product) {
-                return await generateSku(lowerCaseSku);
-                // return `${lowerCaseSku}`;
+            if  (!product) {
+                return `${lowerCaseSku}`;
             } else {
                 const newSku = `${lowerCaseSku}-${product.id + 1}`;
-                // return newSku;
-                return await generateSku(product?.name);
+                return newSku;
             }
         } catch (error: Error | any) {
             log.error("Error to check SKU", error);
