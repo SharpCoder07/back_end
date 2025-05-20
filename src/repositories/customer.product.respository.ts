@@ -7,7 +7,9 @@ import Product from '../models/product';
 
 export class CustomerProductRepository {
     public getAll = async (params: any): Promise<CustomerProduct[] | any> => {
-        const { search, limit, offset, sortBy, sortOrder, filters, products } = params;
+        const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, products } = params;
+        const pageLimit = parseInt(limit) || LIMIT;
+        const pageOffset = parseInt(offset) || OFFSET;
         try {
             const whereClause: any = search
                 ? {
@@ -55,18 +57,17 @@ export class CustomerProductRepository {
                 include: includeClause,
                 distinct: true,
             });
-            const perPage = limit || LIMIT;
-            const currentPage = Math.floor((offset || OFFSET) / perPage) + 1;
-            const totalPages = Math.ceil(filteredRecords / perPage);
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
             const customerProducts = await CustomerProduct.findAll({
                 where: whereClause,
-                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: perPage,
-                offset: offset || OFFSET,
+                order: [[sortBy, sortOrder]],
+                limit: pageLimit,
+                offset: pageOffset,
                 include: includeClause,
             });
 
-            return { customerProducts, totalRecords, filteredRecords, perPage, currentPage, totalPages };
+            return { customerProducts, totalRecords, filteredRecords, currentPage, totalPages };
         } catch (error: any) {
             throw new Error(error.message);
         }
