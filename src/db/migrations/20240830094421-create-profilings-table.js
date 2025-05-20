@@ -50,30 +50,6 @@ module.exports = {
         allowNull: true
       },
       industry_type: {
-        type: Sequelize.ENUM(
-          'agriculture',
-          'automotive',
-          'banking',
-          'construction',
-          'consulting',
-          'education',
-          'energy',
-          'finance',
-          'government',
-          'healthcare',
-          'hospitality',
-          'manufacturing',
-          'media',
-          'retail',
-          'research',
-          'staffing-and-recruiting',
-          'information-technology',
-          'transportation',
-          'other'
-        ),
-        allowNull: true,
-      },
-      specify_other: {
         type: Sequelize.STRING(255),
         allowNull: true,
       },

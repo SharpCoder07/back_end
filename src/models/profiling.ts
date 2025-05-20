@@ -80,12 +80,8 @@ export class Profiling extends Model<Profiling> {
   @Column({ type: DataType.STRING(100)})
   public designation?: string;
 
-  @AllowNull(true)
-  @Column({ type: DataType.STRING(255), field: "specify_other" })
-  specify_other!: string;
-
   @AllowNull(false)
-  @Column({ type: DataType.ENUM('agriculture', 'automotive', 'banking', 'construction', 'consulting', 'education', 'energy', 'finance', 'government', 'healthcare', 'hospitality', 'manufacturing', 'media', 'retail', 'research', 'staffing-and-recruiting', 'information-technology', 'transportation', 'other'), field: "industry_type", defaultValue: 'other' })
+  @Column({ type: DataType.STRING(255), field: "industry_type" })
   industry_type!: string;
 
   @AllowNull(true)
