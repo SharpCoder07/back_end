@@ -1,72 +1,34 @@
+
+import { BaseService } from './base.service';
+import { log } from '../config/logger.config';
+import { CustomerProductRepository } from '../repositories/customer.product.respository';
 import CustomerProduct from '../models/customer.product';
-import { CustomerProductAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from '../utils/enum.data';
-import { Op, where } from 'sequelize';
-import { applyFilters } from '../utils/filters.helper';
-import Customer from '../models/customer';
-import Product from '../models/product';
 
 export class CustomerProductService {
-    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, products: any) {
+    private customerProductRepository: CustomerProductRepository
+    constructor() {
+        this.customerProductRepository = new CustomerProductRepository();
+    };
+    public async getAll(params: any): Promise<any> {
         try {
-            const whereClause: any = search
-                ? {
-                    [Op.or]: [
-                        { quantity: { [Op.like]: `%${search}%` } },
-                        { product_type: { [Op.like]: `%${search}%` } },
-                        { start_date: { [Op.like]: `%${search}%` } },
-                        { expiry_date: { [Op.like]: `%${search}%` } },
-                        { invoice_no: { [Op.like]: `%${search}%` } },
-                        { status: { [Op.like]: `%${search}%` } },
-                        { '$product.name$': { [Op.like]: `%${search}%` } },
-                        { '$product.type$': { [Op.like]: `%${search}%` } },
-                        { '$customer.company$': { [Op.like]: `%${search}%` } },
-                    ]
-                }
-                : {};
-            const today = new Date();
-
-            if (products === 'active') {
-                whereClause.expiry_date = { [Op.gt]: today }; // Expiry date is in the future
-            } else if (products === 'expired') {
-                whereClause.expiry_date = { [Op.lte]: today }; // Expiry date is in the past or today
-            }
-
-            if (filters) {
-                applyFilters(filters, whereClause, CustomerProductAllowedFields);
-            }
-            const totalRecords = await CustomerProduct.count();
-
-            const includeClause = [
-                {
-                    model: Customer,
-                    as: 'customer',
-                    attributes: ['id', 'company']
-                },
-                {
-                    model: Product,
-                    as: 'product',
-                    attributes: ['id', 'name', 'type', 'identification_code']
-                },
-            ]
-
-            const filteredRecords = await CustomerProduct.count({
-                where: whereClause,
-                include: includeClause,
-                distinct: true,
-            });
-            const perPage = limit || LIMIT;
-            const currentPage = Math.floor((offset || OFFSET) / perPage) + 1;
-            const totalPages = Math.ceil(filteredRecords / perPage);
-            const customerProducts = await CustomerProduct.findAll({
-                where: whereClause,
-                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: perPage,
-                offset: offset || OFFSET,
-                include: includeClause,
-            });
-
-            return { customerProducts, totalRecords, filteredRecords, perPage, currentPage, totalPages };
+            return await this.customerProductRepository.getAll(params);
         } catch (error: any) {
+            log.error("Error in SubscriptionTicketService getAll method", error);
+            throw new Error(error.message);
+
+        }
+    }
+
+    public getListByField = async (field: string, nameField: string) => {
+        try {
+            const model = CustomerProduct;
+            const result = await BaseService.getListByField(model, field, nameField);
+            if (!result) {
+                return false;
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in SubscriptionTicketService getListByField method", error);
             throw new Error(error.message);
         }
     }

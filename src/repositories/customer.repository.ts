@@ -35,7 +35,10 @@ export interface RowData {
 }
 const planservice = new PlansService();
 export class CustomerRepository extends BaseRepository<Customer> {
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Customer[] | any> {
+    public async findAll(params: any): Promise<Customer[] | any> {
+        const { search, filters, limit, offset, sortBy, sortOrder } = params;
+        const pageLimit = parseInt(limit) || LIMIT;
+        const pageOffset = parseInt(offset) || OFFSET;
         try {
             const whereClause: any = search
                 ? {
@@ -78,7 +81,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 distinct: true,
             });
 
-            const perPage = limit || LIMIT;
+            const perPage = pageLimit;
             const currentPage = Math.floor((offset || OFFSET) / perPage) + 1;
             const totalPages = Math.ceil(filteredRecords / perPage);
 
@@ -86,7 +89,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: perPage,
-                offset: offset || OFFSET,
+                offset: pageOffset,
                 include: includeClause,
             });
 
@@ -259,7 +262,19 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async showProduct(id: number): Promise<CustomerProduct | any> {
         try {
-            const product = await CustomerProduct.findByPk(id, { include: [{ model: Product, as: 'product' }] });
+            const product = await CustomerProduct.findByPk(id, {
+                include: [
+                    {
+                        model: Product,
+                        as: 'product'
+                    },
+                    {
+                        model: Customer,
+                        as: 'customer',
+                        attributes: ['id', 'company']
+                    }
+                ]
+            });
             if (!product) {
                 return false;
             }

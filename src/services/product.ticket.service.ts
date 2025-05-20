@@ -97,8 +97,8 @@ export class ProductTicketService {
         }
     }
 
-    public async fetchByCustomerId(id: number) {
-        return await this.productTicketRepository.fetchByCustomerId(id);
+    public async fetchByCustomerId(id: number, params: any) {
+        return await this.productTicketRepository.fetchByCustomerId(id, params);
     }
 
     public async changeStatusOrPriority(id: number, data: any, field: string) {

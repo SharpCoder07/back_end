@@ -188,43 +188,111 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
         }
     }
 
-    public async fetchByCustomerId(id: number): Promise<ProductTicket | any> {
+    public async fetchByCustomerId(id: number, params: any): Promise<ProductTicket | any> {
         try {
-            const support = await ProductTicket.findAll({
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters } = params;
+            const pageLimit = parseInt(limit) || LIMIT;
+            const pageOffset = parseInt(offset) || OFFSET;
+
+            const whereClause: any = {
+                customer_id: id
+            };
+
+            // Apply search filters
+            if (search) {
+                whereClause[Op.or] = [
+                    { ticket_no: { [Op.like]: `%${search}%` } },
+                    { title: { [Op.like]: `%${search}%` } },
+                    { description: { [Op.like]: `%${search}%` } },
+                    { reference_ticket: { [Op.like]: `%${search}%` } },
+                    { priority: { [Op.like]: `%${search}%` } },
+                    { status: { [Op.like]: `%${search}%` } },
+                    { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                    { '$createdBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$customer.company$': { [Op.like]: `%${search}%` } },
+                    { '$customerProduct.quantity$': { [Op.like]: `%${search}%` } },
+                    { '$customerProduct.product.name$': { [Op.like]: `%${search}%` } }
+                ];
+            }
+
+            // Apply date filters
+            if (filters?.start_date && filters?.end_date) {
+                whereClause.createdAt = {
+                    [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
+                };
+            }
+
+            // Apply other filters
+            if (filters) {
+                applyFilters(filters, whereClause, ProductTicketAllowedFields);
+            }
+
+            const includeOptions = [
+                {
+                    model: CustomerProduct,
+                    as: 'customerProduct',
+                    attributes: ['id', 'quantity'],
+                    include: [
+                        {
+                            model: Product,
+                            as: 'product',
+                            attributes: ['id', 'name']
+                        }
+                    ]
+                },
+                {
+                    model: User,
+                    as: 'assignedTo',
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: User,
+                    as: 'assignedBy',
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: User,
+                    as: 'createdBy',
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: Customer,
+                    as: 'customer',
+                    attributes: ['id', 'company']
+                }
+            ];
+
+            const totalRecords = await ProductTicket.count({
                 where: { customer_id: id },
-                order: [['createdAt', 'DESC']],
-                include: [
-                    {
-                        model: CustomerProduct,
-                        as: 'customerProduct',
-                        attributes: ['id', 'quantity'],
-                        include: [
-                            {
-                                model: Product,
-                                as: 'product',
-                                attributes: ['id', 'name']
-                            }
-                        ]
-                    },
-                    {
-                        model: User,
-                        as: 'assignedTo',
-                        attributes: ['id', 'name']
-                    },
-                    {
-                        model: User,
-                        as: 'createdBy',
-                        attributes: ['id', 'name'],
-                    },
-                ]
+                distinct: true,
+                include: includeOptions
             });
 
-            return support;
+            const filteredRecords = await ProductTicket.count({
+                where: whereClause,
+                distinct: true,
+                include: includeOptions
+            });
+
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+
+            const tickets = await ProductTicket.findAll({
+                where: whereClause,
+                include: includeOptions,
+                limit: pageLimit,
+                offset: pageOffset,
+                order: [[sortBy, sortOrder]]
+            });
+
+            return { tickets, totalRecords, filteredRecords, totalPages, currentPage };
         } catch (error: any) {
-            log.error(error.message);
-            throw new Error(error.message);
+            log.error("", error);
+            throw new Error(error);
         }
     }
+
 
     public async changeStatusOrPriority(id: number, data: { [key: string]: string }, field: string): Promise<ProductTicket | any> {
         try {

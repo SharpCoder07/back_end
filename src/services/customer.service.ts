@@ -22,12 +22,12 @@ export class CustomerService {
         this.customerProductService = new CustomerProductService();
     }
 
-    public index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, products: any) {
+    public index(params: any, products = false) {
         try {
             if (products) {
-                return this.customerProductService.getAll(search, limit, offset, sortBy, sortOrder, filters, products);
+                return this.customerProductService.getAll(params);
             }
-            return this.customerRepository.findAll(search, limit, offset, sortBy, sortOrder, filters);
+            return this.customerRepository.findAll(params as any);
         } catch (error: Error | any) {
             log.error("Error in CustomerService index method", error);
             throw new Error(error.message);
