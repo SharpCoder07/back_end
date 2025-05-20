@@ -259,7 +259,19 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async showProduct(id: number): Promise<CustomerProduct | any> {
         try {
-            const product = await CustomerProduct.findByPk(id, { include: [{ model: Product, as: 'product' }] });
+            const product = await CustomerProduct.findByPk(id, {
+                include: [
+                    {
+                        model: Product,
+                        as: 'product'
+                    },
+                    {
+                        model: Customer,
+                        as: 'customer',
+                        attributes: ['id', 'company']
+                    }
+                ]
+            });
             if (!product) {
                 return false;
             }

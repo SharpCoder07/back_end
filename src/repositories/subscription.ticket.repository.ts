@@ -12,8 +12,9 @@ import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, SubscriptionTicketAllowedFields } f
 import { applyFilters } from "../utils/filters.helper";
 
 export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTicket> {
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<SubscriptionTicket[] | any> {
+    public async findAll(params: any): Promise<SubscriptionTicket[] | any> {
         try {
+            const { search = '', limit, offset, sortBy, sortOrder, filters, customer_id = '' } = params || {};
             const whereClause: any = {};
             if (search) {
                 whereClause[Op.or] = [
@@ -69,6 +70,9 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                     ],
                 }
             ];
+           if (customer_id) {
+                whereClause['$subscription.customer.id$'] = customer_id;
+            }
             const totalRecords = await SubscriptionTicket.count();
             const filteredRecords = await SubscriptionTicket.count({
                 where: whereClause,
