@@ -190,17 +190,9 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
 
     public async fetchByCustomerId(id: number, params: any): Promise<ProductTicket | any> {
         try {
-            const {
-                search = '',
-                limit,
-                offset,
-                sortBy = SORT_BY,
-                sortOrder = SORT_ORDER,
-                filters
-            } = params;
-
-            const pageLimit = limit || LIMIT;
-            const pageOffset = offset || OFFSET;
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters } = params;
+            const pageLimit = parseInt(limit) || LIMIT;
+            const pageOffset = parseInt(offset) || OFFSET;
 
             const whereClause: any = {
                 customer_id: id
@@ -296,8 +288,8 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
 
             return { tickets, totalRecords, filteredRecords, totalPages, currentPage };
         } catch (error: any) {
-            log.error(error.message);
-            throw new Error(error.message);
+            log.error("", error);
+            throw new Error(error);
         }
     }
 

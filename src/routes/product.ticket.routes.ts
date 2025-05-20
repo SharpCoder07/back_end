@@ -13,6 +13,6 @@ productTicketRoutes.delete('/:id', checkPermission('product_ticket', 'delete'), 
 productTicketRoutes.get('/:id/by-customer', checkPermission('product_ticket', 'view'), productTicketsController.fetchByCustomerId.bind(productTicketsController));
 productTicketRoutes.post('/change/:field/:id/', checkPermission('product_ticket', 'change_field'), productTicketsController.changeStatusOrPriority.bind(productTicketsController));
 productTicketRoutes.post('/assign/:id', checkPermission('product_ticket', 'assign'), productTicketsController.changeAssignee.bind(productTicketsController));
-productTicketRoutes.get('/dynamic/list', productTicketsController.getListByField);
+productTicketRoutes.get('/dynamic/list', checkPermission('product_ticket', 'read'),productTicketsController.getListByField);
 
 export default productTicketRoutes;
