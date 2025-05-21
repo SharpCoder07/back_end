@@ -15,6 +15,7 @@ import { ResetPasswordRepository } from "../repositories/reset.password.reposito
 import { sendEmail } from "../email/send.email";
 import dotenv from "dotenv";
 import config from "../config/config";
+import { getUserDetails } from "../utils/user.helper";
 dotenv.config();
 
 /**
@@ -86,6 +87,7 @@ export class AuthService {
                         company_name: user.company.name,
                         token: await this.generateAccessToken(user),
                         refreshToken: await this.generateRefreshToken(user),
+                        user: await getUserDetails(user.id),
                     };
                 } else {
                     log.error("Error in login user due to invalid credentials");

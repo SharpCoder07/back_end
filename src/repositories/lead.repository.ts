@@ -10,8 +10,8 @@ import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { ACTION, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { SystemLogsService } from "../services/system.logs.services";
-import { hasPermission, hasRolePermission } from "../middlewares/check.permission";
 import { NotificationService } from "../services/notification.service";
+import { hasPermission, hasRolePermission } from "../utils/user.helper";
 
 export interface RowData {
     name?: string;

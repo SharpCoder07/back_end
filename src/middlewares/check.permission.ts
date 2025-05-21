@@ -3,7 +3,8 @@ import { UnauthorizedRequestException } from '../exceptions/errors/unauthorized.
 import { ForbiddenRequestException } from '../exceptions/errors/forbidden.request.exception';
 import { log } from '../config/logger.config';
 import Models from "../models";
-import { Column } from 'sequelize-typescript';
+import { getUserDetails, hasPermission, hasRolePermission } from '../utils/user.helper';
+import { toPascalCase } from '../utils/aggregate.functions.helper';
 
 export function checkPermission(moduleName: string, action: string){
     return async(req: Request, res: Response, next: NextFunction) =>{
@@ -11,63 +12,7 @@ export function checkPermission(moduleName: string, action: string){
             if(!req.user){
                 return next(new UnauthorizedRequestException());
             }
-            const currentUser = await Models.User.findOne({ 
-                where: {
-                    id: req.user.id,
-                    status: 'active', 
-                }, 
-                include: [
-                    {
-                        model: Models.Company,
-                        attributes: ['id', 'name', 'is_admin_company']
-                    },
-                    {
-                        model: Models.Role,
-                        attributes: ['id', 'name'],
-                        as: 'roles',
-                        through: {attributes: []},
-                        include: [
-                            {
-                                model: Models.RoleModulePermission,
-                                as: 'roleModulePermissions',
-                                attributes: ['role_id', 'module_id', 'permission_id'],
-                                include: [
-                                    {
-                                        model: Models.Module,
-                                        attributes: ['id', 'name', 'parent_id']
-                                    },
-                                    {
-                                        model: Models.Permission,
-                                        attributes: ['id', 'name', 'parent_id']
-                                    }
-                                ]
-                            },
-                        ]
-
-                    },
-                    {
-                        model: Models.Module,
-                        attributes: ['id', 'name', 'parent_id'],
-                        through:{ attributes: [] },
-                        include: [
-                            { model: Models.Module, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                            { model: Models.Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
-                            {
-                                model: Models.Permission,
-                                as:"user_permissions",
-                                attributes: ['id', 'name', 'parent_id'],
-                                through: {
-                                    attributes: []
-                                },                                        
-                                include: [
-                                    { model: Models.Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                                    { model: Models.Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
-                                ]
-                            }
-                        ]
-                    },                
-                ] 
-            }) 
+            const currentUser = await getUserDetails(req.user.id);
             if(!currentUser){
                 return next(new UnauthorizedRequestException());
             }
@@ -102,35 +47,4 @@ export function checkPermission(moduleName: string, action: string){
             return next(error);
         }
     }
-}
-
-export function hasPermission(modules: object[] | any[], moduleName: string, permissionName: string): boolean{
-    if(modules?.length > 0){
-        return modules.some(module => 
-            module.name === moduleName &&
-            (module.user_permissions?.some((permission: any) => permission.name === permissionName) ||
-            module.permissions?.some((permission: any) => permission.name === permissionName))
-        );
-    }else{
-        return false;
-    }
-}
-
-export function hasRolePermission(roles: object[] | any[], moduleName: string, permissionName: string): boolean{
-    if(roles?.length > 0){
-        return roles.some(role => 
-            role.roleModulePermissions?.some((data: any) => 
-                (data.module?.name === moduleName && data.permission?.name === permissionName)
-            )
-        );
-    }else{
-        return false;
-    }
-}
-
-function toPascalCase(str: string): string {
-  return str
-    .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join('');
 }

@@ -9,7 +9,7 @@ import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
 import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
-import { hasPermission, hasRolePermission } from "../middlewares/check.permission";
+import { hasPermission, hasRolePermission } from "../utils/user.helper";
 
 export interface RowData {
     name?: string;
