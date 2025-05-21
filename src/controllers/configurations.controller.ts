@@ -95,9 +95,8 @@ export class ConfigurationsController {
     }
     public async findAll(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search, limit, offset, sortBy, sortOrder, settingType } = req.query || {};
-            const filters = req.query.filters || {};
-            const result = await this.configurationService.findAll(search as string, limit ? parseInt(limit as string) : LIMIT, offset ? parseInt(offset as string) : OFFSET, sortBy as string, sortOrder as string, filters, settingType as string);
+            const params = req.query || {};
+            const result = await this.configurationService.findAll(params as any);
 
             if (!result) {
                return new   ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No configuration found");

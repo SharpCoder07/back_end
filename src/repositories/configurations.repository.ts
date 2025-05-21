@@ -3,6 +3,7 @@ import { Op } from "sequelize";
 import { BaseRepository } from "./base/base.repository";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
+import { LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async show(id: number): Promise<Configurations | null | any> {
@@ -52,10 +53,11 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
         }
     }
 
-    public async findAll( search: string, sortBy: string, sortOrder: string, limit: number, offset: number, filters: any, settingType: string ): Promise<{ totalRecords: number; filteredRecords: number; configuration: any[]; }> {
+    public async findAll( params: any ): Promise<Configurations[] | any> {
         try {
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
-
+            const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, settingType, filters } = params;
+            const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
+            const pageOffset = Number(offset) > 0 ? Number(offset) : OFFSET;
             let whereClause: any = {};
 
             if (settingType) {
@@ -80,11 +82,13 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
 
             const totalRecords = await Configurations.count();
             const filteredRecords = await Configurations.count({ where: whereClause });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
             const configurations = await Configurations.findAll({
                 where: whereClause,
-                order,
-                limit,
-                offset,
+                order: [[sortBy, sortOrder]],
+                limit: pageLimit,
+                offset: pageOffset,
             });
 
             const parsedConfigurations = configurations.map((config: any) => {
@@ -104,6 +108,8 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
             return {
                 totalRecords,
                 filteredRecords,
+                totalPages,
+                currentPage,
                 configuration: parsedConfigurations
             };
         } catch (error: any) {
