@@ -55,13 +55,16 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
 
     public async findAll( params: any ): Promise<Configurations[] | any> {
         try {
-            const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, settingType, filters } = params;
+            const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, settingType, filters, name } = params;
             const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
             const pageOffset = Number(offset) > 0 ? Number(offset) : OFFSET;
             let whereClause: any = {};
 
             if (settingType) {
                 whereClause.type = settingType;
+            }
+            if (name ) {
+                 whereClause.name = name;
             }
 
             if (search) {

@@ -4,6 +4,7 @@ import { Op, where } from 'sequelize';
 import { applyFilters } from '../utils/filters.helper';
 import Customer from '../models/customer';
 import Product from '../models/product';
+import { log } from '../config/logger.config';
 
 export class CustomerProductRepository {
 
@@ -49,10 +50,6 @@ export class CustomerProductRepository {
                     [Op.between]: [start, end]
                 };
             }
-            delete whereClause.start_date;
-            delete whereClause.expiry_date;
-
-
             const totalRecords = await CustomerProduct.count();
 
             const includeClause = [
@@ -86,6 +83,23 @@ export class CustomerProductRepository {
 
             return { customerProducts, totalRecords, filteredRecords, currentPage, totalPages };
         } catch (error: any) {
+            throw new Error(error.message);
+        }
+    }
+    public delete = async (id: string): Promise<CustomerProduct | any> => {
+        try {
+            const result = await CustomerProduct.destroy({
+                where: {
+                    id: id
+                }
+            });
+            if (!result) {
+                return false;
+            }
+            return result;
+        } catch (error: any) {
+            console.log(error);
+            log.error("Error in CustomerProductRepository delete method", error);
             throw new Error(error.message);
         }
     }
