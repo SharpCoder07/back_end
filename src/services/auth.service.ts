@@ -1,4 +1,3 @@
-import { plainToClass } from "class-transformer";
 import { LoginDto } from "../dto/auth/login.dto";
 import { RegisterDto } from "../dto/auth/register.dto";
 import { BadRequestException } from "../exceptions/errors/bad.request.exception";
@@ -15,7 +14,6 @@ import { ResetPasswordRepository } from "../repositories/reset.password.reposito
 import { sendEmail } from "../email/send.email";
 import dotenv from "dotenv";
 import config from "../config/config";
-import { getUserDetails } from "../utils/user.helper";
 dotenv.config();
 
 /**
@@ -87,7 +85,7 @@ export class AuthService {
                         company_name: user.company.name,
                         token: await this.generateAccessToken(user),
                         refreshToken: await this.generateRefreshToken(user),
-                        user: await getUserDetails(user.id),
+                        user: await this.usersService.getById(user.id),
                     };
                 } else {
                     log.error("Error in login user due to invalid credentials");
@@ -253,6 +251,20 @@ export class AuthService {
             if (error.name == 'BadRequestException') {
                 throw new BadRequestException(error.message);
             }
+            if (error.name == 'NotFoundException') {
+                throw new NotFoundException(error.message);
+            }
+            else {
+                throw new Error(error.message);
+            }
+        }
+    }
+
+    public async getUserDetails(id: string): Promise<any> {
+        try {
+            return await this.usersService.getById(id);
+        } catch (error: any) {
+            log.error("Error in get user details", error);
             if (error.name == 'NotFoundException') {
                 throw new NotFoundException(error.message);
             }

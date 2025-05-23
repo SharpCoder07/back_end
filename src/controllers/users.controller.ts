@@ -67,11 +67,7 @@ export class UsersController {
     public getById = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const user = await this.usersService.getById(req.params.id);
-            if (user) {
-                return new SuccessResponse(res, HttpStatusCode.OK, user, 'User fetched.');
-            } else {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "User not found");
-            }
+            return new SuccessResponse(res, HttpStatusCode.OK, user, 'User fetched.');
         } catch (error: any) {
             console.error(error);
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));

@@ -157,5 +157,28 @@ export class AuthController {
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    
+    
+    /**
+     * Description placeholder
+     *
+     * @async
+     * @param {Request} req 
+     * @param {Response} res 
+     * @returns {Promise<SuccessResponse | ErrorResponse>} 
+     */
+    public getUserDetails = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const user = await this.authService.getUserDetails(req.params.id);
+            if (user) {
+                return new SuccessResponse(res, HttpStatusCode.OK, user, 'User details fetched successfully.');
+            }
+            else {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], HttpStatusCode.getMessage(HttpStatusCode.BAD_REQUEST));
+            }
+        } catch (error: any) {
+            return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
 

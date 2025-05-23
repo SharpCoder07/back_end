@@ -10,6 +10,9 @@ import Designation from "../models/designation";
 import { applyFilters } from "../utils/filters.helper";
 import { UserAllowedFields } from "../utils/enum.data";
 import { SORT_BY, SORT_ORDER, LIMIT, OFFSET } from "../utils/enum.data";
+import Permission from "../models/permission";
+import { Module } from "../models/module";
+import { RoleModulePermission } from "../models/role.module.permission";
 
 export class UsersRepository extends BaseRepository<User> {
     public async get(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<User[] | any> {
@@ -66,29 +69,64 @@ export class UsersRepository extends BaseRepository<User> {
 
     public async getById(id: number | string): Promise<User | any> {
         try {
-            return await User.findByPk(id, {
+            return await User.findOne({ 
+                where: {
+                    id: id,
+                    status: 'active', 
+                },
+                attributes: ['id', 'name', 'email', 'phone', 'avatar', 'is_verified', 'status', 'is_super_admin', 'company_id', 'department_id', 'designation_id'],
                 include: [
                     {
                         model: Company,
-                        attributes: ['id', 'name']
+                        attributes: ['id', 'name', 'is_admin_company']
                     },
                     {
                         model: Role,
+                        attributes: ['id', 'name'],
                         as: 'roles',
-                        attributes: ['id', 'name', 'label']
+                        through: {attributes: []},
+                        include: [
+                            {
+                                model: RoleModulePermission,
+                                as: 'roleModulePermissions',
+                                attributes: ['role_id', 'module_id', 'permission_id'],
+                                include: [
+                                    {
+                                        model: Module,
+                                        attributes: ['id', 'name', 'parent_id']
+                                    },
+                                    {
+                                        model: Permission,
+                                        attributes: ['id', 'name', 'parent_id']
+                                    }
+                                ]
+                            },
+                        ]
+
                     },
                     {
-                        model: Department,
-                        as: 'department',
-                        attributes: ['id', 'name']
-                    },
-                    {
-                        model: Designation,
-                        as: 'designation',
-                        attributes: ['id', 'name']
-                    }
-                ]
-            });
+                        model: Module,
+                        attributes: ['id', 'name', 'parent_id'],
+                        through:{ attributes: [] },
+                        include: [
+                            { model: Module, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
+                            { model: Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                            {
+                                model: Permission,
+                                as:"user_permissions",
+                                attributes: ['id', 'name', 'parent_id'],
+                                through: {
+                                    attributes: []
+                                },                                        
+                                include: [
+                                    { model: Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
+                                    { model: Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                                ]
+                            }
+                        ]
+                    },                
+                ] 
+            }) 
         } catch (error: any) {
             log.error("Error in fetch user by id:", error);
             throw new Error(error);

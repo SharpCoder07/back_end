@@ -101,7 +101,6 @@ export class UsersService {
             const [affectedRowsCount] = await this.usersRepository.update(id, attributes);
             if (affectedRowsCount > 0) {
                 const user = await this.getById(id);
-                console.log("user", user);
                 if (!user) {
                     console.error(`CRITICAL ERROR: User with ID ${id} DOES NOT EXIST in the database!`);
                     throw new Error(`User with ID ${id} not found in the database.`);
@@ -156,7 +155,6 @@ export class UsersService {
             //     throw new BadRequestException("Invalid credentials")
             // }
             attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
-            console.log("attributes", attributes);
             const updatedUser = await this.update(user.id, attributes);
             if (updatedUser) {
                 const logData = {

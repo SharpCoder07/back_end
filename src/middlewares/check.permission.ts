@@ -3,16 +3,19 @@ import { UnauthorizedRequestException } from '../exceptions/errors/unauthorized.
 import { ForbiddenRequestException } from '../exceptions/errors/forbidden.request.exception';
 import { log } from '../config/logger.config';
 import Models from "../models";
-import { getUserDetails, hasPermission, hasRolePermission } from '../utils/user.helper';
+import { hasPermission, hasRolePermission } from '../utils/user.helper';
 import { toPascalCase } from '../utils/aggregate.functions.helper';
+import { UsersService } from '../services/users.service';
 
 export function checkPermission(moduleName: string, action: string){
+    const usersService = new UsersService();
+
     return async(req: Request, res: Response, next: NextFunction) =>{
         try{
             if(!req.user){
                 return next(new UnauthorizedRequestException());
             }
-            const currentUser = await getUserDetails(req.user.id);
+            const currentUser = await usersService.getById(req.user.id);
             if(!currentUser){
                 return next(new UnauthorizedRequestException());
             }
