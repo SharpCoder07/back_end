@@ -6,10 +6,13 @@ import Customer from '../models/customer';
 import Product from '../models/product';
 
 export class CustomerProductRepository {
+
     public getAll = async (params: any): Promise<CustomerProduct[] | any> => {
         const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, products } = params;
-        const pageLimit = parseInt(limit) || LIMIT;
-        const pageOffset = parseInt(offset) || OFFSET;
+        // Safer parsing of limit/offset
+        const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
+        const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
+
         try {
             const whereClause: any = search
                 ? {
@@ -37,6 +40,19 @@ export class CustomerProductRepository {
             if (filters) {
                 applyFilters(filters, whereClause, CustomerProductAllowedFields);
             }
+
+            if (filters?.start_date && filters?.expiry_date) {
+                const start = new Date(filters.start_date);
+                const end = new Date(filters.expiry_date);
+
+                whereClause.createdAt = {
+                    [Op.between]: [start, end]
+                };
+            }
+            delete whereClause.start_date;
+            delete whereClause.expiry_date;
+
+
             const totalRecords = await CustomerProduct.count();
 
             const includeClause = [
@@ -65,6 +81,7 @@ export class CustomerProductRepository {
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeClause,
+                // logging: true,
             });
 
             return { customerProducts, totalRecords, filteredRecords, currentPage, totalPages };

@@ -54,6 +54,11 @@ export class CreateProfilingDto {
     designation?: string;
 
     @IsString()
+    @IsNotEmpty({ message: 'The industry type field is required.' })
+    @MaxLength(255, { message: 'The industry type must be less than 15 characters.' })
+    industry_type?: string;
+
+    @IsString()
     @IsOptional()
     source?: string;
 

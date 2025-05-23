@@ -23,7 +23,7 @@ export class ConfigurationService {
     public async delete(id: number | any) {
         return await this.configurationRepository.delete(id);
     }
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, settingType:string) {
-        return await this.configurationRepository.findAll(search, sortBy, sortOrder, limit, offset, filters, settingType);
+    public async findAll(params: any) {
+        return await this.configurationRepository.findAll(params);
     }
 }
