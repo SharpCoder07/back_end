@@ -150,7 +150,8 @@ export class ProductsController {
 
     productList = async (req: Request, res: Response) : Promise<SuccessResponse | ErrorResponse> => {
         try {
-            const result = await this.productService.productList();
+            const search = req?.query?.search || '';
+            const result = await this.productService.productList(search as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "No products");
             }

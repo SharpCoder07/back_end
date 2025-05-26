@@ -168,18 +168,37 @@ export class ProductRepository extends BaseRepository<Product> {
         }
     }
 
-    public async productList(): Promise<Product | any> {
+    public async productList(search: string): Promise<Product[] | false> {
         try {
-            const products = await Product.findAll({ attributes: ['id', 'name'], where: { status: 'published' } });
-            if (!products) {
-                return false;
+            const whereClause: any = {
+                status: 'published',
+                in_stock: true,
+            };
+            if (search !== '' && search !== undefined) {
+                whereClause.name = { [Op.like]: `%${search}%` };
             }
+
+            const products = await Product.findAll({
+                where: whereClause,
+                attributes: ['id', 'name'],
+                order: [['name', 'ASC']],
+                include: [
+                    {
+                        model: Category,
+                        as: 'category',
+                        attributes: ['id', 'name'],
+                    },
+                ],
+            });
+
             return products;
-        } catch (error: Error | any) {
-            log.error("Error in fetching products:", error);
+        } catch (error: any) {
+            log.error('Error in fetching products:', error);
             throw new Error(error.message);
         }
     }
+
+
     public async importProducts(data: any): Promise<Product | any> {
         try {
             const workbook = XLSX.read(data.buffer, { type: "buffer" });
@@ -193,9 +212,9 @@ export class ProductRepository extends BaseRepository<Product> {
                     quantity: product["Quantity"] || 1,
                     sku: product["Sku"] || await generateSku(product["Name"]?.trim() || product["Item Name"]?.trim()),
                     type: product["Type"] || product['Product Type'] || 'goods',
-                    identification_code: product["Identification Code"]  ?? product['HSN/SAC'],
-                    display_price: product["Display Price"]  ?? product['Purchase Rate'],
-                    selling_price: product["Selling Price"]  ?? product['Rate'],
+                    identification_code: product["Identification Code"] ?? product['HSN/SAC'],
+                    display_price: product["Display Price"] ?? product['Purchase Rate'],
+                    selling_price: product["Selling Price"] ?? product['Rate'],
                     image: product["Image"] || [],
                     weight: product["Weight"] || 0,
                     description: product['Description'] || '',
