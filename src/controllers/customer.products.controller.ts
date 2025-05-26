@@ -38,4 +38,16 @@ export class CustomerProductsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+    public delete = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
+        try {
+            const { id } = req.params;
+            const result = await this.customerProductService.delete(id, req.body.data || {});
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Customer product not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Customer product deleted successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

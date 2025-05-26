@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, MaxLength, IsIn } from 'class-validator';
+import { IsNotEmpty, IsNumber, MaxLength, IsIn, IsOptional } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import  Product  from '../../models/product';
 import  Customer  from '../../models/customer';
@@ -16,10 +16,10 @@ export class CreateCustomerProductDto {
     @IsNotEmpty({ message: 'The quantity field is required.' })
     quantity!: number
 
-    @IsNotEmpty({ message: 'The start date field is required.' })
+    @IsOptional()
     start_date!: Date | null
 
-    @IsNotEmpty({ message: 'The expiry date field is required.' })
+    @IsOptional()
     expiry_date!: Date | null
 
     @IsNotEmpty({ message: 'The invoice no field is required.' })

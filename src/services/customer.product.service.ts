@@ -3,11 +3,16 @@ import { BaseService } from './base.service';
 import { log } from '../config/logger.config';
 import { CustomerProductRepository } from '../repositories/customer.product.respository';
 import CustomerProduct from '../models/customer.product';
+import { SystemLogsService } from './system.logs.services';
+import { ACTION } from '../utils/enum.data';
 
 export class CustomerProductService {
     private customerProductRepository: CustomerProductRepository
+    private module = 'customer_product';
+    private systemLogsService: SystemLogsService;
     constructor() {
         this.customerProductRepository = new CustomerProductRepository();
+        this.systemLogsService = new SystemLogsService();
     };
     public async getAll(params: any): Promise<any> {
         try {
@@ -29,6 +34,30 @@ export class CustomerProductService {
             return result;
         } catch (error: any) {
             log.error("Error in SubscriptionTicketService getListByField method", error);
+            throw new Error(error.message);
+        }
+    }
+    public async delete(id: string, data:any): Promise<any> {
+        try {
+            const result = await this.customerProductRepository.delete(id);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.DELETE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Email sent successfully'
+                }
+                await this.systemLogsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in SubscriptionTicketService delete method", error);
             throw new Error(error.message);
         }
     }

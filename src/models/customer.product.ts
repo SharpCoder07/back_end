@@ -5,7 +5,7 @@ import Product from './product';
 
 @Table({
     tableName: 'customer_product',
-    timestamps: true,
+    paranoid: true,
     defaultScope: { attributes: { exclude: [ 'updatedAt'] } }
 })
 export default class CustomerProduct extends Model {
