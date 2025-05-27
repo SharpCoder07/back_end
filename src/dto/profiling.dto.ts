@@ -21,7 +21,7 @@ export class CreateProfilingDto {
     @MaxLength(10, { message: 'The mobile number must be a 10-digit number.' })
     phone?: string;
 
-    @IsNotEmpty({ message: 'The mobile number field is required.' })
+    @IsOptional()
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
     mobile_no?: string;
 
