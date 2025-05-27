@@ -7,12 +7,10 @@ export class CreateProfilingDto {
     @IsOptional()
     product_id!: number
 
-    @IsNotEmpty({ message: 'The name field is required.' })
-    @MinLength(3)
+    @IsOptional()
     name?: string;
 
     @IsEmail()
-    @IsNotEmpty({ message: 'The email field is required.' })
     @IsString()
     email?: string;
 
@@ -42,7 +40,8 @@ export class CreateProfilingDto {
     country?: string;
 
     @IsString()
-    @IsOptional()
+    @MaxLength(255, { message: 'The company name must be less than 255 characters.' })
+    @IsNotEmpty({ message: 'The company name field is required.' })
     company?: string;
 
     @IsString()
