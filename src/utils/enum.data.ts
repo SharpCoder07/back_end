@@ -99,3 +99,5 @@ export const ProductTicketAllowedFields = ['ticket_no', 'customer_product_id', '
 export const AnonymousTicketAllowedFields = ['ticket_no', 'product_id', 'title', 'assigned_to', 'assigned_by', 'status', 'description', 'priority', 'customer_id', 'unassigned','created_by', 'type'];
 export const CustomerProductAllowedFields  = ['product_id', 'customer_id', 'product_type', 'quantity', 'start_date', 'expiry_date', 'invoice_no', 'status'];
 export const SystemLogsAllowedFields = ['type', 'action', 'actioned_by', 'message'];
+
+export const CategoryNameArray = ["Subscription Software"];
