@@ -2,6 +2,7 @@ import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumbe
 import { IsExists } from "../validators/exists.validator";
 import User from "../models/user";
 import { FileValidator } from "../validators/file.validator";
+import { Transform } from "class-transformer";
 
 export class CreateProfilingDto {
     @IsOptional()
@@ -12,6 +13,8 @@ export class CreateProfilingDto {
 
     @IsEmail()
     @IsString()
+    @IsOptional()
+    @Transform(({ value }) => value === '' ? undefined : value)
     email?: string;
 
     @IsOptional()
@@ -20,6 +23,7 @@ export class CreateProfilingDto {
     phone?: string;
 
     @IsOptional()
+    @Transform(({ value }) => value === '' ? undefined : value)
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
     mobile_no?: string;
 

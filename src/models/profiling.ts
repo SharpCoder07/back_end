@@ -28,7 +28,7 @@ export class Profiling extends Model<Profiling> {
 
   @Column({
     type: DataType.STRING(50),
-    allowNull: false
+    allowNull: true
   })
   public name!: string;
 
@@ -45,7 +45,7 @@ export class Profiling extends Model<Profiling> {
 
   @Column({
     type: DataType.STRING(14),
-    allowNull: false
+    allowNull: true
   })
   public mobile_no!: string;
 
