@@ -19,6 +19,7 @@ import { applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
 import { sendEmail } from "../email/send.email";
+import Category from "../models/category";
 
 export interface RowData {
     company: string,
@@ -113,7 +114,19 @@ export class CustomerRepository extends BaseRepository<Customer> {
         try {
             const customer = await Customer.findByPk(id, {
                 include: [
-                    { model: CustomerProduct, include: [{ model: Product, as: 'product' }] },
+                    {
+                        model: CustomerProduct,
+                        include: [
+                            {
+                                model: Product,
+                                as: 'product',
+                                include: [
+                                    { model: Category, attributes: ['id', 'name'] } // Include category details
+                                ]
+                            },
+
+                        ]
+                    },
                     BillingAddress,
                     ShippingAddress,
                     {

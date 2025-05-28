@@ -2,18 +2,19 @@ import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumbe
 import { IsExists } from "../validators/exists.validator";
 import User from "../models/user";
 import { FileValidator } from "../validators/file.validator";
+import { Transform } from "class-transformer";
 
 export class CreateProfilingDto {
     @IsOptional()
     product_id!: number
 
-    @IsNotEmpty({ message: 'The name field is required.' })
-    @MinLength(3)
+    @IsOptional()
     name?: string;
 
     @IsEmail()
-    @IsNotEmpty({ message: 'The email field is required.' })
     @IsString()
+    @IsOptional()
+    @Transform(({ value }) => value === '' ? undefined : value)
     email?: string;
 
     @IsOptional()
@@ -21,7 +22,8 @@ export class CreateProfilingDto {
     @MaxLength(10, { message: 'The mobile number must be a 10-digit number.' })
     phone?: string;
 
-    @IsNotEmpty({ message: 'The mobile number field is required.' })
+    @IsOptional()
+    @Transform(({ value }) => value === '' ? undefined : value)
     @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
     mobile_no?: string;
 
@@ -42,7 +44,8 @@ export class CreateProfilingDto {
     country?: string;
 
     @IsString()
-    @IsOptional()
+    @MaxLength(255, { message: 'The company name must be less than 255 characters.' })
+    @IsNotEmpty({ message: 'The company name field is required.' })
     company?: string;
 
     @IsString()

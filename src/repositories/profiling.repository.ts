@@ -1,8 +1,6 @@
 import { Profiling } from "../models/profiling";
 import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
-import * as fs from 'fs';
-import * as path from 'path';
 import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
@@ -242,8 +240,13 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
     public async changeStatus(id: number, status: string) {
         try {
             const result = await Profiling.findByPk(id);
-            if (!result) return null;
-
+            if (!result) return false;
+            if (status === "verified") {
+                const { name, email, phone, company } = result;
+                if (!name || !email || !phone || !company) {
+                    throw new Error("Name, Email, Phone, and Company is required to verify the profiling.");
+                }
+            }
             if (status !== "convert") {
                 return await result.update({ status: status });
             }

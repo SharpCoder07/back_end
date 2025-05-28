@@ -27,7 +27,7 @@ module.exports = {
       },
       mobile_no: {
         type: Sequelize.STRING(14),
-        allowNull: false
+        allowNull: true
       },
       address: {
         type: Sequelize.STRING(255),

@@ -67,7 +67,7 @@ module.exports = {
       status: {
         type: DataTypes.ENUM('call-done', 'follow-up', 'in-progress', 'invalid', 'loss', 'mail-done', 'no-action', 'on-hold', 'price-awaited', 'quotation-shared', 'won'),
         allowNull: false,
-        defaultValue: 'no-action'
+        defaultValue: 'in-progress'
       },
       source: {
         type: DataTypes.STRING(100),

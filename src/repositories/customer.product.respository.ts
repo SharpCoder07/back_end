@@ -5,6 +5,8 @@ import { applyFilters } from '../utils/filters.helper';
 import Customer from '../models/customer';
 import Product from '../models/product';
 import { log } from '../config/logger.config';
+import Category from '../models/category';
+import { CategoryNameArray } from '../utils/enum.data';
 
 export class CustomerProductRepository {
 
@@ -56,12 +58,26 @@ export class CustomerProductRepository {
                 {
                     model: Customer,
                     as: 'customer',
-                    attributes: ['id', 'company']
+                    attributes: ['id', 'company'],
+                    required:  products === 'active' ? false : true // INNER JOIN
                 },
                 {
                     model: Product,
                     as: 'product',
-                    attributes: ['id', 'name', 'type', 'identification_code']
+                    attributes: ['id', 'name', 'type', 'identification_code'],
+                    required: products === 'active' ? true : false, // INNER JOIN
+                    include: [
+                        {
+                            model: Category,
+                            as: 'category',
+                            attributes: ['id', 'name'],
+                            where: {
+                                status: 'active',
+                                name: { [Op.in]: CategoryNameArray }
+                            },
+                            required: products === 'active' ? true : false, // INNER JOIN
+                        }
+                    ]
                 },
             ]
 
