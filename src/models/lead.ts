@@ -1,29 +1,19 @@
-import { AllowNull, BeforeCreate, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BeforeCreate, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import User from "./user";
 import Product from "./product";
-@Table({
-  tableName: 'leads',
-  paranoid: true,
-  defaultScope: {
-    attributes: {
-      exclude: ['createdAt', 'updatedAt', 'deletedAt']
-    }
-  }
+import CallLogs from "./call.logs";
+@Table({ tableName: 'leads', paranoid: true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } }
 })
 export class Lead extends Model<Lead> {
-  @Column({
-    type: DataType.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
-  })
+  @Column({  type: DataType.INTEGER,  autoIncrement: true,  primaryKey: true,})
   id!: number;
 
-  @AllowNull(true)
-  @ForeignKey(() => Product)
-  @Column({
-    type: DataType.INTEGER,
-    field: 'product_id',
-  })
+@AllowNull(true)
+@ForeignKey(() => Product)
+@Column({
+  type: DataType.INTEGER,
+  field: 'product_id',
+})
   product_id!: number;
 
   @AllowNull(false)
@@ -168,6 +158,14 @@ export class Lead extends Model<Lead> {
 
   @BelongsTo(() => Product, { as: 'product', foreignKey: 'product_id' })
   product!: Product;
+
+  @HasMany(() => CallLogs, {
+    foreignKey: 'type_id',
+    scope: { type: 'lead' },
+    as: 'callLogs',
+    constraints: false,
+  })
+  callLogs!: CallLogs[];
 
 
   @BeforeCreate
