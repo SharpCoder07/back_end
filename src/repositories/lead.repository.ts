@@ -1,7 +1,7 @@
 import { BaseRepository } from "./base/base.repository";
 import { Lead } from "../models/lead";
 import * as xlsx from 'xlsx';
-import { Op } from "sequelize";
+import { Includeable, Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
@@ -12,6 +12,7 @@ import { ACTION, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from ".
 import { SystemLogsService } from "../services/system.logs.services";
 import { NotificationService } from "../services/notification.service";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
+import CallLogs from "../models/call.logs";
 
 export interface RowData {
     name?: string;
@@ -152,8 +153,20 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                 { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
                 { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                { model: Product, as: 'product', attributes: ['id', 'name'] }
+                { model: Product, as: 'product', attributes: ['id', 'name'] },
+
             ];
+            const callLogsInclude: Includeable[] = [
+                ...includeClause,
+                {
+                    model: CallLogs,
+                    as: 'callLogs',
+                    attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
+                    separate: true,
+                    limit: 1,
+                    order: [['rescheduled_at', 'DESC']],
+                }
+            ]
 
             let whereClause: any = search
                 ? {
@@ -198,7 +211,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: includeClause
+                include: callLogsInclude
             });
 
             return {

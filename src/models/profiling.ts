@@ -1,6 +1,7 @@
-import { DataType, Model, Table, Column, ForeignKey, BelongsTo, AllowNull, BeforeCreate } from 'sequelize-typescript';
+import { DataType, Model, Table, Column, ForeignKey, BelongsTo, AllowNull, BeforeCreate, HasMany } from 'sequelize-typescript';
 import User from './user';
 import Product from './product';
+import CallLogs from './call.logs';
 
 @Table({
   tableName: 'profilings',
@@ -139,6 +140,14 @@ export class Profiling extends Model<Profiling> {
 
   @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
   createdBy?: User;
+
+   @HasMany(() => CallLogs, {
+      foreignKey: 'type_id',
+      scope: { type: 'profiling' },
+      as: 'callLogs',
+      constraints: false,
+    })
+    callLogs!: CallLogs[];
 
   @BeforeCreate
   static setCreatedBy(instance: Profiling, options: any) {

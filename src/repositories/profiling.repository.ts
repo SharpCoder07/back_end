@@ -1,13 +1,14 @@
 import { Profiling } from "../models/profiling";
 import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
-import { Op } from 'sequelize';
+import { Includeable, Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
 import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
+import CallLogs from "../models/call.logs";
 
 export interface RowData {
     name?: string;
@@ -209,6 +210,17 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     attributes: ['id', 'name']
                 },
             ]
+            const callLogsInclude: Includeable[] = [
+                ...includeClause,
+                {
+                    model: CallLogs,
+                    as: 'callLogs',
+                    attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
+                    separate: true,
+                    limit: 1,
+                    order: [['rescheduled_at', 'DESC']],
+                }
+            ]
             const totalRecords = await Profiling.count();
 
             const filteredRecords = await Profiling.count({ where: whereClause, include: includeClause });
@@ -220,7 +232,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: includeClause
+                include: callLogsInclude
             });
             return {
                 totalRecords,

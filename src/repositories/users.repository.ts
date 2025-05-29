@@ -82,7 +82,7 @@ export class UsersRepository extends BaseRepository<User> {
                     },
                     {
                         model: Role,
-                        attributes: ['id', 'name'],
+                        attributes: ['id', 'name', 'label'],
                         as: 'roles',
                         through: {attributes: []},
                         include: [
