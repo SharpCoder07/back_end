@@ -12,6 +12,6 @@ anonymousTicketRoutes.get("/:id", anonymousTicketController.show);
 anonymousTicketRoutes.post("/assign/:id", anonymousTicketController.assign);
 anonymousTicketRoutes.post("/change/:field/:id", anonymousTicketController.changeStatusOrPriority);
 anonymousTicketRoutes.get("/dynamic/list", anonymousTicketController.getListByField);
-// anonymousTicketRoutes.delete("/:id", anonymousTicketController.destroy);
+anonymousTicketRoutes.delete("/:id", anonymousTicketController.delete);
 
 export default anonymousTicketRoutes;

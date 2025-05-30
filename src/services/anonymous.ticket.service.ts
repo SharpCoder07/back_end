@@ -147,4 +147,29 @@ export class AnonymousTicketService{
             throw new Error(error.message);
         }
     }
+
+    public async delete(id: number, data:any) {
+        try {
+            const result = await this.anonymousTicketRepository.delete(id);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.DELETE,
+                    data: {},
+                    ip_address: data.ipAddress || '',
+                    user_agent: data.userAgent || '',
+                    message: 'Anonymous ticket deleted successfully'
+                };
+                await this.systemLogsService.create(logData);
+                return result;
+            }
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketService delete method", error);
+            throw new Error(error.message);
+        }
+    }
 }

@@ -203,4 +203,16 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
         }
     }
 
+    public async delete(id: number): Promise<boolean> {
+        try {
+            const result = await AnonymousTicket.destroy({
+                where: { id: id }
+            });
+            return result > 0;
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository delete method", error);
+            throw new Error(error.message);
+        }
+    }
+
 }

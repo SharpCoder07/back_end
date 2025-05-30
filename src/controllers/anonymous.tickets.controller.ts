@@ -136,5 +136,17 @@ export class AnonymousTicketController {
         }
     }
 
+    public delete = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
+        try {
+            const anonymousTicketId = parseInt(req.params.id);
+            const result = await this.anonymousTicketService.delete(anonymousTicketId, req.body.data || {});
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Anonymous ticket not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Anonymous ticket deleted successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 
 }
