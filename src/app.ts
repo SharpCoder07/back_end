@@ -57,6 +57,7 @@ class App{
                 `http://${this.host}:${process.env.APP_PORT}`, 
                 `https://${this.host}`, 
                 'https://wroffycrm.com', 
+                'https://dev.wroffycrm.com', 
                 'http://worldtimeapi.org'
             ], 
             credentials: true,

@@ -63,6 +63,12 @@ module.exports = {
         label: 'Customer Product',
         parent_id: null,
         status: 'active',
+      },      
+      {
+        name: 'renewal',
+        label: 'Renewal',
+        parent_id: null,
+        status: 'active',
       },
       {
         name: 'customer_billing',

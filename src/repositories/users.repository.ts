@@ -230,7 +230,7 @@ export class UsersRepository extends BaseRepository<User> {
     public list = async (data:any): Promise<User[] | any> => {
         try {
             return User.findAll({
-                where: { id: { [Op.ne]: data?.user?.id }, status: 'active' },
+                where: { status: 'active' },
                 attributes: ['id', 'name', 'email'],
             });
         } catch (error: any) {

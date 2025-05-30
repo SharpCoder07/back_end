@@ -17,10 +17,6 @@ module.exports = {
         parent_id: null,
       },
       {
-        name: 'delete',
-        parent_id: null,
-      },
-      {
         name: 'view',
         parent_id: null,
       },
