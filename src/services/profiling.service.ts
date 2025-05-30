@@ -236,4 +236,24 @@ export class ProfilingService {
             throw new Error(error.message);
         }
     }
+
+    
+    /**
+     * Description placeholder
+     *
+     * @async
+     * @param {string} searchTerm 
+     * @param {number} limit 
+     * @param {number} offset 
+     * @returns {unknown} 
+     */
+    public getCompanies = async (searchTerm: string, limit: number, offset: number) => {
+        try {
+            // Provide default values for sortBy and sortOrder if not needed
+            return await this.repository.getCompanies(searchTerm, limit, offset, 'createdAt', 'DESC');
+        } catch (error: any) {
+            log.error("Error in getCompanies:", error);
+            throw new Error(error.message);
+        }
+    }
 }

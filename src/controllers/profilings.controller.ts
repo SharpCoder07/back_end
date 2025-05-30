@@ -19,9 +19,7 @@ export class ProfilingsController {
       try {
          const { search = '', limit, offset, sortBy, sortOrder, filters, type = '' } = req.query || {};
          const result = await this.profilingService.findAll(search as string, limit ? parseInt(limit as string,) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any, type as string, req.user);
-         if (!result) {
-            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not found");
-         }
+
          return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling retrieved successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -158,6 +156,21 @@ export class ProfilingsController {
             }
          const result = await this.profilingService.getListByField(search as string, field as string);
          return new SuccessResponse(res, HttpStatusCode.OK, result, "Profilings retrieved successfully");
+      } catch (error: Error | any) {
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+      }
+   }
+
+   public getCompanies = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+      try {
+         const { search = '', limit, offset, sortBy, sortOrder } = req.query || {};
+         const result = await this.profilingService.getCompanies(
+            search as string,
+            limit ? parseInt(limit as string) : 20,
+            offset ? parseInt(offset as string) : 0
+         );
+
+         return new SuccessResponse(res, HttpStatusCode.OK, result, "Companies retrieved successfully");
       } catch (error: Error | any) {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }

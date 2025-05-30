@@ -28,6 +28,7 @@ const upload = multer({
   },
 });
 
+profilingRoutes.get('/list/company', profilingsController.getCompanies.bind(profilingsController));
 profilingRoutes.get('/', checkPermission('profiling', 'read'), profilingsController.index.bind(profilingsController));
 profilingRoutes.get('/:id', checkPermission('profiling', 'view'), profilingsController.show.bind(profilingsController));
 profilingRoutes.post('/', checkPermission('profiling', 'write'), profilingsController.create.bind(profilingsController));

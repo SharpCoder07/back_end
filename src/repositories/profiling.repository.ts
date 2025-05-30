@@ -9,6 +9,7 @@ import Product from "../models/product";
 import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
 import CallLogs from "../models/call.logs";
+import Customer from "../models/customer";
 
 export interface RowData {
     name?: string;
@@ -277,6 +278,49 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             return await result.update(data);
         } catch (error: any) {
             log.error('Assign Profiling To User Error:', error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getCompanies(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+        try {
+            const whereClause: any = search
+                ? {
+                    company: { [Op.like]: `%${search}%` }
+                }
+                : {};
+
+            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
+
+            const profilingCompanies = await Profiling.findAll({
+                attributes: ['company'],
+                where: whereClause,
+                group: ['company'],
+                order,
+                limit,
+                offset
+            });
+
+            let companies = profilingCompanies.map((item: any) => ({ company: item.company }));
+
+            // If no companies found in Profiling, fetch from Customer
+            if (!companies || companies.length === 0) {
+                const customers = await Customer.findAll({
+                    attributes: ['company'],
+                    where: {
+                        company: { [Op.like]: `%${search}%` }
+                    },
+                    group: ['company'],
+                    order,
+                    limit,
+                    offset
+                });
+                companies = customers.map((customer: any) => ({ company: customer.company }));
+            }
+            
+            return companies;
+        } catch (error: any) {
+            log.error('Get Companies Error:', error);
             throw new Error(error.message);
         }
     }
