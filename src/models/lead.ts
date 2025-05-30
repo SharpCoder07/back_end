@@ -29,6 +29,13 @@ export class Lead extends Model<Lead> {
   })
   company!: string;
 
+  @AllowNull(true)
+  @Column({
+    type: DataType.STRING(20),
+    field: 'company_type',
+  })
+  company_type!: string;
+
   @AllowNull(false)
   @Column({
     type: DataType.STRING(60),

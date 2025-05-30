@@ -32,6 +32,10 @@ module.exports = {
         type: DataTypes.STRING(255),
         allowNull: true
       },
+      company_type: {
+        type: Sequelize.STRING(20),
+        allowNull: true
+      },
       address: {
         type: DataTypes.STRING(255),
         allowNull: true

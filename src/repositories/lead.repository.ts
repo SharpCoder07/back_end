@@ -109,6 +109,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 return {
                     name: row["Name"] || row['name'] || null,
                     company: row["Company"] || row['company'] || null,
+                    company_type: row["Company Type"] || row['company_type'] || null,
                     email: row["Email"] || row['email'] || null,
                     phone: row["Phone"] || row['phone'] || null,
                     value: row["Value"] || row['value'] || null,
