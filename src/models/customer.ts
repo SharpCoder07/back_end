@@ -5,7 +5,6 @@ import BillingAddress from './billing.address';
 import ShippingAddress from './shipping.address';
 import Employee from './employee';
 import Subscription from './subscription';
-import { SubscriptionTicket } from './subscription.ticket';
 import CustomerProduct from './customer.product';
 import { ProductTicket } from './product.ticket';
 
@@ -14,6 +13,10 @@ export default class Customer extends Model {
     @AllowNull(false)
     @Column({ type: DataType.STRING(250), field: "company" })
     company!: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(20), field: 'company_type'})
+    company_type!: string;
 
     @AllowNull(true)
     @Column({ type: DataType.STRING(40), field: "gst_no" })

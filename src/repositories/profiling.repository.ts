@@ -123,6 +123,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     country: row["Country"] || row['country'] || null,
                     zipcode: row["Zipcode"] || row['zipcode'] || null,
                     company: row["Company"] || row['company'] || null,
+                    company_type: row["Company Type"] || row['company_type'] || null,
                     department: row["Department"] || row['department'] || null,
                     designation: row["Designation"] || row['designation'] || null,
                     source: row["Source"] || row['source'] || null,

@@ -74,6 +74,10 @@ export class Profiling extends Model<Profiling> {
   public company?: string;
 
   @AllowNull(true)
+  @Column({  type: DataType.STRING(20) })
+  public company_type?: string;
+
+  @AllowNull(true)
   @Column({type: DataType.STRING(100)})
   public department?: string;
 

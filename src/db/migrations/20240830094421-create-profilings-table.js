@@ -61,6 +61,10 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: true
       },
+      company_type: {
+        type: Sequelize.STRING(20),
+        allowNull: true
+      },
       department: {
         type: Sequelize.STRING(100),
         allowNull: true

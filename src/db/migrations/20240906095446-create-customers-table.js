@@ -14,6 +14,10 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: false,
       },
+      company_type: {
+        type: Sequelize.STRING(20),
+        allowNull: true
+      },
       gst_no: {
         type: Sequelize.STRING(40),
         allowNull: true,
