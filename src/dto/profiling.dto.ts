@@ -56,9 +56,7 @@ export class CreateProfilingDto {
     @IsOptional()
     designation?: string;
 
-    @IsString()
-    @IsNotEmpty({ message: 'The industry type field is required.' })
-    @MaxLength(255, { message: 'The industry type must be less than 15 characters.' })
+    @IsOptional()
     industry_type?: string;
 
     @IsString()
@@ -79,11 +77,10 @@ export class CreateProfilingDto {
     @IsExists(User, { message: 'The assigned to id is not valid.' })
     assigned_to!: number
 
-    // @IsNumber()
     @IsOptional()
     assigned_by!: number
 
-    @IsNotEmpty({ message: 'The employee count field is required.' })
+    @IsOptional()
     @IsString()
     employee_count!: string;
 }
