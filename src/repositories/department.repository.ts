@@ -4,6 +4,7 @@ import { BaseRepository } from "./base/base.repository";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import Designation from "../models/designation";
+import User from "../models/user";
 
 export class DepartmentRepository extends BaseRepository<Department> {
     public async index(): Promise<Department[]> {
@@ -70,6 +71,13 @@ export class DepartmentRepository extends BaseRepository<Department> {
             const result = await Department.findByPk(id);
             if (!result) {
                 return false;
+            }
+            const assignedUsers = await User.findAll({
+                where: { department_id: id },
+            });
+
+            if (assignedUsers.length > 0) {
+                throw new Error("Cannot delete department because it is assigned to users.");
             }
             return await Department.destroy({ where: { id: id } });
         } catch (error: Error | any) {

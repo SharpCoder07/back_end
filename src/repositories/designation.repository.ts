@@ -4,6 +4,7 @@ import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import Department from "../models/department";
+import User from "../models/user";
 
 export class DesignationRepository extends BaseRepository<Designation> {
     public async index(): Promise<Designation[]> {
@@ -72,6 +73,13 @@ export class DesignationRepository extends BaseRepository<Designation> {
             if (!result) {
                 return false;
             }
+            const assignedUsers = await User.findAll({
+                where: { department_id: id },
+            });
+
+            if (assignedUsers.length > 0) {
+                throw new Error("Cannot delete department because it is assigned to users.");
+            }
             return await Designation.destroy({ where: { id: id } });
         } catch (error: Error | any) {
             log.error('Delete Designation Error:', error);
@@ -122,9 +130,9 @@ export class DesignationRepository extends BaseRepository<Designation> {
         }
     }
 
-    public async designationList(id:number, search: string ): Promise<Designation[]> {
+    public async designationList(id: number, search: string): Promise<Designation[]> {
         try {
-            const whereClause:any = {};
+            const whereClause: any = {};
             if (id) {
                 whereClause['department_id'] = id
             }
