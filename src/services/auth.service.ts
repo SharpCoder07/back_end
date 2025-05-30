@@ -170,7 +170,7 @@ export class AuthService {
                 expiredAt: expires,
             });
             if (reset_password) {
-                const isProduction = process.env.NODE_ENV === 'production';
+                const isProduction = process.env.ENVIRONMENT === 'production';
                 const app_url = isProduction ? `https://${process.env.APP_HOST}` : `http://${process.env.APP_HOST}:${process.env.APP_PORT}`;
                 const subject = 'Password Reset';
                 const template = 'reset.password.email';

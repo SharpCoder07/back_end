@@ -51,6 +51,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                     include: [
                         { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                         { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                        { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                         { model: Product, as: 'product', attributes: ['id', 'name'] },
                     ]
                 });
@@ -237,13 +238,13 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (!lead) {
                 return false;
             }
-            const authUserId = data.user.id;
-            data.assigned_by = authUserId;
+            const actionedBy = data.user.id;
+            data.assigned_by = actionedBy;
             const assignToIds = data.assigned_to;
             for (const userId of assignToIds) {
                 await this.notificationService.create({
-                    triggered_by: authUserId,
-                    actioned_by: authUserId,
+                    triggered_by: actionedBy,
+                    actioned_by: actionedBy,
                     user_id: userId,
                     title: 'Lead Assignment',
                     ipAddress: data.ipAddress,

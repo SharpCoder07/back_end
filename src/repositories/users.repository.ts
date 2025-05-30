@@ -77,12 +77,16 @@ export class UsersRepository extends BaseRepository<User> {
                 attributes: ['id', 'name', 'email', 'phone', 'avatar', 'is_verified', 'status', 'is_super_admin', 'company_id', 'department_id', 'designation_id'],
                 include: [
                     {
+                        model: Department,
+                        attributes: ['id', 'name']
+                    },                    
+                    {
                         model: Company,
                         attributes: ['id', 'name', 'is_admin_company']
                     },
                     {
                         model: Role,
-                        attributes: ['id', 'name', 'label'],
+                        attributes: ['id', 'name', 'label',],
                         as: 'roles',
                         through: {attributes: []},
                         include: [
@@ -226,7 +230,7 @@ export class UsersRepository extends BaseRepository<User> {
     public list = async (data:any): Promise<User[] | any> => {
         try {
             return User.findAll({
-                where: { id: { [Op.ne]: data?.user?.id }, status: 'active' },
+                where: { status: 'active' },
                 attributes: ['id', 'name', 'email'],
             });
         } catch (error: any) {
