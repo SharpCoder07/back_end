@@ -3,11 +3,19 @@ import { IsValidGST } from "../../validators/gst.validator";
 import { BaseDto } from "../base.dto";
 import { IsUnique } from "../../validators/unique.validator";
 import Customer from "../../models/customer";
+import { Transform } from "class-transformer";
 
 export class CreateCustomerDto extends BaseDto{
     @IsString()
     @IsNotEmpty({ message: 'The company name field is required.' })
     company!: string;
+
+    @IsString()
+    @IsOptional()
+    @Transform(({ value }) => value === '' ? undefined : value)
+    @MaxLength(20, { message: 'The GST number must be less than 20 characters.' })
+    @IsEnum(['llp', 'limited', 'private-limited', 'sole-proprietorship', 'other'], { message: 'The company type must be llp, limited, private-limited, sole-proprietorship.' })
+    company_type?: string;
 
     @IsOptional()
     @IsString()
