@@ -235,9 +235,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
-    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type: string }): Promise<CustomerProduct[] | any> {
+    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type: string, description: string }): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, quantity, start_date, expiry_date, invoice_no, product_type } = data;
+            const { customer_id, product_id, quantity, start_date, expiry_date, invoice_no, product_type, description } = data;
 
             const customerProducts = product_id.map((productId) => ({
                 customer_id,
@@ -246,7 +246,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 start_date,
                 expiry_date,
                 invoice_no,
-                product_type
+                product_type,
+                description
             }));
 
             const result = await CustomerProduct.bulkCreate(customerProducts);
@@ -273,13 +274,14 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-    public async showProduct(id: number): Promise<CustomerProduct | any> {
+    public async showProduct(id: number, filterByCategory = true): Promise<CustomerProduct | any> {
         try {
             const product = await CustomerProduct.findByPk(id, {
                 include: [
                     {
                         model: Product,
                         as: 'product',
+                        attributes: ['id', 'name', 'type', 'identification_code'],
                         include: [
                             {
                                 model: Category,
@@ -289,7 +291,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                     status: 'active',
                                     name: { [Op.in]: CategoryNameArray }
                                 },
-                                required: true, // INNER JOIN
+                                required: filterByCategory ?  true : false, // INNER JOIN
                             }
                         ]
                     },
@@ -316,7 +318,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 return false;
             }
             await CustomerProduct.update(data, { where: { id } });
-            return this.showProduct(id);
+            return this.showProduct(id, false);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

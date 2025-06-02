@@ -29,4 +29,8 @@ export class CreateCustomerProductDto {
     @IsNotEmpty({ message: 'The product type field is required.' })
     @IsIn(['addon', 'fresh', 'renewal'], { message: 'The product type must be either addon, fresh or renewal.' })
     product_type!: string
+
+    @IsOptional()
+    @MaxLength(255, { message: 'The description must be less than 255 characters.' })
+    description!: string
 }

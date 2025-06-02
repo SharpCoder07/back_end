@@ -82,7 +82,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             if (!profiling) {
                 return false;
             }
-            return await Profiling.update(data, { where: { id: id } });
+            await Profiling.update(data, { where: { id: id } });
+            return this.show(id);
         } catch (error: Error | any) {
             log.error('Update Profiling Error:', error);
             throw new Error(error.message);
@@ -186,7 +187,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 whereClause = { ...whereClause, assigned_to: user?.id };
             }
             if (type === 'verified') {
-                whereClause.status = 'verified';
+                whereClause.status = {
+                    [Op.or]: ['verified', 'convert']
+                };
             }
             if (filters) {
                 applyFilters(filters, whereClause, ProfilingAllowedFields);
@@ -262,9 +265,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     throw new Error("Name, Email, Phone, and Company is required to verify the profiling.");
                 }
             }
-            if (status !== "convert") {
+            // if (status !== "convert") {
                 return await result.update({ status: status });
-            }
+            // }
             return result;
         } catch (error: any) {
             log.error('Change Status Profiling Error:', error);
@@ -315,7 +318,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 });
                 companies = customers.map((customer: any) => ({ company: customer.company }));
             }
-            
+
             return companies;
         } catch (error: any) {
             log.error('Error in get companies:', error);

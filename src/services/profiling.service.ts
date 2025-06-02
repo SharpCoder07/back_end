@@ -145,8 +145,7 @@ export class ProfilingService {
                 user_agent: data.userAgent,
                 message: `Profiling id: ${id} status changed to: ${data.status}`
             });
-
-            if (result.status === "verified" && data.status === "convert") {
+            if (result.status === "convert") {
                 await this.handleVerifiedStatus(result, data);
             }
 
@@ -165,7 +164,7 @@ export class ProfilingService {
                 actioned_by: data.user.id,
                 type: this.module,
                 type_id: result.id,
-                action: ACTION.UPDATE,
+                action: ACTION.CONVERT,
                 data: {},
                 ip_address: data.ipAddress,
                 user_agent: data.userAgent,
@@ -193,6 +192,7 @@ export class ProfilingService {
                 source: result.source,
                 assigned_to: null,
                 assigned_by: null,
+                status: 'open',
                 employee_count: result.employee_count || null,
                 product_id: product.id || null,
                 ipAddress: data.ipAddress,
