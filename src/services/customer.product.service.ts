@@ -51,7 +51,7 @@ export class CustomerProductService {
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Email sent successfully'
+                    message: 'Customer product deleted successfully.'
                 }
                 await this.systemLogsService.create(logData);
             }
