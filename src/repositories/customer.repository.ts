@@ -235,9 +235,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
-    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type: string }): Promise<CustomerProduct[] | any> {
+    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type: string, description: string }): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, quantity, start_date, expiry_date, invoice_no, product_type } = data;
+            const { customer_id, product_id, quantity, start_date, expiry_date, invoice_no, product_type, description } = data;
 
             const customerProducts = product_id.map((productId) => ({
                 customer_id,
@@ -246,7 +246,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 start_date,
                 expiry_date,
                 invoice_no,
-                product_type
+                product_type,
+                description
             }));
 
             const result = await CustomerProduct.bulkCreate(customerProducts);
