@@ -40,6 +40,10 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.ENUM('addon', 'fresh', 'renewal'), field: "product_type" })
     product_type!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: "description" })
+    description!: string;
+
     @AllowNull(false)
     @Column({ type: DataType.ENUM('active', 'inactive'), field: "status", defaultValue: 'active'})
     status!: string;

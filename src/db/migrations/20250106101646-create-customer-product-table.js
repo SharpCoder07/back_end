@@ -57,6 +57,10 @@ module.exports = {
         type: Sequelize.ENUM('fresh', 'renewal', 'addon'),
         allowNull: true
       },
+      description: {
+        type: Sequelize.STRING(255),
+        allowNull: true
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
