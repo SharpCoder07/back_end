@@ -273,13 +273,14 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-    public async showProduct(id: number): Promise<CustomerProduct | any> {
+    public async showProduct(id: number, filterByCategory = true): Promise<CustomerProduct | any> {
         try {
             const product = await CustomerProduct.findByPk(id, {
                 include: [
                     {
                         model: Product,
                         as: 'product',
+                        attributes: ['id', 'name', 'type', 'identification_code'],
                         include: [
                             {
                                 model: Category,
@@ -289,7 +290,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                     status: 'active',
                                     name: { [Op.in]: CategoryNameArray }
                                 },
-                                required: true, // INNER JOIN
+                                required: filterByCategory ?  true : false, // INNER JOIN
                             }
                         ]
                     },
@@ -316,7 +317,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 return false;
             }
             await CustomerProduct.update(data, { where: { id } });
-            return this.showProduct(id);
+            return this.showProduct(id, false);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

@@ -193,6 +193,7 @@ export class ProfilingService {
                 source: result.source,
                 assigned_to: null,
                 assigned_by: null,
+                status: 'open',
                 employee_count: result.employee_count || null,
                 product_id: product.id || null,
                 ipAddress: data.ipAddress,
