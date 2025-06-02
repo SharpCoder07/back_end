@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min, MaxLength, IsIn, Validate } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumber, IsNumberString, Length, Min, MaxLength, IsIn, Validate, IsEnum } from "class-validator";
 import { IsExists } from "../validators/exists.validator";
 import User from "../models/user";
 import { FileValidator } from "../validators/file.validator";
@@ -47,6 +47,13 @@ export class CreateProfilingDto {
     @MaxLength(255, { message: 'The company name must be less than 255 characters.' })
     @IsNotEmpty({ message: 'The company name field is required.' })
     company?: string;
+
+    @IsString()
+    @IsOptional()
+    @Transform(({ value }) => value === '' ? undefined : value)
+    @MaxLength(20, { message: 'The GST number must be less than 20 characters.' })
+    @IsEnum(['llp', 'limited', 'private-limited', 'sole-proprietorship', 'other'], { message: 'The company type must be llp, limited, private-limited, sole-proprietorship.' })
+    company_type?: string;
 
     @IsString()
     @IsOptional()
