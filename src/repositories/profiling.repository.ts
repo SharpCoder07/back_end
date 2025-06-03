@@ -10,6 +10,7 @@ import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../u
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
 import CallLogs from "../models/call.logs";
 import Customer from "../models/customer";
+import { Sequelize } from "sequelize-typescript";
 
 export interface RowData {
     name?: string;
@@ -297,24 +298,20 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
             const profilingCompanies = await Profiling.findAll({
-                attributes: ['company'],
+                attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('company')), 'company']],
                 where: whereClause,
-                group: ['company'],
                 order,
                 limit,
                 offset
             });
-
+    
             let companies = profilingCompanies.map((item: any) => ({ company: item.company }));
 
             // If no companies found in Profiling, fetch from Customer
             if (!companies || companies.length === 0) {
                 const customers = await Customer.findAll({
                     attributes: ['company'],
-                    where: {
-                        company: { [Op.like]: `%${search}%` }
-                    },
-                    group: ['company'],
+                    where: whereClause,
                     order,
                     limit,
                     offset
@@ -324,7 +321,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
 
             return companies;
         } catch (error: any) {
-            log.error('Get Companies Error:', error);
+            log.error('Error in get companies:', error);
             throw new Error(error.message);
         }
     }
