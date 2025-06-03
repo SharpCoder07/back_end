@@ -20,7 +20,6 @@ import { CategoryNameArray, CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_
 import { PlansService } from "../services/plans.service";
 import { sendEmail } from "../email/send.email";
 import Category from "../models/category";
-import { EmployeeService } from "../services/employee.service";
 import database from "../config/database";
 
 export interface RowData {
@@ -38,11 +37,6 @@ export interface RowData {
 }
 const planservice = new PlansService();
 export class CustomerRepository extends BaseRepository<Customer> {
-    private employeeService: EmployeeService;
-    constructor() {
-        super();
-        this.employeeService = new EmployeeService;
-    }
     public async findAll(params: any): Promise<Customer[] | any> {
         const { search, filters, limit, offset, sortBy, sortOrder } = params;
         const pageLimit = parseInt(limit) || LIMIT;
