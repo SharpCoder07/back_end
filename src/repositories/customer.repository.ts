@@ -20,6 +20,7 @@ import { CategoryNameArray, CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_
 import { PlansService } from "../services/plans.service";
 import { sendEmail } from "../email/send.email";
 import Category from "../models/category";
+import database from "../config/database";
 
 export interface RowData {
     company: string,
@@ -180,14 +181,45 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
 
     public async create(data: any): Promise<Customer | any> {
+        // Start a transaction
+        const transaction = await database.transaction();
+
         try {
             const userId = data.user?.id;
-            const customer = await Customer.create(data, { hooks: true, individualHooks: true, userId });
+
+            // Create customer within transaction
+            const customer = await Customer.create(data, {
+                hooks: true,
+                individualHooks: true,
+                userId,
+                transaction // Pass transaction to the operation
+            });
+
             if (!customer) {
+                await transaction.rollback();
                 return false;
             }
+
+            // Create contact person only if valid fields are present
+        if (
+            data.contact_person &&
+            data.contact_person.first_name?.trim() &&
+            data.contact_person.last_name?.trim() &&
+            data.contact_person.phone?.trim() &&
+            data.contact_person.email?.trim() &&
+            data.contact_person.is_contact_person?.trim()
+        ) {
+            data.contact_person.customer_id = customer.id;
+            await Employee.create(data.contact_person, { transaction });
+        }
+
+            // Commit the transaction if everything succeeded
+            await transaction.commit();
             return customer;
+
         } catch (error: Error | any) {
+            // Rollback the transaction if any error occurs
+            if (transaction) await transaction.rollback();
             throw new Error(error.message);
         }
     }
@@ -291,7 +323,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                     status: 'active',
                                     name: { [Op.in]: CategoryNameArray }
                                 },
-                                required: filterByCategory ?  true : false, // INNER JOIN
+                                required: filterByCategory ? true : false, // INNER JOIN
                             }
                         ]
                     },
