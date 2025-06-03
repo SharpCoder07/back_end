@@ -206,11 +206,18 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 return false;
             }
 
-            // Create contact person within the same transaction
-            if (data.contact_person) {
-                data.contact_person.customer_id = customer.id;
-                await Employee.create(data.contact_person, { transaction });
-            }
+            // Create contact person only if valid fields are present
+        if (
+            data.contact_person &&
+            data.contact_person.first_name?.trim() &&
+            data.contact_person.last_name?.trim() &&
+            data.contact_person.phone?.trim() &&
+            data.contact_person.email?.trim() &&
+            data.contact_person.is_contact_person?.trim()
+        ) {
+            data.contact_person.customer_id = customer.id;
+            await Employee.create(data.contact_person, { transaction });
+        }
 
             // Commit the transaction if everything succeeded
             await transaction.commit();
