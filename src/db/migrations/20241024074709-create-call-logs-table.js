@@ -50,7 +50,9 @@ module.exports = {
           model: 'users',
           key: 'id'
         },
-        allowNull: true
+        onDelete: 'SET NULL',
+        onUpdate: 'CASCADE',
+        allowNull: true 
       },
       createdAt: {
         allowNull: false,
