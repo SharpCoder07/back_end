@@ -108,30 +108,41 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
             const productMap = await this.getProductMap();
             const profilingData = sheetData.map((row: any) => {
-                if (!row["Name"] && !row['name']) {
-                    throw new Error("Name is required in excel file");
-                }
-                if (!row["Mobile No"] && !row['mobile_no']) {
-                    throw new Error("Mobile No is required in excel file");
-                }
+                const name = row['Name'] || row['name'] || '';
+                const email = row['Email'] || row['email'] || '';
+                const mobile_no = row['Mobile No'] || row['mobile_no'] || '';
+                const phone = row['Phone'] || row['phone'] || '';
+                const address = row['Address'] || row['address'] || '';
+                const city = row['City'] || row['city'] || '';
+                const state = row['State'] || row['state'] || '';
+                const country = row['Country'] || row['country'] || '';
+                const zipcode = row['Zipcode'] || row['zipcode'] || '';
+                const company = row['Company'] || row['company'] || '';
+                const company_type = row['Company Type'] || row['company_type'] || '';
+                const department = row['Department'] || row['department'] || '';
+                const designation = row['Designation'] || row['designation'] || '';
+                const source = row['Source'] || row['source'] || '';
+                const industry_type = row['Industry Type'] || row['industry_type'] || '';
+                const employee_count = row['Employee Count'] || row['employee_count'] || '';
+                const product_id = row['Product Name'] || row['product_name'] || null;
                 return {
-                    name: row["Name"] || row['name'] || null,
-                    email: row["Email"] || row['email'] || null,
-                    phone: row["Phone"] || row['phone'] || null,
-                    mobile_no: row["Mobile No"] || row['mobile_no'] || null,
-                    address: row["Address"] || row['address'] || null,
-                    city: row["City"] || row['city'] || null,
-                    state: row["State"] || row['state'] || null,
-                    country: row["Country"] || row['country'] || null,
-                    zipcode: row["Zipcode"] || row['zipcode'] || null,
-                    company: row["Company"] || row['company'] || null,
-                    company_type: row["Company Type"] || row['company_type'] || null,
-                    department: row["Department"] || row['department'] || null,
-                    designation: row["Designation"] || row['designation'] || null,
-                    source: row["Source"] || row['source'] || null,
-                    industry_type: row["Industry Type"] || row['industry_type'] || "other",
-                    employee_count: row["Employee Count"] || row['employee_count'] || null,
-                    product_id: productMap[row["Product Name"] || row['product_name']] || null,
+                    name: String(name).replace(/\s+/g, ' ').trim().substring(0, 100),
+                    email: String(email).replace(/\s+/g, ' ').trim().substring(0, 255),
+                    phone: String(phone).replace(/[^\d]/g, '').substring(0, 14),
+                    mobile_no: String(mobile_no).replace(/[^\d]/g, '').substring(0, 14),
+                    address: String(address).replace(/\s+/g, ' ').trim().substring(0, 255),
+                    city: String(city).replace(/\s+/g, ' ').trim().substring(0, 50),
+                    state: String(state).replace(/\s+/g, ' ').trim().substring(0, 50),
+                    country: String(country).replace(/\s+/g, ' ').trim().substring(0, 50),
+                    zipcode: String(zipcode).replace(/\s+/g, ' ').trim().substring(0, 10),
+                    company: String(company).replace(/\s+/g, ' ').trim().substring(0, 255),
+                    company_type: String(company_type).replace(/\s+/g, ' ').trim().substring(0, 20),
+                    department: String(department).replace(/\s+/g, ' ').trim().substring(0, 100),
+                    designation: String(designation).replace(/\s+/g, ' ').trim().substring(0, 100),
+                    source: String(source).replace(/\s+/g, ' ').trim().substring(0, 30),
+                    industry_type: String(industry_type).replace(/\s+/g, ' ').trim().substring(0, 200),
+                    employee_count: String(employee_count).replace(/\s+/g, ' ').trim().substring(0, 15),
+                    product_id: product_id,
                     status: requestData?.status,
                     created_by: requestData?.user?.id || null
                 };
