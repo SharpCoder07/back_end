@@ -6,7 +6,7 @@ const fieldVisitsController = new FieldVisitsController();
 
 fieldVisitRoutes.get("/", fieldVisitsController.index);
 fieldVisitRoutes.get("/:id", fieldVisitsController.show);
-fieldVisitRoutes.get("/:id", fieldVisitsController.getByUserId);
+fieldVisitRoutes.get("/user/:id", fieldVisitsController.getByUserId);
 fieldVisitRoutes.post("/", fieldVisitsController.create);
 fieldVisitRoutes.put("/:id", fieldVisitsController.update);
 fieldVisitRoutes.delete("/:id", fieldVisitsController.delete);
