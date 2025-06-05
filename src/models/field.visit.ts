@@ -24,7 +24,7 @@ export default class FieldVisit extends Model {
     @Column({ type: DataType.STRING(50), allowNull: true, field: "purpose" })
     purpose!: string;
 
-    @Column({ type: DataType.ENUM('in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'), allowNull: false, field: "status", defaultValue: 'in-progress' })
+    @Column({ type: DataType.ENUM('in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'), allowNull: true, field: "status", defaultValue: 'in-progress' })
     status!: string;
 
     @Column({ type: DataType.STRING(255), allowNull: true, field: "remarks" })
@@ -51,7 +51,11 @@ export default class FieldVisit extends Model {
     updated_by!: number;
 
     @ForeignKey(() => User)
-    @Column({ type: DataType.INTEGER, allowNull: false, field: "assigned_to" })
+    @Column({ type: DataType.INTEGER, allowNull: true, field: "assigned_to" })
     assigned_to!: number;
+
+    @ForeignKey(() => User)
+    @Column({ type: DataType.INTEGER, allowNull: true, field: "assigned_by" })
+    assigned_by!: number;
 
 }

@@ -1,5 +1,5 @@
 import { Transform } from "class-transformer";
-import { IsDate, IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString, Length, MaxLength } from "class-validator";
+import { IsDate, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Length, MaxLength } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
 import Customer from "../../models/customer";
 export class UpdateFieldVisitDto {
@@ -54,4 +54,9 @@ export class UpdateFieldVisitDto {
     @IsString({ message: "Image must be a string" })
     @MaxLength(255, { message: "Image must be at most 255 characters long" })
     image!: string;
+
+    @IsNotEmpty({ message: "Status is required" })
+    @IsString({ message: "Status must be a string" })
+    @IsEnum(['in-progress', 'cancelled', 'not-available', 'meeting-done', 'lead-generated'], { message: "Status must be one of: in-progress, cancelled, not-available, meeting-done, lead-generated" })
+    status!: string
 }
