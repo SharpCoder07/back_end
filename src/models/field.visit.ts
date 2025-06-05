@@ -58,4 +58,19 @@ export default class FieldVisit extends Model {
     @Column({ type: DataType.INTEGER, allowNull: true, field: "assigned_by" })
     assigned_by!: number;
 
+    @BelongsTo(() => Customer)
+    customer!: Customer
+
+    @BelongsTo(() => User, { foreignKey: "created_by", as: "createdBy" })
+    createdBy!: User
+
+    @BelongsTo(() => User, { foreignKey: "updated_by", as: "updatedBy" })
+    updatedBy!: User
+
+    @BelongsTo(() => User, { foreignKey: "assigned_to", as: "assignedTo" })
+    assignedTo!: User
+
+    @BelongsTo(() => User, { foreignKey: "assigned_by", as: "assignedBy" })
+    assignedByr!: User
+
 }

@@ -1,16 +1,89 @@
 import { BaseRepository } from "./base.repository";
 import FieldVisit from "../models/field.visit";
 import { log } from "../config/logger.config";
+import { FieldVisitAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { Op } from "sequelize";
+import { applyFilters } from "../utils/filters.helper";
+import User from "../models/user";
+import Customer from "../models/customer";
+
 
 export class FieldVisitRepository extends BaseRepository<FieldVisit> {
     constructor() {
         super();
     }
 
-    public async findAll(attributes?: any[]): Promise<FieldVisit[]> {
+    public async findAll(attributes?: any): Promise<FieldVisit[] | any> {
         try {
-            const fieldVisits = await FieldVisit.findAll();
-            return fieldVisits;
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters } = attributes;
+            const pageLimit = parseInt(limit) || LIMIT;
+            const pageOffset = parseInt(offset) || OFFSET;
+            let whereClause: any = {};
+            if (search) {
+                whereClause[Op.or] = [
+                    { visit_date: { [Op.like]: `%${search}%` } },
+                    { origin: { [Op.like]: `%${search}%` } },
+                    { destination: { [Op.like]: `%${search}%` } },
+                    { purpose: { [Op.like]: `%${search}%` } },
+                    { remarks: { [Op.like]: `%${search}%` } },
+                    { contact_person_name: { [Op.like]: `%${search}%` } },
+                    { contact_person_number: { [Op.like]: `%${search}%` } },
+                    { contact_person_email: { [Op.like]: `%${search}%` } },
+                    { status: { [Op.like]: `%${search}%` } },
+                    { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
+                    { '$createdBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$updatedBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                    { '$customer.company$': { [Op.like]: `%${search}%` } },
+                ];
+            }
+            if (filters) {
+                applyFilters(filters, whereClause, FieldVisitAllowedFields);
+            }
+            const includeOptions = [
+                {
+                    model: Customer,
+                    as: 'customer',
+                    attributes: ['id', 'company'],
+                },
+                {
+                    model: User,
+                    as: 'assignedTo',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'createdBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'assignedBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'updatedBy',
+                    attributes: ['id', 'name'],
+                },
+            ];
+            const totalRecords = await FieldVisit.count();
+            const filteredRecords = await FieldVisit.count({
+                where: whereClause,
+                include: includeOptions,
+            });
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+            const fieldVisits = await FieldVisit.findAll({
+                where: whereClause,
+                order: [[sortBy, sortOrder]],
+                limit: pageLimit,
+                offset: pageOffset,
+                include: includeOptions,
+                logging: true
+            });
+
+            return { totalRecords, filteredRecords, totalPages, currentPage, fieldVisits };
         } catch (error: any) {
             console.error("Error in getting field visit", error);
             log.error("Error in getting field visit", error);
@@ -21,7 +94,34 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async get(id: string | number): Promise<FieldVisit | null> {
         try {
-            const fieldVisit = await FieldVisit.findByPk(id);
+            const includeOptions = [
+                {
+                    model: Customer,
+                    as: 'customer',
+                    attributes: ['id', 'company'],
+                },
+                {
+                    model: User,
+                    as: 'assignedTo',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'createdBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'assignedBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'updatedBy',
+                    attributes: ['id', 'name'],
+                },
+            ];
+            const fieldVisit = await FieldVisit.findByPk(id, { include: includeOptions });
             return fieldVisit;
         } catch (error: any) {
             console.error("Error in getting field visit", error);
@@ -32,7 +132,34 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async getByUserId(id: number | string): Promise<FieldVisit | null> {
         try {
-            const fieldVisit = await FieldVisit.findOne({ where: { user_id: id } });
+            const includeOptions = [
+                {
+                    model: Customer,
+                    as: 'customer',
+                    attributes: ['id', 'company'],
+                },
+                {
+                    model: User,
+                    as: 'assignedTo',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'createdBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'assignedBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'updatedBy',
+                    attributes: ['id', 'name'],
+                },
+            ];
+            const fieldVisit = await FieldVisit.findOne({ where: { created_by: id }, include: includeOptions });
             return fieldVisit;
         } catch (error: any) {
             console.error("Error in getting field visit", error);
@@ -43,6 +170,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async create(data: any): Promise<FieldVisit | any> {
         try {
+            data.created_by = data?.user?.id;
             const fieldVisit = await FieldVisit.create(data);
             return fieldVisit;
         } catch (error: any) {
@@ -54,6 +182,10 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async update(id: string | number, data: any): Promise<FieldVisit | any> {
         try {
+            data.updated_by = data?.user?.id;
+            if (data?.assigned_to) {
+                data.assigned_by = data?.user?.id;
+            }
             const fieldVisit = await FieldVisit.update(data, { where: { id } });
             return fieldVisit;
         } catch (error: any) {
