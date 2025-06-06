@@ -43,7 +43,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                     { '$customer.company$': { [Op.like]: `%${search}%` } },
                 ];
             }
-            if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
+            if (!user?.is_super_admin && !hasPermission(user?.modules, 'field_visit', 'read') && !hasRolePermission(user?.roles, 'field_visit', 'read')) {
                 whereClause = { assigned_to: user?.id };
             }
             if (filters) {
