@@ -90,7 +90,7 @@ module.exports = {
       },
       {
         name: 'customer_subscription',
-        label: 'Customer SubsCription',
+        label: 'Customer Subscription',
         parent_id: null,
         status: 'active',
       },
@@ -140,6 +140,12 @@ module.exports = {
       {
         name: 'call_log',
         label: 'Call Log',
+        parent_id: null,
+        status: 'active',
+      },
+      {
+        name: 'field_visit',
+        label: 'Field Visit',
         parent_id: null,
         status: 'active',
       },

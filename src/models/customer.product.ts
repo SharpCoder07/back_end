@@ -37,6 +37,14 @@ export default class CustomerProduct extends Model {
     invoice_no!: string;
 
     @AllowNull(true)
+    @Column({ type: DataType.STRING(100), field: "domain_tenant", })
+    domain_tenant!: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: "vendor", })
+    vendor!: string;
+
+    @AllowNull(true)
     @Column({ type: DataType.ENUM('addon', 'fresh', 'renewal'), field: "product_type" })
     product_type!: string;
 
