@@ -104,7 +104,6 @@ export class LeadRepository extends BaseRepository<Lead> {
             const workbook = xlsx.read(data.buffer, { type: "buffer" });
             const sheetName = workbook.SheetNames[0];
             const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
-            const productMap = await this.getProductMap();
             const leadData = sheetData.map((row: any) => {
                 return {
                     name: row["Name"] || row['name'] || null,
@@ -124,27 +123,12 @@ export class LeadRepository extends BaseRepository<Lead> {
                     designation: row["Designation"] || row['designation'] || null,
                     website: row["Website"] || row['website'] || null,
                     lastContact: row["Last Contact"] || row['last_contact'] || null,
-                    product_id: productMap[row["Product Name"] || row['product_name']] || null
                 };
             });
             const result = await Lead.bulkCreate(leadData as unknown as Lead[], { validate: true });
             return result;
         } catch (error: Error | any) {
             log.error("Error in uploading excel file in leads", error);
-            throw new Error(error.message);
-        }
-    }
-
-    private getProductMap = async () => {
-        try {
-            const products = await Product.findAll({ attributes: ['id', 'name'] });
-            const productMap = products.reduce((acc: any, product: any) => {
-                acc[product.name] = product.id;
-                return acc;
-            }, {});
-            return productMap;
-        } catch (error: Error | any) {
-            log.error("Error in getting product map", error);
             throw new Error(error.message);
         }
     }
@@ -288,14 +272,6 @@ export class LeadRepository extends BaseRepository<Lead> {
                         created_by: data.user.id,
                     });
 
-                    if (lead.product_id) {
-                        await CustomerProduct.create({
-                            customer_id: newCustomer.id,
-                            product_id: lead.product_id,
-                            product_type: null,
-                            quantity: lead.value || "0"
-                        });
-                    }
 
                     await logsService.create({
                         actioned_by: user.id,
