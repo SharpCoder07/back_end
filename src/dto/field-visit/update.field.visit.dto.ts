@@ -3,6 +3,8 @@ import { IsDate, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Le
 import { IsExists } from "../../validators/exists.validator";
 import Customer from "../../models/customer";
 export class UpdateFieldVisitDto {
+    id!: number;
+
     @IsNotEmpty({ message: "Customer ID is required" })
     @IsNumber({}, { message: "Customer ID must be a number" })
     @IsExists(Customer, { message: "Customer ID does not exist" })
@@ -43,7 +45,7 @@ export class UpdateFieldVisitDto {
     @IsNotEmpty({ message: "Remark is required" })
     @IsString({ message: "Remark must be a string" })
     @MaxLength(255, { message: "Remark must be at most 255 characters long" })
-    remark!: string;
+    remarks!: string;
 
     @IsNotEmpty({ message: "Purpose is required" })
     @IsString({ message: "Purpose must be a string" })

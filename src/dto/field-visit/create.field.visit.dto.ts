@@ -45,7 +45,7 @@ export class CreateFieldVisitDto {
     @IsOptional()
     @IsString({ message: "Remark must be a string" })
     @MaxLength(255, { message: "Remark must be at most 255 characters long" })
-    remark!: string;
+    remarks!: string;
 
     @IsNotEmpty({ message: "Purpose is required" })
     @IsString({ message: "Purpose must be a string" })

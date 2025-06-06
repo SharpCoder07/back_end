@@ -6,6 +6,8 @@ import { Op } from "sequelize";
 import { applyFilters } from "../utils/filters.helper";
 import User from "../models/user";
 import Customer from "../models/customer";
+import { hasPermission, hasRolePermission } from "../utils/user.helper";
+
 
 
 export class FieldVisitRepository extends BaseRepository<FieldVisit> {
@@ -15,7 +17,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async findAll(attributes?: any): Promise<FieldVisit[] | any> {
         try {
-            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters } = attributes;
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, user } = attributes;
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             let whereClause: any = {};
@@ -37,6 +39,9 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                     { '$customer.company$': { [Op.like]: `%${search}%` } },
                 ];
             }
+              if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
+                            whereClause = { assigned_to: user?.id };
+                        }
             if (filters) {
                 applyFilters(filters, whereClause, FieldVisitAllowedFields);
             }
@@ -180,14 +185,14 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
         }
     }
 
-    public async update(id: string | number, data: any): Promise<FieldVisit | any> {
+    public async update(id: number, data: any): Promise<FieldVisit | any> {
         try {
             data.updated_by = data?.user?.id;
             if (data?.assigned_to) {
                 data.assigned_by = data?.user?.id;
             }
-            const fieldVisit = await FieldVisit.update(data, { where: { id } });
-            return fieldVisit;
+            await FieldVisit.update(data, { where: { id } });
+            return this.get(id);
         } catch (error: any) {
             console.error("Error in updating field visit", error);
             log.error("Error in updating field visit", error);

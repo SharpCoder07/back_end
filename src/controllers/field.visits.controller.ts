@@ -20,6 +20,7 @@ export class FieldVisitsController {
     public index = async (req: Request, res: Response) => {
         try {
             const attributes = req.query || {};
+            attributes.user = req?.user;
             const fieldVisits = await this.fieldVisitService.findAll(attributes);
             return new SuccessResponse(res, HttpStatusCode.OK, fieldVisits, 'Field Visits retrieved successfully');
         } catch (error: any) {
@@ -31,7 +32,7 @@ export class FieldVisitsController {
 
     public show = async (req: Request, res: Response) => {
         try {
-            const { id } = req.params;
+            const id = Number(req.params.id);
             const fieldVisit = await this.fieldVisitService.get(id);
             return new SuccessResponse(res, HttpStatusCode.OK, fieldVisit, 'Field Visit retrieved successfully');
         } catch (error: any) {
@@ -43,7 +44,7 @@ export class FieldVisitsController {
 
     public getByUserId = async (req: Request, res: Response) => {
         try {
-            const { id } = req.params;
+            const id = Number(req.params.id);
             const fieldVisits = await this.fieldVisitService.getByUserId(id);
             return new SuccessResponse(res, HttpStatusCode.OK, fieldVisits, 'Field Visits retrieved successfully');
         } catch (error: any) {

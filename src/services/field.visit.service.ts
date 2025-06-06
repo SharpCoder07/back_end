@@ -23,7 +23,7 @@ export class FieldVisitService {
         }
     }
 
-    async get(id: string | number) {
+    async get(id: number) {
         try {
             const fieldVisit = await this.fieldVisitRepository.get(id);
             return fieldVisit;
@@ -71,7 +71,7 @@ export class FieldVisitService {
         }
     }
 
-    async update(id: string | number, data: any) {
+    async update(id: number, data: any) {
         try {
             const fieldVisit = await this.fieldVisitRepository.update(id, data);
             if (!fieldVisit) {
