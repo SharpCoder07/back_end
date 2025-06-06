@@ -2,17 +2,21 @@ import { BaseRepository } from "./base.repository";
 import FieldVisit from "../models/field.visit";
 import { log } from "../config/logger.config";
 import { FieldVisitAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
-import { Op } from "sequelize";
+import { Op, where } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import User from "../models/user";
 import Customer from "../models/customer";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
+import { NotificationService } from "../services/notification.service";
+
 
 
 
 export class FieldVisitRepository extends BaseRepository<FieldVisit> {
+    private notificationService: NotificationService;
     constructor() {
         super();
+        this.notificationService = new NotificationService();
     }
 
     public async findAll(attributes?: any): Promise<FieldVisit[] | any> {
@@ -39,9 +43,9 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                     { '$customer.company$': { [Op.like]: `%${search}%` } },
                 ];
             }
-              if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
-                            whereClause = { assigned_to: user?.id };
-                        }
+            if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
+                whereClause = { assigned_to: user?.id };
+            }
             if (filters) {
                 applyFilters(filters, whereClause, FieldVisitAllowedFields);
             }
@@ -211,11 +215,29 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
         }
     }
 
-    public async assign(id: number, data: any): Promise<FieldVisit | any> {
+    public async assign(assignToId: number, data: any): Promise<FieldVisit | any> {
         try {
-            data.assigned_by = data?.user?.id;
-            await FieldVisit.update(data, { where: { id } });
-            return this.get(id);
+            const fieldVisitIds = data?.field_visit_ids
+            console.log('fieldVisitIds', fieldVisitIds);
+            const actionedBy = data.assigned_by = data?.user?.id;
+            const fieldVisits = await FieldVisit.update(
+                    { assigned_to: assignToId },
+                    {
+                        where: {
+                        id: { [Op.in]: fieldVisitIds },
+                        },
+                    }
+                    );
+                await this.notificationService.create({
+                    triggered_by: actionedBy,
+                    actioned_by: actionedBy,
+                    user_id: assignToId,
+                    title: 'Field Visit Assignment',
+                    ipAddress: data.ipAddress,
+                    userAgent: data.userAgent,
+                    message: `has assigned a lead to you`
+                });
+            return fieldVisits;
         } catch (error: any) {
             console.error("Error in assigning field visit", error);
             log.error("Error in assigning field visit", error);

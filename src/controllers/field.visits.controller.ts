@@ -9,6 +9,7 @@ import { ValidationErrorResponse } from "../responses/validation.error.response"
 import { CreateFieldVisitDto } from "../dto/field-visit/create.field.visit.dto";
 import { UpdateFieldVisitDto } from "../dto/field-visit/update.field.visit.dto";
 import { log } from "../config/logger.config";
+import { AssignDto } from "../dto/field-visit/assign.dto";
 
 export class FieldVisitsController {
     private fieldVisitService: FieldVisitService;
@@ -112,11 +113,13 @@ export class FieldVisitsController {
     public assign = async (req: Request, res: Response) => {
         try {
             const id = Number(req.params.id);
-            const assignee_to = req.body.data.assigned_to || 0;
-            if (assignee_to === 0) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
+            const data = req.body.data || {};
+            const dto = plainToClass(AssignDto, { ...data, id: id });
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const fieldVisit = await this.fieldVisitService.assign(id, req.body.data);
+            const fieldVisit = await this.fieldVisitService.assign(id, dto);
             if (!fieldVisit) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field Visit not found");
             }
