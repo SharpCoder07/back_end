@@ -14,9 +14,22 @@ module.exports = {
         allowNull: false,
         type: Sequelize.STRING(50)
       },
+      slug: {
+        allowNull: true,
+        type: Sequelize.STRING(60)
+      },
       description: {
         allowNull: true,
         type: Sequelize.STRING(255)
+      },
+      type: {
+        allowNull: false,
+        type: Sequelize.ENUM('regular', 'subscription'),
+        defaultValue: 'regular'
+      },
+      image: {
+        allowNull: true,
+        type: Sequelize.STRING(200)
       },
       status: {
         allowNull: false,

@@ -15,4 +15,16 @@ export default class Category extends Model {
     @Column({  type: DataType.ENUM('active', 'inactive'),  field: 'status',  defaultValue: 'active'})
     status!: string;
 
+    @AllowNull(false)
+    @Column({  type: DataType.ENUM('regular', 'subscription'),  field: 'type',  defaultValue: 'regular'})
+    type!: string;
+
+    @AllowNull(true)
+    @Column({  type: DataType.STRING(60),  field: 'slug'})
+    slug!: string;
+
+    @AllowNull(true)
+    @Column({  type: DataType.STRING(200),  field: 'image'})
+    image!: string;
+
 }
