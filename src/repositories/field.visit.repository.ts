@@ -210,4 +210,27 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
             throw error;
         }
     }
+
+    public async assign(id: number, data: any): Promise<FieldVisit | any> {
+        try {
+            data.assigned_by = data?.user?.id;
+            await FieldVisit.update(data, { where: { id } });
+            return this.get(id);
+        } catch (error: any) {
+            console.error("Error in assigning field visit", error);
+            log.error("Error in assigning field visit", error);
+            throw error;
+        }
+    }
+
+    public async changeStatus(id: number, data: any): Promise<FieldVisit | any> {
+        try {
+            await FieldVisit.update(data, { where: { id } });
+            return this.get(id);
+        } catch (error: any) {
+            console.error("Error in updating field visit", error);
+            log.error("Error in updating field visit", error);
+            throw error;
+        }
+    }
 }

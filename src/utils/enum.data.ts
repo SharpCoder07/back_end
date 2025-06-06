@@ -10,6 +10,7 @@ export enum ACTION {
     ASSIGN = 'assigned',
     CONVERT = 'converted',
     SEND_EMAIL = 'send_email',
+    CHANGE_STATUS = 'change_status'
 }
 export enum DECISION {
     YES = 'ye',
@@ -57,6 +58,7 @@ export const MODULES = [
     'reply',
     'feedback',
     'feedback_link',
+    'field_visit',
     'address',
     'sale',
     'purchase',

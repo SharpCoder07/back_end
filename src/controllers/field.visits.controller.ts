@@ -108,4 +108,42 @@ export class FieldVisitsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public assign = async (req: Request, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            const assignee_to = req.body.data.assigned_to || 0;
+            if (assignee_to === 0) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
+            }
+            const fieldVisit = await this.fieldVisitService.assign(id, req.body.data);
+            if (!fieldVisit) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field Visit not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, fieldVisit, "Field Visit assigned successfully");
+        } catch (error: any) {
+            console.error("Error in assigning field visit", error);
+            log.error("Error in assigning field visit", error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public changeStatus = async (req: Request, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            const status = req.body.data.status;
+            if (!status) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
+            }
+            const fieldVisit = await this.fieldVisitService.changeStatus(id, req.body.data);
+            if (!fieldVisit) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field Visit not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, fieldVisit, "Field Visit status changed successfully");
+        } catch (error: any) {
+            console.error("Error in changing field visit status", error);
+            log.error("Error in changing field visit status", error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
