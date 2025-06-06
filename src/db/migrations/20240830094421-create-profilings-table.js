@@ -14,7 +14,7 @@ module.exports = {
         allowNull: true
       },
       name: {
-        type: Sequelize.STRING(50),
+        type: Sequelize.STRING(120),
         allowNull: false
       },
       email: {

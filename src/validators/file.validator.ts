@@ -18,8 +18,7 @@ export class FileValidator implements ValidatorConstraintInterface {
     if (!allowedMimeTypes.includes(file.mimetype)) {
       return false;
     }
-
-    const maxSize = 2 * 1024 * 1024;
+    const maxSize = 8 * 1024 * 1024;
     if (file.size > maxSize) {
       return false;
     }
