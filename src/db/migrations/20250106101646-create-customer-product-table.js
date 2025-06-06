@@ -61,6 +61,14 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: true
       },
+      domain_tenant: {
+        type: Sequelize.STRING(100),
+        allowNull: true
+      },
+      vendor: {
+        type: Sequelize.STRING(255),
+        allowNull: true
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
