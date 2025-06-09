@@ -32,6 +32,17 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       },
+      parent_id:
+      {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'customer_products',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
       quantity: {
         type: Sequelize.STRING(20),
         allowNull: true

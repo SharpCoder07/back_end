@@ -146,9 +146,9 @@ export class ProductService {
         }
     }
 
-    public async productList(search: any) {
+    public async productList(query: any) {
         try {
-            return await this.productRepository.productList(search);
+            return await this.productRepository.productList(query);
         } catch (error: Error | any) {
             log.error("Error in ProductService productList method", error);
             throw new Error(error.message);

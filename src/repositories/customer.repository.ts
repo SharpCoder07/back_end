@@ -121,9 +121,15 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             {
                                 model: Product,
                                 as: 'product',
+                                attributes: ['id', 'name', 'type', 'identification_code'],
                                 include: [
-                                    { model: Category, attributes: ['id', 'name'] } // Include category details
+                                    { model: Category, attributes: ['id', 'name', 'type'] } // Include category details
                                 ]
+                            },
+                            {
+                                model: CustomerProduct,
+                                as: 'children',
+                                attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
                             },
 
                         ]
@@ -279,7 +285,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 expiry_date,
                 invoice_no,
                 product_type,
-                description
+                description,
+                parent_id: product_type === 'addon' ? productId : null
             }));
 
             const result = await CustomerProduct.bulkCreate(customerProducts);
@@ -318,7 +325,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             {
                                 model: Category,
                                 as: 'category',
-                                attributes: ['id', 'name'],
+                                attributes: ['id', 'name', 'type'],
                                 where: {
                                     status: 'active',
                                     type: 'subscription'
@@ -348,6 +355,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const product = await CustomerProduct.findByPk(id);
             if (!product) {
                 return false;
+            }
+            if (data.product_type === 'addon') {
+                data.parent_id = data.product_id;
             }
             await CustomerProduct.update(data, { where: { id } });
             return this.showProduct(id, false);

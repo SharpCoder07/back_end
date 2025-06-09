@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import Customer from './customer';
 import Product from './product';
 
@@ -19,6 +19,10 @@ export default class CustomerProduct extends Model {
     @ForeignKey(() => Product)
     @Column({ type: DataType.INTEGER, field: "product_id" })
     product_id!: number;
+
+    @AllowNull(true)
+    @Column({ type: DataType.INTEGER, field: "parent_id" })
+    parent_id!: number;
 
     @AllowNull(true)
     @Column({ type: DataType.STRING(10), field: "quantity", defaultValue: 0 })
@@ -61,4 +65,7 @@ export default class CustomerProduct extends Model {
 
     @BelongsTo(() => Product)
     product!: Product;
+
+    @HasMany(() => CustomerProduct, { foreignKey: 'parent_id', as: 'children' })
+    children!: CustomerProduct[]
 }
