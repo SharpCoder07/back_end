@@ -195,7 +195,12 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 : {};
 
             if (!user?.is_super_admin && !hasPermission(user?.modules || [], 'profiling', 'read') && !hasRolePermission(user?.roles || [], 'profiling', 'read')) {
-                whereClause = { ...whereClause, assigned_to: user?.id };
+                whereClause = { 
+                    [Op.or]: [
+                        { assigned_to: user?.id },
+                        { created_by: user?.id },
+                    ],
+                };
             }
             if (type === 'verified') {
                 whereClause.status = {

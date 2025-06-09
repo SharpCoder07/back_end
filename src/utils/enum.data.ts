@@ -14,7 +14,8 @@ export enum ACTION {
     ASSIGN = 'assigned',
     CONVERT = 'converted',
     SEND_EMAIL = 'send_email',
-    CHANGE_STATUS = 'change_status'
+    CHANGE_STATUS = 'change_status',
+    BULK_UPDATE = 'bulk_update',
 }
 export enum DECISION {
     YES = 'ye',

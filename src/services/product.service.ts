@@ -188,4 +188,26 @@ export class ProductService {
             throw new Error(error.message);
         }
     }
+
+    public async bulkUpdate(data: any) {
+        try {
+            const result = await this.productRepository.bulkUpdate(data);
+            const logData = {
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: null,
+                action: ACTION.BULK_UPDATE,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: "Products bulk updated successfully"
+            }
+
+            await this.logsService.create(logData);
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in ProductService bulkUpdate method", error);
+            throw new Error(error.message);
+        }
+    }
 }
