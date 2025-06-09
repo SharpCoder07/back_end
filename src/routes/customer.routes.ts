@@ -30,6 +30,7 @@ const upload = multer({
 customerRoutes.post('/import', upload.single('file'), metadata, CheckJwt.check, checkPermission('customer', 'import'), customersController.import);
 customerRoutes.get('/list', customersController.customerList.bind(customersController));
 customerRoutes.get('/', checkPermission('customer', 'read'), customersController.index.bind(customersController));
+customerRoutes.get('/details/:id', customersController.getDetailsById.bind(customersController));
 customerRoutes.get('/:id', checkPermission('customer', 'view'), customersController.show.bind(customersController));
 customerRoutes.post('/', checkPermission('customer', 'write'), customersController.create.bind(customersController));
 customerRoutes.put('/:id', checkPermission('customer', 'edit'), customersController.update.bind(customersController));

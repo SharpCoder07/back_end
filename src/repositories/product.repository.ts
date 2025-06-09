@@ -239,4 +239,30 @@ export class ProductRepository extends BaseRepository<Product> {
             throw new Error(error);
         }
     }
+
+    public async bulkUpdate(data: any): Promise<Product[] | any> {
+        try {
+            const { product_ids, ...updateFields } = data; 
+            const products = await Product.findAll({
+                where: { id: data.product_ids },
+                include: [{ model: Category }]
+            });
+
+            if (!products || products.length === 0) {
+                return false;
+            }
+
+            const updatedProducts = await Promise.all(
+                products.map(async (product) => {
+                    await product.update(updateFields);
+                    return product.reload();
+                })
+            );
+
+            return updatedProducts;
+        } catch (error: Error | any) {
+            log.error("Error in bulk update products", error);
+            throw new Error(error.message);
+        }
+    }
 }

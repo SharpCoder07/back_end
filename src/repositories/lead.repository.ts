@@ -184,7 +184,12 @@ export class LeadRepository extends BaseRepository<Lead> {
                 }
                 : {};
             if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
-                whereClause = { assigned_to: user?.id };
+                whereClause = { 
+                    [Op.or]: [
+                        { assigned_to: user?.id },
+                        { created_by: user?.id },
+                    ],
+                };
             }
             if (filters) {
                 applyFilters(filters, whereClause, LeadAllowedFields);

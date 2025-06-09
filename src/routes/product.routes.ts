@@ -31,6 +31,7 @@ productRoutes.get("/:id", checkPermission('product', 'view'), productsController
 productRoutes.get('/category/:id', checkPermission('product', 'read'), productsController.getProductsByCategory.bind(productsController));
 productRoutes.post("/", checkPermission('product', 'write'), productsController.create.bind(productsController));
 productRoutes.put("/:id", checkPermission('product', 'edit'), productsController.update.bind(productsController));
+productRoutes.post("/bulk/update", checkPermission('product', 'edit'), productsController.bulkUpdate.bind(productsController));
 productRoutes.delete("/:id", checkPermission('product', 'delete'), productsController.delete.bind(productsController));
 productRoutes.get('/upload', checkPermission('product', 'upload'), productsController.uploadFile.bind(productsController));
 productRoutes.post('/import', upload.single("file"), metadata, CheckJwt.check, checkPermission('product', 'upload'), productsController.importProducts);

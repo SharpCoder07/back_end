@@ -44,6 +44,19 @@ export function checkPermission(moduleName: string, action: string){
                     }
                 }
             }
+            if('created_by' in Model.getAttributes()){
+                const created_count = await Model.count({
+                    where: {
+                        created_by: req.user.id,
+                    }
+                });
+                console.log('Checking created_by permission count:', created_count);
+                if(created_count > 0){
+                    if(action === 'read' || action === 'view' ){
+                        return next();
+                    }
+                }
+            }
             return next(new ForbiddenRequestException('You do not have the required permission'));
         }catch(error: any){
             log.error("Error on checking permission", error);

@@ -44,7 +44,12 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                 ];
             }
             if (!user?.is_super_admin && !hasPermission(user?.modules, 'field_visit', 'read') && !hasRolePermission(user?.roles, 'field_visit', 'read')) {
-                whereClause = { assigned_to: user?.id };
+                whereClause = { 
+                    [Op.or]: [
+                        { assigned_to: user?.id },
+                        { created_by: user?.id },
+                    ],
+                };
             }
             if (filters) {
                 applyFilters(filters, whereClause, FieldVisitAllowedFields);

@@ -188,4 +188,20 @@ export class ProductsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public bulkUpdate = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            console.log("Bulk update request body:", req.body);
+            if (!Array.isArray(req.body?.data?.product_ids) || req.body?.data?.product_ids.length === 0) {
+                return new ErrorResponse(res, HttpStatusCode.BAD_REQUEST, [], 'Invalid or empty IDs array');
+            }
+            const updatedProducts = await this.productService.bulkUpdate(req.body?.data || {});
+            if (!updatedProducts) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'No products found for the provided IDs');
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, updatedProducts, 'Products updated successfully');
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
