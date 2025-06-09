@@ -13,6 +13,7 @@ import { SystemLogsService } from "../services/system.logs.services";
 import { NotificationService } from "../services/notification.service";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
 import CallLogs from "../models/call.logs";
+import { AddressService } from "../services/address.service";
 
 export interface RowData {
     name?: string;
@@ -39,9 +40,11 @@ const logsService = new SystemLogsService();
 
 export class LeadRepository extends BaseRepository<Lead> {
     private notificationService: NotificationService;
+    private addressService = new AddressService();
     constructor() {
         super();
         this.notificationService = new NotificationService();
+        this.addressService = new AddressService();
     }
 
     async show(id: number): Promise<Lead | any> {
@@ -276,7 +279,19 @@ export class LeadRepository extends BaseRepository<Lead> {
                         employee_count: lead.employee_count || "0",
                         created_by: data.user.id,
                     });
-
+                    const existsBillingAddress = await this.addressService.addressByCustomerId('billing', newCustomer.id);
+                    if (!existsBillingAddress) {
+                        const billingAddressData = {
+                            address: lead.address || '',
+                            city: lead.city || '',
+                            state: lead.state || '',
+                            country: lead.country || '',
+                            zipcode: lead.zipcode || '',
+                            customer_id: newCustomer.id
+                        };
+                        const billingAddress = await this.addressService.create('billing', billingAddressData);
+                        if (!billingAddress) throw new Error("Billing address not created");
+                    }
 
                     await logsService.create({
                         actioned_by: user.id,

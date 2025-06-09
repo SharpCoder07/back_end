@@ -26,7 +26,7 @@ export class CategoriesController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, categories, "Categories retrieved successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong');
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {

@@ -69,4 +69,16 @@ export class AddressService {
             throw new Error(`Error deleting ${type} address: ${error.message}`);
         }
     }
+
+    public addressByCustomerId = async (type: 'billing' | 'shipping', customerId: number) => {
+        try {
+            if (type === 'billing') {
+                return await this.billingRepository.getByCustomerId(customerId);
+            } else if (type === 'shipping') {
+                return await this.shippingRepository.getByCustomerId(customerId);
+            }
+        } catch (error: Error | any) {
+            throw new Error(`Error fetching billing address for customer ID ${customerId}: ${error.message}`);
+        }
+    }
 }

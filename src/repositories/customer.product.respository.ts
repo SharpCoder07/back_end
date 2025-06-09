@@ -6,7 +6,6 @@ import Customer from '../models/customer';
 import Product from '../models/product';
 import { log } from '../config/logger.config';
 import Category from '../models/category';
-import { CategoryNameArray } from '../utils/enum.data';
 
 export class CustomerProductRepository {
 
@@ -73,7 +72,7 @@ export class CustomerProductRepository {
                             attributes: ['id', 'name'],
                             where: {
                                 status: 'active',
-                                name: { [Op.in]: CategoryNameArray }
+                                type:  'subscription',
                             },
                             required: products === 'active' ? true : false, // INNER JOIN
                         }

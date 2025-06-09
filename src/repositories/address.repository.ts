@@ -4,7 +4,6 @@ import { log } from "../config/logger.config";
 import BillingAddress from "../models/billing.address";
 import ShippingAddress from "../models/shipping.address";
 import Customer from "../models/customer";
-import { CreateAddressDto } from "../dto/address/create.address.dto";
 
 export class AddressRepository<T extends Model> extends BaseRepository<T> {
     constructor(private readonly model: ModelStatic<T>) {
@@ -90,6 +89,19 @@ export class AddressRepository<T extends Model> extends BaseRepository<T> {
             return address ? address : false;
         } catch (error: any) {
             log.error("Error in deleting address", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getByCustomerId(id: number): Promise<BillingAddress | ShippingAddress | any> {
+        try {
+            const whereOptions: WhereOptions = {
+                customer_id: id
+            };
+            const result = await this.model.findOne({ where: whereOptions });
+            return result;
+        } catch (error: any) {
+            log.error("Error in fetching address by customer id", error);
             throw new Error(error.message);
         }
     }

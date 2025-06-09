@@ -166,14 +166,20 @@ export class ProductRepository extends BaseRepository<Product> {
         }
     }
 
-    public async productList(search: string): Promise<Product[] | false> {
+    public async productList(query: any): Promise<Product[] | false> {
         try {
+            const { search = '', type = '' } = query;
             const whereClause: any = {
                 status: 'published',
                 in_stock: true,
             };
             if (search !== '' && search !== undefined) {
                 whereClause.name = { [Op.like]: `%${search}%` };
+            }
+
+            const categoryWhere: any = {};
+            if (type) {
+            categoryWhere.type = type;
             }
 
             const products = await Product.findAll({
@@ -184,7 +190,8 @@ export class ProductRepository extends BaseRepository<Product> {
                     {
                         model: Category,
                         as: 'category',
-                        attributes: ['id', 'name'],
+                        attributes: ['id', 'name', 'type'],
+                        where: categoryWhere,
                     },
                 ],
             });
