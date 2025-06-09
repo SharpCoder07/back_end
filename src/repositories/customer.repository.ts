@@ -16,7 +16,7 @@ import Product from "../models/product";
 import { log } from "../config/logger.config";
 import { Op } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
-import { CategoryNameArray, CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
 import { sendEmail } from "../email/send.email";
 import Category from "../models/category";
@@ -321,7 +321,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                 attributes: ['id', 'name'],
                                 where: {
                                     status: 'active',
-                                    name: { [Op.in]: CategoryNameArray }
+                                    type: 'subscription'
                                 },
                                 required: filterByCategory ? true : false, // INNER JOIN
                             }

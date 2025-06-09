@@ -184,7 +184,7 @@ export class ProductRepository extends BaseRepository<Product> {
                     {
                         model: Category,
                         as: 'category',
-                        attributes: ['id', 'name'],
+                        attributes: ['id', 'name', 'type'],
                     },
                 ],
             });

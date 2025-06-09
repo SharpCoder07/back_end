@@ -106,4 +106,3 @@ export const AnonymousTicketAllowedFields = ['ticket_no', 'product_id', 'title',
 export const CustomerProductAllowedFields  = ['product_id', 'customer_id', 'product_type', 'quantity', 'start_date', 'expiry_date', 'invoice_no', 'status'];
 export const SystemLogsAllowedFields = ['type', 'action', 'actioned_by', 'message'];
 export const FieldVisitAllowedFields = ['customer_id', 'assigned_to', 'assigned_by','created_by', 'visit_date', 'origin', 'destination', 'status', 'remark', 'customer_id', 'contact_person_name', 'contact_person_number', 'contact_person_email', 'image', 'purpose'];
-export const CategoryNameArray = ["Subscription Software"];
