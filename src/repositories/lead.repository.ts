@@ -84,7 +84,8 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (!lead) {
                 return false;
             }
-            return await Lead.update(data, { where: { id: id } });
+            await Lead.update(data, { where: { id: id } });
+            return this.show(id);
         } catch (error: Error | any) {
             log.error("Error in updating leads", error);
             throw new Error(error.message);
