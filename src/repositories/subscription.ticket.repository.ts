@@ -226,9 +226,8 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
         }
     }
 
-    public getByCustomerId = async (customerId: number) => {
+    public getByCustomerId = async (customerId: number, params: any) => {
         try {
-            const params: any = {};
             if (customerId) {
                 params.customer_id = customerId;
             }

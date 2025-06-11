@@ -154,7 +154,8 @@ export class SubscriptionTicketsController {
     public getByCustomerId = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const id = Number(req.params.id);
-            const result = await this.subscriptionTicketService.getByCustomerId(id);
+            const params = req.query || {};
+            const result = await this.subscriptionTicketService.getByCustomerId(id, params as any);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription ticket not found");
             }

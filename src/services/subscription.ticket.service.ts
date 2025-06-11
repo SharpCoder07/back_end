@@ -180,9 +180,9 @@ export class SubscriptionTicketService {
         }
     }
 
-    public getByCustomerId = async (customerId: number) => {
+    public getByCustomerId = async (customerId: number, params: any) => {
         try {
-            return await this.subscriptionTicketRepository.getByCustomerId(customerId);
+            return await this.subscriptionTicketRepository.getByCustomerId(customerId, params);
         } catch (error: Error | any) {
             log.error("Error in SubscriptionTicketService getByCustomerId method", error);
             throw new Error(error.message);
