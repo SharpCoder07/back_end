@@ -10,9 +10,9 @@ import { log } from "../config/logger.config";
 
 export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
-    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    public async getAll(params: any) {
         try {
-
+            const { search, limit, offset, sortBy, sortOrder, filters, customer_id } = params;
             const whereClause: any = {};
             if (search) {
                 whereClause[Op.or] = [
@@ -37,6 +37,9 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
             }
             if (filters) {
                 applyFilters(filters, whereClause, AnonymousTicketAllowedFields);
+            }
+            if (customer_id) {
+                whereClause.customer_id = customer_id;
             }
             const includeOptions = [
                 {
@@ -211,6 +214,19 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
             return result > 0;
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketRepository delete method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getByCustomerId(id: number, params: any): Promise<AnonymousTicket | any> {
+        try {
+            if (id) {
+                params.customer_id = id;
+            }
+            const result = await this.getAll(params);
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository getByCustomerId method", error);
             throw new Error(error.message);
         }
     }

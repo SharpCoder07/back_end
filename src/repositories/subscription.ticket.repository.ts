@@ -72,7 +72,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                     ],
                 }
             ];
-           if (customer_id) {
+            if (customer_id) {
                 whereClause['$subscription.customer.id$'] = customer_id;
             }
             const totalRecords = await SubscriptionTicket.count();
@@ -80,11 +80,11 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 where: whereClause,
                 include: includeOptions
             });
-             const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
             const totalPages = Math.ceil(filteredRecords / pageLimit);
             const tickets = await SubscriptionTicket.findAll({
                 where: whereClause,
-                order: [[sortBy , sortOrder]],
+                order: [[sortBy, sortOrder]],
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeOptions
@@ -222,6 +222,20 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             return this.show(result!.id);
         } catch (error: Error | any) {
             log.error("Error in assign subscription ticket", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public getByCustomerId = async (customerId: number) => {
+        try {
+            const params: any = {};
+            if (customerId) {
+                params.customer_id = customerId;
+            }
+
+            return await this.findAll(params);
+        } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService getByCustomerId method", error);
             throw new Error(error.message);
         }
     }

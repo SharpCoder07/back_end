@@ -91,7 +91,7 @@ export class SubscriptionRepository extends BaseRepository<Subscription> {
             return error
         }
     }
-    public async subscriptionByCustomer(id: number): Promise<Subscription | any> {
+    public async getByCustomerId(id: number): Promise<Subscription | any> {
         try {
             const result = await Subscription.findAll({
                 where: { customer_id: id },

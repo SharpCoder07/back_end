@@ -21,8 +21,8 @@ export class AnonymousTicketController {
 
     public index = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
-            const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
-            const anonymousTickets = await this.anonymousTicketService.getAll(search as string, Number(limit as string), Number(offset as string), sortBy as string, sortOrder as string, filters as any);
+            const params = req.query || {};
+            const anonymousTickets = await this.anonymousTicketService.getAll(params as any);
             return new SuccessResponse(res, HttpStatusCode.OK, anonymousTickets, "Anonymous tickets retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
@@ -144,6 +144,20 @@ export class AnonymousTicketController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Anonymous ticket not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, [], "Anonymous ticket deleted successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getByCustomerId = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
+        try {
+            const customerId = parseInt(req.params.id);
+             const params = req.query || {};
+            const anonymousTickets = await this.anonymousTicketService.getByCustomerId(customerId, params as any);
+            if (!anonymousTickets) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Anonymous tickets not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, anonymousTickets, "Anonymous tickets retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
