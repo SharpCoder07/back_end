@@ -179,7 +179,7 @@ export class ProductRepository extends BaseRepository<Product> {
 
             const categoryWhere: any = {};
             if (type) {
-            categoryWhere.type = type;
+                categoryWhere.type = type === 'all' ? { [Op.ne]: null } : type;
             }
 
             const products = await Product.findAll({

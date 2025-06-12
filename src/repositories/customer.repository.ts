@@ -132,7 +132,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                 attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
                             },
 
-                        ]
+                        ],
+                        where: { parent_id: null }, // Only fetch parent products
                     },
                     BillingAddress,
                     ShippingAddress,
@@ -273,9 +274,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
-    public async createProducts(data: { customer_id: number; product_id: number[]; quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type: string, description: string }): Promise<CustomerProduct[] | any> {
+    public async createProducts(data: { customer_id: number; product_id: number[]; parent_id: string | number | null, quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type: string, description: string }): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, quantity, start_date, expiry_date, invoice_no, product_type, description } = data;
+            const { customer_id, product_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description } = data;
 
             const customerProducts = product_id.map((productId) => ({
                 customer_id,
@@ -286,7 +287,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 invoice_no,
                 product_type,
                 description,
-                parent_id: product_type === 'addon' ? productId : null
+                parent_id: product_type === 'addon' ? parent_id : null
             }));
 
             const result = await CustomerProduct.bulkCreate(customerProducts);
