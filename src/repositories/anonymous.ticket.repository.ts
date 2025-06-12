@@ -12,7 +12,9 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
     public async getAll(params: any) {
         try {
-            const { search, limit, offset, sortBy, sortOrder, filters, customer_id } = params;
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, customer_id = '' } = params || {};
+            const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
+            const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
             const whereClause: any = {};
             if (search) {
                 whereClause[Op.or] = [
@@ -74,13 +76,11 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 where: whereClause,
                 include: includeOptions,
             });
-            const pageLimit = limit ? limit : LIMIT;
-            const pageOffset = offset ? offset : OFFSET;
-            const totalPages = Math.ceil(filteredRecords / pageLimit);
-            const currentPage = pageOffset / pageLimit + 1;
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);;
             const tickets = await AnonymousTicket.findAll({
                 where: whereClause,
-                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                order: [[sortBy, sortOrder]],
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeOptions,
