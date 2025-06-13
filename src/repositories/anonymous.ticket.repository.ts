@@ -21,7 +21,6 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                     { ticket_no: { [Op.like]: `%${search}%` } },
                     { title: { [Op.like]: `%${search}%` } },
                     { description: { [Op.like]: `%${search}%` } },
-                    { reference_ticket: { [Op.like]: `%${search}%` } },
                     { priority: { [Op.like]: `%${search}%` } },
                     { status: { [Op.like]: `%${search}%` } },
                     { '$assignedTo.name$': { [Op.like]: `%${search}%` } },

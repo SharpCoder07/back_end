@@ -158,11 +158,12 @@ export class ProductTicketsController {
 
     public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
+            const id = Number(req.params.id);
             const { search = '', field } = req.query || {};
             if (!ProductTicketAllowedFields.includes(field as string)) {
                 throw new Error("Invalid field name");
             }
-            const result = await this.productTicketService.getListByField(search as string, field as string);
+            const result = await this.productTicketService.getListByField(search as string, field as string, id as number);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `Product ${field} not found`);
             }
