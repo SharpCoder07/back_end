@@ -25,6 +25,10 @@ export default class CustomerProduct extends Model {
     parent_id!: number;
 
     @AllowNull(true)
+    @Column({ type: DataType.INTEGER, field: "renewal_id" })
+    renewal_id!: number;
+
+    @AllowNull(true)
     @Column({ type: DataType.STRING(10), field: "quantity", defaultValue: 0 })
     quantity!: string;
 
@@ -57,7 +61,7 @@ export default class CustomerProduct extends Model {
     description!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('active', 'inactive'), field: "status", defaultValue: 'active'})
+    @Column({ type: DataType.ENUM('active', 'inactive', 'renewed', 'expired'), field: "status", defaultValue: 'active'})
     status!: string;
 
     @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
@@ -68,4 +72,7 @@ export default class CustomerProduct extends Model {
 
     @HasMany(() => CustomerProduct, { foreignKey: 'parent_id', as: 'children' })
     children!: CustomerProduct[]
+
+    @BelongsTo(() => CustomerProduct, { foreignKey: 'renewal_id', as: 'renewals' })
+    renewals!: CustomerProduct[]
 }

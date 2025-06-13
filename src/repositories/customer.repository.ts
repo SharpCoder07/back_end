@@ -131,9 +131,15 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                 as: 'children',
                                 attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
                             },
+                            {
+                                model: CustomerProduct,
+                                as: 'renewals',
+                                attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
+                            },
 
                         ],
                         where: { parent_id: null }, // Only fetch parent products
+                        required: false
                     },
                     BillingAddress,
                     ShippingAddress,
@@ -274,11 +280,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
             throw new Error(error.message);
         }
     }
-    public async createProducts(data: { customer_id: number; product_id: number[]; parent_id: string | number | null, quantity: number, start_date: Date, expiry_date: Date, invoice_no: string, product_type: string, description: string }): Promise<CustomerProduct[] | any> {
+    public async createProducts(data: any): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description } = data;
+            const { customer_id, product_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description, renewal_id, status } = data;
 
-            const customerProducts = product_id.map((productId) => ({
+            const customerProducts = product_id.map((productId: number) => ({
                 customer_id,
                 product_id: productId,
                 quantity,
@@ -287,10 +293,13 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 invoice_no,
                 product_type,
                 description,
-                parent_id: product_type === 'addon' ? parent_id : null
+                parent_id: product_type === 'addon' ? parent_id : null,
+                renewal_id: product_type === 'renewal' ? renewal_id : null,
             }));
-
             const result = await CustomerProduct.bulkCreate(customerProducts);
+            if (renewal_id) {
+                 await CustomerProduct.update({status : 'renewed'},{ where: { id: renewal_id } });
+            }
 
             if (!result || result.length === 0) {
                 throw new Error('Failed to create customer products.');
@@ -304,6 +313,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     {
                         model: Product, // Replace with the correct model name for products
                         as: 'product', // Adjust alias if used
+                    },
+                    {
+                        model: CustomerProduct, // Replace with the correct model name for customers
+                        as: 'renewals', // Adjust alias if used
+                        attributes:['id', 'status']
                     },
                 ],
             });
