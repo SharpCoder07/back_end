@@ -94,9 +94,9 @@ export class SubscriptionService {
             throw new Error(error.message);
         }
     }
-    public async subscriptionByCustomer(id: number) {
+    public async getByCustomerId(id: number) {
         try {
-            return await this.subscriptionRepository.subscriptionByCustomer(id);
+            return await this.subscriptionRepository.getByCustomerId(id);
         } catch (error:any) {
             log.error("Error in SubscriptionService subscriptionByCustomer method", error);
             throw new Error(error.message);

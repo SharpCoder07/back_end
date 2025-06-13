@@ -150,4 +150,18 @@ export class SubscriptionTicketsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public getByCustomerId = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const id = Number(req.params.id);
+            const params = req.query || {};
+            const result = await this.subscriptionTicketService.getByCustomerId(id, params as any);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription ticket not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Subscription ticket retrieved successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

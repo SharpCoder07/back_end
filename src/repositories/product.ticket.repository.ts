@@ -8,6 +8,8 @@ import { Op } from "sequelize";
 import { LIMIT, OFFSET, ProductTicketAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
 import CustomerProduct from "../models/customer.product";
+import Employee from "../models/employee";
+import Designation from "../models/designation";
 
 export class ProductTicketRepository extends BaseRepository<ProductTicket> {
     public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<any> {
@@ -100,12 +102,29 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
 
     public async show(id: number): Promise<ProductTicket | any> {
         try {
-            const support = await ProductTicket.findByPk(id, {
+            const productTicket = await ProductTicket.findByPk(id, {
                 include: [
                     {
                         model: Customer,
                         as: 'customer',
                         attributes: ['id', 'company'],
+                        include: [
+                            {
+                                model: Employee,
+                                as: 'employees',
+                                attributes: ['id', 'first_name', 'last_name'],
+                                where: { is_contact_person: true },
+                                required: false,  // important!
+                                include: [
+                                    {
+                                        model: Designation,
+                                        as: 'designation',
+                                        attributes: ['id', 'name'],
+                                        required: false
+                                    }
+                                ],
+                            }
+                        ]
                     },
                     {
                         model: CustomerProduct,
@@ -136,10 +155,10 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     },
                 ]
             });
-            if (!support) {
+            if (!productTicket) {
                 return false;
             }
-            return support;
+            return productTicket;
         } catch (error: any) {
             log.error(error.message);
             throw new Error(error.message);

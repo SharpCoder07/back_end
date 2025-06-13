@@ -15,9 +15,9 @@ export class AnonymousTicketService{
         this.systemLogsService = new SystemLogsService();
     }
 
-    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    public async getAll(params: any) {
         try {
-            return await this.anonymousTicketRepository.getAll(search, limit, offset, sortBy, sortOrder, filters);
+            return await this.anonymousTicketRepository.getAll(params);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -169,6 +169,15 @@ export class AnonymousTicketService{
             }
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketService delete method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public getByCustomerId = async (customerId: number, params: any) => {
+        try {
+            return await this.anonymousTicketRepository.getByCustomerId(customerId, params);
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketService getByCustomerId method", error);
             throw new Error(error.message);
         }
     }

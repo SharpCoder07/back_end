@@ -11,100 +11,89 @@ import Category from '../models/category';
 export class BaseService {
     constructor() { }
 
-    static getListByField = async (model: any, searchTerm: string, fieldName: string = 'name'): Promise<any> => {
+    static getListByField = async (model: any, searchTerm: string, fieldName: string = 'name', id: number = 0): Promise<any> => {
         try {
             let whereClause: any = {};
-            if (fieldName === 'assigned_to' || fieldName === 'created_by' || fieldName === 'assigned_by') {
-                model = User;
-                fieldName = 'name';
-                whereClause['status'] = 'active';
-            }
-            if (fieldName === 'product_id') {
-                model = Product;
-                fieldName = 'name';
-                whereClause['status'] = 'published';
-            }
-            if (fieldName === 'customer_id') {
-                model = Customer;
-                fieldName = 'company';
-            }
-            if (fieldName === 'checklist_id') {
-                model = CheckList;
-                fieldName = 'name';
-            }
-            if (fieldName === 'group_id') {
-                model = Group;
-                fieldName = 'name';
-            }
-            if (fieldName === 'category_id') {
-                model = Category;
-                fieldName = 'name';
-            }
-            // if (fieldName === 'customer_product_id') {
-            //     const products = await Product.findAll({
-            //         attributes: ['id', 'name'],
-            //         where: {
-            //             name: { [Op.like]: `%${searchTerm}%` }
-            //         },
-            //         raw: true,
-            //     });
-            //     const customerProducts = await CustomerProduct.findAll({
-            //         attributes: ['id', 'product_id'],
-            //         where: {
-            //             product_id: products.map((product: any) => product.id),
-            //             status: 'active',
-            //         },
-            //         raw: true,
-            //     });
-            //     return customerProducts.map((customerProduct: any) => {
-            //         return { id: customerProduct.id, name: products.find((product: any) => product.id === customerProduct.product_id)?.name };
-            //     });
 
-            // }
-            if (fieldName === 'customer_product_id') {
-                const customerProducts = await CustomerProduct.findAll({
-                    attributes: ['id'],
-                    include: [{
-                        model: Product,
-                        attributes: ['id', 'name'],
+            // Merge customer_id safely
+            if (id) {
+                whereClause.customer_id = id;
+            }
+
+            // Map field to proper model/column
+            switch (fieldName) {
+                case 'assigned_to':
+                case 'created_by':
+                case 'assigned_by':
+                    model = User;
+                    fieldName = 'name';
+                    whereClause.status = 'active';
+                    break;
+                case 'product_id':
+                    model = Product;
+                    fieldName = 'name';
+                    whereClause.status = 'published';
+                    break;
+                case 'customer_id':
+                    model = Customer;
+                    fieldName = 'company';
+                    break;
+                case 'checklist_id':
+                    model = CheckList;
+                    fieldName = 'name';
+                    break;
+                case 'group_id':
+                    model = Group;
+                    fieldName = 'name';
+                    break;
+                case 'category_id':
+                    model = Category;
+                    fieldName = 'name';
+                    break;
+                case 'customer_product_id':
+                    const customerProducts = await CustomerProduct.findAll({
+                        attributes: ['id'],
+                        include: [{
+                            model: Product,
+                            attributes: ['id', 'name'],
+                            where: {
+                                name: { [Op.like]: `%${searchTerm}%` }
+                            },
+                            required: true,
+                        }],
                         where: {
-                            name: { [Op.like]: `%${searchTerm}%` }
+                            status: 'active',
+                            ...(id ? { customer_id: id } : {}),
                         },
-                        required: true, // ensures INNER JOIN
-                    }],
-                    where: {
-                        status: 'active',
-                    },
-                    raw: false,
-                });
+                    });
 
-                return customerProducts.map((customerProduct: any) => {
-                    return {
-                        id: customerProduct.id,
-                        name: customerProduct.Product.name
-                    };
-                });
+                    return customerProducts.map((cp: any) => ({
+                        id: cp.id,
+                        name: cp.Product.name,
+                    }));
+                case 'unassigned':
+                    model = Customer;
+                    fieldName = 'company';
+                    whereClause.status = 'active';
+                    whereClause.assigned_to = null;
+                    break;
             }
 
-            if (fieldName === 'unassigned') {
-                fieldName = 'company';
-                whereClause['status'] = 'active';
-                whereClause['assigned_to'] = null;
-            }
             const results = await model.findAll({
                 where: {
+                    ...whereClause,
                     [fieldName]: {
-                        [Op.like]: `%${searchTerm}%`
-                    }
+                        [Op.like]: `%${searchTerm}%`,
+                    },
                 },
                 attributes: ['id', fieldName],
             });
 
             return results;
-        }
-        catch (error: Error | any) {
+        } catch (error: any) {
             log.error("Error in fetching records", error);
             throw new Error(error.message || "Error in fetching records");
         }
-    }
+    };
+
 }

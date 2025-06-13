@@ -180,10 +180,10 @@ export class ProductTicketService {
         }
     }
 
-    public async getListByField(field: string, nameField: string) {
+    public async getListByField(field: string, nameField: string, id: number = 0) {
         try {
             const model = ProductTicket;
-            const result = await BaseService.getListByField(model, field, nameField);
+            const result = await BaseService.getListByField(model, field, nameField, id);
             if (!result) {
                 return false;
             }

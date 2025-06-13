@@ -10,16 +10,17 @@ import { log } from "../config/logger.config";
 
 export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
-    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    public async getAll(params: any) {
         try {
-
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, customer_id = '' } = params || {};
+            const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
+            const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
             const whereClause: any = {};
             if (search) {
                 whereClause[Op.or] = [
                     { ticket_no: { [Op.like]: `%${search}%` } },
                     { title: { [Op.like]: `%${search}%` } },
                     { description: { [Op.like]: `%${search}%` } },
-                    { reference_ticket: { [Op.like]: `%${search}%` } },
                     { priority: { [Op.like]: `%${search}%` } },
                     { status: { [Op.like]: `%${search}%` } },
                     { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
@@ -37,6 +38,9 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
             }
             if (filters) {
                 applyFilters(filters, whereClause, AnonymousTicketAllowedFields);
+            }
+            if (customer_id) {
+                whereClause.customer_id = customer_id;
             }
             const includeOptions = [
                 {
@@ -71,13 +75,11 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 where: whereClause,
                 include: includeOptions,
             });
-            const pageLimit = limit ? limit : LIMIT;
-            const pageOffset = offset ? offset : OFFSET;
-            const totalPages = Math.ceil(filteredRecords / pageLimit);
-            const currentPage = pageOffset / pageLimit + 1;
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);;
             const tickets = await AnonymousTicket.findAll({
                 where: whereClause,
-                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
+                order: [[sortBy, sortOrder]],
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeOptions,
@@ -211,6 +213,19 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
             return result > 0;
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketRepository delete method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async getByCustomerId(id: number, params: any): Promise<AnonymousTicket | any> {
+        try {
+            if (id) {
+                params.customer_id = id;
+            }
+            const result = await this.getAll(params);
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketRepository getByCustomerId method", error);
             throw new Error(error.message);
         }
     }

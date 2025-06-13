@@ -10,6 +10,6 @@ subscriptionRoutes.get('/:id', checkPermission('subscription', 'view'), subscrip
 subscriptionRoutes.post('/', checkPermission('subscription', 'write'), subscriptionController.create.bind(subscriptionController));
 subscriptionRoutes.put('/:id', checkPermission('subscription', 'edit'), subscriptionController.update.bind(subscriptionController));
 subscriptionRoutes.delete('/:id', checkPermission('subscription', 'delete'), subscriptionController.destroy.bind(subscriptionController));
-subscriptionRoutes.get('/customer/:id', checkPermission('subscription', 'view'), subscriptionController.subscriptionByCustomer);
+subscriptionRoutes.get('/customer/:id', checkPermission('subscription', 'view'), subscriptionController.getByCustomerId);
 
 export default subscriptionRoutes

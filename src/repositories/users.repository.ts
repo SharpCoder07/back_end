@@ -79,7 +79,11 @@ export class UsersRepository extends BaseRepository<User> {
                     {
                         model: Department,
                         attributes: ['id', 'name']
-                    },                    
+                    },
+                    {
+                        model: Designation,
+                        attributes: ['id', 'name']
+                    },
                     {
                         model: Company,
                         attributes: ['id', 'name', 'is_admin_company']
