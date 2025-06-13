@@ -4,7 +4,7 @@ import { Op } from "sequelize";
 import { log } from "../config/logger.config";
 import Category from "../models/category";
 import * as XLSX from "xlsx";
-import { LIMIT, OFFSET, ProductAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, ProductAllowedFields, ProductCategoryType, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
 import { generateSku } from "../utils/generate.sku";
 
@@ -178,8 +178,8 @@ export class ProductRepository extends BaseRepository<Product> {
             }
 
             const categoryWhere: any = {};
-            if (type) {
-                categoryWhere.type = type === 'all' ? { [Op.ne]: null } : type;
+            if (type === ProductCategoryType.SUBSCRIPTION) {
+                categoryWhere.type = type;
             }
 
             const products = await Product.findAll({
@@ -192,6 +192,7 @@ export class ProductRepository extends BaseRepository<Product> {
                         as: 'category',
                         attributes: ['id', 'name', 'type'],
                         where: categoryWhere,
+                        required: type === ProductCategoryType.SUBSCRIPTION ? true : false,
                     },
                 ],
             });
