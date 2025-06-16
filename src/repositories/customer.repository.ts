@@ -138,7 +138,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             },
 
                         ],
-                        where: { parent_id: null }, // Only fetch parent products
+                        where: {
+                            parent_id: null,
+                            renewal_id: null,
+                        }, // Only fetch parent products
                         required: false
                     },
                     BillingAddress,
@@ -214,17 +217,17 @@ export class CustomerRepository extends BaseRepository<Customer> {
             }
 
             // Create contact person only if valid fields are present
-        if (
-            data.contact_person &&
-            data.contact_person.first_name?.trim() &&
-            data.contact_person.last_name?.trim() &&
-            data.contact_person.phone?.trim() &&
-            data.contact_person.email?.trim() &&
-            data.contact_person.is_contact_person?.trim()
-        ) {
-            data.contact_person.customer_id = customer.id;
-            await Employee.create(data.contact_person, { transaction });
-        }
+            if (
+                data.contact_person &&
+                data.contact_person.first_name?.trim() &&
+                data.contact_person.last_name?.trim() &&
+                data.contact_person.phone?.trim() &&
+                data.contact_person.email?.trim() &&
+                data.contact_person.is_contact_person?.trim()
+            ) {
+                data.contact_person.customer_id = customer.id;
+                await Employee.create(data.contact_person, { transaction });
+            }
 
             // Commit the transaction if everything succeeded
             await transaction.commit();
@@ -298,7 +301,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             }));
             const result = await CustomerProduct.bulkCreate(customerProducts);
             if (renewal_id) {
-                 await CustomerProduct.update({status : 'renewed'},{ where: { id: renewal_id } });
+                await CustomerProduct.update({ status: 'renewed' }, { where: { id: renewal_id } });
             }
 
             if (!result || result.length === 0) {
@@ -317,7 +320,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     {
                         model: CustomerProduct, // Replace with the correct model name for customers
                         as: 'renewals', // Adjust alias if used
-                        attributes:['id', 'status']
+                        attributes: ['id', 'status']
                     },
                 ],
             });

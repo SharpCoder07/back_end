@@ -73,6 +73,6 @@ export default class CustomerProduct extends Model {
     @HasMany(() => CustomerProduct, { foreignKey: 'parent_id', as: 'children' })
     children!: CustomerProduct[]
 
-    @BelongsTo(() => CustomerProduct, { foreignKey: 'renewal_id', as: 'renewals' })
+    @HasMany(() => CustomerProduct, { foreignKey: 'renewal_id', as: 'renewals' })
     renewals!: CustomerProduct[]
 }
