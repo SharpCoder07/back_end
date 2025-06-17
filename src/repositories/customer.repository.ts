@@ -134,6 +134,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
                         ],
                         where: { parent_id: null }, // Only fetch parent products
+                        required: false, // Optional join
                     },
                     BillingAddress,
                     ShippingAddress,
