@@ -14,6 +14,8 @@ import { NotificationService } from "../services/notification.service";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
 import CallLogs from "../models/call.logs";
 import { AddressService } from "../services/address.service";
+import { exportToExcel } from "../utils/exporter";
+import { Response } from "express";
 
 export interface RowData {
     name?: string;
@@ -185,7 +187,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 }
                 : {};
             if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
-                whereClause = { 
+                whereClause = {
                     [Op.or]: [
                         { assigned_to: user?.id },
                         { created_by: user?.id },
@@ -321,6 +323,65 @@ export class LeadRepository extends BaseRepository<Lead> {
             });
         } catch (error: any) {
             log.error("Error in fetching leads list", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public export = async (data: any, res:Response) => {
+        try {
+            const { start_date, end_date, type } = data;
+            const leads = await Lead.findAll({
+                where: {
+                    createdAt: {
+                        [Op.between]: [new Date(start_date), new Date(end_date)],
+                    },
+                },
+                include: [
+                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+                    { model: Product, as: 'product', attributes: ['id', 'name'] },
+            ]
+            });
+
+            const columns = [
+                { header: 'ID', key: 'id', width: 10 },
+                { header: 'Product ID', key: 'product_id', width: 12 },
+                { header: 'Name', key: 'name', width: 20 },
+                { header: 'Company', key: 'company', width: 20 },
+                { header: 'Company Type', key: 'company_type', width: 15 },
+                { header: 'Email', key: 'email', width: 25 },
+                { header: 'Phone', key: 'phone', width: 15 },
+                { header: 'Designation', key: 'designation', width: 15 },
+                { header: 'Department', key: 'department', width: 15 },
+                { header: 'Website', key: 'website', width: 20 },
+                { header: 'Address', key: 'address', width: 25 },
+                { header: 'Zipcode', key: 'zipcode', width: 10 },
+                { header: 'City', key: 'city', width: 15 },
+                { header: 'State', key: 'state', width: 15 },
+                { header: 'Country', key: 'country', width: 15 },
+                { header: 'Value', key: 'value', width: 12 },
+                { header: 'Tags', key: 'tags', width: 20 },
+                { header: 'Status', key: 'status', width: 15 },
+                { header: 'Source', key: 'source', width: 15 },
+                { header: 'Assigned To', key: 'assigned_to', width: 12 },
+                { header: 'Assigned By', key: 'assigned_by', width: 12 },
+                { header: 'Created By', key: 'created_by', width: 12 },
+                { header: 'Last Contact', key: 'lastContact', width: 20 },
+                { header: 'Employee Count', key: 'employee_count', width: 15 },
+            ];
+
+            const now = new Date();
+            const formattedDate = now.toISOString().replace(/[:.]/g, '-').slice(0, 19); // e.g., "2025-06-17T12-32-10"
+            const filename = `leads_export_${formattedDate}.xlsx`;
+
+            if (type === 'xlsx') {
+                const data = leads.map((lead) => lead.toJSON());
+                await exportToExcel(data, columns, res, 'Leads', filename);
+            }
+
+        } catch (error: any) {
+            log.error("Error in exporting leads", error);
             throw new Error(error.message);
         }
     }

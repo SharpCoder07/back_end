@@ -138,10 +138,10 @@ export class AnonymousTicketService{
         }
     }
 
-    public async getListByField(search: string, field: string) {
+    public async getListByField(search: string, field: string, id: number = 0) {
         try {
             const model = AnonymousTicket;
-            return await BaseService.getListByField(model, search, field);
+            return await BaseService.getListByField(model, search, field, id);
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketService getListByField method", error);
             throw new Error(error.message);

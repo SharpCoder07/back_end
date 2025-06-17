@@ -13,7 +13,7 @@ subscriptionTicketRoutes.put('/:id', checkPermission('subscription_ticket', 'edi
 subscriptionTicketRoutes.delete('/:id', checkPermission('subscription_ticket', 'delete'), subscriptionTicketsController.delete.bind(subscriptionTicketsController));
 subscriptionTicketRoutes.post('/change/:field/:id', checkPermission('subscription_ticket', 'change_field'), subscriptionTicketsController.changeStatusOrPriority.bind(subscriptionTicketsController));
 subscriptionTicketRoutes.post('/assign/:id', checkPermission('subscription_ticket', 'assign'), subscriptionTicketsController.assign.bind(subscriptionTicketsController));
-subscriptionTicketRoutes.get('/dynamic/list', subscriptionTicketsController.getListByField);
+subscriptionTicketRoutes.get('/dynamic/list/:id?', subscriptionTicketsController.getListByField);
 subscriptionTicketRoutes.get('/customer/:id', subscriptionTicketsController.getByCustomerId);
 
 export default subscriptionTicketRoutes
