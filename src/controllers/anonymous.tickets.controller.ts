@@ -122,11 +122,12 @@ export class AnonymousTicketController {
 
     public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
+            const id = Number(req.params.id);
             const { field, search = '' } = req.query || {};
             if (!AnonymousTicketAllowedFields.includes(field as string)) {
                 throw new Error("Invalid field name");
             }
-            const anonymousTickets = await this.anonymousTicketService.getListByField(search as string, field as string);
+            const anonymousTickets = await this.anonymousTicketService.getListByField(search as string, field as string, id);
             if (!anonymousTickets) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Anonymous tickets not found");
             }

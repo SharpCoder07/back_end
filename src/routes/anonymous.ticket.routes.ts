@@ -11,7 +11,7 @@ anonymousTicketRoutes.put("/:id", checkPermission('anonymous_ticket', 'edit'), a
 anonymousTicketRoutes.get("/:id", checkPermission('anonymous_ticket', 'view'), anonymousTicketController.show);
 anonymousTicketRoutes.post("/assign/:id", checkPermission('anonymous_ticket', 'assign'), anonymousTicketController.assign);
 anonymousTicketRoutes.post("/change/:field/:id", checkPermission('anonymous_ticket', 'change_field'), anonymousTicketController.changeStatusOrPriority);
-anonymousTicketRoutes.get("/dynamic/list", anonymousTicketController.getListByField);
+anonymousTicketRoutes.get("/dynamic/list/:id?", anonymousTicketController.getListByField);
 anonymousTicketRoutes.delete("/:id", checkPermission('anonymous_ticket', 'delete'), anonymousTicketController.delete);
 anonymousTicketRoutes.get("/customer/:id", checkPermission('anonymous_ticket', 'view'), anonymousTicketController.getByCustomerId);
 

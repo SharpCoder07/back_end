@@ -11,6 +11,7 @@ import { ErrorResponse } from "../responses/error.response";
 import { LeadImportDto } from "../dto/lead/lead.import.dto";
 import { ChangeLeadStatusDto} from "../dto/lead/change.lead.status.dto";
 import { LeadAllowedFields } from "../utils/enum.data";
+import { LeadExportDto } from "../dto/lead/lead.export.dto";
 
 export class LeadsController {
     protected leadService: LeadService
@@ -170,6 +171,23 @@ export class LeadsController {
             const result = await this.leadService.getListByField(search as string, field as string);
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Leads retrieved successfully");
         } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public export = async(req: Request, res: Response): Promise<ErrorResponse | ValidationErrorResponse | any> => {
+        try {
+           const data = req.body.data || {};
+           const dto = plainToClass(LeadExportDto, data);
+           const errors = await validate(dto);
+           if (errors.length > 0) {
+               return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+           }
+             await this.leadService.export(dto, res);
+        } catch (error: Error | any) {
+            if (!res.headersSent) {
+                return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+            }
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

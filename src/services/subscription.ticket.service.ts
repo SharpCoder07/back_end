@@ -166,10 +166,10 @@ export class SubscriptionTicketService {
     public async findByTicketNumber(ticket_no: string) {
         return await this.subscriptionTicketRepository.findByTicketNumber(ticket_no);
     }
-    public async getListByField(field: string, nameField: string) {
+    public async getListByField(field: string, nameField: string,  id: number = 0) {
         try {
             const model = SubscriptionTicket;
-            const result = await BaseService.getListByField(model, field, nameField);
+            const result = await BaseService.getListByField(model, field, nameField, id);
             if (!result) {
                 return false;
             }

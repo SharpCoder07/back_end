@@ -137,11 +137,12 @@ export class SubscriptionTicketsController {
 
     public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
+            const id = Number(req.params.id);
             const { search = '', field } = req.query || {};
             if (!SubscriptionTicketAllowedFields.includes(field as string)) {
                 throw new Error("Invalid field name");
             }
-            const result = await this.subscriptionTicketService.getListByField(search as string, field as string);
+            const result = await this.subscriptionTicketService.getListByField(search as string, field as string,  id as number);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `Subscription ${field} not found`);
             }
