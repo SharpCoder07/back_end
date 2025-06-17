@@ -13,6 +13,12 @@ export class CreateCustomerProductDto {
     // @IsExists(Product, { message: 'The product id is not valid.' })
     product_id!: number[]
 
+    @IsOptional()
+    renewal_id!: string
+
+     @IsOptional()
+     parent_id!: string
+
     @IsNotEmpty({ message: 'The quantity field is required.' })
     quantity!: number
 
@@ -29,6 +35,10 @@ export class CreateCustomerProductDto {
     @IsNotEmpty({ message: 'The product type field is required.' })
     @IsIn(['addon', 'fresh', 'renewal'], { message: 'The product type must be either addon, fresh or renewal.' })
     product_type!: string
+
+    @IsNotEmpty({ message: 'The status field is required.' })
+    @IsIn(['active', 'inactive', 'renewed', 'expired'], { message: 'The status must be either active, inactive, renewed, expired.' })
+    status!: string
 
     @IsOptional()
     @MaxLength(255, { message: 'The description must be less than 255 characters.' })

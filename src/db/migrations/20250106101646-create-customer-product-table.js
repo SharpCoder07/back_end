@@ -43,12 +43,17 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       },
+      renewal_id:
+      {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+      },
       quantity: {
         type: Sequelize.STRING(20),
         allowNull: true
       },
       status: {
-        type: Sequelize.ENUM('active', 'inactive'),
+        type: Sequelize.ENUM('active', 'inactive', 'renewed', 'expired'),
         allowNull: false,
         defaultValue: 'active'
       },
