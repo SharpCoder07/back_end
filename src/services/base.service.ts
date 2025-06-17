@@ -1,5 +1,5 @@
 import { log } from '../config/logger.config';
-import { Op } from 'sequelize';
+import { Includeable, Op } from 'sequelize';
 import User from '../models/user';
 import Product from '../models/product';
 import Customer from '../models/customer';
@@ -7,6 +7,8 @@ import CheckList from '../models/checklist';
 import CustomerProduct from '../models/customer.product';
 import Group from '../models/group';
 import Category from '../models/category';
+import { SubscriptionTicket } from '../models/subscription.ticket';
+import Subscription from '../models/subscription';
 
 export class BaseService {
     constructor() { }
@@ -14,10 +16,19 @@ export class BaseService {
     static getListByField = async (model: any, searchTerm: string, fieldName: string = 'name', id: number = 0): Promise<any> => {
         try {
             let whereClause: any = {};
+            let includeOptions: Includeable[] = [];
 
             // Merge customer_id safely
-            if (id) {
+            if (id && model === SubscriptionTicket) {
+                includeOptions.push({
+                    model: Subscription,
+                    where: {
+                        customer_id: id
+                    }
+                })
+            } else if (id) {
                 whereClause.customer_id = id;
+
             }
 
             // Map field to proper model/column
@@ -87,6 +98,7 @@ export class BaseService {
                     },
                 },
                 attributes: ['id', fieldName],
+                ...(includeOptions.length > 0 ? { include: includeOptions } : {})
             });
 
             return results;
