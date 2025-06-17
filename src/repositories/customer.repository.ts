@@ -314,14 +314,16 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 },
                 include: [
                     {
-                        model: Product, // Replace with the correct model name for products
-                        as: 'product', // Adjust alias if used
+                        model: Product,
+                        as: 'product',
+                        attributes: ['id', 'name', 'type', 'identification_code'],
                     },
                     {
-                        model: CustomerProduct, // Replace with the correct model name for customers
-                        as: 'renewals', // Adjust alias if used
-                        attributes: ['id', 'status']
-                    },
+                        model: CustomerProduct,
+                        as: 'renewal_order_parent',
+                        attributes: ['id', 'status'],
+                    }
+
                 ],
             });
 
