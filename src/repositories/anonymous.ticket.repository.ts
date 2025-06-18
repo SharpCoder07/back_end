@@ -8,6 +8,7 @@ import { applyFilters } from "../utils/filters.helper";
 import User from "../models/user";
 import { log } from "../config/logger.config";
 import Employee from "../models/employee";
+import Designation from "../models/designation";
 
 export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
@@ -127,7 +128,20 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                         model: Customer,
                         as: 'customer',
                         attributes: ['id', 'company'],
-                        include: [{ model: Employee, as: 'employees', attributes: ['id', 'first_name', 'last_name', 'phone', 'email'] }],
+                        include: [
+                            {
+                                model: Employee,
+                                as: 'employees',
+                                attributes: ['id', 'first_name', 'last_name', 'phone', 'email'],
+                                include: [
+                                    {
+                                        model: Designation,
+                                        as: 'designation',
+                                        attributes: ['id', 'name'],
+                                    }
+                                ]
+                            },
+                        ],
                     },
                     {
                         model: Product,

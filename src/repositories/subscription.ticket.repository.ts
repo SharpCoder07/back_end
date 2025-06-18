@@ -10,6 +10,7 @@ import Subscription from "../models/subscription";
 import { Op } from "sequelize";
 import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, SubscriptionTicketAllowedFields } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
+import Designation from "../models/designation";
 
 export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTicket> {
     public async findAll(params: any): Promise<SubscriptionTicket[] | any> {
@@ -130,7 +131,18 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                             { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
                             { model: Customer, as: 'customer', attributes: ['id', 'company'],
                                 include: [
-                                    { model: Employee, as : 'employees', attributes: ['id', 'first_name', 'last_name', 'phone', 'email'] }
+                                    {
+                                        model: Employee,
+                                        as : 'employees',
+                                        attributes: ['id', 'first_name', 'last_name', 'phone', 'email'],
+                                        include: [
+                                            {
+                                                model: Designation,
+                                                as: 'designation',
+                                                attributes: ['id', 'name'],
+                                            }
+                                        ]
+                                    }
                                 ]
                              },
                         ],
