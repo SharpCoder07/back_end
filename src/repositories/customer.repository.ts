@@ -140,7 +140,6 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         ],
                         where: {
                             parent_id: null,
-                            renewal_id: null,
                         }, // Only fetch parent products
                         required: false
                     },
