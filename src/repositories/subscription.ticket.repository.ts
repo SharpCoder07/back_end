@@ -128,7 +128,11 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                         model: Subscription,
                         include: [
                             { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
-                            { model: Customer, as: 'customer', attributes: ['id', 'company'] },
+                            { model: Customer, as: 'customer', attributes: ['id', 'company'],
+                                include: [
+                                    { model: Employee, as : 'employees', attributes: ['id', 'first_name', 'last_name', 'phone', 'email'] }
+                                ]
+                             },
                         ],
                     }
                 ]

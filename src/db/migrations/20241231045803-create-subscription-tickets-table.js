@@ -2,7 +2,7 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up(queryInterface, Sequelize) {
     await queryInterface.createTable('subscription_tickets', {
       id: {
         type: Sequelize.INTEGER,
@@ -28,6 +28,15 @@ module.exports = {
         onDelete: 'CASCADE'
       },
       employee_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'employees',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
+      contact_person_id: {
         type: Sequelize.INTEGER,
         allowNull: true,
         references: {
@@ -100,7 +109,7 @@ module.exports = {
     });
   },
 
-  async down (queryInterface, Sequelize) {
+  async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('subscription_tickets');
   }
 };

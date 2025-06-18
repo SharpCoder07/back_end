@@ -187,7 +187,8 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
             if (!support) {
                 return false;
             }
-            return await support.update(data);
+             await support.update(data);
+             return this.show(id);
         } catch (error: any) {
             log.error(error.message);
             throw new Error(error.message);

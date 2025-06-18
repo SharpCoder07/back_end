@@ -193,4 +193,29 @@ export class ProductTicketService {
             throw new Error(error.message);
         }
     }
+
+    public updateContactPerson = async (id: number, data: any) => {
+        try {
+            const result = await this.productTicketRepository.update(id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: "Product ticket id: " + id + "Contact person: " + data.contact_person || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Product ticket contact person updated successfully'
+                }
+                await this.systemLogsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in ProductTicketService updateContactPerson method", error);
+            throw new Error(error.message);
+        }
+    }
 }

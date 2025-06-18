@@ -188,4 +188,13 @@ export class SubscriptionTicketService {
             throw new Error(error.message);
         }
     }
+
+    public updateContactPerson = async (id: number, data: any) => {
+        try {
+            return await this.subscriptionTicketRepository.update(id, data);
+        } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService updateContactPerson method", error);
+            throw new Error(error.message);
+        }
+    }
 }

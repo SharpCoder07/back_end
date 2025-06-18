@@ -11,6 +11,7 @@ import { UpdateProductTicketDto } from "../dto/product-ticket/update.product.tic
 import { ChangeStatusPriorityDto } from "../dto/subscription-ticket/change.status.priority.dto";
 import { LIMIT, OFFSET, ProductTicketAllowedFields } from "../utils/enum.data";
 import { UpdateReferenceTicketDto } from "../dto/product-ticket/update.reference.ticket.dto";
+import { UpdateContactPersonDto } from "../dto/product-ticket/update.contact.person.dto";
 
 
 export class ProductTicketsController {
@@ -168,6 +169,25 @@ export class ProductTicketsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `Product ${field} not found`);
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, `Product ${field} list retrieved successfully`);
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public updateContactPerson = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+        try {
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const dto = plainToClass(UpdateContactPersonDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const result = await this.productTicketService.updateContactPerson(id, data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Product ticket not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Contact person updated successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
