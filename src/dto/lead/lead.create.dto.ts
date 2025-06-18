@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber, IsEnum } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber, IsEnum, IsArray } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
 import User from "../../models/user";
 import { Transform } from "class-transformer";
@@ -122,9 +122,14 @@ export class CreateLeadDto {
     @IsOptional()
     assigned_by!: number;
 
-    @IsNumber()
+    @IsArray()
     @IsOptional()
-    product_id!: number;
+    products!: [ number | string, number ][];
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(30, { message: 'The description must be less than 255 characters.' })
+    description?: string;
 
     @IsNotEmpty({ message: 'The employee count field is required.' })
     @IsString()

@@ -55,7 +55,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                         { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
                         { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                        { model: Product, as: 'product', attributes: ['id', 'name'] },
+                        { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
                     ]
                 });
             if (!result) {
@@ -71,7 +71,14 @@ export class LeadRepository extends BaseRepository<Lead> {
     async create(data: any): Promise<Lead> {
         try {
             const userId = data.user?.id;
-            return await Lead.create({ ...data }, { hooks: true, individualHooks: true, userId });
+            const products = data.products || [];
+            const lead = await Lead.create({ ...data }, { hooks: true, individualHooks: true, userId });
+            for (const p of products) {
+                await lead.$add('products', p.product_id, {
+                    through: { quantity: p.quantity },
+                });
+            }
+            return lead;
         } catch (error: Error | any) {
             log.error("Error in creating leads", error);
             throw new Error(error.message);
@@ -80,11 +87,20 @@ export class LeadRepository extends BaseRepository<Lead> {
 
     async update(id: number, data: any): Promise<Lead | any> {
         try {
+            console.log("Updating lead with ID:", id, "and data:", data);
             const lead = await Lead.findByPk(id);
+            const products = data.products || [];
+
             if (!lead) {
                 return false;
             }
             await Lead.update(data, { where: { id: id } });
+            await lead.$set('products', []);
+            for (const p of products) {
+                await lead.$add('products', p.product_id, {
+                    through: { quantity: p.quantity },
+                });
+            }
             return this.show(id);
         } catch (error: Error | any) {
             log.error("Error in updating leads", error);
@@ -143,7 +159,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                 { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
                 { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                { model: Product, as: 'product', attributes: ['id', 'name'] },
+                { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
 
             ];
             const callLogsInclude: Includeable[] = [

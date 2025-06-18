@@ -1,6 +1,8 @@
 import 'reflect-metadata';
-import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo } from "sequelize-typescript";
+import { Table, Column, Model, DataType, Length, AllowNull, ForeignKey, BelongsTo, BelongsToMany } from "sequelize-typescript";
 import Category from "./category";
+import { Lead } from './lead';
+import { LeadProduct } from './lead.product';
 
 @Table({ tableName: 'products', paranoid: true, defaultScope: { attributes :{ exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
 export default class Product extends Model {
@@ -70,4 +72,13 @@ export default class Product extends Model {
     // Define the relationship with Category
     @BelongsTo(() => Category)
     category!: Category;
+
+    @BelongsToMany(() => Lead, { 
+        through: () => LeadProduct,
+        foreignKey: 'product_id', 
+        otherKey: 'lead_id',
+        as: 'leads', 
+        timestamps: false 
+    })  
+    public leads!: Lead[];
 }

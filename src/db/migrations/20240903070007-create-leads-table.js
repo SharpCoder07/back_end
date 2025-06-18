@@ -115,6 +115,10 @@ module.exports = {
         onUpdate: 'CASCADE',
         index: true
       },
+      description: {
+        type: DataTypes.STRING(255),
+        allowNull: true
+      },
       created_by: {
         type: DataTypes.INTEGER,
         allowNull: true,

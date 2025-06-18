@@ -438,6 +438,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
+    /**
+     * Fetches the latest active subscription plan for a customer.
+     * @param id - The customer ID.
+     * @returns A promise that resolves to the latest active subscription plan or null if not found.
+     */
     public latestPlan = async (id: number): Promise<Subscription | any> => {
         try {
             const subscription = await Subscription.findOne({
@@ -466,81 +471,12 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
-    // public async import(data: any, requestData: any): Promise<Customer[] | any> {
-    //     try {
-    //         const workbook = xlsx.read(data.buffer, { type: "buffer" });
-    //         const sheetName = workbook.SheetNames[0];
-    //         const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
-
-    //         const customerData = sheetData.map((row: any) => ({
-    //             company: row["Company"] || row['company'] || null,
-    //             gst_no: row["GST No"] || row['gst_no'] || null,
-    //             phone: row["Phone"] || row['phone'] || null,
-    //             official_email: row["Official Email"] || row['official_email'] || ('info@' + (row["Company"] || row['company'] || 'default') + '.com'),
-    //             website: row["Website"] || row['website'] || null,
-    //             industry_type: row["Industry Type"] || row['industry_type'] || "other",
-    //             employee_count: row["Employee Count"] || row['employee_count'] || null,
-    //             currency: row["Currency"] || row['currency'] || null,
-    //             is_admin_company: 'no',
-    //             address: row["Address"] || row['address'] || null,
-    //             city: row["City"] || row['city'] || null,
-    //             state: row["State"] || row['state'] || null,
-    //             country: row["Country"] || row['country'] || null,
-    //             zipcode: row["Zipcode"] || row['zipcode'] || null,
-    //             source: row["Source"] || row['source'] || null,
-    //             status: 'active',
-    //             created_by: requestData?.user?.id || null
-    //         }));
-
-    //         const createCustomers = await Customer.bulkCreate(customerData, {
-    //             validate: true,
-    //             ignoreDuplicates: true,
-    //             returning: true,
-    //         });
-
-    //         const employeeData = createCustomers.map((customer: any, index: number): any => {
-    //             const row = sheetData[index] as any;
-    //             console.log("row", row);
-    //             console.log("customer", customer);
-    //             const firstName = row["First Name"] || row['first_name'] || 'N/A';
-    //             const lastName = row["Last Name"] || row['last_name'] || null;
-    //             const email = row["Email"] || row['email'] || ('info@' + (row["Company"] || row['company'] || 'default') + '.com');
-    //             const phone = row["Phone"] || row['phone'] || null;
-    //             const gender =row["Gender"] || row['gender'] || 'other';
-    //             const isContactPerson =  1;
-    //             const  avatar =  null;
-    //             const designationId =  null;
-    //             const departmentId =  null;
-    //             const customerId =  customer.dataValues.id;
-    //             if (!firstName || !email || !phone) {
-    //                 return null; // Skip this entry if firstName or customerId is missing
-    //             }
-    //             return {
-    //                 first_name: firstName,
-    //                 last_name: lastName,
-    //                 email: email,
-    //                 phone: phone,
-    //                 gender: gender,
-    //                 is_contact_person: isContactPerson,
-    //                 avatar: avatar,
-    //                 designation_id: designationId,
-    //                 department_id: departmentId,
-    //                 customer_id: customerId,
-    //             };
-    //         }).filter((employee: any) => employee !== null); // Filter out null entries
-
-    //         await Employee.bulkCreate(employeeData, {
-    //             validate: true,
-    //             ignoreDuplicates: true
-    //         });
-
-    //         return createCustomers;
-    //     } catch (error: any) {
-    //         log.error("Error in CustomerService import method", error);
-    //         throw new Error(error || "Customer import failed");
-    //     }
-    // }
-
+    /**
+     * Imports customer data from an Excel file.
+     * @param data - The Excel file data.
+     * @param requestData - The request data containing user information.
+     * @returns A promise that resolves to an array of created Customer instances.
+     */
     public async import(data: any, requestData: any): Promise<Customer[]> {
         try {
             // Parse Excel file

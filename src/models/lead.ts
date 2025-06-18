@@ -1,7 +1,8 @@
-import { AllowNull, BeforeCreate, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
+import { AllowNull, BeforeCreate, BelongsTo, BelongsToMany, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import User from "./user";
 import Product from "./product";
 import CallLogs from "./call.logs";
+import { LeadProduct } from "./lead.product";
 @Table({ tableName: 'leads', paranoid: true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } }
 })
 export class Lead extends Model<Lead> {
@@ -123,6 +124,12 @@ export class Lead extends Model<Lead> {
   })
   source!: string;
 
+  @Column({
+    type: DataType.STRING(255),
+    field: 'description',
+  })
+  description!: string;
+
   @ForeignKey(() => User)
   @Column({
     type: DataType.INTEGER,
@@ -174,6 +181,14 @@ export class Lead extends Model<Lead> {
   })
   callLogs!: CallLogs[];
 
+  @BelongsToMany(() => Product, { 
+      through: () => LeadProduct,
+      foreignKey: 'lead_id', 
+      otherKey: 'product_id',
+      as: 'products', 
+      timestamps: false 
+  })  
+  public products!: Product[];
 
   @BeforeCreate
   static setCreatedBy(instance: Lead, options: any) {
