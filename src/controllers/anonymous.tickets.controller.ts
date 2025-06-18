@@ -178,7 +178,7 @@ export class AnonymousTicketController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Anonymous ticket not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, result, "Anonymous ticket contact person updated successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Contact person updated successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

@@ -3,6 +3,7 @@ import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from
 import Customer from './customer';
 import User from './user';
 import Product from './product';
+import Employee from './employee';
 
 @Table({ tableName: 'anonymous_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'deletedAt'] } } })
 
@@ -24,6 +25,11 @@ export class AnonymousTicket extends Model {
     @ForeignKey(() => Customer)
     @Column({ type: DataType.INTEGER, field: "customer_id" })
     customer_id!: number;
+
+    @AllowNull(true)
+    @ForeignKey(() => Employee)
+    @Column({ type: DataType.INTEGER, field: "contact_person_id" })
+    contact_person_id!: number;
 
     @AllowNull(false)
     @Column({ type: DataType.STRING(60), field: "title" })

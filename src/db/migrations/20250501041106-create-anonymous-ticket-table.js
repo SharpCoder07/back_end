@@ -32,6 +32,15 @@ module.exports = {
         },
         onDelete: 'CASCADE'
       },
+      contact_person_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'employees',
+          key: 'id'
+        },
+        onDelete: 'CASCADE'
+      },
       title: {
         type: Sequelize.STRING(60),
         allowNull: false,

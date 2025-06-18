@@ -7,6 +7,7 @@ import { LIMIT, OFFSET, AnonymousTicketAllowedFields, SORT_BY, SORT_ORDER } from
 import { applyFilters } from "../utils/filters.helper";
 import User from "../models/user";
 import { log } from "../config/logger.config";
+import Employee from "../models/employee";
 
 export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
@@ -110,8 +111,7 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
             if (!ticket) {
                 return false;
             }
-            data.updated_by = data.user.id;
-            await ticket.update(id, data);
+            await ticket.update(data);
             return await this.show(id);
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketRepository update method", error);
@@ -127,6 +127,7 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                         model: Customer,
                         as: 'customer',
                         attributes: ['id', 'company'],
+                        include: [{ model: Employee, as: 'employees', attributes: ['id', 'first_name', 'last_name', 'phone', 'email'] }],
                     },
                     {
                         model: Product,
