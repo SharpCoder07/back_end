@@ -11,6 +11,7 @@ import { CreateAnonymousTicketDto } from "../dto/anonymous-ticket/create.anonymo
 import { ChangeStatusPriorityDto } from "../dto/subscription-ticket/change.status.priority.dto";
 import { AssignAnonymousTicketDto } from "../dto/anonymous-ticket/assign.dto";
 import { AnonymousTicketAllowedFields } from "../utils/enum.data";
+import { UpdateContactPersonDto } from "../dto/anonymous-ticket/update.contact.person.dto";
 
 export class AnonymousTicketController {
     private anonymousTicketService: AnonymousTicketService;
@@ -160,6 +161,25 @@ export class AnonymousTicketController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, anonymousTickets, "Anonymous tickets retrieved successfully");
         } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public updateContactPerson = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+        try {
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const dto = plainToClass(UpdateContactPersonDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const result = await this.anonymousTicketService.updateContactPerson(id, data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Anonymous ticket not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Anonymous ticket contact person updated successfully");
+        } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

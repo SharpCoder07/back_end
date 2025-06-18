@@ -15,7 +15,7 @@ subscriptionTicketRoutes.post('/change/:field/:id', checkPermission('subscriptio
 subscriptionTicketRoutes.post('/assign/:id', checkPermission('subscription_ticket', 'assign'), subscriptionTicketsController.assign.bind(subscriptionTicketsController));
 subscriptionTicketRoutes.get('/dynamic/list/:id?', subscriptionTicketsController.getListByField);
 subscriptionTicketRoutes.get('/customer/:id', subscriptionTicketsController.getByCustomerId);
-subscriptionTicketRoutes.put('/:id/contact-person', checkPermission('product_ticket', 'edit'), subscriptionTicketsController.updateContactPerson);
+subscriptionTicketRoutes.put('/:id/contact-person', checkPermission('subscription_ticket', 'edit'), subscriptionTicketsController.updateContactPerson);
 
 
 export default subscriptionTicketRoutes
