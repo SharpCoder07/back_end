@@ -1,7 +1,5 @@
 import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
-import Plan from './plan';
-import Customer from './customer';
 import CheckList from './checklist';
 import Employee from './employee';
 import User from './user';
@@ -22,6 +20,11 @@ export class SubscriptionTicket extends Model {
     @AllowNull(true)
     @Column({ type: DataType.INTEGER, field: "employee_id" })
     employee_id!: string | number;
+
+    @AllowNull(true)
+    @ForeignKey(() => Employee)
+    @Column({ type: DataType.INTEGER, field: "contact_person_id" })
+    contact_person_id!: number;
 
     @AllowNull(false)
     @Column({ type: DataType.INTEGER, field: "ticket_no", unique: true })

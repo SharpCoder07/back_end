@@ -14,5 +14,7 @@ productTicketRoutes.get('/:id/by-customer', checkPermission('product_ticket', 'v
 productTicketRoutes.post('/change/:field/:id/', checkPermission('product_ticket', 'change_field'), productTicketsController.changeStatusOrPriority.bind(productTicketsController));
 productTicketRoutes.post('/assign/:id', checkPermission('product_ticket', 'assign'), productTicketsController.changeAssignee.bind(productTicketsController));
 productTicketRoutes.get('/dynamic/list/:id?', checkPermission('product_ticket', 'read'),productTicketsController.getListByField);
+productTicketRoutes.put('/:id/contact-person', checkPermission('product_ticket', 'edit'), productTicketsController.updateContactPerson);
+
 
 export default productTicketRoutes;

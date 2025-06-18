@@ -112,7 +112,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                             {
                                 model: Employee,
                                 as: 'employees',
-                                attributes: ['id', 'first_name', 'last_name'],
+                                attributes: ['id', 'first_name', 'last_name', 'email', 'phone', 'avatar'],
                                 where: { is_contact_person: true },
                                 required: false,  // important!
                                 include: [
@@ -187,7 +187,8 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
             if (!support) {
                 return false;
             }
-            return await support.update(data);
+             await support.update(data);
+             return this.show(id);
         } catch (error: any) {
             log.error(error.message);
             throw new Error(error.message);

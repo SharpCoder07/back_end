@@ -181,4 +181,29 @@ export class AnonymousTicketService{
             throw new Error(error.message);
         }
     }
+
+    public updateContactPerson = async (id: number, data: any) => {
+        try {
+            const result = await this.anonymousTicketRepository.update(id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Anonymous ticket contact person updated successfully'
+                };
+                await this.systemLogsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in AnonymousTicketService updateContactPerson method", error);
+            throw new Error(error.message);
+        }
+    }
 }

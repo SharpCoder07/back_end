@@ -10,6 +10,7 @@ import { CreateSubscriptionTicketDto } from "../dto/subscription-ticket/subscrip
 import { UpdateSubscriptionTicketDto } from "../dto/subscription-ticket/subscription.ticket.update.dto";
 import { ChangeStatusPriorityDto } from "../dto/subscription-ticket/change.status.priority.dto";
 import { SubscriptionTicketAllowedFields } from "../utils/enum.data";
+import { UpdateContactPersonDto } from "../dto/subscription-ticket/update.contact.person.dto";
 
 export class SubscriptionTicketsController {
     protected subscriptionTicketService: SubscriptionTicketService
@@ -161,6 +162,25 @@ export class SubscriptionTicketsController {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription ticket not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Subscription ticket retrieved successfully");
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public updateContactPerson = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+        try {
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const dto = plainToClass(UpdateContactPersonDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const result = await this.subscriptionTicketService.updateContactPerson(id, data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Subscription ticket not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Contact person updated successfully");
         } catch (error: any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

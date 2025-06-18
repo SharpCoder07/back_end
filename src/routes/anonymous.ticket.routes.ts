@@ -14,5 +14,7 @@ anonymousTicketRoutes.post("/change/:field/:id", checkPermission('anonymous_tick
 anonymousTicketRoutes.get("/dynamic/list/:id?", anonymousTicketController.getListByField);
 anonymousTicketRoutes.delete("/:id", checkPermission('anonymous_ticket', 'delete'), anonymousTicketController.delete);
 anonymousTicketRoutes.get("/customer/:id", checkPermission('anonymous_ticket', 'view'), anonymousTicketController.getByCustomerId);
+anonymousTicketRoutes.put('/:id/contact-person', checkPermission('anonymous_ticket', 'edit'), anonymousTicketController.updateContactPerson);
+
 
 export default anonymousTicketRoutes;

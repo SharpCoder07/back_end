@@ -3,6 +3,7 @@ import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from
 import Customer from './customer';
 import User from './user';
 import CustomerProduct from './customer.product';
+import Employee from './employee';
 
 @Table({ tableName: 'product_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'deletedAt'] } } })
 
@@ -20,6 +21,11 @@ export class ProductTicket extends Model {
     @ForeignKey(() => Customer)
     @Column({ type: DataType.INTEGER, field: "customer_id" })
     customer_id!: number;
+
+    @AllowNull(true)
+    @ForeignKey(() => Employee)
+    @Column({ type: DataType.INTEGER, field: "contact_person_id" })
+    contact_person_id!: number;
 
     @AllowNull(false)
     @Column({ type: DataType.INTEGER, field: "ticket_no", unique: true })

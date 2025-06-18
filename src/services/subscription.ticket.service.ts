@@ -188,4 +188,29 @@ export class SubscriptionTicketService {
             throw new Error(error.message);
         }
     }
+
+    public updateContactPerson = async (id: number, data: any) => {
+        try {
+            const result = await this.subscriptionTicketRepository.update(id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.UPDATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Subscription ticket contact person updated successfully'
+                };
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService updateContactPerson method", error);
+            throw new Error(error.message);
+        }
+    }
 }

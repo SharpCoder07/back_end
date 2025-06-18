@@ -32,7 +32,7 @@ export class CustomerProductRepository {
                 }
                 : {};
             const today = new Date();
-
+            whereClause.parent_id = null;
             if (products === 'active') {
                 whereClause.expiry_date = { [Op.gt]: today }; // Expiry date is in the future
             } else if (products === 'expired') {
@@ -78,6 +78,16 @@ export class CustomerProductRepository {
                         }
                     ]
                 },
+                {
+                model: CustomerProduct,
+                as: 'children',
+                attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
+                },
+                {
+                model: CustomerProduct,
+                as: 'renewals',
+                attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
+                },
             ]
 
             const filteredRecords = await CustomerProduct.count({
@@ -96,7 +106,7 @@ export class CustomerProductRepository {
                 // logging: true,
             });
 
-            return { customerProducts, totalRecords, filteredRecords, currentPage, totalPages };
+            return { totalRecords, filteredRecords, currentPage, totalPages, customerProducts };
         } catch (error: any) {
             throw new Error(error.message);
         }
