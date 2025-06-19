@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import Customer from './customer';
 import Product from './product';
+import CallLogs from './call.logs';
 
 @Table({
     tableName: 'customer_product',
@@ -67,7 +68,7 @@ export default class CustomerProduct extends Model {
     @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
     customer!: Customer;
 
-    @BelongsTo(() => Product)
+    @BelongsTo(() => Product, { foreignKey: 'product_id', as: 'product' })
     product!: Product;
 
     @HasMany(() => CustomerProduct, { foreignKey: 'parent_id', as: 'children' })

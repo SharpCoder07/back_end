@@ -91,7 +91,7 @@ export class CallLogsController {
         }
     }
 
-    public async findByTypeAndTypeId(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public  findByTypeAndTypeId = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const type = req.params.type as string;
             if (!type || !MODULES.includes(type)) {
