@@ -158,9 +158,9 @@ export class LeadRepository extends BaseRepository<Lead> {
     public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, user: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
             const includeClause = [
-                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
-                { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+                { model: User, as: 'assignedTo', attributes: ['id', 'name'], required: false },
+                { model: User, as: 'assignedBy', attributes: ['id', 'name'], required: false },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'],  required: false },
                 { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
 
             ];
@@ -198,7 +198,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
                         { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
                         { '$createdBy.name$': { [Op.like]: `%${search}%` } },
-                        { '$product.name$': { [Op.like]: `%${search}%` } }
+                        // { '$product.name$': { [Op.like]: `%${search}%` } }
                     ],
                 }
                 : {};
@@ -224,7 +224,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
-                include: callLogsInclude
+                include: callLogsInclude,
+                subQuery: false, // 👈 important
             });
 
             return {
