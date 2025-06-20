@@ -130,6 +130,12 @@ export class Lead extends Model<Lead> {
   })
   description!: string;
 
+  @Column({
+    type: DataType.STRING(20),
+    field: 'bom',
+  })
+  bom!: string;
+
   @ForeignKey(() => User)
   @Column({
     type: DataType.INTEGER,

@@ -18,7 +18,7 @@ export enum ACTION {
     BULK_UPDATE = 'bulk_update',
 }
 export enum DECISION {
-    YES = 'ye',
+    YES = 'yes',
     NO = 'no'
 }
 export enum GENDER {

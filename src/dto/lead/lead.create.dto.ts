@@ -128,8 +128,13 @@ export class CreateLeadDto {
 
     @IsString()
     @IsOptional()
-    @MaxLength(30, { message: 'The description must be less than 255 characters.' })
+    @MaxLength(255, { message: 'The description must be less than 255 characters.' })
     description?: string;
+
+    @IsString()
+    @IsOptional()
+    @MaxLength(20, { message: 'The bom must be less than 20 characters.' })
+    bom?: string;
 
     @IsNotEmpty({ message: 'The employee count field is required.' })
     @IsString()
