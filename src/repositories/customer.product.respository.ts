@@ -6,8 +6,13 @@ import Customer from '../models/customer';
 import Product from '../models/product';
 import { log } from '../config/logger.config';
 import Category from '../models/category';
+import { CustomerRepository } from './customer.repository';
 
 export class CustomerProductRepository {
+    private customerRepository:CustomerRepository;
+    constructor() {
+        this.customerRepository = new CustomerRepository();
+    }
 
     public getAll = async (params: any): Promise<CustomerProduct[] | any> => {
         const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, products } = params;
@@ -125,6 +130,22 @@ export class CustomerProductRepository {
         } catch (error: any) {
             console.log(error);
             log.error("Error in CustomerProductRepository delete method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public changeStage = async (id: number, field: string, data: any) => {
+        try {
+            const updateData = { [field]: data[field] };
+            const result = await CustomerProduct.findByPk(id)
+            if (!result) {
+                return false;
+            }
+            await CustomerProduct.update(updateData, { where: { id } });
+            return await this.customerRepository.showProduct(id, false);
+        } catch (error: any) {
+            console.log(error);
+            log.error("Error in CustomerProductRepository changeStage method", error);
             throw new Error(error.message);
         }
     }

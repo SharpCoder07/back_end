@@ -61,4 +61,29 @@ export class CustomerProductService {
             throw new Error(error.message);
         }
     }
+
+    public changeStage = async (id: number, field: string,  data: any) => {
+        try {
+            const result = await this.customerProductRepository.changeStage(id, field, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.STAGE_CHANGE,
+                    data: "Customer product id: " + id + field + + data.stage || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Customer product stage changed to ' + data.stage
+                }
+                await this.systemLogsService.create(logData);
+                }
+            return result;
+        } catch (error: any) {
+            log.error("Error in SubscriptionTicketService changeStage method", error);
+            throw new Error(error.message);
+        }
+    }
 }

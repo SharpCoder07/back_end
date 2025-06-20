@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import Customer from './customer';
 import Product from './product';
+import CallLogs from './call.logs';
 
 @Table({
     tableName: 'customer_product',
@@ -64,10 +65,14 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.ENUM('active', 'inactive', 'renewed', 'expired'), field: "status", defaultValue: 'active'})
     status!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.ENUM('no-action', 'intent-received', 'lost', 'call-not-answered', 'upgrade', 'po-received', 'payment-received'), field: "stage", defaultValue: 'no-action'})
+    stage!: string;
+
     @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
     customer!: Customer;
 
-    @BelongsTo(() => Product)
+    @BelongsTo(() => Product, { foreignKey: 'product_id', as: 'product' })
     product!: Product;
 
     @HasMany(() => CustomerProduct, { foreignKey: 'parent_id', as: 'children' })
