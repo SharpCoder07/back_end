@@ -63,6 +63,11 @@ module.exports = {
         allowNull: false,
         defaultValue: 'active'
       },
+      stage: {
+        type: Sequelize.ENUM('no-action', 'intent-received', 'lost', 'call-not-answered', 'upgrade', 'po-received', 'payment-received'),
+        defaultValue: 'no-action',
+        allowNull: true,
+      },
       start_date: {
         type: Sequelize.DATE,
         allowNull: true

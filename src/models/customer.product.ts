@@ -65,6 +65,10 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.ENUM('active', 'inactive', 'renewed', 'expired'), field: "status", defaultValue: 'active'})
     status!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.ENUM('no-action', 'intent-received', 'lost', 'call-not-answered', 'upgrade', 'po-received', 'payment-received'), field: "stage", defaultValue: 'no-action'})
+    stage!: string;
+
     @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
     customer!: Customer;
 
