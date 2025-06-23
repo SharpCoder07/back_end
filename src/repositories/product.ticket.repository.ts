@@ -5,14 +5,17 @@ import { log } from "../config/logger.config";
 import User from "../models/user";
 import Customer from "../models/customer";
 import { Op } from "sequelize";
-import { LIMIT, OFFSET, ProductTicketAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, ProductTicketAllowedFields, SORT_BY, SORT_ORDER } from '../utils/enum.data';
 import { applyFilters } from "../utils/filters.helper";
 import CustomerProduct from "../models/customer.product";
 import Employee from "../models/employee";
 import Designation from "../models/designation";
 
 export class ProductTicketRepository extends BaseRepository<ProductTicket> {
-    public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<any> {
+    public async getAll(params: any): Promise<any> {
+        const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, groupBy } = params;
+        const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
+        const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
         try {
             const whereClause: any = {};
             if (search) {
@@ -82,18 +85,20 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 where: whereClause,
                 include: includeOptions,
             });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = pageOffset / pageLimit + 1;
             const tickets = await ProductTicket.findAll({
                 where: whereClause,
-                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
-                offset: offset || OFFSET,
+                order: [[sortBy, sortOrder]],
+                limit: pageLimit,
+                offset: pageOffset,
                 include: includeOptions,
-                logging: true
+                // logging: true
             });
 
-            return { totalRecords, filteredRecords, totalPages, currentPage, tickets };
+            return { totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatusProductTickets(tickets) : tickets
+
+             };
         } catch (error: any) {
             log.error("Error in get all product tickets", error);
             throw new Error(error.message);
@@ -306,7 +311,13 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 order: [[sortBy, sortOrder]]
             });
 
-            return { tickets, totalRecords, filteredRecords, totalPages, currentPage };
+            return { 
+                tickets, 
+                totalRecords, 
+                filteredRecords, 
+                totalPages, 
+                currentPage 
+            };
         } catch (error: any) {
             log.error("", error);
             throw new Error(error);
@@ -356,4 +367,16 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
             throw new Error(error.message);
         }
     }
+
+    private async groupByStatusProductTickets(tickets: ProductTicket[]) {
+            const groupedProductTickets = tickets.reduce((acc: any, ticket) => {
+                const status = ticket.status;
+                if (!acc[status]) {
+                    acc[status] = [];
+                }
+                acc[status].push(ticket);
+                return acc;
+            }, {});
+            return groupedProductTickets;
+        }
 }
