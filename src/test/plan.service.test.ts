@@ -121,8 +121,20 @@ describe('PlanService', () => {
 
     describe('findAll', () => {
         it('should retrieve all plans', async () => {
-            const result = await planService.index('test', 10, 0, 'name', 'ASC');
-            expect(result).toEqual([]);
+            const expectedResponse = {
+                plans: [],
+                meta: {
+                    totalRecords: 0,
+                    filteredRecords: 0,
+                    totalPages: 0,
+                    currentPage: 1,
+                    perPage: 10,
+                    hasNextPage: false,
+                    hasPrevPage: false,
+                }
+            };
+            const result = await planService.index('test', 10, 0, 'name', 'ASC', 'active');
+            expect(result).toEqual(expectedResponse);
             expect(mockPlanFindAll).toHaveBeenCalledWith({
                 include: [
                     {
@@ -151,7 +163,7 @@ describe('PlanService', () => {
                 order: [['name', 'ASC']],
             });
             expect(mockPlanFindAll).toHaveBeenCalledTimes(1);
-            expect(mockPlanCount).toHaveBeenCalledTimes(0);
+            expect(mockPlanCount).toHaveBeenCalledTimes(2);
         });
     });
 })
