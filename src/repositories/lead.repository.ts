@@ -6,7 +6,6 @@ import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
 import Customer from "../models/customer";
-import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { ACTION, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { SystemLogsService } from "../services/system.logs.services";
@@ -215,6 +214,11 @@ export class LeadRepository extends BaseRepository<Lead> {
             }
             if (filters) {
                 applyFilters(filters, whereClause, LeadAllowedFields);
+            }
+            if (filters['start_date'] && filters['end_date']) {
+                whereClause.createdAt = {
+                    [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
+                };
             }
 
             const totalRecords = await Lead.count();
