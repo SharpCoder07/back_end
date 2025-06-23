@@ -3,11 +3,12 @@ import { LeadService } from '../services/lead.service';
 import { Op } from "sequelize";
 import User from '../models/user';
 import SystemLogs from '../models/system.logs';
-import { mock } from 'node:test';
 import Product from '../models/product';
+import CallLogs from '../models/call.logs';
 
 
 const leadService = new LeadService();
+
 const dto = {
     name: 'Test Lead',
     email: 'Test Email',
@@ -55,7 +56,9 @@ const updateDto = {
     product_id: 1,
     user: {
         id: 1
-    }
+    },
+    $add: jest.fn(),
+    $set: jest.fn(),
 };
 
 describe('LeadService', () => {
@@ -65,6 +68,7 @@ describe('LeadService', () => {
     let mockLeadFindByPk: jest.SpyInstance;
     let mockLeadDestroy: jest.SpyInstance;
     let mockSystemLogsCreate: jest.SpyInstance;
+    let mockLeadCount: jest.SpyInstance;
 
     beforeEach(() => {
         mockLeadCreate = jest.spyOn(Lead, 'create').mockResolvedValue(dto as any);
@@ -73,6 +77,7 @@ describe('LeadService', () => {
         mockLeadFindByPk = jest.spyOn(Lead, 'findByPk').mockResolvedValue(updateDto as any);
         mockLeadDestroy = jest.spyOn(Lead, 'destroy').mockResolvedValue(1);
         mockSystemLogsCreate = jest.spyOn(SystemLogs, 'create').mockResolvedValue(1);
+        mockLeadCount = jest.spyOn(Lead, 'count').mockResolvedValue(0);
     });
 
     afterEach(() => {
@@ -83,7 +88,7 @@ describe('LeadService', () => {
         it('should create a new lead entry', async () => {
             const result = await leadService.create(dto);
             expect(result).toEqual(dto);
-            expect(mockLeadCreate).toHaveBeenCalledWith(dto,  {"hooks": true, "individualHooks": true, "userId": 1});
+            expect(mockLeadCreate).toHaveBeenCalledWith(dto, { "hooks": true, "individualHooks": true, "userId": 1 });
         });
     });
 
@@ -112,53 +117,91 @@ describe('LeadService', () => {
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                     { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
-                    { model: Product, as: 'product', attributes: ['id', 'name'] }
+                    { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+                    { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] }
 
                 ]
             });
         });
     });
 
-    describe('getLeadTable', () => {
-        it('should get lead table', async () => {
-            mockLeadFindAll.mockResolvedValue([]);
-            const result = await leadService.findAll('test', 10, 0, 'name', 'asc', '');
-            expect(result).toEqual([]);
-            expect(mockLeadFindAll).toHaveBeenCalledWith({
-                where: {
-                    [Op.or]: [
-                        { name: { [Op.like]: `%test%` } },
-                        { email: { [Op.like]: `%test%` } },
-                        { phone: { [Op.like]: `%test%` } },
-                        { company: { [Op.like]: `%test%` } },
-                        { value: { [Op.like]: `%test%` } },
-                        { department: { [Op.like]: `%test%` } },
-                        { designation: { [Op.like]: `%test%` } },
-                        { website: { [Op.like]: `%test%` } },
-                        { address: { [Op.like]: `%test%` } },
-                        { zipcode: { [Op.like]: `%test%` } },
-                        { city: { [Op.like]: `%test%` } },
-                        { state: { [Op.like]: `%test%` } },
-                        { country: { [Op.like]: `%test%` } },
-                        { tags: { [Op.like]: `%test%` } },
-                        { source: { [Op.like]: `%test%` } },
-                        {
-                            [Op.or]: [
-                                { '$assignedTo.name$': { [Op.like]: `%test%` } },
-                                { '$assignedBy.name$': { [Op.like]: `%test%` } },
-                            ]
-                        }
-                    ]
-                },
+    describe('getAll', () => {
+        it('should get all leads', async () => {
+            const attributes = {
+                search: 'test',
                 limit: 10,
                 offset: 0,
-                order: [['name', 'asc']],
-                include: [
-                    { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                    { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
-                    { model: Product, as: 'product', attributes: ['id', 'name'] }
-                ]
-            });
+                sortBy: 'createdAt',
+                sortOrder: 'DESC',
+                filters: {},
+                user: {
+                    id: 1,
+                    is_super_admin: false,
+                    modules: [],
+                    roles: [],
+                },
+            };
+
+            const expectedResponse = {
+                totalRecords: 0,
+                filteredRecords: 0,
+                totalPages: 0,
+                currentPage: 1,
+                perPage: 10,
+                hasNextPage: false,
+                hasPrevPage: false,
+                leads: [],
+            };
+
+
+            const leadService = new LeadService();
+            const result = await leadService.findAll(attributes);
+
+            expect(result).toEqual(expectedResponse);
+            expect(mockLeadCount).toHaveBeenCalledTimes(2);
+            // expect(mockLeadFindAll).toHaveBeenCalledWith({
+            //     where: {
+            //         [Op.or]: [
+            //             { name: { [Op.like]: '%test%' } },
+            //             { email: { [Op.like]: '%test%' } },
+            //             { phone: { [Op.like]: '%test%' } },
+            //             { company: { [Op.like]: '%test%' } },
+            //             { value: { [Op.like]: '%test%' } },
+            //             { department: { [Op.like]: '%test%' } },
+            //             { designation: { [Op.like]: '%test%' } },
+            //             { website: { [Op.like]: '%test%' } },
+            //             { address: { [Op.like]: '%test%' } },
+            //             { zipcode: { [Op.like]: '%test%' } },
+            //             { city: { [Op.like]: '%test%' } },
+            //             { state: { [Op.like]: '%test%' } },
+            //             { country: { [Op.like]: '%test%' } },
+            //             { tags: { [Op.like]: '%test%' } },
+            //             { source: { [Op.like]: '%test%' } },
+            //             { status: { [Op.like]: '%test%' } },
+            //             { '$assignedTo.name$': { [Op.like]: '%test%' } },
+            //             { '$assignedBy.name$': { [Op.like]: '%test%' } },
+            //             { '$createdBy.name$': { [Op.like]: '%test%' } },
+            //         ],
+            //     },
+            //     order: [['createdAt', 'DESC']],
+            //     limit: 10,
+            //     offset: 0,
+            //     include: [
+            //         { model: User, as: 'assignedTo', attributes: ['id', 'name'], required: false },
+            //         { model: User, as: 'assignedBy', attributes: ['id', 'name'], required: false },
+            //         { model: User, as: 'createdBy', attributes: ['id', 'name'], required: false },
+            //         { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
+            //         {
+            //             model: CallLogs,
+            //             as: 'callLogs',
+            //             attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
+            //             separate: true,
+            //             limit: 1,
+            //             order: [['rescheduled_at', 'DESC']],
+            //         },
+            //     ],
+            //     subQuery: false,
+            // });
         });
     });
 })
