@@ -155,8 +155,11 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, user: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
+    public async findAll(attributes:any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
+            const {search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy} = attributes;
+            const pageLimit = parseInt(limit) || LIMIT;
+            const pageOffset = parseInt(offset) || OFFSET;
             const includeClause = [
                 { model: User, as: 'assignedTo', attributes: ['id', 'name'], required: false },
                 { model: User, as: 'assignedBy', attributes: ['id', 'name'], required: false },
@@ -221,9 +224,9 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             const leads = await Lead.findAll({
                 where: whereClause,
-                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
-                offset: offset || OFFSET,
+                order: [[sortBy, sortOrder ]],
+                limit: pageLimit,
+                offset:pageOffset,
                 include: callLogsInclude,
                 subQuery: false, // 👈 important
             });
@@ -236,7 +239,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 perPage: limit,
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
-                leads,
+                leads: groupBy === 'status' ? await this.groupByStatusLeads(leads) : leads,
             };
 
         } catch (error: any) {
@@ -401,5 +404,17 @@ export class LeadRepository extends BaseRepository<Lead> {
             log.error("Error in exporting leads", error);
             throw new Error(error.message);
         }
+    }
+
+    private async groupByStatusLeads(leads: Lead[]) {
+        const groupedLeads = leads.reduce((acc: any, lead) => {
+            const status = lead.status;
+            if (!acc[status]) {
+                acc[status] = [];
+            }
+            acc[status].push(lead);
+            return acc;
+        }, {});
+        return groupedLeads;
     }
 }
