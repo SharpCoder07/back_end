@@ -19,8 +19,8 @@ export class ProductTicketsController {
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search, limit, offset, sortBy, sortOrder, filters } = req.query || {};
-            const productTickets = await this.productTicketService.getAll(search as string, limit ? parseInt(limit as any) : LIMIT, offset ? parseInt(offset as any) : OFFSET, sortBy as string, sortOrder as any, filters as any);
+            const params = req.query || {};
+            const productTickets = await this.productTicketService.getAll(params as any);
             if (!productTickets) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "No productTickets");
             }

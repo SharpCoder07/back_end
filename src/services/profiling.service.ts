@@ -125,8 +125,8 @@ export class ProfilingService {
             throw new Error(error.message);
         }
     }
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string, user: any) {
-        return await this.repository.findAll(search, limit, offset, sortBy, sortOrder, filters, type, user);
+    public async findAll(attributes: any) {
+        return await this.repository.findAll(attributes);
     }
 
     public async changeStatus(id: number, data: any) {

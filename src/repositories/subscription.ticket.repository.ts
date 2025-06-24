@@ -15,7 +15,7 @@ import Designation from "../models/designation";
 export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTicket> {
     public async findAll(params: any): Promise<SubscriptionTicket[] | any> {
         try {
-            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, customer_id = '' } = params || {};
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, customer_id = '', groupBy } = params || {};
             const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
             const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
             const whereClause: any = {};
@@ -77,6 +77,9 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 whereClause['$subscription.customer.id$'] = customer_id;
             }
             const totalRecords = await SubscriptionTicket.count();
+            const unAssignedCount = await SubscriptionTicket.count({
+                where: { assigned_to: null },
+            });
             const filteredRecords = await SubscriptionTicket.count({
                 where: whereClause,
                 include: includeOptions
@@ -90,7 +93,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 offset: pageOffset,
                 include: includeOptions
             });
-            return { tickets, totalRecords, filteredRecords, totalPages, currentPage };
+            return { unAssignedCount, totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatus(tickets) : tickets };
 
         } catch (error: Error | any) {
             log.error("Error in find all subscription tickets", error);
@@ -129,11 +132,12 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                         model: Subscription,
                         include: [
                             { model: Plan, attributes: ['id', 'name', 'no_of_tickets'] },
-                            { model: Customer, as: 'customer', attributes: ['id', 'company'],
+                            {
+                                model: Customer, as: 'customer', attributes: ['id', 'company'],
                                 include: [
                                     {
                                         model: Employee,
-                                        as : 'employees',
+                                        as: 'employees',
                                         attributes: ['id', 'first_name', 'last_name', 'phone', 'email'],
                                         include: [
                                             {
@@ -144,7 +148,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                                         ]
                                     }
                                 ]
-                             },
+                            },
                         ],
                     }
                 ]
@@ -253,5 +257,17 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
             log.error("Error in SubscriptionTicketService getByCustomerId method", error);
             throw new Error(error.message);
         }
+    }
+
+    private async groupByStatus(tickets: SubscriptionTicket[]) {
+        const groupedSubscriptionTickets = tickets.reduce((acc: any, ticket) => {
+            const status = ticket.status;
+            if (!acc[status]) {
+                acc[status] = [];
+            }
+            acc[status].push(ticket);
+            return acc;
+        }, {});
+        return groupedSubscriptionTickets;
     }
 }

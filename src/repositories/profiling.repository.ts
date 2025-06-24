@@ -177,8 +177,11 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any, type: string, user?: any) {
+    public async findAll( attributes: any): Promise<any> {
         try {
+            const {search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy, type = ''} = attributes;
+            const pageLimit = parseInt(limit) || LIMIT;
+            const pageOffset = parseInt(offset) || OFFSET;
             let whereClause: any = search
                 ? {
                     [Op.or]: [
@@ -221,6 +224,21 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             if (filters) {
                 applyFilters(filters, whereClause, ProfilingAllowedFields);
             }
+
+            if (filters['start_date'] && filters['end_date']) {
+                const startDate = new Date(filters['start_date']);
+                const endDate = new Date(filters['end_date']);
+
+                // Ensure full end of the day is included
+                endDate.setHours(23, 59, 59, 999);
+
+                whereClause.createdAt = {
+                    [Op.gte]: startDate,
+                    [Op.lte]: endDate,
+                };
+            }
+
+            console.log('whereClause', whereClause);
             const includeClause = [
                 {
                     model: User,
@@ -271,10 +289,10 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
 
             const data = await Profiling.findAll({
                 where: whereClause,
-                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
-                offset: offset || OFFSET,
-                include: callLogsInclude
+                order: [[sortBy, sortOrder]],
+                limit: pageLimit,
+                offset: pageOffset,
+                include: callLogsInclude,
             });
             return {
                 totalRecords,

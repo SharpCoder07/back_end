@@ -14,7 +14,7 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
     public async getAll(params: any) {
         try {
-            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, customer_id = '' } = params || {};
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, customer_id = '', groupBy } = params || {};
             const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
             const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
             const whereClause: any = {};
@@ -73,6 +73,9 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 },
             ];
             const totalRecords = await AnonymousTicket.count();
+            const unAssignedCount = await AnonymousTicket.count({
+                where: { assigned_to: null },
+            });
             const filteredRecords = await AnonymousTicket.count({
                 where: whereClause,
                 include: includeOptions,
@@ -87,7 +90,7 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 include: includeOptions,
             });
 
-            return { totalRecords, filteredRecords, totalPages, currentPage, tickets };
+            return { unAssignedCount, totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatus(tickets) : tickets };
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketRepository getAll method", error);
             throw new Error(error.message);
@@ -244,5 +247,17 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
             throw new Error(error.message);
         }
     }
+
+     private async groupByStatus(tickets: AnonymousTicket[]) {
+            const groupedAnonymousTickets = tickets.reduce((acc: any, ticket) => {
+                const status = ticket.status;
+                if (!acc[status]) {
+                    acc[status] = [];
+                }
+                acc[status].push(ticket);
+                return acc;
+            }, {});
+            return groupedAnonymousTickets;
+        }
 
 }

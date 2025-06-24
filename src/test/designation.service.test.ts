@@ -3,6 +3,7 @@ import { DesignationService } from "../services/designation.service";
 import { Op } from "sequelize";
 import SystemLogs from '../models/system.logs';
 import Department from "../models/department";
+import User from "../models/user";
 
 // Create instances of the repository and service
 const designationService = new DesignationService();
@@ -42,6 +43,8 @@ describe('DesignationService', () => {
     let mockDesignationDestroy: jest.SpyInstance;
     let mockSystemLogsCreate: jest.SpyInstance;
     let mockDesignationCount: jest.SpyInstance;
+    let mockDesignationFindOne: jest.SpyInstance;
+    let mockUserFindAll: jest.SpyInstance;
 
     beforeEach(() => {
         mockDesignationCreate = jest.spyOn(Designation, 'create').mockResolvedValue(dto as any);
@@ -51,6 +54,8 @@ describe('DesignationService', () => {
         mockDesignationDestroy = jest.spyOn(Designation, 'destroy').mockResolvedValue(1);
         mockSystemLogsCreate = jest.spyOn(SystemLogs, 'create').mockResolvedValue(1);
         mockDesignationCount = jest.spyOn(Designation, 'count').mockResolvedValue(0);
+        mockDesignationFindOne = jest.spyOn(Designation, 'findOne').mockResolvedValue(null);
+        mockUserFindAll = jest.spyOn(User, 'findAll').mockResolvedValue([]);
     });
 
     afterEach(() => {
@@ -63,6 +68,11 @@ describe('DesignationService', () => {
     } as unknown as Response;
 
     describe('create', () => {
+        it('should throw an error if designation already exists', async () => {
+            mockDesignationFindOne.mockResolvedValue(dto as any);
+            await expect(designationService.create(dto)).rejects.toThrow('Designation with this department already exist');
+        });
+
         it('should create a new designation entry', async () => {
             const result = await designationService.create(dto);
             expect(result).toEqual(dto);
@@ -119,6 +129,14 @@ describe('DesignationService', () => {
     });
 
     describe('delete', () => {
+        it('should throw an error if designation does not exist', async () => {
+            mockDesignationFindByPk.mockResolvedValue(null);
+            await expect(designationService.delete(1, logData)).rejects.toThrow('Designation not found');
+         });
+        it('should throw an error if designation is assigned to users', async () => {
+            mockUserFindAll.mockResolvedValue([{ id: 1 }]);
+            await expect(designationService.delete(1, logData)).rejects.toThrow('Cannot delete designation because it is assigned to users.');
+        });
         it('should delete an existing designation entry', async () => {
             const result = await designationService.delete(1, logData);
             expect(result).toBe(1);

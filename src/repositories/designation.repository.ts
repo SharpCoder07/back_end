@@ -69,7 +69,7 @@ export class DesignationRepository extends BaseRepository<Designation> {
 
     public async delete(id: number): Promise<Designation | any> {
         try {
-            const result = Designation.findByPk(id);
+            const result = await Designation.findByPk(id);
             if (!result) {
                 return false;
             }
