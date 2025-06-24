@@ -33,13 +33,21 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 ];
 
             }
-            if (filters && filters['start_date'] && filters['end_date']) {
-                whereClause.createdAt = {
-                    [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
-                };
-            }
+
             if (filters) {
                 applyFilters(filters, whereClause, AnonymousTicketAllowedFields);
+            }
+            if (filters && filters['start_date'] && filters['end_date']) {
+                const startDate = new Date(filters['start_date']);
+                const endDate = new Date(filters['end_date']);
+
+                // Ensure full end of the day is included
+                endDate.setHours(23, 59, 59, 999);
+
+                whereClause.createdAt = {
+                    [Op.gte]: startDate,
+                    [Op.lte]: endDate,
+                };
             }
             if (customer_id) {
                 whereClause.customer_id = customer_id;
