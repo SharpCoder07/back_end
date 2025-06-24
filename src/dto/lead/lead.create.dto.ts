@@ -111,7 +111,6 @@ export class CreateLeadDto {
     )
     status?: string;
 
-
     @IsNumber()
     @IsExists(User, { message: 'The assigned user id is not valid.' })
     @IsOptional()
@@ -121,6 +120,16 @@ export class CreateLeadDto {
     @IsExists(User, { message: 'The assigned by id is not valid.' })
     @IsOptional()
     assigned_by!: number;
+
+    @IsNumber()
+    @IsExists(User, { message: 'The field visit assigned user id is not valid.' })
+    @IsOptional()
+    fv_assigned_to!: number;
+
+    @IsNumber()
+    @IsExists(User, { message: 'The field visit assigned by id is not valid.' })
+    @IsOptional()
+    fv_assigned_by!: number;
 
     @IsArray()
     @IsOptional()

@@ -54,7 +54,9 @@ export class LeadRepository extends BaseRepository<Lead> {
                 {
                     include: [
                         { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                        { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                        { model: User, as: 'assignedBy', attributes: ['id', 'name'] },                        
+                        { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
+                        { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
                         { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                         { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
                     ]
@@ -88,7 +90,6 @@ export class LeadRepository extends BaseRepository<Lead> {
 
     async update(id: number, data: any): Promise<Lead | any> {
         try {
-            console.log("Updating lead with ID:", id, "and data:", data);
             const lead = await Lead.findByPk(id);
             const products = data.products || [];
 
@@ -160,8 +161,10 @@ export class LeadRepository extends BaseRepository<Lead> {
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             const includeClause = [
-                { model: User, as: 'assignedTo', attributes: ['id', 'name'], required: false },
-                { model: User, as: 'assignedBy', attributes: ['id', 'name'], required: false },
+                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },                        
+                { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
+                { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
                 { model: User, as: 'createdBy', attributes: ['id', 'name'],  required: false },
                 { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
 

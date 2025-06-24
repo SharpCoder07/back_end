@@ -43,6 +43,15 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         model: User,
                         as: 'assignedBy',
                         attributes: ['id', 'name']
+                    },                    {
+                        model: User,
+                        as: 'fvAssignedTo',
+                        attributes: ['id', 'name']
+                    },
+                    {
+                        model: User,
+                        as: 'fvAssignedBy',
+                        attributes: ['id', 'name']
                     },
                     {
                         model: User,
@@ -190,7 +199,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         { source: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
                         { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
-                        { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
+                        { '$assignedBy.name$': { [Op.like]: `%${search}%` } },                        
+                        { '$fvAssignedTo.name$': { [Op.like]: `%${search}%` } },
+                        { '$fvAssignedBy.name$': { [Op.like]: `%${search}%` } },
                         { '$createdBy.name$': { [Op.like]: `%${search}%` } },
                         { '$product.name$': { [Op.like]: `%${search}%` } }
                     ],
@@ -237,6 +248,15 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 {
                     model: User,
                     as: 'assignedBy',
+                    attributes: ['id', 'name']
+                },                {
+                    model: User,
+                    as: 'fvAssignedTo',
+                    attributes: ['id', 'name']
+                },
+                {
+                    model: User,
+                    as: 'fvAssignedBy',
                     attributes: ['id', 'name']
                 },
                 {

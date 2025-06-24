@@ -25,7 +25,7 @@ export class ProfilingService {
     }
     public async create(data: any) {
         try {
-            const result = await this.repository.create(data);
+            const result = await this.repository.create({...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
             if (!result) {
                 throw new Error("Profiling not created");
             } else {
@@ -50,7 +50,7 @@ export class ProfilingService {
     }
     public async update(id: number, data: any) {
         try {
-            const result = await this.repository.update(id, data);
+            const result = await this.repository.update(id, {...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
             if (!result) {
                 return false;
             } else {

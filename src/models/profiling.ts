@@ -122,11 +122,25 @@ export class Profiling extends Model<Profiling> {
   @ForeignKey(() => User)
   @Column({
     type: DataType.INTEGER,
+    allowNull: true,
+    field: 'fv_assigned_to',
+  })
+  fv_assigned_to!: number;
+
+  @ForeignKey(() => User)
+  @Column({
+    type: DataType.INTEGER,
+    allowNull: true,
+    field: 'fv_assigned_by',
+  })
+  fv_assigned_by!: number;
+
+  @ForeignKey(() => User)
+  @Column({
+    type: DataType.INTEGER,
     allowNull: true
   })
   public created_by?: number
-
-
 
   @Column({
     type: DataType.STRING(10)
@@ -141,6 +155,12 @@ export class Profiling extends Model<Profiling> {
 
   @BelongsTo(() => User, { as: 'assignedBy', foreignKey: 'assigned_by' })
   assignedBy?: User;
+
+  @BelongsTo(() => User, { as: 'fvAssignedTo', foreignKey: 'fv_assigned_to' })
+  fvAssignedTo!: User;
+
+  @BelongsTo(() => User, { as: 'fvAssignedBy', foreignKey: 'fv_assigned_by' })
+  fvAssignedBy!: User;
 
   @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
   createdBy?: User;

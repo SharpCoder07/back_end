@@ -87,6 +87,16 @@ export class CreateProfilingDto {
     @IsOptional()
     assigned_by!: number
 
+    @IsNumber()
+    @IsExists(User, { message: 'The field visit assigned user id is not valid.' })
+    @IsOptional()
+    fv_assigned_to!: number;
+
+    @IsNumber()
+    @IsExists(User, { message: 'The field visit assigned by id is not valid.' })
+    @IsOptional()
+    fv_assigned_by!: number;
+
     @IsOptional()
     @IsString()
     employee_count!: string;

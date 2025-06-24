@@ -68,6 +68,7 @@ export class LeadsController {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
+            console.log('Update Lead Data:', data);
             const leadDto = plainToClass(UpdateLeadDto, { ...data, id: id });
             const errors = await validate(leadDto);
             if (errors.length > 0) {
@@ -77,7 +78,6 @@ export class LeadsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Lead not found', "");
             }
-            
 
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead updated successfully");
         } catch (error: Error | any) {
