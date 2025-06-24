@@ -153,6 +153,20 @@ export class Lead extends Model<Lead> {
   @ForeignKey(() => User)
   @Column({
     type: DataType.INTEGER,
+    field: 'fv_assigned_to',
+  })
+  fv_assigned_to!: number;
+
+  @ForeignKey(() => User)
+  @Column({
+    type: DataType.INTEGER,
+    field: 'fv_assigned_by',
+  })
+  fv_assigned_by!: number;
+
+  @ForeignKey(() => User)
+  @Column({
+    type: DataType.INTEGER,
     field: 'created_by',
   })
   created_by!: number;
@@ -172,6 +186,12 @@ export class Lead extends Model<Lead> {
 
   @BelongsTo(() => User, { as: 'assignedBy', foreignKey: 'assigned_by' })
   assignedBy!: User;
+
+  @BelongsTo(() => User, { as: 'fvAssignedTo', foreignKey: 'fv_assigned_to' })
+  fvAssignedTo!: User;
+
+  @BelongsTo(() => User, { as: 'fvAssignedBy', foreignKey: 'fv_assigned_by' })
+  fvAssignedBy!: User;
 
   @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
   createdBy!: User;

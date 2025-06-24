@@ -69,6 +69,7 @@ export class ProfilingsController {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
          const result = await this.profilingService.update(Number(req.params.id), dto);
+         console.log("Update result:", result);
          if(result){
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Profiling updated successfully");
          }

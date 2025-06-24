@@ -115,6 +115,26 @@ module.exports = {
         onUpdate: 'CASCADE',
         index: true
       },
+      fv_assigned_to: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
+      fv_assigned_by: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
       description: {
         type: DataTypes.STRING(255),
         allowNull: true
