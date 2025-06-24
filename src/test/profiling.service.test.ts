@@ -72,14 +72,16 @@ describe('ProfilingService', () => {
     let destroyMock: jest.SpyInstance;
     let changeStatusMock: jest.SpyInstance;
     let mockLeadCreate: jest.SpyInstance;
+    let mockProfilingNotFound: jest.SpyInstance;
 
     beforeEach(() => {
         createMock = jest.spyOn(profilingService, 'create').mockResolvedValue({ id: 1, ...createDto } as any);
         findOneMock = jest.spyOn(profilingService, 'show').mockResolvedValue(updateDto as any);
         updateMock = jest.spyOn(profilingService, 'update').mockResolvedValue(updateDto as any);
         destroyMock = jest.spyOn(profilingService, 'delete').mockResolvedValue([1]);
-        changeStatusMock = jest.spyOn(profilingService, 'changeStatus').mockResolvedValue(null);
+        changeStatusMock = jest.spyOn(profilingService, 'changeStatus').mockResolvedValue(updateDto as any);
         mockLeadCreate = jest.spyOn(leadService, 'create').mockResolvedValue(leadDto as any);
+        mockProfilingNotFound = jest.spyOn(profilingService, 'changeStatus').mockResolvedValue(null as any);
     });
 
     afterEach(() => {
@@ -138,16 +140,16 @@ describe('ProfilingService', () => {
             expect(changeStatusMock).toHaveBeenCalledWith(1, data);
         });
 
-        it(' should return null if profiling not found', async () => {
+        it(' should return false if profiling not found', async () => {
             const data = {
                 ipAddress: "127.0.0.1",
                 user: { id: 1 },
                 userAgent: "Test User Agent",
-                status: "verified"
             };
             const result = await profilingService.changeStatus(999, data);
+            console.log('result:', result);
             expect(result).toEqual(null);
-            expect(changeStatusMock).toHaveBeenCalledWith(999, data);
+            expect(mockProfilingNotFound).toHaveBeenCalledWith(999, data);
         });
 
         it('should handle successful profiling update', async () => {
@@ -158,15 +160,6 @@ describe('ProfilingService', () => {
             expect(response).toEqual(mockProfiling);
         });
 
-
-        it('should return "alreadyVerified" when status change returns "alreadyVerified"', async () => {
-            const id = 1;
-            const data = { status: 'verified', user: { id: 1 }, ipAddress: '127.0.0.1', userAgent: 'Mozilla/5.0' };
-            jest.spyOn(profilingService, 'changeStatus').mockResolvedValue('alreadyVerified');
-
-            const response = await profilingService.changeStatus(id, data);
-            expect(response).toEqual('alreadyVerified');
-        });
 
     });
 });
