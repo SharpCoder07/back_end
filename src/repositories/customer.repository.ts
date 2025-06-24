@@ -38,7 +38,7 @@ export interface RowData {
 const planservice = new PlansService();
 export class CustomerRepository extends BaseRepository<Customer> {
     public async findAll(params: any): Promise<Customer[] | any> {
-        const { search, filters, limit, offset, sortBy, sortOrder } = params;
+        const { search, filters = {}, limit, offset, sortBy, sortOrder } = params;
         const pageLimit = parseInt(limit) || LIMIT;
         const pageOffset = parseInt(offset) || OFFSET;
         try {
@@ -66,6 +66,19 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 : {};
             if (filters) {
                 applyFilters(filters, whereClause, CustomerAllowedFields);
+            }
+
+             if (filters['start_date'] && filters['end_date']) {
+                const startDate = new Date(filters['start_date']);
+                const endDate = new Date(filters['end_date']);
+
+                // Ensure full end of the day is included
+                endDate.setHours(23, 59, 59, 999);
+
+                whereClause.createdAt = {
+                    [Op.gte]: startDate,
+                    [Op.lte]: endDate,
+                };
             }
             const totalRecords = await Customer.count();
 

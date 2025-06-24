@@ -73,6 +73,9 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 },
             ];
             const totalRecords = await AnonymousTicket.count();
+            const unAssignedCount = await AnonymousTicket.count({
+                where: { assigned_to: null },
+            });
             const filteredRecords = await AnonymousTicket.count({
                 where: whereClause,
                 include: includeOptions,
@@ -87,7 +90,7 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 include: includeOptions,
             });
 
-            return { totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatus(tickets) : tickets };
+            return { unAssignedCount, totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatus(tickets) : tickets };
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketRepository getAll method", error);
             throw new Error(error.message);

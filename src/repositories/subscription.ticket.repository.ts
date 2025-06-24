@@ -77,6 +77,9 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 whereClause['$subscription.customer.id$'] = customer_id;
             }
             const totalRecords = await SubscriptionTicket.count();
+            const unAssignedCount = await SubscriptionTicket.count({
+                where: { assigned_to: null },
+            });
             const filteredRecords = await SubscriptionTicket.count({
                 where: whereClause,
                 include: includeOptions
@@ -90,7 +93,7 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 offset: pageOffset,
                 include: includeOptions
             });
-            return { totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatus(tickets) : tickets };
+            return { unAssignedCount, totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatus(tickets) : tickets };
 
         } catch (error: Error | any) {
             log.error("Error in find all subscription tickets", error);

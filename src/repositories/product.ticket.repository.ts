@@ -81,6 +81,9 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 },
             ];
             const totalRecords = await ProductTicket.count();
+            const unAssignedCount = await ProductTicket.count({
+                where: { assigned_to: null },
+            });
             const filteredRecords = await ProductTicket.count({
                 where: whereClause,
                 include: includeOptions,
@@ -96,7 +99,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 // logging: true
             });
 
-            return { totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatusProductTickets(tickets) : tickets
+            return { unAssignedCount, totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatusProductTickets(tickets) : tickets
 
              };
         } catch (error: any) {
