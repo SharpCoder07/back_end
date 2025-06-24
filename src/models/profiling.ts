@@ -8,7 +8,7 @@ import CallLogs from './call.logs';
   paranoid: true, // Enables soft deletes
   defaultScope: {
     attributes: {
-      exclude: ['createdAt', 'updatedAt', 'deletedAt'] // Exclude timestamps by default
+      exclude: ['updatedAt', 'deletedAt'] // Exclude timestamps by default
     }
   }
 })
