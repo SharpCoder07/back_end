@@ -13,5 +13,7 @@ fieldVisitRoutes.put("/:id", checkPermission('field_visit', 'edit'), fieldVisits
 fieldVisitRoutes.delete("/:id",checkPermission('field_visit', 'delete'), fieldVisitsController.delete);
 fieldVisitRoutes.post('/assign/:id', checkPermission('field_visit', 'assign'), fieldVisitsController.assign);
 fieldVisitRoutes.post('/change/status/:id', checkPermission('field_visit', 'change_field'), fieldVisitsController.changeStatus);
+fieldVisitRoutes.get('/dynamic/list', checkPermission('field_visit', 'read'), fieldVisitsController.getListByField);
+
 
 export default fieldVisitRoutes;

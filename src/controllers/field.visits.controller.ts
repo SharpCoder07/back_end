@@ -10,6 +10,7 @@ import { CreateFieldVisitDto } from "../dto/field-visit/create.field.visit.dto";
 import { UpdateFieldVisitDto } from "../dto/field-visit/update.field.visit.dto";
 import { log } from "../config/logger.config";
 import { AssignDto } from "../dto/field-visit/assign.dto";
+import { FieldVisitAllowedFields } from "../utils/enum.data";
 
 export class FieldVisitsController {
     private fieldVisitService: FieldVisitService;
@@ -146,6 +147,21 @@ export class FieldVisitsController {
         } catch (error: any) {
             console.error("Error in changing field visit status", error);
             log.error("Error in changing field visit status", error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getListByField = async (req: Request, res: Response) => {
+        try {
+            const { search = '', field } = req.query;
+            if (!FieldVisitAllowedFields.includes(field as string)) {
+                throw new Error("Invalid field name");
+            }
+            const result = await this.fieldVisitService.getListByField(search as string, field as string);
+            return new SuccessResponse(res, HttpStatusCode.OK, result, 'Field Visits retrieved successfully');
+        } catch (error: any) {
+            console.error("Error in getting field visits by field", error);
+            log.error("Error in getting field visits by field", error);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
