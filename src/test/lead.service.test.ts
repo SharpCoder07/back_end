@@ -12,6 +12,7 @@ const leadService = new LeadService();
 const dto = {
     name: 'Test Lead',
     email: 'Test Email',
+    fv_assigned_by: 1,
     phone: 'Test Phone',
     company: 'Test Company',
     source: 'Test Source',
@@ -117,8 +118,10 @@ describe('LeadService', () => {
                 include: [
                     { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
                     { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                    { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
+                    { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
                     { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                    { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] }
+                    { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
 
                 ]
             });
