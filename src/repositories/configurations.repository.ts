@@ -85,8 +85,8 @@ export class ConfigurationRepository extends BaseRepository<Configurations> {
 
             const totalRecords = await Configurations.count();
             const filteredRecords = await Configurations.count({ where: whereClause });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = pageOffset / pageLimit + 1;
             const configurations = await Configurations.findAll({
                 where: whereClause,
                 order: [[sortBy, sortOrder]],

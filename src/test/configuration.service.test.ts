@@ -79,14 +79,24 @@ describe('ConfigurationsService', () => {
 
     describe('findAll', () => {
         it('should get configurations find all', async () => {
-
             mockConfigurationsFindAll.mockResolvedValue([]);
-
-            const result = await configurationsService.findAll('test', 10, 0, 'name', 'asc', '', '');
+            let params = {
+                search: 'test',
+                limit: 10,
+                offset: 0,
+                sortBy: 'name',
+                sortOrder: 'asc',
+                settingType: 'Test Type',
+                filters: {},
+                name: 'Test Name'
+            };
+            const result = await configurationsService.findAll(params);
             expect(result).toEqual({
                 configuration: [],
                 filteredRecords: 0,
-                totalRecords: 0
+                totalRecords: 0,
+                totalPages: 0,
+                currentPage: 1,
             });
             expect(mockConfigurationsFindAll).toHaveBeenCalledWith({
                 where: {
@@ -95,6 +105,8 @@ describe('ConfigurationsService', () => {
                         { type: { [Op.like]: `%test%` } },
                         { value: { [Op.like]: `%test%` } },
                     ],
+                    type: 'Test Type',
+                    name: 'Test Name',
                 },
                 order: [['name', 'asc']],
                 limit: 10,
