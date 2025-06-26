@@ -2,6 +2,8 @@ import { FieldVisitRepository } from "../repositories/field.visit.repository";
 import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
 import { SystemLogsService } from "./system.logs.services";
+import { BaseService } from "./base.service";
+import FieldVisit from "../models/field.visit";
 
 export class FieldVisitService {
     private fieldVisitRepository: FieldVisitRepository;
@@ -171,6 +173,18 @@ export class FieldVisitService {
         } catch (error: any) {
             console.error("Error in changing field visit status", error);
             log.error("Error in changing field visit status", error);
+            throw error;
+        }
+    }
+
+    public getListByField = async (searchTerm: string, nameField: string) => {
+        try {
+            let model = FieldVisit;
+            const fieldVisits = await BaseService.getListByField(model, searchTerm, nameField);
+            return fieldVisits;
+        } catch (error: any) {
+            console.error("Error in getting field visits by field", error);
+            log.error("Error in getting field visits by field", error);
             throw error;
         }
     }

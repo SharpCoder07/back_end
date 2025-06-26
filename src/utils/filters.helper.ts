@@ -1,3 +1,5 @@
+import { Op } from 'sequelize';
+
 export function applyFilters(filters: any, whereClause: any, allowedFilters:any): void{
     if (filters) {
         Object.keys(filters).forEach((key: any) => {
@@ -6,4 +8,24 @@ export function applyFilters(filters: any, whereClause: any, allowedFilters:any)
             }
         });
     }
+}
+
+export function applyDateRangeFilter(
+  filters: Record<string, any>,
+  fromKey: string,
+  toKey: string,
+  targetField: string,
+  whereClause: Record<string, any>
+) {
+    console.log("Applying date range filter", filters, fromKey, toKey, targetField, whereClause);
+  if (filters?.[fromKey] && filters?.[toKey]) {
+    const startDate = new Date(filters[fromKey]);
+    const endDate = new Date(filters[toKey]);
+    endDate.setHours(23, 59, 59, 999);
+
+    whereClause[targetField] = {
+      [Op.gte]: startDate,
+      [Op.lte]: endDate,
+    };
+  }
 }

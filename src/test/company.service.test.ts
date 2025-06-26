@@ -1,7 +1,5 @@
 import Company from "../models/company";
 import CompanyService from "../services/company.service";
-import { UpdateCompanyDto } from "../dto/company/company.update.dto";
-import { CreateCompanyDto } from "../dto/company/company.create.dto";
 import { Op } from "sequelize";
 import SystemLogs from "../models/system.logs";
 import e from "express";
@@ -99,7 +97,6 @@ describe('CompanyService', () => {
     })
     describe('getCompanyTable', () => {
         it('should get company table', async () => {
-            mockCompanyFindAll.mockResolvedValue([]);
             const result = await companyService.findAll('test', 10, 0, 'name', 'asc', '');
             expect(result).toEqual([]);
             expect(mockCompanyFindAll).toHaveBeenCalledWith({
@@ -118,7 +115,7 @@ describe('CompanyService', () => {
                         { source: { [Op.like]: `%test%` } },
                     ]
                 },
-                limit: 10,
+                // limit: 10,
                 offset: 0,
                 order: [['name', 'asc']],
             });

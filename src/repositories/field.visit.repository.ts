@@ -3,7 +3,7 @@ import FieldVisit from "../models/field.visit";
 import { log } from "../config/logger.config";
 import { FieldVisitAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { Op, where } from 'sequelize';
-import { applyFilters } from "../utils/filters.helper";
+import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
 import User from "../models/user";
 import Customer from "../models/customer";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
@@ -53,6 +53,12 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
             }
             if (filters) {
                 applyFilters(filters, whereClause, FieldVisitAllowedFields);
+            }
+            if (filters && filters['start_date'] && filters['end_date']) {
+                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+            }
+            if (filters && filters['visit_date_from'] && filters['visit_date_to']) {
+                applyDateRangeFilter(filters, 'visit_date_from', 'visit_date_to', 'visit_date', whereClause);
             }
             const includeOptions = [
                 {

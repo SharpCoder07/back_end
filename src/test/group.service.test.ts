@@ -78,10 +78,15 @@ describe("GroupService", () => {
 
     describe('findAll', () => {
         it('should return all groups', async () => {
-            const result = await groupService.index('test', 10, 0, 'name', 'asc', false);
+            const result = await groupService.index('test', 10, 0, 'name', 'asc', false, null);
             expect(result).toEqual({
                 totalRecords: 0,
                 filteredRecords: 0,
+                totalPages: 0,
+                currentPage: 1,
+                perPage: 10,
+                hasNextPage: false,
+                hasPrevPage: false,
                 groups: []
             });
             expect(mockGroupFindAll).toHaveBeenCalledWith({
@@ -89,13 +94,13 @@ describe("GroupService", () => {
                     [Op.or]: [
                         { label: { [Op.like]: `%test%` } },
                         { name: { [Op.like]: `%test%` } },
+                        { status: { [Op.like]: `%test%` } },
                         { description: { [Op.like]: `%test%` } },
                     ]
                 },
                 limit: 10,
                 offset: 0,
-                order: [['name', 'ASC']],
-                attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] },
+                order: [['name', 'asc']],
             });
             expect(mockGroupFindAll).toHaveBeenCalledTimes(1);
             expect(mockGroupCount).toHaveBeenCalledTimes(2);

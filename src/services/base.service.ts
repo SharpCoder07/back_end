@@ -66,6 +66,7 @@ export class BaseService {
                         attributes: ['id'],
                         include: [{
                             model: Product,
+                            as: 'product',
                             attributes: ['id', 'name'],
                             where: {
                                 name: { [Op.like]: `%${searchTerm}%` }
@@ -79,8 +80,8 @@ export class BaseService {
                     });
 
                     return customerProducts.map((cp: any) => ({
-                        id: cp.id,
-                        name: cp.Product.name,
+                        id: cp?.id,
+                        name: cp?.product?.name || 'Unknown',
                     }));
                 case 'unassigned':
                     model = Customer;

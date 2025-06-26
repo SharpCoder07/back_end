@@ -3,6 +3,7 @@ import Designation from "../models/designation";
 import { DepartmentService } from "../services/department.service";
 import { Op } from "sequelize";
 import SystemLogs from "../models/system.logs";
+import User from "../models/user";
 
 const departmentService = new DepartmentService();
 
@@ -27,6 +28,7 @@ describe("DepartmentService", () => {
     let mockDepartmentDestroy: jest.SpyInstance;
     let mockSystemLogsCreate: jest.SpyInstance;
     let mockDepartmentCount: jest.SpyInstance;
+    let mockUserFindByPk: jest.SpyInstance;
 
 
     beforeEach(() => {
@@ -38,6 +40,7 @@ describe("DepartmentService", () => {
         mockDepartmentDestroy = jest.spyOn(Department, "destroy").mockResolvedValue(1);
         mockSystemLogsCreate = jest.spyOn(SystemLogs, "create").mockResolvedValue(1);
         mockDepartmentCount = jest.spyOn(Department, "count").mockResolvedValue(0);
+        mockUserFindByPk = jest.spyOn(User, "findByPk").mockResolvedValue({ id: 1, name: "Test User" } as any);
     });
 
     afterEach(() => {
@@ -89,6 +92,7 @@ describe("DepartmentService", () => {
 
     describe("destroy", () => {
         it("should destroy an existing department entry", async () => {
+            jest.spyOn(User, 'findAll').mockResolvedValue([]);
             const result = await departmentService.delete(updateDto.id, updateDto);
             expect(result).toEqual(1);
             expect(mockDepartmentDestroy).toHaveBeenCalledWith({ where: { id: updateDto.id } });

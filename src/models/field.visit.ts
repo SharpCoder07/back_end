@@ -2,7 +2,7 @@ import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from "sequelize
 import User from "./user";
 import Customer from "./customer";
 
-@Table({ tableName: "field_visits", paranoid: true, defaultScope: { attributes: { exclude: ["createdAt", "updatedAt", "deletedAt"] } } })
+@Table({ tableName: "field_visits", paranoid: true, defaultScope: { attributes: { exclude: ["updatedAt", "deletedAt"] } } })
 
 export default class FieldVisit extends Model {
     @Column({ type: DataType.INTEGER, primaryKey: true, autoIncrement: true })
