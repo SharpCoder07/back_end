@@ -139,9 +139,11 @@ export class TaskRepository extends BaseRepository<Task> {
             throw new Error(error.message);
         }
     }
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<{ totalRecords: number; filteredRecords: number; task: any[]; }> {
-
+    public async findAll(attributes: any): Promise<{ totalRecords: number; filteredRecords: number; task: any[]; }> {
         try {
+            const { groupBy = '', search, filters = {}, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER } = attributes;
+            const pageLimit = parseInt(limit) || LIMIT;
+            const pageOffset = parseInt(offset) || OFFSET;
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -186,13 +188,13 @@ export class TaskRepository extends BaseRepository<Task> {
                 where: whereClause,
                 include: includeClause
             });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = pageOffset / pageLimit + 1;
             const task = await Task.findAll({
                 where: whereClause,
-                order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
-                offset: offset || OFFSET,
+                order: [[sortBy , sortOrder]],
+                limit: pageLimit,
+                offset: pageOffset,
                 include: includeClause
             });
 
@@ -204,7 +206,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
                 filteredRecords,
-                task,
+                task : groupBy === 'status' ? await this.groupByStatus(task) : task,
                 counts: await this.taskStatusCounter()
             } as any;
         } catch (error: Error | any) {
@@ -267,4 +269,16 @@ export class TaskRepository extends BaseRepository<Task> {
             throw new Error(error.message);
         }
     }
+
+    private async groupByStatus(tasks: Task[]) {
+            const groupedTasks = tasks.reduce((acc: any, task) => {
+                const status = task.status;
+                if (!acc[status]) {
+                    acc[status] = [];
+                }
+                acc[status].push(task);
+                return acc;
+            }, {});
+            return groupedTasks;
+        }
 }
