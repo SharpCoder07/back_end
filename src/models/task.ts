@@ -3,7 +3,7 @@ import  Customer  from './customer';
 import  User  from './user';
 import Company from './company';
 
-@Table({ tableName: 'tasks', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+@Table({ tableName: 'tasks', paranoid: true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } } })
 export class Task extends Model<Task> {
   
   @Column({ type: DataType.INTEGER, autoIncrement: true, primaryKey: true })

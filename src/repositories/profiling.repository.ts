@@ -302,7 +302,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 perPage: limit,
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
-                data,
+                data: groupBy === 'status' ? await this.groupByStatus(data) : data,
             };
         } catch (error: any) {
             log.error('Fetch Profiling Table Error:', error);
@@ -401,5 +401,17 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             log.error('Error in get companies:', error);
             throw new Error(error.message);
         }
+    }
+
+     private async groupByStatus(profilings: Profiling[]) {
+            const groupedProfilings = profilings.reduce((acc: any, profiling) => {
+                const status = profiling.status;
+                if (!acc[status]) {
+                    acc[status] = [];
+                }
+                acc[status].push(profiling);
+                return acc;
+            }, {});
+            return groupedProfilings;
     }
 }

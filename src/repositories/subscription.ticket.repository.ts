@@ -35,9 +35,16 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                     { '$subscription.customer.company$': { [Op.like]: `%${search}%` } },
                 ];
             }
-            if (filters && filters['start_date'] && filters['end_date']) {
+           if (filters && filters['start_date'] && filters['end_date']) {
+                const startDate = new Date(filters['start_date']);
+                const endDate = new Date(filters['end_date']);
+
+                // Ensure full end of the day is included
+                endDate.setHours(23, 59, 59, 999);
+
                 whereClause.createdAt = {
-                    [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
+                    [Op.gte]: startDate,
+                    [Op.lte]: endDate,
                 };
             }
             if (filters) {
