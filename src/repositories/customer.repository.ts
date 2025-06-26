@@ -38,7 +38,7 @@ export interface RowData {
 const planservice = new PlansService();
 export class CustomerRepository extends BaseRepository<Customer> {
     public async findAll(params: any): Promise<Customer[] | any> {
-        const { search, filters = {}, limit, offset, sortBy, sortOrder } = params;
+        const { search, filters = {}, limit, offset, sortBy, sortOrder, groupBy } = params;
         const pageLimit = parseInt(limit) || LIMIT;
         const pageOffset = parseInt(offset) || OFFSET;
         try {
@@ -68,7 +68,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 applyFilters(filters, whereClause, CustomerAllowedFields);
             }
 
-             if (filters['start_date'] && filters['end_date']) {
+            if (filters['start_date'] && filters['end_date']) {
                 const startDate = new Date(filters['start_date']);
                 const endDate = new Date(filters['end_date']);
 
@@ -116,7 +116,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 perPage,
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
-                customers
+                customers: groupBy === 'status' ? await this.groupByStatus(customers) : customers,
             };
 
         } catch (error: Error | any) {
@@ -613,5 +613,17 @@ export class CustomerRepository extends BaseRepository<Customer> {
             log.error("Error in CustomerService sendEmail method", error);
             throw new Error(error.message);
         }
+    }
+
+    private async groupByStatus(customers: Customer[]) {
+        const groupedCustomers = customers.reduce((acc: any, customer) => {
+            const status = customer.status;
+            if (!acc[status]) {
+                acc[status] = [];
+            }
+            acc[status].push(customer);
+            return acc;
+        }, {});
+        return groupedCustomers;
     }
 }

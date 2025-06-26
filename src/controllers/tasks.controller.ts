@@ -18,8 +18,8 @@ export class TasksController {
 
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search = '', limit = LIMIT || '10', offset = OFFSET || '0', sortBy = 'id', sortOrder = 'ASC', filters } = req.query || {};
-            const tasks = await this.taskService.findAll(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
+            const attributes = req.query || {};
+            const tasks = await this.taskService.findAll(attributes);
             if (!tasks) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Tasks not found");
             }

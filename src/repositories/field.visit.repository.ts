@@ -21,7 +21,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async findAll(attributes?: any): Promise<FieldVisit[] | any> {
         try {
-            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, user } = attributes;
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, user, groupBy } = attributes;
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             let whereClause: any = {};
@@ -44,7 +44,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                 ];
             }
             if (!user?.is_super_admin && !hasPermission(user?.modules, 'field_visit', 'read') && !hasRolePermission(user?.roles, 'field_visit', 'read')) {
-                whereClause = { 
+                whereClause = {
                     [Op.or]: [
                         { assigned_to: user?.id },
                         { created_by: user?.id },
@@ -103,7 +103,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                 logging: true
             });
 
-            return { totalRecords, filteredRecords, totalPages, currentPage, fieldVisits };
+            return { totalRecords, filteredRecords, totalPages, currentPage, fieldVisits: groupBy === 'status' ? await this.groupByStatus(fieldVisits) : fieldVisits };
         } catch (error: any) {
             console.error("Error in getting field visit", error);
             log.error("Error in getting field visit", error);
@@ -232,22 +232,22 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
             console.log('fieldVisitIds', fieldVisitIds);
             const actionedBy = data.assigned_by = data?.user?.id;
             const fieldVisits = await FieldVisit.update(
-                    { assigned_to: assignToId },
-                    {
-                        where: {
+                { assigned_to: assignToId },
+                {
+                    where: {
                         id: { [Op.in]: fieldVisitIds },
-                        },
-                    }
-                    );
-                await this.notificationService.create({
-                    triggered_by: actionedBy,
-                    actioned_by: actionedBy,
-                    user_id: assignToId,
-                    title: 'Field Visit Assignment',
-                    ipAddress: data.ipAddress,
-                    userAgent: data.userAgent,
-                    message: `has assigned a lead to you`
-                });
+                    },
+                }
+            );
+            await this.notificationService.create({
+                triggered_by: actionedBy,
+                actioned_by: actionedBy,
+                user_id: assignToId,
+                title: 'Field Visit Assignment',
+                ipAddress: data.ipAddress,
+                userAgent: data.userAgent,
+                message: `has assigned a lead to you`
+            });
             return fieldVisits;
         } catch (error: any) {
             console.error("Error in assigning field visit", error);
@@ -258,12 +258,25 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async changeStatus(id: number, data: any): Promise<FieldVisit | any> {
         try {
-            await FieldVisit.update(data, { where: { id } });
+            const { status } = data;
+            await FieldVisit.update({ status }, { where: { id } });
             return this.get(id);
         } catch (error: any) {
             console.error("Error in updating field visit", error);
             log.error("Error in updating field visit", error);
             throw error;
         }
+    }
+
+    private async groupByStatus(fieldVisits: FieldVisit[]) {
+        const groupedFieldVisits = fieldVisits.reduce((acc: any, fieldVisit) => {
+            const status = fieldVisit.status;
+            if (!acc[status]) {
+                acc[status] = [];
+            }
+            acc[status].push(fieldVisit);
+            return acc;
+        }, {});
+        return groupedFieldVisits;
     }
 }
