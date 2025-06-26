@@ -10,7 +10,6 @@ import { checkPermission } from "../middlewares/check.permission";
 const leadRoutes = Router();
 const leadsController = new LeadsController();
 
-// const uploadLead = configureMulter('leads', 2 * 1024 * 1024, ['text/csv', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel']);
 const upload = multer({ storage: multer.memoryStorage() });
 
 
@@ -22,6 +21,7 @@ leadRoutes.put('/:id', checkPermission('lead', 'edit'), leadsController.update.b
 leadRoutes.delete('/:id', checkPermission('lead', 'delete'), leadsController.delete.bind(leadsController));
 leadRoutes.post('/upload', upload.single('file'), metadata, CheckJwt.check, checkPermission('lead', 'import'), leadsController.uploadFile.bind(leadsController));
 leadRoutes.post('/assign/:id', checkPermission('lead', 'assign'), leadsController.assignLeadToUser.bind(leadsController));
+leadRoutes.post('/fv_assign/:id', checkPermission('lead', 'fv_assign'), leadsController.fvAssignLeadToUser.bind(leadsController));
 leadRoutes.post('/change/status/:id', checkPermission('lead', 'change_field'), leadsController.changeStatus.bind(leadsController));
 leadRoutes.get('/dynamic/list', leadsController.getListByField);
 leadRoutes.post('/export/:id?', leadsController.export);

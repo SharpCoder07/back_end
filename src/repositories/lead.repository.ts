@@ -282,6 +282,37 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
+    /**
+     * Assigns a lead to a user for field visit.
+     * @param leadId - The ID of the lead to be assigned.
+     * @param data - The data containing user information and assignment details.
+     * @returns The updated lead object or false if the lead does not exist.
+     * @throws Error if there is an issue during the assignment process.
+     */
+    public async fvAssignLeadToUser(leadId: number, data: any) {
+        try {
+            const lead = await Lead.findByPk(leadId);
+            if (!lead) {
+                return false;
+            }
+            const actionedBy = data.user.id;
+            data.fv_assigned_by = actionedBy;
+            await this.notificationService.create({
+                triggered_by: actionedBy,
+                actioned_by: actionedBy,
+                user_id: data.fv_assigned_to,
+                title: 'Lead Field Visit Assignment',
+                ipAddress: data.ipAddress,
+                userAgent: data.userAgent,
+                message: `has field visit assigned a lead to you`
+            });
+            return await lead.update(data);
+        } catch (error: any) {
+            log.error("Error in field visit assigning lead to user", error);
+            throw new Error(error.message);
+        }
+    }
+    
     public async changeStatus(id: number, data: any) {
         try {
             const lead = await Lead.findByPk(id);

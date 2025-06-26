@@ -15,6 +15,12 @@ export class ProfilingsController {
    constructor() {
       this.profilingService= new ProfilingService();
    }
+
+   /** Get all profilings
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse
+    */
    async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const attributes = req.query || {};
@@ -27,6 +33,11 @@ export class ProfilingsController {
       }
    }
 
+   /** Show a specific profiling
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse
+    */
    async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const result = await this.profilingService.show(Number(req.params.id));
@@ -39,6 +50,12 @@ export class ProfilingsController {
       }
 
    }
+
+   /** Create a new profiling
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse or ValidationErrorResponse
+    */
    async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const data = req.body.data || {};
@@ -59,6 +76,11 @@ export class ProfilingsController {
 
    }
 
+   /** Update a profiling
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse or ValidationErrorResponse
+    */
    async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const id = Number(req.params.id);
@@ -81,7 +103,12 @@ export class ProfilingsController {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
-
+   
+   /** Delete a profiling
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse
+    */
    async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const result = await this.profilingService.delete(Number(req.params.id), req.body.data || {});
@@ -95,7 +122,13 @@ export class ProfilingsController {
       }
 
    }
-   async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+
+   /** Upload a file for profiling import
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse or ValidationErrorResponse
+    */
+   public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const file = req.file as Express.Multer.File || {};
          const dto = new ProfilingImportDto();
@@ -113,7 +146,13 @@ export class ProfilingsController {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
-   async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+
+   /** Change the status of a profiling
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse or ValidationErrorResponse
+    */
+   public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const id = Number(req.params.id);
          const data = req.body.data || {};
@@ -134,6 +173,12 @@ export class ProfilingsController {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
+   
+   /** Assign profiling to user
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse
+    */
    public async assignProfilingToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
       try {
          const id = Number(req.params.id);
@@ -150,6 +195,34 @@ export class ProfilingsController {
          return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
       }
    }
+
+   /** Assign profiling to user for field visit
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse
+    */
+   public async fvAssignProfilingToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+      try {
+         const id = Number(req.params.id);
+         const userIds = req.body?.data?.fv_assigned_to;
+         if (!userIds) {
+            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The fv_assigned_to field is required");
+         }
+         const result = await this.profilingService.fvAssignProfilingToUser(id, req.body.data);
+         if (!result) {
+            return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not assigned for field visit");
+         }
+         return new SuccessResponse(res, HttpStatusCode.OK, [], "Profiling field visit assigned successfully");
+      } catch (error: Error | any) {
+         return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+      }
+   }
+
+   /** Get list of profilings by a specific field
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse
+    */
    public getListByField = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
       try {
          const { search = '', field } = req.query || {};
@@ -163,6 +236,11 @@ export class ProfilingsController {
       }
    }
 
+   /** Get list of companies
+    * @param req - Express request object
+    * @param res - Express response object
+    * @returns SuccessResponse or ErrorResponse
+    */
    public getCompanies = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
       try {
          const { search = '', limit, offset, sortBy, sortOrder } = req.query || {};

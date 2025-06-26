@@ -37,6 +37,7 @@ profilingRoutes.delete('/:id', checkPermission('profiling', 'delete'), profiling
 profilingRoutes.post('/import', upload.single('file'), metadata, CheckJwt.check, checkPermission('profiling', 'import'), profilingsController.uploadFile.bind(profilingsController));
 profilingRoutes.post('/change-status/:id', checkPermission('profiling', 'change_field'), profilingsController.changeStatus.bind(profilingsController));
 profilingRoutes.post('/assign/:id', checkPermission('profiling', 'assign'), profilingsController.assignProfilingToUser.bind(profilingsController));
+profilingRoutes.post('/fv_assign/:id', checkPermission('profiling', 'fv_assign'), profilingsController.fvAssignProfilingToUser.bind(profilingsController));
 profilingRoutes.get('/dynamic/list', checkPermission('profiling', 'read'), profilingsController.getListByField);
 
 export default profilingRoutes;

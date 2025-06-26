@@ -329,6 +329,12 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         }
     }
 
+    /**
+     * Assigns a profiling record to a user.
+     * @param id - The ID of the profiling record.
+     * @param data - The data containing the user information and other details.
+     * @returns The updated profiling record or false if not found.
+     */
     public async assignProfilingToUser(id: number, data: any) {
         try {
             const result = await Profiling.findByPk(id);
@@ -341,6 +347,23 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         }
     }
 
+    /**
+     * Assigns a profiling record to a user for field visit.
+     * @param id - The ID of the profiling record.
+     * @param data - The data containing the user information and other details.
+     * @returns The updated profiling record or false if not found.
+     */
+    public async fvAssignProfilingToUser(id: number, data: any) {
+        try {
+            const result = await Profiling.findByPk(id);
+            if (!result) return false;
+            data.fv_assigned_by = data.user.id;
+            return await result.update(data);
+        } catch (error: any) {
+            log.error('Error in field visit assign in profiling:', error);
+            throw new Error(error.message);
+        }
+    }
     public async getCompanies(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
         try {
             const whereClause: any = search
