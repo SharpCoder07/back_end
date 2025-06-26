@@ -258,7 +258,8 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async changeStatus(id: number, data: any): Promise<FieldVisit | any> {
         try {
-            await FieldVisit.update(data, { where: { id } });
+            const { status } = data;
+            await FieldVisit.update({ status }, { where: { id } });
             return this.get(id);
         } catch (error: any) {
             console.error("Error in updating field visit", error);
