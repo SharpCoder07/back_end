@@ -11,6 +11,8 @@ import { hasPermission, hasRolePermission } from "../utils/user.helper";
 import CallLogs from "../models/call.logs";
 import Customer from "../models/customer";
 import { Sequelize } from "sequelize-typescript";
+import { Lead } from "../models/lead";
+import { LeadService } from "../services/lead.service";
 
 export interface RowData {
     name?: string;
@@ -30,6 +32,11 @@ export interface RowData {
     status?: string;
 }
 export class ProfilingRepository extends BaseRepository<Profiling> {
+    protected leadService: LeadService;
+    constructor() {
+        super();
+        this.leadService = new LeadService();
+    }
     async show(id: number): Promise<Profiling | any> {
         try {
             const result = await Profiling.findByPk(id, {
@@ -43,7 +50,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         model: User,
                         as: 'assignedBy',
                         attributes: ['id', 'name']
-                    },                    {
+                    }, {
                         model: User,
                         as: 'fvAssignedTo',
                         attributes: ['id', 'name']
@@ -177,9 +184,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    public async findAll( attributes: any): Promise<any> {
+    public async findAll(attributes: any): Promise<any> {
         try {
-            const {search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy, type = ''} = attributes;
+            const { search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy, type = '' } = attributes;
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             let whereClause: any = search
@@ -199,7 +206,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         { source: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },
                         { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
-                        { '$assignedBy.name$': { [Op.like]: `%${search}%` } },                        
+                        { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
                         { '$fvAssignedTo.name$': { [Op.like]: `%${search}%` } },
                         { '$fvAssignedBy.name$': { [Op.like]: `%${search}%` } },
                         { '$createdBy.name$': { [Op.like]: `%${search}%` } },
@@ -209,7 +216,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 : {};
 
             if (!user?.is_super_admin && !hasPermission(user?.modules || [], 'profiling', 'read') && !hasRolePermission(user?.roles || [], 'profiling', 'read')) {
-                whereClause = { 
+                whereClause = {
                     [Op.or]: [
                         { assigned_to: user?.id },
                         { created_by: user?.id },
@@ -249,7 +256,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     model: User,
                     as: 'assignedBy',
                     attributes: ['id', 'name']
-                },                {
+                }, {
                     model: User,
                     as: 'fvAssignedTo',
                     attributes: ['id', 'name']
@@ -309,24 +316,86 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    public async changeStatus(id: number, status: string) {
+    public async changeStatus(id: number, status: string, data?: any) {
         try {
-            const result = await Profiling.findByPk(id);
-            if (!result) return false;
+            const profiling = await Profiling.findByPk(id);
+            if (!profiling) return false;
+
+            // Rule 1: Validation for verifying
             if (status === "verified") {
-                const { name, email, phone, company } = result;
+                const { name, email, phone, company } = profiling;
                 if (!name || !email || !phone || !company) {
-                    throw new Error("Name, Email, Phone, and Company is required to verify the profiling.");
+                    throw new Error("Name, Email, Phone, and Company are required to verify the profiling.");
                 }
             }
-            // if (status !== "convert") {
-                return await result.update({ status: status });
-            // }
-            return result;
+
+            // Rule 2 & 3: Only allow conversion if already verified and not converted before
+            if (status === "convert") {
+                if (profiling.status !== "verified") {
+                    throw new Error("Only verified profiling can be converted to lead.");
+                }
+
+                // Check if already converted to lead
+                const { name, email, phone, company } = profiling;
+                const existingLead = await Lead.findOne({ where: { name, email, phone, company } });
+                if (existingLead) {
+                    throw new Error("This profiling has already been converted to a lead.");
+                }
+            }
+
+            // Update status
+            const updatedProfiling = await profiling.update({ status });
+
+            // Rule 2 (continued): After successful status change to 'convert', handle lead creation
+            if (status === "convert" && data) {
+                await this.handleVerifiedStatus(updatedProfiling, data);
+            }
+
+            return updatedProfiling;
+
         } catch (error: any) {
             log.error('Change Status Profiling Error:', error);
-            throw new Error(error.message);
+            throw new Error(error.message || "Unable to change status.");
         }
+    }
+
+    private async handleVerifiedStatus(result: any, data: any) {
+        const { name, email, phone, company } = result;
+
+        const existLead = await Lead.findOne({
+            where: { name, email, phone, company }
+        });
+
+        if (!existLead) {
+            const leadData = {
+                name: result.name,
+                email: result.email,
+                phone: result.phone,
+                company: result.company,
+                value: null,
+                department: result.department,
+                designation: result.designation,
+                website: null,
+                address: result.address,
+                zipcode: result.zipcode,
+                city: result.city,
+                state: result.state,
+                country: result.country,
+                source: result.source,
+                assigned_to: null,
+                assigned_by: null,
+                status: 'open',
+                employee_count: result.employee_count || null,
+                ipAddress: data.ipAddress,
+                userAgent: data.userAgent,
+                user: {
+                    id: data.user.id
+                }
+            };
+            await this.leadService.create(leadData);
+        }
+        return;
+
     }
 
     /**
@@ -381,7 +450,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 limit,
                 offset
             });
-    
+
             let companies = profilingCompanies.map((item: any) => ({ company: item.company }));
 
             // If no companies found in Profiling, fetch from Customer
@@ -403,15 +472,15 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
         }
     }
 
-     private async groupByStatus(profilings: Profiling[]) {
-            const groupedProfilings = profilings.reduce((acc: any, profiling) => {
-                const status = profiling.status;
-                if (!acc[status]) {
-                    acc[status] = [];
-                }
-                acc[status].push(profiling);
-                return acc;
-            }, {});
-            return groupedProfilings;
+    private async groupByStatus(profilings: Profiling[]) {
+        const groupedProfilings = profilings.reduce((acc: any, profiling) => {
+            const status = profiling.status;
+            if (!acc[status]) {
+                acc[status] = [];
+            }
+            acc[status].push(profiling);
+            return acc;
+        }, {});
+        return groupedProfilings;
     }
 }

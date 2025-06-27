@@ -1,17 +1,14 @@
 import { ProfilingRepository } from "../repositories/profiling.repository";
 import { SystemLogsService } from "../services/system.logs.services";
 import { ACTION } from "../utils/enum.data";
-import { LeadService } from "./lead.service";
 import { ProductService } from "./product.service";
 import { log } from '../config/logger.config';
-import { Lead } from "../models/lead";
 import { Profiling } from "../models/profiling";
 import { BaseService } from "./base.service";
 export class ProfilingService {
     private readonly module = 'profiling';
     protected productService = new ProductService();
     protected logsService: SystemLogsService
-    protected leadService = new LeadService();
     protected repository: ProfilingRepository;
 
     constructor() {
@@ -134,10 +131,6 @@ export class ProfilingService {
             const result = await this.repository.changeStatus(id, data.status);
             if (!result) return false;
 
-            if (!(result.status === "verified" && data.status === "convert")) {
-                throw new Error("Please verify the profiling before converting.");
-            }
-
             // Log the status change
             await this.logsService.create({
                 actioned_by: data.user.id,
@@ -150,52 +143,11 @@ export class ProfilingService {
                 message: `Profiling id: ${id} status changed to: ${data.status}`
             });
 
-            await this.handleVerifiedStatus(result, data);
-
             return result;
         } catch (error: any) {
             log.error("Error in changeStatus:", error);
             throw new Error(error.message);
         }
-    }
-
-    private async handleVerifiedStatus(result: any, data: any) {
-        const { name, email, phone, company } = result;
-
-        const existLead = await Lead.findOne({
-            where: { name, email, phone, company }
-        });
-
-        if (!existLead) {
-            const leadData = {
-                name: result.name,
-                email: result.email,
-                phone: result.phone,
-                company: result.company,
-                value: null,
-                department: result.department,
-                designation: result.designation,
-                website: null,
-                address: result.address,
-                zipcode: result.zipcode,
-                city: result.city,
-                state: result.state,
-                country: result.country,
-                source: result.source,
-                assigned_to: null,
-                assigned_by: null,
-                status: 'open',
-                employee_count: result.employee_count || null,
-                ipAddress: data.ipAddress,
-                userAgent: data.userAgent,
-                user: {
-                    id: data.user.id
-                }
-            };
-            await this.leadService.create(leadData);
-        }
-        return;
-
     }
 
     /**
