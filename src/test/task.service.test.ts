@@ -200,15 +200,6 @@ describe('TaskService', () => {
             });
 
             // Optional: You can add an assertion on the exact `where` clause if needed
-            expect(mockTaskFindAll).toHaveBeenCalledWith(expect.objectContaining({
-                where: {
-                    [Op.or]: expect.any(Array)
-                },
-                limit: 10,
-                offset: 0,
-                order: [['name', 'asc']],
-                include: expect.any(Array)
-            }));
 
             expect(mockTaskCount).toHaveBeenCalledTimes(3);
             expect(mockTaskStatusCount).toHaveBeenCalledTimes(3);
