@@ -626,4 +626,18 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }, {});
         return groupedCustomers;
     }
+
+    public async changeStatus(id: number, data: any): Promise<Customer | any> {
+        try {
+            const { status } = data;
+            const customer = await Customer.findByPk(id);
+            if (!customer) {
+                return false;
+            }
+            await Customer.update({ status }, { where: { id } });
+            return this.show(id);
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
 }

@@ -11,6 +11,7 @@ import { ValidationErrorResponse } from "../responses/validation.error.response"
 import { CreateCustomerProductDto } from "../dto/customer/customer.product.dto";
 import { CustomerAllowedFields } from "../utils/enum.data";
 import { CustomerImportDto } from "../dto/customer/customer.import.dto";
+import { CustomerChangeStatusDto } from "../dto/customer/customer.change.status.dto";
 
 export class CustomerController {
     protected customerService: CustomerService
@@ -248,6 +249,25 @@ export class CustomerController {
             const id = Number(req.params.id);
             const result = await this.customerService.sendEmail(id, req.body.data || {});
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Email sent successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public changeStatus = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
+        try {
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const dto = plainToClass(CustomerChangeStatusDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const result = await this.customerService.changeStatus(id, data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Customer not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Customer status changed successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
