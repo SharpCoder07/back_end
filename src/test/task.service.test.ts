@@ -174,15 +174,25 @@ describe('TaskService', () => {
                 { status: 'awaiting_feedback', count: 0 },
                 { status: 'testing', count: 0 }
             ]);
-
-            const result = await taskService.findAll(search, 10, 0, 'name', 'asc', '');
+            const attributes = {
+                search: search,
+                limit: 20,
+                offset: 0,
+                sortBy: 'name',
+                sortOrder: 'asc',
+                filters: '',
+                user: {
+                    id: 1
+                },
+            };
+            const result = await taskService.findAll(attributes);
 
             expect(result).toEqual({
                 totalRecords: 0,
                 filteredRecords: 0,
                 totalPages: 0,
                 currentPage: 1,
-                perPage: 10,
+                perPage: 20,
                 hasNextPage: false,
                 hasPrevPage: false,
                 task: [],

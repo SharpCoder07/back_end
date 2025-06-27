@@ -12,9 +12,9 @@ export class CategoryService {
         this.categoryRepository = new CategoryRepository();
         this.logsService = new SystemLogsService();
     } 
-    public async index(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any) {
+    public async index(params: any) {
         try {
-            return await this.categoryRepository.findAllWithFilters(search, limit, offset, sortBy, sortOrder, filters);
+            return await this.categoryRepository.findAllWithFilters(params);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

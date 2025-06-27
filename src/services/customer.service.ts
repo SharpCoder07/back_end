@@ -295,4 +295,29 @@ export class CustomerService {
             throw new Error(error.message);
         }
     }
+
+    public changeStatus = async (id: number, data: any) => {
+        try {
+            const result = await this.customerRepository.changeStatus(id, data);
+            if (!result) {
+                throw new Error("Customer not found");
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.CHANGE_STATUS,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Customer status changed successfully'
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService changeStatus method", error);
+            throw new Error(error.message);
+        }
+    }
 }

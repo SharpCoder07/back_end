@@ -1,11 +1,9 @@
 import { Router } from "express";
 import { CustomerController } from "../controllers/customers.controller";
-import configureMulter from "../utils/file.uploader.helper";
 import { checkPermission } from "../middlewares/check.permission";
 import multer from "multer";
 import { metadata } from "../middlewares/metadata";
 import { CheckJwt } from "../middlewares/check.jwt";
-import { sendEmail } from '../email/send.email';
 
 const customerRoutes = Router();
 const customersController = new CustomerController();
@@ -43,5 +41,7 @@ customerRoutes.get('/valid-products-list/:id', checkPermission('customer_product
 customerRoutes.get('/dynamic/list', checkPermission('customer', 'read'), customersController.getListByField);
 customerRoutes.get('/latest/plan/:id', checkPermission('customer', 'read'), customersController.latestPlan);
 customerRoutes.get('/send-email/:id', checkPermission('customer', 'read'), customersController.sendEmail);
+customerRoutes.post('/change/status/:id', checkPermission('customer', 'change_field'), customersController.changeStatus);
+
 
 export default customerRoutes;
