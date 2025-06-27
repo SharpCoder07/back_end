@@ -25,7 +25,7 @@ export class ProfilingService {
     }
     public async create(data: any) {
         try {
-            const result = await this.repository.create({...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
+            const result = await this.repository.create({ ...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
             if (!result) {
                 throw new Error("Profiling not created");
             } else {
@@ -50,7 +50,7 @@ export class ProfilingService {
     }
     public async update(id: number, data: any) {
         try {
-            const result = await this.repository.update(id, {...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
+            const result = await this.repository.update(id, { ...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
             if (!result) {
                 return false;
             } else {
@@ -134,6 +134,10 @@ export class ProfilingService {
             const result = await this.repository.changeStatus(id, data.status);
             if (!result) return false;
 
+            if (!(result.status === "verified" && data.status === "convert")) {
+                throw new Error("Please verify the profiling before converting.");
+            }
+
             // Log the status change
             await this.logsService.create({
                 actioned_by: data.user.id,
@@ -145,9 +149,8 @@ export class ProfilingService {
                 user_agent: data.userAgent,
                 message: `Profiling id: ${id} status changed to: ${data.status}`
             });
-            if (result.status === "convert") {
-                await this.handleVerifiedStatus(result, data);
-            }
+
+            await this.handleVerifiedStatus(result, data);
 
             return result;
         } catch (error: any) {
@@ -157,24 +160,13 @@ export class ProfilingService {
     }
 
     private async handleVerifiedStatus(result: any, data: any) {
-        const product = await this.productService.findByName(result.product_name || '');
+        const { name, email, phone, company } = result;
 
-        if (!product) {
-            await this.logsService.create({
-                actioned_by: data.user.id,
-                type: this.module,
-                type_id: result.id,
-                action: ACTION.CONVERT,
-                data: {},
-                ip_address: data.ipAddress,
-                user_agent: data.userAgent,
-                message: `Product: ${result.product_name} not found for lead id: ${result.id}`
-            });
+        const existLead = await Lead.findOne({
+            where: { name, email, phone, company }
+        });
 
-        }
-        const existlead = await Lead.findOne({ where: { email: result.email, phone: result.phone, name: result.name, company: result.company } });
-
-        if (!existlead) {
+        if (!existLead) {
             const leadData = {
                 name: result.name,
                 email: result.email,
@@ -194,7 +186,6 @@ export class ProfilingService {
                 assigned_by: null,
                 status: 'open',
                 employee_count: result.employee_count || null,
-                product_id: product.id || null,
                 ipAddress: data.ipAddress,
                 userAgent: data.userAgent,
                 user: {
@@ -234,7 +225,7 @@ export class ProfilingService {
             throw new Error(error.message);
         }
     }
-    
+
     /**
      * Assigns a field visit profiling to a user.
      *
@@ -273,7 +264,7 @@ export class ProfilingService {
         }
     }
 
-    
+
     /**
      * Description placeholder
      *
