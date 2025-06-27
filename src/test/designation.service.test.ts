@@ -135,7 +135,7 @@ describe('DesignationService', () => {
          });
         it('should throw an error if designation is assigned to users', async () => {
             mockUserFindAll.mockResolvedValue([{ id: 1 }]);
-            await expect(designationService.delete(1, logData)).rejects.toThrow('Cannot delete designation because it is assigned to users.');
+            await expect(designationService.delete(1, logData)).rejects.toThrow('Cannot delete department because it is assigned to users.');
         });
         it('should delete an existing designation entry', async () => {
             const result = await designationService.delete(1, logData);

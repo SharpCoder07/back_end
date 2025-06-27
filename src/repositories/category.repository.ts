@@ -6,8 +6,11 @@ import { CategoryAllowedFields,LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../uti
 import { Op } from "sequelize";
 
 export class CategoryRepository extends BaseRepository<Category> {
-    public async findAllWithFilters(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<Category[] | any> {
+    public async findAllWithFilters(params: any): Promise<Category[] | any> {
         try {
+            const { search = "", limit, offset, sortBy, sortOrder, filters } = params;
+            const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
+            const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
             const whereClause: any = search
                 ? {
                     [Op.or]: [
@@ -21,13 +24,13 @@ export class CategoryRepository extends BaseRepository<Category> {
             }
             const totalRecords = await Category.count();
             const filteredRecords = await Category.count({ where: whereClause });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = pageOffset / pageLimit + 1;
             const categories = await Category.findAll({
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
-                offset: offset || OFFSET
+                limit: pageLimit,
+                offset: pageOffset
             });
             return { categories, totalRecords, filteredRecords, totalPages, currentPage };
 

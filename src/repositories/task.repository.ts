@@ -202,7 +202,7 @@ export class TaskRepository extends BaseRepository<Task> {
                 totalPages,
                 currentPage,
                 totalRecords,
-                perPage: limit,
+                perPage: pageLimit,
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
                 filteredRecords,
