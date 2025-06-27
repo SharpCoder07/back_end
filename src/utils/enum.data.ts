@@ -12,6 +12,7 @@ export enum ACTION {
     DELETE = 'deleted',
     UPLOAD = 'uploaded',
     ASSIGN = 'assigned',
+    FVASSIGN = 'field_visit_assigned',
     CONVERT = 'converted',
     SEND_EMAIL = 'send_email',
     CHANGE_STATUS = 'change_status',

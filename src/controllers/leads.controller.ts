@@ -17,8 +17,14 @@ export class LeadsController {
     protected leadService: LeadService
     constructor() {
         this.leadService = new LeadService();
-     }
-
+    }
+    
+    /**
+     * Get all leads.
+     * @param req - The request object containing query parameters.
+     * @param res - The response object to send the result.
+     * @returns A success response if leads are found, or an error response if no leads are found.
+     */
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const attributes = req.query || {};
@@ -33,6 +39,12 @@ export class LeadsController {
         }
     }
 
+    /**
+     * Show a lead by ID.
+     * @param req - The request object containing the lead ID.
+     * @param res - The response object to send the result.
+     * @returns A success response if the lead is found, or an error response if the lead is not found.
+     */
     public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
@@ -46,6 +58,12 @@ export class LeadsController {
         }
     }
 
+    /**
+     * Create a new lead.
+     * @param req - The request object containing the lead data.
+     * @param res - The response object to send the result.
+     * @returns A success response if the lead is created, or an error response if validation fails or the lead is not created.
+     */
     public async create(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const data = plainToClass(CreateLeadDto, (req.body.data || {}));
@@ -63,7 +81,13 @@ export class LeadsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
         }
     }
-
+    
+    /**
+     * Update a lead by ID.
+     * @param req - The request object containing the lead ID and updated data.
+     * @param res - The response object to send the result.
+     * @returns A success response if the lead is updated, or an error response if validation fails or the lead is not found.
+     */
     public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = Number(req.params.id);
@@ -85,6 +109,12 @@ export class LeadsController {
         }
     }
 
+    /**
+     * Delete a lead by ID.
+     * @param req - The request object containing the lead ID.
+     * @param res - The response object to send the result.
+     * @returns A success response if the lead is deleted, or an error response if the lead is not found.
+     */
     public async delete(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const id = parseInt(req.params.id);
@@ -98,6 +128,13 @@ export class LeadsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something went wrong', error.message);
         }
     }
+
+    /**
+     * Upload a file for lead import.
+     * @param req - The request object containing the file.
+     * @param res - The response object to send the result.
+     * @returns A success response if the file is uploaded, or an error response if validation fails or the file is not found.
+     */
     public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse | any> {
         try {
             const file = req.file as Express.Multer.File || {};
@@ -119,6 +156,13 @@ export class LeadsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    /**
+     * Assign a lead to a user.
+     * @param req - The request object containing the lead ID and user ID.
+     * @param res - The response object to send the result.
+     * @returns A success response if the lead is assigned, or an error response if validation fails or the lead is not found.
+     */
     public async assignLeadToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const leadId = parseInt(req.params.id);
@@ -136,6 +180,35 @@ export class LeadsController {
         }
     }
 
+    /**
+     * Assign a lead to a user for field visit.
+     * @param req - The request object containing the lead ID and user ID.
+     * @param res - The response object to send the result.
+     * @returns A success response if the lead is assigned, or an error response if validation fails or the lead is not found.
+     */
+    public async fvAssignLeadToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+        try {
+            const leadId = parseInt(req.params.id);
+            const userId = req.body?.data?.fv_assigned_to;
+            if (!userId) {
+                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The fv_assigned_to field is required");
+            }
+            const result = await this.leadService.fvAssignLeadToUser(leadId, req.body.data);
+            if (!result) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field visit assigned failed");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Lead field visit assigned successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    /**
+     * Change the status of a lead.
+     * @param req - The request object containing the lead ID and new status.
+     * @param res - The response object to send the result.     
+     * @returns A success response if the status is changed, or an error response if the lead is not found or validation fails.
+     */
     public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = parseInt(req.params.id);
@@ -154,6 +227,13 @@ export class LeadsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    /**
+     * Get a list of leads.
+     * @param req - The request object.
+     * @param res - The response object to send the result.
+     * @returns A success response with the list of leads, or an error response if an error occurs.
+     */
     public getList = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const result = await this.leadService.getList();
@@ -163,6 +243,12 @@ export class LeadsController {
         }
     }
 
+    /**
+     * Get a list of leads filtered by a specific field.
+     * @param req - The request object containing the search query and field.
+     * @param res - The response object to send the result.
+     * @returns A success response with the filtered list of leads, or an error response if an error occurs.
+     */
     public getListByField = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const { search = '', field } = req.query || {};
@@ -176,6 +262,12 @@ export class LeadsController {
         }
     }
 
+    /**
+     * Export leads based on the provided criteria.
+     * @param req - The request object containing the export criteria.
+     * @param res - The response object to send the exported data.
+     * @returns A success response if the export is successful, or an error response if validation fails or an error occurs.
+     */
     public export = async(req: Request, res: Response): Promise<ErrorResponse | ValidationErrorResponse | any> => {
         try {
            const data = req.body.data || {};

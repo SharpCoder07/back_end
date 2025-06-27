@@ -158,11 +158,42 @@ export class LeadService {
         }
     }
 
+    /**
+     * Assigns a lead to a user for field visit.
+     * @param leadId - The ID of the lead to be assigned.
+     * @param data - The data containing user information and other details.
+     * @returns The result of the field visit assignment operation.
+     * @throws Error if the assignment fails or if an error occurs during the process.
+     */ 
+    public async fvAssignLeadToUser(leadId: number, data: any) {
+        try {
+            const result = await this.leadRepository.fvAssignLeadToUser(leadId, data);
+            if (!result) {
+               throw new Error("Lead not field visit assigned in LeadService");
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: leadId,
+                    action: ACTION.FVASSIGN,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Lead field visit assigned to ' + data.fv_assigned_to + 'by ' + data.fv_assigned_by
+                }
+                await logsService.create(logData);
+            }
+            return result;
+        } catch (error: any) {
+            log.error("Error in field visit assign to user in LeadService", error);
+            throw new Error(error.message);
+        }
+    }
     public async changeStatus(leadId: number, data: any) {
         try {
             const result = await this.leadRepository.changeStatus(leadId, data);
             if (!result) {
-               throw new Error("Lead status not changed");
+               throw new Error("Lead status not changed in LeadService");
             } else {
                 const logData = {
                     actioned_by: data.user.id,

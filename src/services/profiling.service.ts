@@ -207,6 +207,13 @@ export class ProfilingService {
 
     }
 
+    /**
+     * Assigns a profiling to a user.
+     *
+     * @param {number} id - The ID of the profiling to assign.
+     * @param {any} data - The data containing user and assignment details.
+     * @returns {Promise<any>} The result of the assignment operation.
+     */
     public async assignProfilingToUser(id: number, data: any) {
         try {
             const result = await this.repository.assignProfilingToUser(id, data);
@@ -227,6 +234,35 @@ export class ProfilingService {
             throw new Error(error.message);
         }
     }
+    
+    /**
+     * Assigns a field visit profiling to a user.
+     *
+     * @param {number} id - The ID of the profiling to assign.
+     * @param {any} data - The data containing user and assignment details.
+     * @returns {Promise<any>} The result of the assignment operation.
+     */
+    public async fvAssignProfilingToUser(id: number, data: any) {
+        try {
+            const result = await this.repository.fvAssignProfilingToUser(id, data);
+            if (!result) return null;
+            await this.logsService.create({
+                actioned_by: data.user.id,
+                type: this.module,
+                type_id: result.id,
+                action: ACTION.FVASSIGN,
+                data: result || {},
+                ip_address: data.ipAddress,
+                user_agent: data.userAgent,
+                message: `Profiling id: ${id} field visit assigned to ${data.fv_assigned_to}` + 'by ' + data.fv_assigned_by
+            });
+            return result;
+        } catch (error: any) {
+            log.error("Error in assignProfilingToUser:", error);
+            throw new Error(error.message);
+        }
+    }
+
     public getListByField = async (searchTerm: string, nameField: string) => {
         try {
             const model = Profiling;
