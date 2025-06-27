@@ -316,8 +316,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    public async changeStatus(id: number, status: string, data?: any) {
+    public async changeStatus(id: number, data?: any) {
         try {
+            const { status } = data;
             const profiling = await Profiling.findByPk(id);
             if (!profiling) return false;
 

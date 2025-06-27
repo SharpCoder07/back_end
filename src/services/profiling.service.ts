@@ -128,7 +128,7 @@ export class ProfilingService {
 
     public async changeStatus(id: number, data: any) {
         try {
-            const result = await this.repository.changeStatus(id, data.status);
+            const result = await this.repository.changeStatus(id, data);
             if (!result) return false;
 
             // Log the status change
