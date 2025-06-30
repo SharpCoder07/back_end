@@ -6,6 +6,9 @@ import SystemLogs from '../models/system.logs';
 import Category from '../models/category';
 import { Op } from 'sequelize';
 import { ProductCategoryType } from '../utils/enum.data';
+import * as XLSX from "xlsx";
+import { buffer } from 'stream/consumers';
+
 
 const productService = new ProductService();
 const createProduct: CreateProductDto = {
@@ -52,8 +55,9 @@ describe('ProductService', () => {
     let mockProductDelete: jest.SpyInstance;
     let mockProductFindAll: jest.SpyInstance;
     let mockProductFindByPk: jest.SpyInstance;
-    let mockProductCount: jest.SpyInstance;
+    let mockProductBulkCreate: jest.SpyInstance;
     let mockSystemLogsCreate: jest.SpyInstance;
+    let mockProductCount: jest.SpyInstance;
 
     beforeEach(() => {
         mockProductCreate = jest.spyOn(Product, 'create').mockResolvedValue(createProduct as any);
@@ -62,8 +66,9 @@ describe('ProductService', () => {
         mockProductDelete = jest.spyOn(Product, 'destroy').mockResolvedValue(1);
         mockProductFindAll = jest.spyOn(Product, 'findAll').mockResolvedValue([]);
         mockProductFindByPk = jest.spyOn(Product, 'findByPk').mockResolvedValue(updateProduct as any);
-        mockProductCount = jest.spyOn(Product, 'count').mockResolvedValue(0);
         mockSystemLogsCreate = jest.spyOn(SystemLogs, 'create').mockResolvedValue({} as any);
+        mockProductCount = jest.spyOn(Product, 'count').mockResolvedValue(0);
+        mockProductBulkCreate = jest.spyOn(Product, 'bulkCreate').mockResolvedValue({} as any);
     });
 
     afterEach(() => {
@@ -163,63 +168,84 @@ describe('ProductService', () => {
     });
 
     describe('productList', () => {
-         it('should return an empty array when no products are found', async () => {
-      const result = await productService.productList({ search: '', type: '' });
-      expect(result).toEqual([]);
-      expect(mockProductFindAll).toHaveBeenCalledTimes(1);
+        it('should return an empty array when no products are found', async () => {
+            const result = await productService.productList({ search: '', type: '' });
+            expect(result).toEqual([]);
+            expect(mockProductFindAll).toHaveBeenCalledTimes(1);
+        });
+
+        it('should return products when search query is provided', async () => {
+            const searchQuery = 'test';
+            const mockProducts = [{ id: 1, name: 'Test Product' }];
+            mockProductFindAll.mockResolvedValue(mockProducts);
+            const result = await productService.productList({ search: searchQuery, type: '' });
+            expect(result).toEqual(mockProducts);
+            expect(mockProductFindAll).toHaveBeenCalledTimes(1);
+            expect(mockProductFindAll).toHaveBeenCalledWith({
+                where: { status: 'published', in_stock: true, name: { [Op.like]: `%${searchQuery}%` } },
+                attributes: ['id', 'name'],
+                order: [['name', 'ASC']],
+                include: [
+                    {
+                        model: Category,
+                        as: 'category',
+                        attributes: ['id', 'name', 'type'],
+                        where: {},
+                        required: false,
+                    },
+                ],
+            });
+        });
+
+        it('should return products when type is provided', async () => {
+            const type = ProductCategoryType.SUBSCRIPTION;
+            const mockProducts = [{ id: 1, name: 'Test Product' }];
+            mockProductFindAll.mockResolvedValue(mockProducts);
+            const result = await productService.productList({ search: '', type });
+            expect(result).toEqual(mockProducts);
+            expect(mockProductFindAll).toHaveBeenCalledTimes(1);
+            expect(mockProductFindAll).toHaveBeenCalledWith({
+                where: { status: 'published', in_stock: true },
+                attributes: ['id', 'name'],
+                order: [['name', 'ASC']],
+                include: [
+                    {
+                        model: Category,
+                        as: 'category',
+                        attributes: ['id', 'name', 'type'],
+                        where: { type },
+                        required: true,
+                    },
+                ],
+            });
+        });
+
+        it('should throw an error when fetching products fails', async () => {
+            const error = new Error('Test error');
+            mockProductFindAll.mockRejectedValue(error);
+            await expect(productService.productList({ search: '', type: '' })).rejects.toThrow(error);
+        });
+    });
+    describe('import', () => {
+        it('should import products from a CSV buffer', async () => {
+            const user = { id: 1, email: 'R2mZG@example.com', role: 'admin' };
+
+            const csvContent = `Category,Name,Quantity,Sku,Type,Identification Code,Display Price,Selling Price,Image,Weight,Description,Tags
+1,Test Product,10,test-sku,service,test-identification-code,10,20,test-image,1kg,Test description,"tag1,tag2"
+2,Another Product,5,another-sku,goods,another-identification-code,15,25,another-image,2kg,Another description,"tag3,tag4"`;
+
+            const data = {
+                buffer: Buffer.from(csvContent),
+            };
+
+            jest.spyOn(Product, 'bulkCreate').mockResolvedValue([]);
+
+            const result = await productService.importProducts(data, user);
+            expect(result).toEqual([]);
+            expect(Product.bulkCreate).toHaveBeenCalledTimes(1);
+        });
     });
 
-    it('should return products when search query is provided', async () => {
-      const searchQuery = 'test';
-      const mockProducts = [{ id: 1, name: 'Test Product' }];
-      mockProductFindAll.mockResolvedValue(mockProducts);
-      const result = await productService.productList({ search: searchQuery, type: '' });
-      expect(result).toEqual(mockProducts);
-      expect(mockProductFindAll).toHaveBeenCalledTimes(1);
-      expect(mockProductFindAll).toHaveBeenCalledWith({
-        where: { status: 'published', in_stock: true, name: { [Op.like]: `%${searchQuery}%` } },
-        attributes: ['id', 'name'],
-        order: [['name', 'ASC']],
-        include: [
-          {
-            model: Category,
-            as: 'category',
-            attributes: ['id', 'name', 'type'],
-            where: {},
-            required: false,
-          },
-        ],
-      });
-    });
 
-    it('should return products when type is provided', async () => {
-      const type = ProductCategoryType.SUBSCRIPTION;
-      const mockProducts = [{ id: 1, name: 'Test Product' }];
-      mockProductFindAll.mockResolvedValue(mockProducts);
-      const result = await productService.productList({ search: '', type });
-      expect(result).toEqual(mockProducts);
-      expect(mockProductFindAll).toHaveBeenCalledTimes(1);
-      expect(mockProductFindAll).toHaveBeenCalledWith({
-        where: { status: 'published', in_stock: true },
-        attributes: ['id', 'name'],
-        order: [['name', 'ASC']],
-        include: [
-          {
-            model: Category,
-            as: 'category',
-            attributes: ['id', 'name', 'type'],
-            where: { type },
-            required: true,
-          },
-        ],
-      });
-    });
-
-    it('should throw an error when fetching products fails', async () => {
-      const error = new Error('Test error');
-      mockProductFindAll.mockRejectedValue(error);
-      await expect(productService.productList({ search: '', type: '' })).rejects.toThrow(error);
-    });
-  });
 
 });
