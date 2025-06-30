@@ -246,6 +246,16 @@ describe('ProductService', () => {
         });
     });
 
-
+    describe('getByCategoryId', () => {
+        it('should return products by category id', async () => {
+            const categoryId = 1;
+            const result = await productService.getProductsByCategory(categoryId);
+            expect(result).toEqual([]);
+            expect(mockProductFindAll).toHaveBeenCalledTimes(1);
+            expect(mockProductFindAll).toHaveBeenCalledWith({
+                where: { category_id: categoryId },
+            });
+        });
+    });
 
 });
