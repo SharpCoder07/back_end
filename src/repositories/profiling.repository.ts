@@ -219,6 +219,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 whereClause = {
                     [Op.or]: [
                         { assigned_to: user?.id },
+                        { fv_assigned_to: user?.id },
                         { created_by: user?.id },
                     ],
                 };
@@ -231,21 +232,27 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             if (filters) {
                 applyFilters(filters, whereClause, ProfilingAllowedFields);
             }
-
+            if (filters['start_date'] ) {
+                const startDate = new Date(filters['start_date']);
+                const endDate = new Date();
+                // Ensure full end of the day is included
+                endDate.setHours(23, 59, 59, 999);
+                whereClause.createdAt = {
+                    [Op.gte]: startDate,
+                    [Op.lte]: endDate,
+                };
+            }
             if (filters['start_date'] && filters['end_date']) {
                 const startDate = new Date(filters['start_date']);
                 const endDate = new Date(filters['end_date']);
-
                 // Ensure full end of the day is included
                 endDate.setHours(23, 59, 59, 999);
-
                 whereClause.createdAt = {
                     [Op.gte]: startDate,
                     [Op.lte]: endDate,
                 };
             }
 
-            console.log('whereClause', whereClause);
             const includeClause = [
                 {
                     model: User,
