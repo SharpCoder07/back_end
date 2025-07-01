@@ -22,7 +22,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(40), field: "gst_no" })
     gst_no!: string | null;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(14), field: "phone" })
     phone!: string;
 
@@ -38,15 +38,15 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(10), field: "currency" })
     currency!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(250), field: "address" })
     address!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(60), field: "city" })
     city!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(60), field: "state" })
     state!: string;
 
@@ -54,7 +54,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(10), field: "zipcode" })
     zipcode!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(60), field: "country" })
     country!: string;
 
