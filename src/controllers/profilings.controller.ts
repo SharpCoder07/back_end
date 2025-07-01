@@ -243,12 +243,8 @@ export class ProfilingsController {
     */
    public getCompanies = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
       try {
-         const { search = '', limit, offset, sortBy, sortOrder } = req.query || {};
-         const result = await this.profilingService.getCompanies(
-            search as string,
-            limit ? parseInt(limit as string) : 20,
-            offset ? parseInt(offset as string) : 0
-         );
+         const params = req.query || {};
+         const result = await this.profilingService.getCompanies(params);
 
          return new SuccessResponse(res, HttpStatusCode.OK, result, "Companies retrieved successfully");
       } catch (error: Error | any) {

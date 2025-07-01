@@ -221,15 +221,12 @@ export class ProfilingService {
      * Description placeholder
      *
      * @async
-     * @param {string} searchTerm 
-     * @param {number} limit 
-     * @param {number} offset 
-     * @returns {unknown} 
+     * @param {any} params
      */
-    public getCompanies = async (searchTerm: string, limit: number, offset: number) => {
+    public getCompanies = async (params: any) => {
         try {
             // Provide default values for sortBy and sortOrder if not needed
-            return await this.repository.getCompanies(searchTerm, limit, offset, 'company', 'DESC');
+            return await this.repository.getCompanies(params);
         } catch (error: any) {
             log.error("Error in getCompanies:", error);
             throw new Error(error.message);
