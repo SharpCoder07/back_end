@@ -10,8 +10,12 @@ import { generateSku } from "../utils/generate.sku";
 
 export class ProductRepository extends BaseRepository<Product> {
 
-    public async findAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<any> {
+    public async findAll(params: any): Promise<any> {
         try {
+            const { search = '', limit, offset, sortBy, sortOrder, filters } = params;
+            const pageLimit = parseInt(limit as string) || LIMIT;
+            const pageOffset = parseInt(offset as string) || OFFSET;
+
             const whereClause = search
                 ? {
                     [Op.or]: [
@@ -25,13 +29,13 @@ export class ProductRepository extends BaseRepository<Product> {
             }
             const totalRecords = await Product.count();
             const filteredRecords = await Product.count({ where: whereClause });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = pageOffset / pageLimit + 1;
             const products = await Product.findAll({
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: limit || LIMIT,
-                offset: offset || OFFSET,
+                limit: pageLimit,
+                offset: pageOffset,
                 include: [
                     {
                         model: Category,

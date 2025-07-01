@@ -65,4 +65,9 @@ export class CreateProductDto {
     @IsBoolean()
     in_stock!:boolean
 
+    @IsNotEmpty({ message: "The status field is required" })
+    @IsString()
+    @IsIn(['drafted', 'published'], { message: "The status must be drafted or published" })
+    status!:string
+
 }
