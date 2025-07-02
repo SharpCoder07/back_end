@@ -369,7 +369,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 }
             }
 
-            return await lead.update(data);
+             await lead.update(data);
+             return this.show(id);
         } catch (error: any) {
             log.error("Error in changing lead status", error);
             throw new Error(error.message);
