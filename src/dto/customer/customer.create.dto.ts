@@ -23,7 +23,7 @@ export class CreateCustomerDto extends BaseDto{
     @MaxLength(15, { message: 'The GST number must be less than 15 characters.' })
     gst_no?: string;
 
-    @IsNotEmpty({ message: 'The phone number field is required.' })
+    @IsOptional()
     @IsString()
     @IsNumberString({}, { message: 'Phone number must contain only digits.' })
     @Length(10, 10, { message: 'The phone number must be a 10-digit number.' })

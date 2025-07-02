@@ -211,6 +211,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 whereClause = {
                     [Op.or]: [
                         { assigned_to: user?.id },
+                        { fv_assigned_to: user?.id },
                         { created_by: user?.id },
                     ],
                 };
