@@ -15,6 +15,7 @@ import CallLogs from "../models/call.logs";
 import { AddressService } from "../services/address.service";
 import { exportToExcel } from "../utils/exporter";
 import { Response } from "express";
+import { Sequelize } from "sequelize-typescript";
 
 export interface RowData {
     name?: string;
@@ -54,7 +55,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 {
                     include: [
                         { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                        { model: User, as: 'assignedBy', attributes: ['id', 'name'] },                        
+                        { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
                         { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
                         { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
                         { model: User, as: 'createdBy', attributes: ['id', 'name'] },
@@ -155,17 +156,17 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
-    public async findAll(attributes:any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
+    public async findAll(attributes: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
-            const {search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy} = attributes;
+            const { search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy } = attributes;
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             const includeClause = [
                 { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },                        
+                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
                 { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
                 { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
-                { model: User, as: 'createdBy', attributes: ['id', 'name'],  required: false },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: false },
                 { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
 
             ];
@@ -232,9 +233,9 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             const leads = await Lead.findAll({
                 where: whereClause,
-                order: [[sortBy, sortOrder ]],
+                order: [[sortBy, sortOrder]],
                 limit: pageLimit,
-                offset:pageOffset,
+                offset: pageOffset,
                 include: callLogsInclude,
                 subQuery: false, // 👈 important
             });
@@ -313,7 +314,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             throw new Error(error.message);
         }
     }
-    
+
     public async changeStatus(id: number, data: any) {
         try {
             const lead = await Lead.findByPk(id);
@@ -386,7 +387,7 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
     }
 
-    public export = async (data: any, res:Response) => {
+    public export = async (data: any, res: Response) => {
         try {
             const { start_date, end_date, type } = data;
             const leads = await Lead.findAll({
@@ -400,7 +401,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                     { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
                     { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                     { model: Product, as: 'product', attributes: ['id', 'name'] },
-            ]
+                ]
             });
 
             const columns = [
@@ -455,5 +456,44 @@ export class LeadRepository extends BaseRepository<Lead> {
             return acc;
         }, {});
         return groupedLeads;
+    }
+
+    public getCompanies = async (params: any): Promise<any> => {
+        try {
+            const { search = '', limit, offset, sortBy = 'company', sortOrder = SORT_ORDER } = params;
+            const whereClause: any = search
+                ? {
+                    company: { [Op.like]: `%${search}%` }
+                }
+                : {};
+
+
+            const leadCompanies = await Lead.findAll({
+                attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('company')), 'company']],
+                where: whereClause,
+                order: [[sortBy, sortOrder]],
+                limit,
+                offset
+            });
+
+            let companies = leadCompanies.map((item: any) => ({ company: item.company }));
+
+            // If no companies found in Profiling, fetch from Customer
+            if (!companies || companies.length === 0) {
+                const customers = await Customer.findAll({
+                    attributes: ['company'],
+                    where: whereClause,
+                    order: [[sortBy, sortOrder]],
+                    limit,
+                    offset
+                });
+                companies = customers.map((customer: any) => ({ company: customer.company }));
+            }
+
+            return companies;
+        } catch (error: any) {
+            log.error("Error in getCompanies:", error);
+            throw new Error(error.message);
+        }
     }
 }

@@ -284,4 +284,14 @@ export class LeadsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public getCompanies = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const params = req.query || {};
+            const result = await this.leadService.getCompanies(params);
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Companies retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
