@@ -130,6 +130,10 @@ export class Lead extends Model<Lead> {
   })
   description!: string;
 
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(255), field: 'reason', })
+  reason!: string;
+
   @Column({
     type: DataType.STRING(20),
     field: 'bom',

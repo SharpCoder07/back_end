@@ -14,6 +14,7 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 
 leadRoutes.get('/list', leadsController.getList);
+leadRoutes.get('/list/company', leadsController.getCompanies);
 leadRoutes.get('/', checkPermission('lead', 'read'), leadsController.index.bind(leadsController));
 leadRoutes.get('/:id', checkPermission('lead', 'view'), leadsController.show.bind(leadsController));
 leadRoutes.post('/', checkPermission('lead', 'write'), leadsController.create.bind(leadsController));

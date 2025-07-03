@@ -142,6 +142,11 @@ export class CreateLeadDto {
 
     @IsString()
     @IsOptional()
+    @MaxLength(255, { message: 'The reason must be less than 255 characters.' })
+    reason?: string;
+
+    @IsString()
+    @IsOptional()
     @MaxLength(20, { message: 'The bom must be less than 20 characters.' })
     bom?: string;
 

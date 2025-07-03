@@ -6,7 +6,7 @@ import { applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
-import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from '../utils/enum.data';
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
 import CallLogs from "../models/call.logs";
 import Customer from "../models/customer";
@@ -441,20 +441,21 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             throw new Error(error.message);
         }
     }
-    public async getCompanies(search: string, limit: number, offset: number, sortBy: string, sortOrder: string) {
+    public async getCompanies(params: any) {
+
         try {
+            const {search = '', limit, offset, sortBy = 'company', sortOrder = SORT_ORDER} = params;
             const whereClause: any = search
                 ? {
                     company: { [Op.like]: `%${search}%` }
                 }
                 : {};
 
-            const order: [string, string][] = sortBy ? [[sortBy, sortOrder || 'ASC']] : [['id', 'ASC']];
 
             const profilingCompanies = await Profiling.findAll({
                 attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('company')), 'company']],
                 where: whereClause,
-                order,
+                order: [[sortBy, sortOrder]],
                 limit,
                 offset
             });
@@ -466,7 +467,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 const customers = await Customer.findAll({
                     attributes: ['company'],
                     where: whereClause,
-                    order,
+                    order: [[sortBy, sortOrder]],
                     limit,
                     offset
                 });
