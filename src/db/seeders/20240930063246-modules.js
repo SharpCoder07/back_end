@@ -124,6 +124,12 @@ module.exports = {
         label: 'Subscription Ticket',
         parent_id: null,
         status: 'active',
+      },      
+      {
+        name: 'anonymous_ticket',
+        label: 'Anonymous Ticket',
+        parent_id: null,
+        status: 'active',
       },
       {
         name: 'reply',

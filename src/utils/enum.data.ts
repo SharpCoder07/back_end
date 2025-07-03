@@ -37,6 +37,8 @@ export enum PERMISSIONS {
     IMPORT = 'import',
     ASSIGN = 'assign',
     CHANGE_FIELD = 'change_field',
+    FV_ASSIGN = 'fv_assign',
+    APPROVAL = 'approval',
 }
 
 export const MODULES = [

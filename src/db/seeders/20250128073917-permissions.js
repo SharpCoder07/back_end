@@ -32,7 +32,18 @@ module.exports = {
         name: 'change_field',
         parent_id: null,
 
-      },], {ignoreDuplicates: true});
+      },
+      {
+        name: 'fv_assign',
+        parent_id: null,
+
+      },      
+      {
+        name: 'approval',
+        parent_id: null,
+
+      },
+    ], {ignoreDuplicates: true});
   },
 
   async down (queryInterface, Sequelize) {
