@@ -240,4 +240,13 @@ export class LeadService {
             throw new Error(error.message);
         }
     }
+
+    public getCompanies = async(params: any) => {
+        try {
+            return await this.leadRepository.getCompanies(params);
+        } catch (error: any) {
+            log.error("Error in LeadService getCompanies method", error);
+            throw new Error(error.message);
+        }
+    }
 }

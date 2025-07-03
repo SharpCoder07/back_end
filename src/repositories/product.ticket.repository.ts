@@ -203,7 +203,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
             if (!support) {
                 return false;
             }
-             await support.update(data);
+             await ProductTicket.update(data, { where: { id } });
              return this.show(id);
         } catch (error: any) {
             log.error(error.message);
@@ -213,11 +213,11 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
 
     public async destroy(id: number): Promise<ProductTicket | any> {
         try {
-            const support = await ProductTicket.findByPk(id);
-            if (!support) {
+            const productTicket = await ProductTicket.findByPk(id);
+            if (!productTicket) {
                 return false;
             }
-            return await support.destroy();
+            return await ProductTicket.destroy({ where: { id } });
         } catch (error: any) {
             log.error(error.message);
             throw new Error(error.message);

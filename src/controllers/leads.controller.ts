@@ -213,16 +213,17 @@ export class LeadsController {
         try {
             const id = parseInt(req.params.id);
             const data = req.body.data || {};
-            const leadDto = plainToClass(ChangeLeadStatusDto, { ...data, id: id });
+            console.log('Update Lead Data:', data);
+            const leadDto = plainToClass(ChangeLeadStatusDto, data);
             const errors = await validate(leadDto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.leadService.changeStatus(id, req.body.data);
+            const result = await this.leadService.changeStatus(id, leadDto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, [], "Lead status changed successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead status changed successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -281,6 +282,16 @@ export class LeadsController {
             if (!res.headersSent) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
             }
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public getCompanies = async(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const params = req.query || {};
+            const result = await this.leadService.getCompanies(params);
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Companies retrieved successfully");
+        } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
