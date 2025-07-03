@@ -24,7 +24,7 @@ module.exports = {
       },
       phone: {
         type: Sequelize.STRING(14),
-        allowNull: true,
+        allowNull: false,
       },
       official_email: {
         type: Sequelize.STRING(155),
@@ -77,23 +77,23 @@ module.exports = {
       },
       address: {
         type: Sequelize.STRING(255),
-        allowNull: true,
+        allowNull: false,
       },
       city: {
         type: Sequelize.STRING(60),
-        allowNull: true,
+        allowNull: false,
       },
       state: {
         type: Sequelize.STRING(60),
-        allowNull: true,
+        allowNull: false,
       },
       zipcode: {
         type: Sequelize.STRING(10),
-        allowNull: true,
+        allowNull: false,
       },
       country: {
         type: Sequelize.STRING(50),
-        allowNull: true,
+        allowNull: false,
       },
       source: {
         type: Sequelize.STRING(40),
