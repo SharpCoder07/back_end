@@ -21,10 +21,13 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
 
     public async findAll(attributes?: any): Promise<FieldVisit[] | any> {
         try {
-            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, user, groupBy } = attributes;
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, user, groupBy, customer_id } = attributes;
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             let whereClause: any = {};
+            if (customer_id) {
+                whereClause = { customer_id };
+            }
             if (search) {
                 whereClause[Op.or] = [
                     { visit_date: { [Op.like]: `%${search}%` } },
@@ -278,5 +281,15 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
             return acc;
         }, {});
         return groupedFieldVisits;
+    }
+
+    public getByCustomerId = async (id: number, params: any) => {
+        try {
+            return await this.findAll({ ...params, customer_id: id });
+        } catch (error: any) {
+            console.error("Error in getting field visit by customer id", error);
+            log.error("Error in getting field visit by customer id", error);
+            throw error;
+        }
     }
 }

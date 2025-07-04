@@ -188,4 +188,13 @@ export class FieldVisitService {
             throw error;
         }
     }
+
+    public getByCustomerId = async (customerId: number, params: any) => {
+        try {
+            return await this.fieldVisitRepository.getByCustomerId(customerId, params);
+        } catch (error: Error | any) {
+            log.error("Error in FieldVisitService getByCustomerId method", error);
+            throw new Error(error.message);
+        }
+    }
 }
