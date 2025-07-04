@@ -7,6 +7,7 @@ import Employee from './employee';
 import Subscription from './subscription';
 import CustomerProduct from './customer.product';
 import { ProductTicket } from './product.ticket';
+import FieldVisit from './field.visit';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -106,6 +107,10 @@ export default class Customer extends Model {
       }
     }
 
-  @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
+    @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User;
+
+
+    @HasMany(() => FieldVisit, { as: 'fieldVisits', foreignKey: 'customer_id' })
+    fieldVisits!: FieldVisit;
 }

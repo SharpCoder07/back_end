@@ -165,4 +165,18 @@ export class FieldVisitsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public getByCustomerId = async (req: Request, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            const params = req.query || {};
+            params.user = req?.user;
+            const result = await this.fieldVisitService.getByCustomerId(id, params);
+            return new SuccessResponse(res, HttpStatusCode.OK, result, 'Field Visits retrieved successfully');
+        } catch (error: any) {
+            console.error("Error in getting field visits by customer id", error);
+            log.error("Error in getting field visits by customer id", error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }

@@ -10,6 +10,7 @@ import Customer from '../models/customer';
 import { Employee } from '../models/employee';
 import User from '../models/user';
 import Designation from '../models/designation';
+import SystemLogs from '../models/system.logs';
 
 
 const productTicketService = new ProductTicketService();
@@ -41,14 +42,18 @@ const updateDto: UpdateProductTicketDto = {
     customer_id: 1
 };
 
+    const user = { id: 1 };
+
+
 describe('ProductTicketService', () => {
     let mockCreateProductTicket: jest.SpyInstance;
-      let mockUpdateProductTicket: jest.SpyInstance;
+    let mockUpdateProductTicket: jest.SpyInstance;
     let mockProductTicketFindOne: jest.SpyInstance;
     let mockProductTicketDestroy: jest.SpyInstance;
     let mockProductTicketCount: jest.SpyInstance;
     let mockProductTicketFindByPk: jest.SpyInstance;
     let mockProductTicketFindAll: jest.SpyInstance;
+    let mockCreateSystemLogs: jest.SpyInstance;
 
     beforeEach(() => {
         mockCreateProductTicket = jest.spyOn(ProductTicket, 'create').mockResolvedValue({ id: 1, ...dto } as any);
@@ -58,6 +63,7 @@ describe('ProductTicketService', () => {
         mockProductTicketCount = jest.spyOn(ProductTicket, 'count').mockResolvedValue(0);
         mockProductTicketFindByPk = jest.spyOn(ProductTicket, 'findByPk').mockResolvedValue({} as any);
         mockProductTicketFindAll = jest.spyOn(ProductTicket, 'findAll').mockResolvedValue([]);
+        mockCreateSystemLogs = jest.spyOn(SystemLogs, 'create').mockResolvedValue({} as any);
     });
 
     afterEach(() => {
@@ -195,7 +201,7 @@ describe('ProductTicketService', () => {
 
     describe('update', () => {
         it("should be update a product ticket", async () => {
-            const result = await productTicketService.update(1, updateDto);
+            const result = await productTicketService.update(1, {...updateDto, user});
             expect(result).toEqual({ id: 1, ...updateDto });
             expect(mockProductTicketFindOne).toHaveBeenCalledWith({ where: { id: 1 } });
         });
@@ -203,20 +209,72 @@ describe('ProductTicketService', () => {
 
     describe('destroy', () => {
         it("should be delete a product ticket", async () => {
-            const user = { id: 1 };
-            const result = await productTicketService.destroy(1, user);
+            const result = await productTicketService.destroy(1, {user: {id: 1}});
             expect(result).toEqual(1);
             expect(mockProductTicketDestroy).toHaveBeenCalledWith({ where: { id: 1 } });
         });
     });
 
-    describe('assign', () => {
-        it("should be assign a product ticket", async () => {
-            const result = await productTicketService.assign(1, updateDto);
-            expect(result).toEqual({ id: 1, ...updateDto });
-            expect(mockProductTicketFindOne).toHaveBeenCalledWith({ where: { id: 1 } });
-        });
-    });
+   describe('assign', () => {
+  it("should be assign a product ticket", async () => {
+    const data = { assigned_to: 1, user: { id: 1 } };
+    const result = await productTicketService.assign(1, data);
+    expect(result).toEqual({});
+   expect(mockProductTicketFindByPk).toHaveBeenCalledWith(1, {
+  include: [
+    {
+      model: Customer,
+      as: 'customer',
+      attributes: ['id', 'company'],
+      include: [
+        {
+          model: Employee,
+          as: 'employees',
+          attributes: ['id', 'first_name', 'last_name', 'email', 'phone', 'avatar'],
+          required: false, // Add this line
+          include: [
+            {
+              model: Designation,
+              as: 'designation',
+              attributes: ['id', 'name'],
+              required: false
+            }
+          ],
+          where: { is_contact_person: true }
+        }
+      ]
+    },
+    {
+      model: CustomerProduct,
+      as: 'customerProduct',
+      attributes: ['id', 'quantity'],
+      include: [
+        {
+          model: Product,
+          as: 'product',
+          attributes: ['id', 'name'],
+        }
+      ]
+    },
+    {
+      model: User,
+      as: 'assignedTo',
+      attributes: ['id', 'name'],
+    },
+    {
+      model: User,
+      as: 'createdBy',
+      attributes: ['id', 'name'],
+    },
+    {
+      model: User,
+      as: 'assignedBy',
+      attributes: ['id', 'name'],
+    },
+  ]
+});
+  });
+});
 
     describe('fetchByCustomerId', () => {
         it("should be return a list of product tickets", async () => {
