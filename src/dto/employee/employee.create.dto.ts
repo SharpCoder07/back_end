@@ -26,7 +26,8 @@ export class CreateEmployeeDto {
     @IsUnique(Employee, 'email', 'id', { message: 'The email has already been taken.' })
     email?: string;
 
-    @IsNotEmpty({message: 'The phone number field is required.'})
+    // @IsNotEmpty({message: 'The phone number field is required.'})
+    @IsOptional()
     @MinLength(10, { message: 'The phone number must be at least 10 characters.' })
     @MaxLength(10, { message: 'The phone number must be less than 10 characters.' })
     @Matches(/^[0-9]+$/, { message: 'The phone number must contain only digits.' })

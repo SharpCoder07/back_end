@@ -505,18 +505,23 @@ export class CustomerRepository extends BaseRepository<Customer> {
             // Filter out rows with missing required fields and map to customer/employee objects
             const validRows = sheetData.filter((row: any) => {
                 const company = row["Company"] || row['company'];
-                const phone = row["Phone"] || row['phone'];
-                return company && phone;
+                return company;
             });
 
             // Map data once instead of looping twice
-            const customerData = validRows.map((row: any) => {
+            const customerData = await Promise.all(validRows.map(async (row: any) => {
                 const company = row["Company"] || row['company'];
+                const existingCustomer =await Customer.findOne({
+                    where: { company: company }
+                });
+                if( existingCustomer) {
+                    return null;
+                }
                 return {
                     company,
                     gst_no: row["GST No"] || row['gst_no'] || null,
-                    phone: row["Phone"] || row['phone'],
-                    official_email: row["Official Email"] || row['official_email'] || `info@${company}.com`,
+                    phone: row["Phone"] || row['phone'] || null,
+                    official_email: row["Official Email"] || row['official_email'] || null,
                     website: row["Website"] || row['website'] || null,
                     industry_type: row["Industry Type"] || row['industry_type'] || "other",
                     employee_count: row["Employee Count"] || row['employee_count'] || null,
@@ -531,10 +536,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     status: 'active',
                     created_by: requestData?.user?.id || null
                 };
-            });
-
+            }));
             // Bulk create customers
-            const createdCustomers = await Customer.bulkCreate(customerData, {
+            const filteredCustomerData = customerData.filter((c) => c !== null);
+            const createdCustomers = await Customer.bulkCreate(filteredCustomerData, {
                 updateOnDuplicate: ['official_email'],
                 validate: true,
                 returning: true,
@@ -549,7 +554,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 return {
                     first_name: row["First Name"] || row['first_name'] || 'N/A',
                     last_name: row["Last Name"] || row['last_name'] || null,
-                    email: row["Email"] || row['email'] || `info@${company}.com`,
+                    email: row["Email"] || row['email'] || null,
                     phone: row["Contact Person Phone"] || row['contact_person_phone'] || null,
                     gender: row["Gender"] || row['gender'] || 'other',
                     is_contact_person: 1,
@@ -559,6 +564,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     customer_id: customer.id || customer.dataValues.id,
                 };
             });
+            console.log("Employees to create:", employeesToCreate);
             // Bulk create employees
             if (employeesToCreate.find((employee: any) => employee.customer_id && employee.email && employee.phone)) {
                 await Employee.bulkCreate(employeesToCreate, {

@@ -50,7 +50,6 @@ export function checkPermission(moduleName: string, action: string){
                         created_by: req.user.id,
                     }
                 });
-                console.log('Checking created_by permission count:', created_count);
                 if(created_count > 0){
                     if(action === 'read' || action === 'view' ){
                         return next();
