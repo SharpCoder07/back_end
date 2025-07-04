@@ -21,6 +21,7 @@ import { PlansService } from "../services/plans.service";
 import { sendEmail } from "../email/send.email";
 import Category from "../models/category";
 import database from "../config/database";
+import FieldVisit from "../models/field.visit";
 
 export interface RowData {
     company: string,
@@ -158,6 +159,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     },
                     BillingAddress,
                     ShippingAddress,
+
                     {
                         model: Employee,
                         include: [Designation, Department],
@@ -193,6 +195,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             },
                         ],
                     },
+                    {
+                        model: FieldVisit,
+                        as: 'fieldVisits',
+                    }
                 ],
             });
 
