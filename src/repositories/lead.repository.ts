@@ -2,7 +2,7 @@ import { BaseRepository } from "./base/base.repository";
 import { Lead } from "../models/lead";
 import * as xlsx from 'xlsx';
 import { Includeable, Op } from "sequelize";
-import { applyFilters } from "../utils/filters.helper";
+import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
 import Customer from "../models/customer";
@@ -220,10 +220,13 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (filters) {
                 applyFilters(filters, whereClause, LeadAllowedFields);
             }
-            if (filters['start_date'] && filters['end_date']) {
-                whereClause.createdAt = {
-                    [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
-                };
+            // if (filters['start_date'] && filters['end_date']) {
+            //     whereClause.createdAt = {
+            //         [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
+            //     };
+            // }
+            if (filters && filters['start_date'] && filters['end_date']) {
+                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
             }
 
             const totalRecords = await Lead.count();
