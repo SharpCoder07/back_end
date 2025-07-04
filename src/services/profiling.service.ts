@@ -206,10 +206,10 @@ export class ProfilingService {
         }
     }
 
-    public getListByField = async (searchTerm: string, nameField: string) => {
+    public getListByField = async (searchTerm: string, fieldName: string) => {
         try {
             const model = Profiling;
-            return await BaseService.getListByField(model, searchTerm, nameField);
+            return await BaseService.getListByField(model, searchTerm, fieldName);
         } catch (error: any) {
             log.error("Error in getListByField:", error);
             throw new Error(error.message);

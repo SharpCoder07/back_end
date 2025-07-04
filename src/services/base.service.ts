@@ -9,6 +9,7 @@ import Group from '../models/group';
 import Category from '../models/category';
 import { SubscriptionTicket } from '../models/subscription.ticket';
 import Subscription from '../models/subscription';
+import { Sequelize } from 'sequelize-typescript';
 
 export class BaseService {
     constructor() { }
@@ -98,10 +99,15 @@ export class BaseService {
                         [Op.like]: `%${searchTerm}%`,
                     },
                 },
-                attributes: ['id', fieldName],
+                attributes: [
+                    [Sequelize.fn('MIN', Sequelize.col('id')), 'id'],
+                    fieldName
+                ],
+                group: [fieldName],
+                raw: true,
                 ...(includeOptions.length > 0 ? { include: includeOptions } : {})
             });
-
+            console.log("Filter Result is ", results);
             return results;
         } catch (error: any) {
             log.error("Error in fetching records", error);

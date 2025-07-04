@@ -53,9 +53,6 @@ module.exports = {
         allowNull: true,
       },
     });
-
-    await queryInterface.addIndex('configurations', ['name']);
-    await queryInterface.addIndex('configurations', ['type']);
   },
 
   down: async (queryInterface, Sequelize) => {
