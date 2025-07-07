@@ -1,4 +1,4 @@
-import { IsDate, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsDate, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
 import { ProductTicket } from "../../models/product.ticket";
 import { Transform } from "class-transformer";
@@ -15,6 +15,7 @@ export class CreateTechVisitDto {
     @IsNotEmpty({ message: 'The type field is required.' })
     @MaxLength(15, { message: 'The type must be less than 15 characters.' })
     @IsString({ message: 'The type must be a string.' })
+    @IsEnum(['product', 'subscription', 'anonymous'], { message: 'The type must be one of the following: product, subscription, anonymous.' })
     type!: string;
 
     @IsNotEmpty({ message: 'The visited at field is required.' })
