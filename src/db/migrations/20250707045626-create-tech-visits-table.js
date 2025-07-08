@@ -21,7 +21,7 @@ module.exports = {
       },
       type: {
         allowNull: false,
-        type: Sequelize.STRING(15),
+        type: Sequelize.STRING(50),
       },
       visited_at: {
         allowNull: false,

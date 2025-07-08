@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, Length, Model, Table } from "sequelize-typescript";
 import User from './user';
+import { ProductTicket } from './product.ticket';
 
 @Table({ tableName: 'tech_visits', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 
@@ -16,7 +17,7 @@ export default class TechVisit extends Model {
     type_id!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.STRING(15), field: "type" })
+    @Column({ type: DataType.STRING(50), field: "type" })
     type!: string;
 
     @AllowNull(false)
@@ -37,4 +38,12 @@ export default class TechVisit extends Model {
 
     @BelongsTo(() => User, { foreignKey: 'approved_by', as: 'approvedBy'} )
     user!: User
+
+    @BelongsTo(() => ProductTicket, {
+            foreignKey: 'type_id',
+            constraints: false,
+            as: 'ticket',
+            scope: { type: 'ticket' }
+        })
+        ticket?: ProductTicket;
 }

@@ -13,9 +13,9 @@ export class CreateTechVisitDto {
     type_id!: string;
 
     @IsNotEmpty({ message: 'The type field is required.' })
-    @MaxLength(15, { message: 'The type must be less than 15 characters.' })
+    @MaxLength(50, { message: 'The type must be less than 15 characters.' })
     @IsString({ message: 'The type must be a string.' })
-    @IsEnum(['product', 'subscription', 'anonymous'], { message: 'The type must be one of the following: product, subscription, anonymous.' })
+    @IsEnum(['product_ticket', 'subscription_ticket', 'anonymous_ticket'], { message: 'The type must be one of the following: product ticket, subscription ticket, anonymous ticket.' })
     type!: string;
 
     @IsNotEmpty({ message: 'The visited at field is required.' })

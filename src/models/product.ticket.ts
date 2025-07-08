@@ -1,9 +1,10 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import Customer from './customer';
 import User from './user';
 import CustomerProduct from './customer.product';
 import Employee from './employee';
+import TechVisit from './tech.visit';
 
 @Table({ tableName: 'product_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'deletedAt'] } } })
 
@@ -86,5 +87,8 @@ export class ProductTicket extends Model {
 
     @BelongsTo(() => User, {as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User
+
+    @HasMany(() => TechVisit, {as: 'techVisits', foreignKey: 'type_id' })
+    techVisits!: TechVisit[]
 
 }
