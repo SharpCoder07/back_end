@@ -12,9 +12,9 @@ export class VendorService {
         this.vendorRepository = new VendorRepository();
     }
 
-    public async vendorList(search: string) {
+    public async vendorList() {
         try {
-            return await this.vendorRepository.list(search);
+            return await this.vendorRepository.list();
         } catch (error: Error | any) {
             log.error("Error in VendorService vendorList method", error);
             throw new Error(error.message);

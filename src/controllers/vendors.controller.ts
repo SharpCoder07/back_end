@@ -12,8 +12,7 @@ export class VendorsController {
 
     public async vendorList(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
-            const { search } = req.query || {};
-            const result = await this.vendorService.vendorList(search as string);
+            const result = await this.vendorService.vendorList();
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No vendors found");
             }
