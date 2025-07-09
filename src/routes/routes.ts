@@ -35,6 +35,7 @@ import anonymousTicketRoutes from "./anonymous.ticket.routes";
 import notificationRoutes from "./notification.routes";
 import customerProductRoutes from "./customer.product.routes";
 import fieldVisitRoutes from "./field.visit.routes";
+import vendorRoutes from "./vendor.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -72,6 +73,7 @@ export default class Routes{
         this.app.use('/api/v1/categories', CheckJwt.check, categoryRoutes)
         this.app.use('/api/v1/products', CheckJwt.check, productRoutes)
         this.app.use('/api/v1/customers', CheckJwt.check, customerRoutes)
+        this.app.use('/api/v1/vendor', CheckJwt.check, vendorRoutes)
         this.app.use('/api/v1/subscription-tickets', CheckJwt.check, subscriptionTicketRoutes)
         this.app.use('/api/v1/product-tickets', CheckJwt.check, productTicketRoutes)
         this.app.use('/api/v1/replies', CheckJwt.check, replyRoutes)
