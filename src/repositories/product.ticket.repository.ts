@@ -10,6 +10,7 @@ import { applyFilters } from "../utils/filters.helper";
 import CustomerProduct from "../models/customer.product";
 import Employee from "../models/employee";
 import Designation from "../models/designation";
+import TechVisit from "../models/tech.visit";
 
 export class ProductTicketRepository extends BaseRepository<ProductTicket> {
     public async getAll(params: any): Promise<any> {
@@ -168,6 +169,12 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                         model: User,
                         as: 'assignedBy',
                         attributes: ['id', 'name'],
+                    },
+                    {
+                        model: TechVisit,
+                        as: 'techVisits',
+                        order: [['visited_at', 'DESC']],
+                        // attributes: ['id', 'name'],
                     },
                 ]
             });

@@ -9,6 +9,7 @@ import User from "../models/user";
 import { log } from "../config/logger.config";
 import Employee from "../models/employee";
 import Designation from "../models/designation";
+import TechVisit from "../models/tech.visit";
 
 export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
@@ -173,6 +174,12 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                         model: User,
                         as: 'assignedBy',
                         attributes: ['id', 'name'],
+                    },
+                    {
+                        model: TechVisit,
+                        as: 'techVisits',
+                        order: [['visited_at', 'DESC']],
+                        // attributes: ['id', 'name'],
                     },
                 ]
             });

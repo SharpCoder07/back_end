@@ -11,6 +11,7 @@ import { Op } from "sequelize";
 import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, SubscriptionTicketAllowedFields } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
 import Designation from "../models/designation";
+import TechVisit from "../models/tech.visit";
 
 export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTicket> {
     public async findAll(params: any): Promise<SubscriptionTicket[] | any> {
@@ -157,7 +158,13 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                                 ]
                             },
                         ],
-                    }
+                    },
+                    {
+                        model: TechVisit,
+                        as: 'techVisits',
+                        order: [['visited_at', 'DESC']],
+                        // attributes: ['id', 'name'],
+                    },
                 ]
             });
             if (!result) {

@@ -1,11 +1,12 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import CheckList from './checklist';
 import Employee from './employee';
 import User from './user';
 import Subscription from './subscription';
+import TechVisit from './tech.visit';
 
-@Table({ tableName: 'subscription_tickets', paranoid: true, defaultScope: { attributes: { exclude: [  'deletedAt'] } } })
+@Table({ tableName: 'subscription_tickets', paranoid: true, defaultScope: { attributes: { exclude: ['deletedAt'] } } })
 
 export class SubscriptionTicket extends Model {
     @AllowNull(false)
@@ -43,11 +44,11 @@ export class SubscriptionTicket extends Model {
     document!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'), field: "status",  defaultValue: 'open' })
+    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'), field: "status", defaultValue: 'open' })
     status!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('high', 'medium', 'low', 'urgent'), field: "priority",  defaultValue: 'low' })
+    @Column({ type: DataType.ENUM('high', 'medium', 'low', 'urgent'), field: "priority", defaultValue: 'low' })
     priority!: string;
 
     @AllowNull(true)
@@ -75,7 +76,7 @@ export class SubscriptionTicket extends Model {
     @BelongsTo(() => Employee, { foreignKey: 'employee_id' })
     employee!: Employee[]
 
-    @BelongsTo(() => CheckList, {as: 'checklist', foreignKey: 'checklist_id' })
+    @BelongsTo(() => CheckList, { as: 'checklist', foreignKey: 'checklist_id' })
     checkList!: CheckList
 
     @BelongsTo(() => User, { as: 'assignedTo', foreignKey: 'assigned_to' })
@@ -89,5 +90,8 @@ export class SubscriptionTicket extends Model {
 
     @BelongsTo(() => Subscription, { as: 'subscription', foreignKey: 'subscription_id' })
     subscription!: Subscription
+
+    @HasMany(() => TechVisit, { as: 'techVisits', foreignKey: 'type_id' })
+    techVisits!: TechVisit[]
 
 }

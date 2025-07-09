@@ -106,7 +106,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                 logging: true
             });
 
-            return { totalRecords, filteredRecords, totalPages, currentPage, fieldVisits: groupBy === 'status' ? await this.groupByStatus(fieldVisits) : fieldVisits };
+            return { totalRecords, filteredRecords, totalPages, currentPage, visits: groupBy === 'status' ? await this.groupByStatus(fieldVisits) : fieldVisits };
         } catch (error: any) {
             console.error("Error in getting field visit", error);
             log.error("Error in getting field visit", error);

@@ -1,11 +1,12 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import Customer from './customer';
 import User from './user';
 import Product from './product';
 import Employee from './employee';
+import TechVisit from './tech.visit';
 
-@Table({ tableName: 'anonymous_tickets', paranoid: true, defaultScope: { attributes: { exclude: [ 'deletedAt'] } } })
+@Table({ tableName: 'anonymous_tickets', paranoid: true, defaultScope: { attributes: { exclude: ['deletedAt'] } } })
 
 export class AnonymousTicket extends Model {
     @AllowNull(false)
@@ -44,11 +45,11 @@ export class AnonymousTicket extends Model {
     document?: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'), field: "status",  defaultValue: 'open' })
+    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'), field: "status", defaultValue: 'open' })
     status!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('high', 'medium', 'low', 'urgent'), field: "priority",  defaultValue: 'low' })
+    @Column({ type: DataType.ENUM('high', 'medium', 'low', 'urgent'), field: "priority", defaultValue: 'low' })
     priority!: string;
 
     @AllowNull(true)
@@ -64,19 +65,22 @@ export class AnonymousTicket extends Model {
     @Column({ type: DataType.INTEGER, field: "created_by" })
     created_by!: number;
 
-    @BelongsTo(() => Product, {as: 'product', foreignKey: 'product_id' })
+    @BelongsTo(() => Product, { as: 'product', foreignKey: 'product_id' })
     product!: Product
 
-    @BelongsTo(() => Customer , {as: 'customer', foreignKey: 'customer_id' })
+    @BelongsTo(() => Customer, { as: 'customer', foreignKey: 'customer_id' })
     customer!: Customer
 
-    @BelongsTo(() => User, {as: 'assignedTo', foreignKey: 'assigned_to' })
+    @BelongsTo(() => User, { as: 'assignedTo', foreignKey: 'assigned_to' })
     assignedTo!: User
 
-    @BelongsTo(() => User, {as: 'assignedBy', foreignKey: 'assigned_by' })
+    @BelongsTo(() => User, { as: 'assignedBy', foreignKey: 'assigned_by' })
     assignedBy!: User
 
-    @BelongsTo(() => User, {as: 'createdBy', foreignKey: 'created_by' })
+    @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User
+
+    @HasMany(() => TechVisit, { as: 'techVisits', foreignKey: 'type_id' })
+    techVisits!: TechVisit[]
 
 }

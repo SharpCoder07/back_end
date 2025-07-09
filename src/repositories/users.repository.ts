@@ -72,7 +72,6 @@ export class UsersRepository extends BaseRepository<User> {
             return await User.findOne({ 
                 where: {
                     id: id,
-                    status: 'active', 
                 },
                 attributes: ['id', 'name', 'email', 'phone', 'avatar', 'is_verified', 'status', 'is_super_admin', 'company_id', 'department_id', 'designation_id'],
                 include: [
