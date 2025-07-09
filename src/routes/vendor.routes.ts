@@ -1,12 +1,8 @@
 import { Router } from "express";
-import { vendorController } from "../controllers/vendors.controller";
-import { checkPermission } from "../middlewares/check.permission";
-import multer from "multer";
-import { metadata } from "../middlewares/metadata";
-import { CheckJwt } from "../middlewares/check.jwt";
+import { VendorsController } from "../controllers/vendors.controller";
 
 const vendorRoutes = Router();
-const vendorsController = new vendorController();
+const vendorsController = new VendorsController();
 
 // const upload = multer({
 //   storage: multer.memoryStorage(),

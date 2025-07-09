@@ -1,13 +1,10 @@
 import { Request, Response } from "express";
-import { VendorService } from "../services/vendor.service";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
-import { plainToClass } from "class-transformer";
-import { validate } from "class-validator";
-import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { VendorService } from "../services/vendor.service";
 
-export class VendorController {
+export class VendorsController {
     protected vendorService: VendorService
     constructor() {
         this.vendorService = new VendorService();
