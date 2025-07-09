@@ -34,4 +34,7 @@ export class CreateTechVisitDto {
 
     @IsOptional()
     approved_by!: string;
+
+    @IsOptional()
+    is_approved!: boolean;
 }

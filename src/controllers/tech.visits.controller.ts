@@ -8,6 +8,7 @@ import { HttpStatusCode } from "../utils/http.status.code";
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { ApprovalDto } from "../dto/tech-visit/approval.dto";
 
 export class TechVisitsController {
     private techVisitService: TechVisitService
@@ -102,6 +103,25 @@ export class TechVisitsController {
             return new SuccessResponse(res, HttpStatusCode.OK, techVisits, 'Tech Visits retrieved successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong. ' + error.message);
+        }
+    }
+
+    public approval = async (req: Request, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const updateDto = plainToClass(ApprovalDto, data);
+            const errors = await validate(updateDto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const techVisit = await this.techVisitService.approval(id, updateDto);
+            if (!techVisit) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Tech Visit not updated');
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, techVisit, 'Tech Visit updated successfully');
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong' + error.message);
         }
     }
 }

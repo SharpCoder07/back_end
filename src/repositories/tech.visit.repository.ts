@@ -112,4 +112,14 @@ export class TechVisitRepository extends BaseRepository<TechVisit> {
             throw new Error(error.message);
         }
     }
+
+    public approval = async (id: number, data: any) => {
+        try {
+            await TechVisit.update(data, { where: { id } });
+            return await this.get(id);
+        } catch (error: any) {
+            log.error("Error in SubscriptionTicketService approval method", error);
+            throw new Error(error.message);
+        }
+    }
 }

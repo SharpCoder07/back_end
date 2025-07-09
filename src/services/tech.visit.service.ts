@@ -88,4 +88,13 @@ export class TechVisitService {
             throw new Error(error.message);
         }
     }
+
+    public approval = async (id: number, data: any) => {
+        try {
+            return await this.techVisitRepository.approval(id, data);
+        } catch (error: any) {
+            log.error("Error in SubscriptionTicketService approval method", error);
+            throw new Error(error.message);
+        }
+    }
 }
