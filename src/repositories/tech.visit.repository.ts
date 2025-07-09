@@ -2,7 +2,6 @@ import TechVisit from '../models/tech.visit';
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
 import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
-import { ProductTicket } from "../models/product.ticket";
 import User from "../models/user";
 import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, TechVisitAllowedFields } from '../utils/enum.data';
 import { Op } from 'sequelize';
@@ -97,6 +96,19 @@ export class TechVisitRepository extends BaseRepository<TechVisit> {
             return await TechVisit.destroy({ where: { id } });
         } catch (error: any) {
             log.error("Error in SubscriptionTicketService delete method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public getByCustomerId = async (customerId: number, params: any) => {
+        try {
+            if (customerId) {
+                params.customer_id = customerId;
+                params.flag = 'customer';
+            }
+            return await this.getAll(params);
+        } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService getByCustomerId method", error);
             throw new Error(error.message);
         }
     }

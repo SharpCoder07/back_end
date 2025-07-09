@@ -10,5 +10,7 @@ techVisitRoutes.get('/:id', checkPermission('tech_visit', 'view'),  techVisitsCo
 techVisitRoutes.post('/', checkPermission('tech_visit', 'write'),  techVisitsController.create);
 techVisitRoutes.put('/:id', checkPermission('tech_visit', 'edit'),  techVisitsController.update);
 techVisitRoutes.delete('/:id', checkPermission('tech_visit', 'delete'),  techVisitsController.delete);
+techVisitRoutes.get('/customer/:id', checkPermission('tech_visit', 'read'), techVisitsController.getByCustomerId);
+
 
 export default techVisitRoutes

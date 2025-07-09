@@ -90,4 +90,18 @@ export class TechVisitsController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong' + error.message);
         }
     }
+
+    public getByCustomerId = async (req: Request, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            const params = req.query || {};
+            const techVisits = await this.techVisitService.getByCustomerId(id, params);
+            if (!techVisits) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Tech Visits not found');
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, techVisits, 'Tech Visits retrieved successfully');
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong. ' + error.message);
+        }
+    }
 }

@@ -7,7 +7,7 @@ import { ProductTicket } from './product.ticket';
 
 export default class TechVisit extends Model {
 
-    @Length({ max: 15 })
+    @Length({ max: 20 })
     @AllowNull(false)
     @Column({ type: DataType.STRING(15), field: "ticket_id" })
     ticket_id!: string;
@@ -39,11 +39,6 @@ export default class TechVisit extends Model {
     @BelongsTo(() => User, { foreignKey: 'approved_by', as: 'approvedBy'} )
     user!: User
 
-    @BelongsTo(() => ProductTicket, {
-            foreignKey: 'type_id',
-            constraints: false,
-            as: 'ticket',
-            scope: { type: 'ticket' }
-        })
-        ticket?: ProductTicket;
+    @BelongsTo(() => ProductTicket, { foreignKey: 'ticket_id', as: 'productTicket'} )
+    productTicket!: ProductTicket
 }

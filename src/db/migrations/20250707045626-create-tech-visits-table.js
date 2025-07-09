@@ -13,7 +13,7 @@ module.exports = {
       },
       ticket_id: {
         allowNull: false,
-        type: Sequelize.STRING(15),
+        type: Sequelize.STRING(20),
       },
       type_id: {
         allowNull: false,
@@ -44,6 +44,10 @@ module.exports = {
         },
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
+      },
+      is_approved: {
+        allowNull: true,
+        type: Sequelize.BOOLEAN
       },
       createdAt: {
         allowNull: false,

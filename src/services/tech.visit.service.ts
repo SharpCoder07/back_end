@@ -79,4 +79,13 @@ export class TechVisitService {
             throw new Error(error.message);
         }
     }
+
+    public getByCustomerId = async (customerId: number, params: any) => {
+        try {
+            return await this.techVisitRepository.getByCustomerId(customerId, params);
+        } catch (error: any) {
+            log.error("Error in SubscriptionTicketService getByCustomerId method", error);
+            throw new Error(error.message);
+        }
+    }
 }
