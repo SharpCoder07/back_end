@@ -80,18 +80,20 @@ export class VisitExpenseService {
         }
     }
 
-    public async destroy (id: number) {
+    public async destroy (id: number, data:any) {
         try {
             const result = await this.visitExpenseRepository.destroy(id);
             if (!result) {
                 return false;
             } else {
                 const logData = {
-                    actioned_by: id,
+                    actioned_by: data.user.id,
                     type: this.module,
                     type_id: id,
                     action: ACTION.DELETE,
                     data: result || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
                     message: 'Visit Expense deleted successfully'
                 }
                 await this.logsService.create(logData);

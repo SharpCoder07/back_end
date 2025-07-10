@@ -80,11 +80,11 @@ export class VisitExpensesController {
     public destroy = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const id = Number(req.params.id);
-            const visitExpense = await this.visitExpenseService.destroy(id);
+            const visitExpense = await this.visitExpenseService.destroy(id, req.body.data || {});
             if (!visitExpense) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Visit Expense not found");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, visitExpense, "Visit Expense deleted successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, [], "Visit Expense deleted successfully");
         } catch (error: any) {
             log.error("Error in deleting visit expense", error);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
