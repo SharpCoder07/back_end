@@ -407,8 +407,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
     public async listCustomerProduct(id: number): Promise<{ id: number; name: string }[] | false> {
 
         try {
+            let whereClause: any = {
+                expiry_date: { [Op.gt]: new Date() },
+            }
             const customerProducts = await CustomerProduct.findAll({
-                where: { customer_id: id },
+                where: { customer_id: id, ...whereClause },
                 include: [
                     {
                         model: Product,

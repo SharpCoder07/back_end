@@ -43,10 +43,11 @@ import FieldVisit from "./field.visit";
 import { LeadProduct } from "./lead.product";
 import TechVisit from "./tech.visit";
 import Vendor from "./vendor";
+import VisitExpense from "./visit.expense";
 
 
 const Models = {
-    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket, PasswordReset, Notification, FieldVisit, LeadProduct, TechVisit, Vendor
+    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket, PasswordReset, Notification, FieldVisit, LeadProduct, TechVisit, Vendor, VisitExpense
 }
 
 export default Models;

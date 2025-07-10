@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { AllowNull, Column, DataType, HasMany, Model, Table, ForeignKey, BeforeCreate, BelongsTo } from "sequelize-typescript";
 import User from './user';
 
-@Table({ tableName: 'vendors', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'dele`tedAt'] } } })
+@Table({ tableName: 'vendors', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Vendor extends Model {
     @AllowNull(false)
     @Column({ type: DataType.STRING(250), field: "company" })

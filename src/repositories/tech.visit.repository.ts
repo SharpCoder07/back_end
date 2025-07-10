@@ -9,55 +9,53 @@ import { Op } from 'sequelize';
 export class TechVisitRepository extends BaseRepository<TechVisit> {
     public getAll = async (attributes: any) => {
         try {
-                    const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, user, groupBy, customer_id } = attributes;
-                    const pageLimit = parseInt(limit) || LIMIT;
-                    const pageOffset = parseInt(offset) || OFFSET;
-                    let whereClause: any = {};
-                    if (customer_id) {
-                        whereClause = { customer_id };
-                    }
-                    if (search) {
-                        whereClause[Op.or] = [
-                            { visited_at: { [Op.like]: `%${search}%` } },
-                            { destination: { [Op.like]: `%${search}%` } },
-                            { remark: { [Op.like]: `%${search}%` } },
-                            { '$approvedBy.name$': { [Op.like]: `%${search}%` } },
-                        ];
-                    }
-                    
-                    if (filters) {
-                        applyFilters(filters, whereClause, TechVisitAllowedFields);
-                    }
-                    if (filters && filters['start_date'] && filters['end_date']) {
-                        applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
-                    }
-                    
-                    const includeOptions = [
-                        {
-                            model: User,
-                            as: 'approvedBy',
-                            attributes: ['id', 'name'],
-                        },
-                        
-                    ];
-                    const totalRecords = await TechVisit.count();
-                    const filteredRecords = await TechVisit.count({
-                        where: whereClause,
-                        include: includeOptions,
-                    });
-                    const totalPages = Math.ceil(filteredRecords / pageLimit);
-                    const currentPage = Math.floor(pageOffset / pageLimit) + 1;
-                    const visits = await TechVisit.findAll({
-                        where: whereClause,
-                        order: [[sortBy, sortOrder]],
-                        limit: pageLimit,
-                        offset: pageOffset,
-                        include: includeOptions,
-                        logging: true
-                    });
-        
-                    return { totalRecords, filteredRecords, totalPages, currentPage, visits };
-                } catch (error: Error | any) {
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, user, groupBy, customer_id } = attributes;
+            const pageLimit = parseInt(limit) || LIMIT;
+            const pageOffset = parseInt(offset) || OFFSET;
+            let whereClause: any = {};
+
+            if (search) {
+                whereClause[Op.or] = [
+                    { visited_at: { [Op.like]: `%${search}%` } },
+                    { destination: { [Op.like]: `%${search}%` } },
+                    { remark: { [Op.like]: `%${search}%` } },
+                    { '$approvedBy.name$': { [Op.like]: `%${search}%` } },
+                ];
+            }
+
+            if (filters) {
+                applyFilters(filters, whereClause, TechVisitAllowedFields);
+            }
+            if (filters && filters['start_date'] && filters['end_date']) {
+                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+            }
+
+            const includeOptions = [
+                {
+                    model: User,
+                    as: 'approvedBy',
+                    attributes: ['id', 'name'],
+                },
+
+            ];
+            const totalRecords = await TechVisit.count();
+            const filteredRecords = await TechVisit.count({
+                where: whereClause,
+                include: includeOptions,
+            });
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+            const visits = await TechVisit.findAll({
+                where: whereClause,
+                order: [[sortBy, sortOrder]],
+                limit: pageLimit,
+                offset: pageOffset,
+                include: includeOptions,
+                logging: true
+            });
+
+            return { totalRecords, filteredRecords, totalPages, currentPage, visits };
+        } catch (error: Error | any) {
             log.error("Error in SubscriptionTicketService getAll method", error);
             throw new Error(error.message);
         }
