@@ -91,7 +91,23 @@ export class TechVisitService {
 
     public approval = async (id: number, data: any) => {
         try {
-            return await this.techVisitRepository.approval(id, data);
+            const result = await this.techVisitRepository.approval(id, data);
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.APPROVE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Tech visit approved successfully'
+                }
+                await this.systemLogsService.create(logData);
+            }
+            return result;
         } catch (error: any) {
             log.error("Error in SubscriptionTicketService approval method", error);
             throw new Error(error.message);

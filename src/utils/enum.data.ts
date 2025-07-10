@@ -17,7 +17,8 @@ export enum ACTION {
     SEND_EMAIL = 'send_email',
     CHANGE_STATUS = 'change_status',
     BULK_UPDATE = 'bulk_update',
-    STAGE_CHANGE = 'stage_change'
+    STAGE_CHANGE = 'stage_change',
+    APPROVE = 'approved'
 }
 export enum DECISION {
     YES = 'yes',
