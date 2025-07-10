@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, MaxLength, IsIn, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsNumber, MaxLength, IsIn, IsOptional, IsString } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import  Product  from '../../models/product';
 import  Customer  from '../../models/customer';
@@ -39,6 +39,14 @@ export class CreateCustomerProductDto {
     @IsNotEmpty({ message: 'The status field is required.' })
     @IsIn(['active', 'inactive', 'renewed', 'expired'], { message: 'The status must be either active, inactive, renewed, expired.' })
     status!: string
+    
+    @IsString()
+    @IsOptional()
+    vendor!: string;
+    
+    @IsString()
+    @IsOptional()
+    domain_tenant!: string;
 
     @IsOptional()
     @MaxLength(255, { message: 'The description must be less than 255 characters.' })
