@@ -72,7 +72,7 @@ export default class FieldVisit extends Model {
     assignedTo!: User
 
     @BelongsTo(() => User, { foreignKey: "assigned_by", as: "assignedBy" })
-    assignedByr!: User
+    assignedBy!: User
 
     @HasMany(() => VisitExpense, { foreignKey: "type_id", as: "visitExpenses", scope: { type: "fieldVisit" }, constraints: false })
     visitExpenses!: VisitExpense[]
