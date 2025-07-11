@@ -17,7 +17,8 @@ export enum ACTION {
     SEND_EMAIL = 'send_email',
     CHANGE_STATUS = 'change_status',
     BULK_UPDATE = 'bulk_update',
-    STAGE_CHANGE = 'stage_change'
+    STAGE_CHANGE = 'stage_change',
+    APPROVE = 'approved'
 }
 export enum DECISION {
     YES = 'yes',
@@ -75,7 +76,8 @@ export const MODULES = [
     'system_log',
     'call_log',
     'anonymous_ticket',
-    'notification'
+    'notification',
+    'visit_expense',
 ]
 export const LIMIT = 20
 export const OFFSET = 0
@@ -118,3 +120,4 @@ export const CustomerProductAllowedFields  = ['product_id', 'customer_id', 'prod
 export const SystemLogsAllowedFields = ['type', 'action', 'actioned_by', 'message'];
 export const FieldVisitAllowedFields = ['customer_id', 'assigned_to', 'assigned_by','created_by', 'visit_date', 'origin', 'destination', 'status', 'remark', 'customer_id', 'contact_person_name', 'contact_person_number', 'contact_person_email', 'image', 'purpose'];
 export const TechVisitAllowedFields = ['ticket_id', 'remark', 'visited_at', 'destination', 'approved_by', 'type_id', 'type'];
+export const VisitExpenseAllowedFields = ['amount', 'travelled_by', 'is_approved'];

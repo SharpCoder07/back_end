@@ -8,6 +8,7 @@ import User from "../models/user";
 import Customer from "../models/customer";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
 import { NotificationService } from "../services/notification.service";
+import VisitExpense from "../models/visit.expense";
 
 
 
@@ -142,6 +143,10 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                     model: User,
                     as: 'updatedBy',
                     attributes: ['id', 'name'],
+                },
+                {
+                    model: VisitExpense,
+                    as: 'visitExpenses',
                 },
             ];
             const fieldVisit = await FieldVisit.findByPk(id, { include: includeOptions });
