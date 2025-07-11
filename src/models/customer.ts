@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { AllowNull, Column, DataType, HasMany, Model, Table, ForeignKey, BeforeCreate, BelongsTo } from "sequelize-typescript";
+import { AllowNull, Column, DataType, HasMany, Model, Table, ForeignKey, BeforeCreate, BelongsTo, BeforeUpdate } from "sequelize-typescript";
 import User from './user';
 import BillingAddress from './billing.address';
 import ShippingAddress from './shipping.address';
@@ -8,6 +8,7 @@ import Subscription from './subscription';
 import CustomerProduct from './customer.product';
 import { ProductTicket } from './product.ticket';
 import FieldVisit from './field.visit';
+import { toSentenceCase } from '../utils/sentence.case.format';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -113,4 +114,12 @@ export default class Customer extends Model {
 
     @HasMany(() => FieldVisit, { as: 'fieldVisits', foreignKey: 'customer_id' })
     fieldVisits!: FieldVisit;
+
+    @BeforeCreate
+    @BeforeUpdate
+      static formatFields(instance: Customer) {
+        if (instance.company) {
+          instance.company = toSentenceCase(instance.company);
+        }
+      }
 }

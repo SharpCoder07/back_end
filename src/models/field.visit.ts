@@ -1,7 +1,8 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany } from "sequelize-typescript";
+import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany, BeforeCreate, BeforeUpdate } from "sequelize-typescript";
 import User from "./user";
 import Customer from "./customer";
 import VisitExpense from "./visit.expense";
+import { toSentenceCase } from "../utils/sentence.case.format";
 
 @Table({ tableName: "field_visits", paranoid: true, defaultScope: { attributes: { exclude: ["updatedAt", "deletedAt"] } } })
 
@@ -76,5 +77,13 @@ export default class FieldVisit extends Model {
 
     @HasMany(() => VisitExpense, { foreignKey: "type_id", as: "visitExpenses", scope: { type: "fieldVisit" }, constraints: false })
     visitExpenses!: VisitExpense[]
+
+    @BeforeCreate
+    @BeforeUpdate
+    static formatFields(instance: FieldVisit) {
+        if (instance.contact_person_name) {
+            instance.contact_person_name = toSentenceCase(instance.contact_person_name);
+        }
+    }
 
 }
