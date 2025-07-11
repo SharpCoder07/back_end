@@ -303,7 +303,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
     }
     public async createProducts(data: any): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description, renewal_id, status } = data;
+            const { customer_id, product_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description, renewal_id, status, vendor, domain_tenant } = data;
 
             const customerProducts = product_id.map((productId: number) => ({
                 customer_id,
@@ -314,6 +314,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 invoice_no,
                 product_type,
                 description,
+                vendor,
+                domain_tenant,
                 parent_id: product_type === 'addon' ? parent_id : null,
                 renewal_id: product_type === 'renewal' ? renewal_id : null,
             }));

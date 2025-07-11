@@ -122,8 +122,8 @@ export class AuthService {
                 token: await this.generateAccessToken(verifyUser),
             };
         }catch(error: any){
-            log.error("Error in refresh token", error);
-            throw new Error(error.message);
+            log.error("Error in refresh token in service", error);
+            throw new UnauthorizedRequestException(error.message);
         }
     }
 
