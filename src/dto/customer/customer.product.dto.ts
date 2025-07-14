@@ -1,6 +1,5 @@
 import { IsNotEmpty, IsNumber, MaxLength, IsIn, IsOptional, IsString } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
-import  Product  from '../../models/product';
 import  Customer  from '../../models/customer';
 
 export class CreateCustomerProductDto {

@@ -264,7 +264,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             if (!customer) {
                 return false;
             }
-            return await Customer.update(data, { where: { id } });
+            return await customer.update(data);
         } catch (error: Error | any) {
             throw new Error(error.message);
         }

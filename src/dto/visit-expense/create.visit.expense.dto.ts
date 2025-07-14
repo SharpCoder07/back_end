@@ -2,7 +2,6 @@ import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength } from "clas
 
 export class CreateVisitExpenseDto {
     @IsNotEmpty({ message: 'The type id field is required.' })
-    @IsInt({ message: 'The visit id must be an integer.' })
     type_id!: number;
 
     @IsNotEmpty({ message: 'The type id field is required.' })

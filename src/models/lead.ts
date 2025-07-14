@@ -1,20 +1,22 @@
-import { AllowNull, BeforeCreate, BelongsTo, BelongsToMany, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
+import { AllowNull, BeforeCreate, BeforeUpdate, BelongsTo, BelongsToMany, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import User from "./user";
 import Product from "./product";
 import CallLogs from "./call.logs";
 import { LeadProduct } from "./lead.product";
-@Table({ tableName: 'leads', paranoid: true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } }
+import { toSentenceCase } from '../utils/sentence.case.format';
+@Table({
+  tableName: 'leads', paranoid: true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } }
 })
 export class Lead extends Model<Lead> {
-  @Column({  type: DataType.INTEGER,  autoIncrement: true,  primaryKey: true,})
+  @Column({ type: DataType.INTEGER, autoIncrement: true, primaryKey: true, })
   id!: number;
 
-@AllowNull(true)
-@ForeignKey(() => Product)
-@Column({
-  type: DataType.INTEGER,
-  field: 'product_id',
-})
+  @AllowNull(true)
+  @ForeignKey(() => Product)
+  @Column({
+    type: DataType.INTEGER,
+    field: 'product_id',
+  })
   product_id!: number;
 
   @AllowNull(false)
@@ -211,19 +213,29 @@ export class Lead extends Model<Lead> {
   })
   callLogs!: CallLogs[];
 
-  @BelongsToMany(() => Product, { 
-      through: () => LeadProduct,
-      foreignKey: 'lead_id', 
-      otherKey: 'product_id',
-      as: 'products', 
-      timestamps: false 
-  })  
+  @BelongsToMany(() => Product, {
+    through: () => LeadProduct,
+    foreignKey: 'lead_id',
+    otherKey: 'product_id',
+    as: 'products',
+    timestamps: false
+  })
   public products!: Product[];
 
   @BeforeCreate
   static setCreatedBy(instance: Lead, options: any) {
     if (options.userId) {
       instance.created_by = options.userId;
+    }
+  }
+  @BeforeCreate
+  @BeforeUpdate
+  static formatFields(instance: Lead) {
+    if (instance.name) {
+      instance.name = toSentenceCase(instance.name);
+    }
+    if (instance.company) {
+      instance.company = toSentenceCase(instance.company);
     }
   }
 }

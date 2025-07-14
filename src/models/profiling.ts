@@ -1,7 +1,8 @@
-import { DataType, Model, Table, Column, ForeignKey, BelongsTo, AllowNull, BeforeCreate, HasMany } from 'sequelize-typescript';
+import { DataType, Model, Table, Column, ForeignKey, BelongsTo, AllowNull, BeforeCreate, HasMany, BeforeUpdate } from 'sequelize-typescript';
 import User from './user';
 import Product from './product';
 import CallLogs from './call.logs';
+import { toSentenceCase } from '../utils/sentence.case.format';
 
 @Table({
   tableName: 'profilings',
@@ -177,6 +178,17 @@ export class Profiling extends Model<Profiling> {
   static setCreatedBy(instance: Profiling, options: any) {
     if (options.userId) {
       instance.created_by = options.userId;
+    }
+  }
+
+  @BeforeCreate
+  @BeforeUpdate
+  static formatFields(instance: Profiling) {
+    if (instance.company) {
+      instance.company = toSentenceCase(instance.company);
+    }
+    if (instance.name) {
+      instance.name = toSentenceCase(instance.name);
     }
   }
 }  
