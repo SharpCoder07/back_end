@@ -58,7 +58,7 @@ export default class CustomerProduct extends Model {
     product_type!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(255), field: "description" })
+    @Column({ type: DataType.TEXT, field: "description" })
     description!: string;
 
     @AllowNull(false)
