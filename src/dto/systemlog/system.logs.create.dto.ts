@@ -21,6 +21,15 @@ export class CreateSystemLogsDto {
     @IsNumber()
     type_id?: number;
 
+    @IsString()
+    @IsOptional()
+    @MaxLength(50, { message: 'The parent type must be less than 50 characters.' })
+    parent_type!: string;
+
+    @IsOptional()
+    @IsNumber()
+    parent_id?: number;
+
     @IsNotEmpty({ message: 'The action field is required.' })
     @IsString()
     @MaxLength(60, { message: 'The action must be less than 60 characters.' })

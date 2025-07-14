@@ -1,7 +1,7 @@
 import SystemLogs from "../models/system.logs";
 import { BaseRepository } from "./base/base.repository";
 import { log } from "../config/logger.config";
-import { Op } from "sequelize";
+import { Includeable, Op } from "sequelize";
 import User from "../models/user";
 import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, SystemLogsAllowedFields } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
@@ -100,17 +100,22 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
 
     public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs[] | any> {
         try {
+            let include: Includeable[] = [{ model: User, as: 'user', attributes: ['id', 'name'] }]
+
+            if (type === 'customer') {
+                include.push({
+                    model: SystemLogs,
+                    as: 'children',
+                    attributes: ['id', 'parent_id', 'parent_type', 'type', 'type_id', 'action', 'createdAt']
+                })
+            }
             const result = await SystemLogs.findAll({
                 where: { type, type_id: id },
-                include: [
-                    {
-                        model: User,
-                        as: 'user',
-                        attributes: ['id', 'name']
-                    }
-                ],
+                include:include,
                 order: [['createdAt', 'DESC']],
-                attributes: ['id', 'type', 'type_id', 'action', 'createdAt']
+                attributes: ['id', 'type', 'type_id', 'action', 'createdAt'],
+                logging: true,
+
             });
             return result;
         } catch (error: Error | any) {

@@ -1,6 +1,5 @@
 import 'reflect-metadata';
 import { AllowNull, Column, DataType, Model, Table } from "sequelize-typescript";
-import User from './user';
 
 @Table({ tableName: 'visit_expenses', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class VisitExpense extends Model {
