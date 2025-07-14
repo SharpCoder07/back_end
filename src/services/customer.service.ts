@@ -5,7 +5,7 @@ import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import { BaseService } from "./base.service";
 import { AddressService } from "./address.service";
-import {CustomerProductService} from './customer.product.service';
+import { CustomerProductService } from './customer.product.service';
 
 const logsService = new SystemLogsService();
 const addressService = new AddressService();
@@ -15,7 +15,7 @@ export class CustomerService {
     public logsService: SystemLogsService;
     public module = "customer";
     public addressModule = "billing_address";
-    public customerProductService:CustomerProductService;
+    public customerProductService: CustomerProductService;
     constructor() {
         this.customerRepository = new CustomerRepository();
         this.logsService = new SystemLogsService();
@@ -154,17 +154,23 @@ export class CustomerService {
             if (!result) {
                 throw new Error("Product not created");
             } else {
-                const logData = {
-                    actioned_by: data.user.id,
-                    type: this.module,
-                    type_id: data.customer_id,
-                    action: ACTION.CREATE,
-                    data: data || {},
-                    ip_address: data.ipAddress,
-                    user_agent: data.userAgent,
-                    message: 'Product created successfully'
+                for (const item of result) {
+                    const { id, customer_id } = item.dataValues;
+                    const logData = {
+                        actioned_by: data.user.id,
+                        type: 'customer_product',
+                        type_id: id,
+                        parent_id: customer_id,
+                        parent_type: "customer",
+                        action: ACTION.CREATE,
+                        data: item, // logging each created product
+                        ip_address: data.ipAddress,
+                        user_agent: data.userAgent,
+                        message: 'Product created successfully'
+                    };
+
+                    await logsService.create(logData);
                 }
-                await logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
@@ -187,10 +193,13 @@ export class CustomerService {
             if (!result) {
                 throw new Error("Product not found");
             } else {
+                const {id, customer_id} = result.dataValues;
                 const logData = {
                     actioned_by: data.user.id,
-                    type: this.module,
+                    type: 'customer_product',
                     type_id: id,
+                    parent_id: customer_id,
+                    parent_type: "customer",
                     action: ACTION.UPDATE,
                     data: data || {},
                     ip_address: data.ipAddress,
@@ -243,19 +252,22 @@ export class CustomerService {
         }
     }
 
-    public import = async (file: Express.Multer.File, data:any) => {
+    public import = async (file: Express.Multer.File, data: any) => {
         try {
-            const result = await this.customerRepository.import(file, data);
-            if (!result) {
+            const results = await this.customerRepository.import(file, data);
+            if (!results) {
                 throw new Error("File not imported");
             } else {
-               for (const customer of result) {
+                for (const result of results) {
+                    const { id, customer_id } = result.dataValues;
                     const logData = {
                         actioned_by: data.user.id,
                         type: this.module,
-                        type_id: customer.dataValues.id,
+                        type_id: id,
+                        parent_id: customer_id,
+                        parent_type: "customer",
                         action: ACTION.UPLOAD,
-                        data: customer || {},
+                        data: result || {},
                         ip_address: data.ipAddress,
                         user_agent: data.userAgent,
                         message: 'Customer imported successfully'
@@ -263,7 +275,7 @@ export class CustomerService {
                     await logsService.create(logData);
                 }
             }
-            return result;
+            return results;
 
         } catch (error: Error | any) {
             log.error("Error in CustomerService import method", error);
@@ -271,7 +283,7 @@ export class CustomerService {
         }
     }
 
-    public sendEmail = async (id: number, data:any) => {
+    public sendEmail = async (id: number, data: any) => {
         try {
             const result = await this.customerRepository.sendEmail(id, data);
             if (!result) {
@@ -281,6 +293,8 @@ export class CustomerService {
                     actioned_by: data.user.id,
                     type: this.module,
                     type_id: id,
+                    parent_id: result?.customer_id,
+                    parent_type: "customer",
                     action: ACTION.SEND_EMAIL,
                     data: data || {},
                     ip_address: data.ipAddress,

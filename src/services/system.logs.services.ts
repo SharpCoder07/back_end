@@ -49,12 +49,12 @@ export class SystemLogsService {
         }
     }
 
-    public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs> {
+    public async findByTypeAndTypeId(type: string, id: number): Promise<SystemLogs[]> {
         try {
             return await this.systemLogsRepository.findByTypeAndTypeId(type, id);
         } catch (error: Error | any) {
             log.error("Error in fetching system logs", error);
-            throw new Error(error.message);
+            throw new Error(error);
         }
     }
 

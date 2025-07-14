@@ -109,7 +109,7 @@ export class SystemLogsController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, result, "System logs retrieved successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong " + error.message);
         }
     }
 }

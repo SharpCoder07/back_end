@@ -18,6 +18,14 @@ module.exports = {
         allowNull: true,
         index: true
        },
+       parent_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true
+       },
+       parent_type: {
+        type: Sequelize.STRING(50),
+        allowNull: true
+       },
        data: {
         type: Sequelize.JSON,
         allowNull: true,
