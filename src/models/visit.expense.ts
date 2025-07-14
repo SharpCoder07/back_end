@@ -12,7 +12,7 @@ export default class VisitExpense extends Model {
     @Column({ type: DataType.STRING(50), field: "type" })
     type!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(255), field: "bill_image" })
     bill_image!: string;
 

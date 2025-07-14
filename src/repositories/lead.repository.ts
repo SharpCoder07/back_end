@@ -97,7 +97,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (!lead) {
                 return false;
             }
-            await Lead.update(data, { where: { id: id } });
+            await lead.update(data);
             await lead.$set('products', []);
             for (const p of products) {
                 await lead.$add('products', p.product_id, {

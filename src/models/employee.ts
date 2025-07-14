@@ -1,56 +1,68 @@
-import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany, Index } from "sequelize-typescript";
+import { AllowNull, BeforeSave, BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany, Index, BeforeCreate, BeforeUpdate } from "sequelize-typescript";
 import Designation from './designation';
 import Department from './department';
 import Customer from './customer';
 import { GENDER } from "../utils/enum.data";
+import { toSentenceCase } from "../utils/sentence.case.format";
 
-@Table({tableName: 'employees', paranoid: true, defaultScope: { attributes: { exclude: ['customer_id', 'department_id', 'designation_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
-export class Employee extends Model{
+@Table({ tableName: 'employees', paranoid: true, defaultScope: { attributes: { exclude: ['customer_id', 'department_id', 'designation_id', 'createdAt', 'updatedAt', 'deletedAt'] } } })
+export class Employee extends Model {
 
     @ForeignKey(() => Customer)
-    @Column({type: DataType.INTEGER, allowNull: false, field: "customer_id"})
-    customer_id?:number
+    @Column({ type: DataType.INTEGER, allowNull: false, field: "customer_id" })
+    customer_id?: number
 
     @Length({ min: 3, max: 60 })
-    @Column({type: DataType.STRING(60), allowNull: false, field: "first_name"})
-    first_name?:string
+    @Column({ type: DataType.STRING(60), allowNull: false, field: "first_name" })
+    first_name?: string
 
     @Length({ min: 3, max: 60 })
-    @Column({type: DataType.STRING(60), allowNull: true, field: "last_name"})
-    last_name?:string
+    @Column({ type: DataType.STRING(60), allowNull: true, field: "last_name" })
+    last_name?: string
 
-    @Column({type: DataType.STRING(60), unique: true, field: "email"})
-    email?:string
+    @Column({ type: DataType.STRING(60), unique: true, field: "email" })
+    email?: string
 
     @Length({ min: 10, max: 16 })
-    @Column({type: DataType.STRING(16), unique: true, allowNull: true, field: "phone"})
-    phone?:string
+    @Column({ type: DataType.STRING(16), unique: true, allowNull: true, field: "phone" })
+    phone?: string
 
-    @Column({type: DataType.STRING(200), allowNull: true, field: "avatar"})
-    avatar?:string  
+    @Column({ type: DataType.STRING(200), allowNull: true, field: "avatar" })
+    avatar?: string
 
     @ForeignKey(() => Department)
-    @Column({type: DataType.INTEGER, allowNull: true, field: "department_id"})
-    department_id?:number
+    @Column({ type: DataType.INTEGER, allowNull: true, field: "department_id" })
+    department_id?: number
 
     @ForeignKey(() => Designation)
-    @Column({type: DataType.INTEGER, allowNull: true, field: "designation_id"})
-    designation_id?:number
+    @Column({ type: DataType.INTEGER, allowNull: true, field: "designation_id" })
+    designation_id?: number
 
-    @Column({type: DataType.ENUM(... Object.values(GENDER)), allowNull: true  , field: "gender"})
-    gender?:GENDER
+    @Column({ type: DataType.ENUM(...Object.values(GENDER)), allowNull: true, field: "gender" })
+    gender?: GENDER
 
-    @Column({type: DataType.BOOLEAN, allowNull: true  , field: "is_contact_person"})
-    is_contact_person?:boolean
-    
-    @BelongsTo(() => Department, { onDelete: "no action", foreignKey: "department_id"})
+    @Column({ type: DataType.BOOLEAN, allowNull: true, field: "is_contact_person" })
+    is_contact_person?: boolean
+
+    @BelongsTo(() => Department, { onDelete: "no action", foreignKey: "department_id" })
     department!: Department;
 
     @BelongsTo(() => Designation, { onDelete: "no action", foreignKey: "designation_id" })
-    designation!: Designation;   
-    
+    designation!: Designation;
+
     @BelongsTo(() => Customer, { onDelete: "no action", foreignKey: "customer_id" })
     customer!: Customer;
+
+    @BeforeCreate
+    @BeforeUpdate
+    static formatFields(instance: Employee) {
+        if (instance.first_name) {
+            instance.first_name = toSentenceCase(instance.first_name);
+        }
+        if (instance.last_name) {
+            instance.last_name = toSentenceCase(instance.last_name);
+        }
+    }
 
 }
 

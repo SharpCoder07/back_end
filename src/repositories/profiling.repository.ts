@@ -98,7 +98,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             if (!profiling) {
                 return false;
             }
-            await Profiling.update(data, { where: { id: id } });
+            await profiling.update(data);
             return this.show(id);
         } catch (error: Error | any) {
             log.error('Update Profiling Error:', error);
