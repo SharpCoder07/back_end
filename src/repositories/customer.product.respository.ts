@@ -42,6 +42,8 @@ export class CustomerProductRepository {
                 whereClause.expiry_date = { [Op.gt]: today }; // Expiry date is in the future
             } else if (products === 'expired') {
                 whereClause.expiry_date = { [Op.lte]: today }; // Expiry date is in the past or today
+            } else if (products === 'incoming') {
+                whereClause.start_date = { [Op.gt]: today }; // Start date is in the future
             }
 
             if (filters) {
@@ -74,7 +76,7 @@ export class CustomerProductRepository {
                         {
                             model: Category,
                             as: 'category',
-                            attributes: ['id', 'name'],
+                            attributes: ['id', 'name', 'type'],
                             where: {
                                 status: 'active',
                                 type:  'subscription',
