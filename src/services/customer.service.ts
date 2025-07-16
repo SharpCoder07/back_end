@@ -193,7 +193,7 @@ export class CustomerService {
             if (!result) {
                 throw new Error("Product not found");
             } else {
-                const {id, customer_id} = result.dataValues;
+                const {id, customer_id} = result;
                 const logData = {
                     actioned_by: data.user.id,
                     type: 'customer_product',
