@@ -22,6 +22,7 @@ import { sendEmail } from "../email/send.email";
 import Category from "../models/category";
 import database from "../config/database";
 import FieldVisit from "../models/field.visit";
+import { Sequelize } from "sequelize-typescript";
 
 export interface RowData {
     company: string,
@@ -328,9 +329,22 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 throw new Error('Failed to create customer products.');
             }
 
+            const daysToGoCalculation = `
+                        CASE
+                            WHEN \`CustomerProduct\`.\`expiry_date\` IS NOT NULL
+                            THEN DATEDIFF(\`CustomerProduct\`.\`expiry_date\`, CURDATE())
+                            ELSE NULL
+                        END
+                    `;
+
             const createdProducts = await CustomerProduct.findAll({
                 where: {
                     id: result.map((item) => item.id), // Get all newly created IDs
+                },
+                attributes: {
+                    include: [
+                        [Sequelize.literal(daysToGoCalculation), 'days_to_go']
+                    ]
                 },
                 include: [
                     {
@@ -342,12 +356,24 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         model: CustomerProduct,
                         as: 'renewal_order_parent',
                         attributes: ['id', 'status'],
+                    },
+                    {
+                        model: CustomerProduct,
+                        as: 'renewals',
+                        attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'] // only need ID to check existence
                     }
 
                 ],
             });
+            const enrichedProducts = createdProducts.map(cp => {
+                const json = cp.get({ plain: true }); // Proper way to convert to plain object
+                return {
+                    ...json,
+                    can_be_renewed: !json.renewals || json.renewals.id === null
+                };
+            });
 
-            return createdProducts;
+            return enrichedProducts;
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -355,7 +381,19 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async showProduct(id: number, filterByCategory = true): Promise<CustomerProduct | any> {
         try {
+            const daysToGoCalculation = `
+                        CASE
+                            WHEN \`CustomerProduct\`.\`expiry_date\` IS NOT NULL
+                            THEN DATEDIFF(\`CustomerProduct\`.\`expiry_date\`, CURDATE())
+                            ELSE NULL
+                        END
+                    `;
             const product = await CustomerProduct.findByPk(id, {
+                attributes: {
+                    include: [
+                        [Sequelize.literal(daysToGoCalculation), 'days_to_go']
+                    ]
+                },
                 include: [
                     {
                         model: Product,
@@ -378,13 +416,24 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         model: Customer,
                         as: 'customer',
                         attributes: ['id', 'company']
+                    },
+                    {
+                        model: CustomerProduct,
+                        as: 'renewals',
+                        attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'] // only need ID to check existence
                     }
                 ]
             });
             if (!product) {
                 return false;
             }
-            return product;
+            const json = product.toJSON();
+
+            return {
+                ...json,
+                can_be_renewed: !json.renewals || json.renewals.length === 0
+            };
+
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
@@ -516,10 +565,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
             // Map data once instead of looping twice
             const customerData = await Promise.all(validRows.map(async (row: any) => {
                 const company = row["Company"] || row['company'];
-                const existingCustomer =await Customer.findOne({
+                const existingCustomer = await Customer.findOne({
                     where: { company: company }
                 });
-                if( existingCustomer) {
+                if (existingCustomer) {
                     return null;
                 }
                 return {

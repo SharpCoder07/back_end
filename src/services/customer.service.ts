@@ -155,7 +155,7 @@ export class CustomerService {
                 throw new Error("Product not created");
             } else {
                 for (const item of result) {
-                    const { id, customer_id } = item.dataValues;
+                    const { id, customer_id } = item;
                     const logData = {
                         actioned_by: data.user.id,
                         type: 'customer_product',
