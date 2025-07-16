@@ -128,17 +128,35 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
     public async show(id: number): Promise<Customer | any> {
         try {
+            const daysToGoCalculation = `
+            CASE
+                WHEN \`CustomerProduct\`.\`expiry_date\` IS NOT NULL
+                THEN DATEDIFF(\`CustomerProduct\`.\`expiry_date\`, CURDATE())
+                ELSE NULL
+            END
+        `;
+
             const customer = await Customer.findByPk(id, {
                 include: [
                     {
                         model: CustomerProduct,
+                        as: 'products',
+                        where: { parent_id: null },
+                        required: false,
+                        separate: true,
+                        attributes: {
+                            include: [[Sequelize.literal(daysToGoCalculation), 'days_to_go']]
+                        },
+                        order: [
+                            [Sequelize.literal(daysToGoCalculation), 'ASC']
+                        ],
                         include: [
                             {
                                 model: Product,
                                 as: 'product',
                                 attributes: ['id', 'name', 'type', 'identification_code'],
                                 include: [
-                                    { model: Category, attributes: ['id', 'name', 'type'] } // Include category details
+                                    { model: Category, attributes: ['id', 'name', 'type'] }
                                 ]
                             },
                             {
@@ -151,24 +169,18 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                 as: 'renewals',
                                 attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
                             },
-
-                        ],
-                        where: {
-                            parent_id: null,
-                        }, // Only fetch parent products
-                        required: false
+                        ]
                     },
                     BillingAddress,
                     ShippingAddress,
-
                     {
                         model: Employee,
                         include: [Designation, Department],
                     },
                     {
                         model: Subscription,
-                        separate: true, // Forces Sequelize to fetch subscriptions in a separate query
-                        order: [[SORT_BY, SORT_ORDER]], // Orders subscriptions by createdAt DESC
+                        separate: true,
+                        order: [[SORT_BY, SORT_ORDER]],
                         include: [
                             {
                                 model: Plan,
@@ -203,17 +215,27 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 ],
             });
 
-            if (!customer) {
-                return false;
-            }
+            if (!customer) return false;
 
-            return customer;
+            // Convert to plain JSON
+            const customerJson = customer.toJSON();
 
-        } catch (error: Error | any) {
+            // Safely enrich products
+            customerJson.products = customerJson.products?.map((cp: any) => {
+                const hasExpiryDate = cp.expiry_date !== null;
+
+                return {
+                    ...cp,
+                    can_be_renewed: hasExpiryDate && (!cp.renewals || cp.renewals.length === 0),
+                };
+            });
+
+            return customerJson;
+
+        } catch (error: any) {
             throw new Error(error.message);
         }
     }
-
 
     public async create(data: any): Promise<Customer | any> {
         // Start a transaction
