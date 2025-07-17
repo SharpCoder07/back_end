@@ -1,3 +1,4 @@
+import { Transform } from "class-transformer";
 import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class CreateVisitExpenseDto {
@@ -15,7 +16,6 @@ export class CreateVisitExpenseDto {
     travelled_by!: string;
 
     @IsNotEmpty({ message: 'The amount field is required.' })
-    @MaxLength(10, { message: 'The amount must be at most 10 characters long.' })
     amount!: string;
 
     @IsOptional()
@@ -24,5 +24,6 @@ export class CreateVisitExpenseDto {
     bill_image?: string;
 
     @IsOptional()
+    @Transform(({ value }) => value === false ? null : value)
     is_approved!: boolean;
 }
