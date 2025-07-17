@@ -11,6 +11,7 @@ import CustomerProduct from "../models/customer.product";
 import Employee from "../models/employee";
 import Designation from "../models/designation";
 import TechVisit from "../models/tech.visit";
+import { Sequelize } from "sequelize-typescript";
 
 export class ProductTicketRepository extends BaseRepository<ProductTicket> {
     public async getAll(params: any): Promise<any> {
@@ -40,7 +41,7 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
             if (filters) {
                 applyFilters(filters, whereClause, ProductTicketAllowedFields);
             }
-            if (filters &&filters['start_date'] && filters['end_date']) {
+            if (filters && filters['start_date'] && filters['end_date']) {
                 const startDate = new Date(filters['start_date']);
                 const endDate = new Date(filters['end_date']);
 
@@ -97,20 +98,31 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 where: whereClause,
                 include: includeOptions,
             });
+            const durationCalculation = `
+            CASE
+                WHEN \`ProductTicket\`.\`status\` = 'closed'
+                THEN DATEDIFF(\`ProductTicket\`.\`updatedAt\`, \`ProductTicket\`.\`createdAt\`)
+                ELSE NULL
+            END
+        `;
             const totalPages = Math.ceil(filteredRecords / pageLimit);
             const currentPage = pageOffset / pageLimit + 1;
             const tickets = await ProductTicket.findAll({
                 where: whereClause,
+                attributes: {
+                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                },
                 order: [[sortBy, sortOrder]],
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeOptions,
-                // logging: true
+                logging: true
             });
 
-            return { unAssignedCount, totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatusProductTickets(tickets) : tickets
+            return {
+                unAssignedCount, totalRecords, filteredRecords, totalPages, currentPage, tickets: groupBy === 'status' ? await this.groupByStatusProductTickets(tickets) : tickets
 
-             };
+            };
         } catch (error: any) {
             log.error("Error in get all product tickets", error);
             throw new Error(error.message);
@@ -119,7 +131,17 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
 
     public async show(id: number): Promise<ProductTicket | any> {
         try {
+            const durationCalculation = `
+            CASE
+                WHEN \`ProductTicket\`.\`status\` = 'closed'
+                THEN DATEDIFF(\`ProductTicket\`.\`updatedAt\`, \`ProductTicket\`.\`createdAt\`)
+                ELSE NULL
+            END
+        `;
             const productTicket = await ProductTicket.findByPk(id, {
+                attributes: {
+                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                },
                 include: [
                     {
                         model: Customer,
@@ -210,8 +232,8 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
             if (!support) {
                 return false;
             }
-             await ProductTicket.update(data, { where: { id } });
-             return this.show(id);
+            await ProductTicket.update(data, { where: { id } });
+            return this.show(id);
         } catch (error: any) {
             log.error(error.message);
             throw new Error(error.message);
@@ -329,12 +351,12 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 order: [[sortBy, sortOrder]]
             });
 
-            return { 
-                tickets, 
-                totalRecords, 
-                filteredRecords, 
-                totalPages, 
-                currentPage 
+            return {
+                tickets,
+                totalRecords,
+                filteredRecords,
+                totalPages,
+                currentPage
             };
         } catch (error: any) {
             log.error("", error);
@@ -387,14 +409,14 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
     }
 
     private async groupByStatusProductTickets(tickets: ProductTicket[]) {
-            const groupedProductTickets = tickets.reduce((acc: any, ticket) => {
-                const status = ticket.status;
-                if (!acc[status]) {
-                    acc[status] = [];
-                }
-                acc[status].push(ticket);
-                return acc;
-            }, {});
-            return groupedProductTickets;
-        }
+        const groupedProductTickets = tickets.reduce((acc: any, ticket) => {
+            const status = ticket.status;
+            if (!acc[status]) {
+                acc[status] = [];
+            }
+            acc[status].push(ticket);
+            return acc;
+        }, {});
+        return groupedProductTickets;
+    }
 }

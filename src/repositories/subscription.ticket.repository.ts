@@ -12,6 +12,7 @@ import { LIMIT, OFFSET, SORT_BY, SORT_ORDER, SubscriptionTicketAllowedFields } f
 import { applyFilters } from "../utils/filters.helper";
 import Designation from "../models/designation";
 import TechVisit from "../models/tech.visit";
+import { Sequelize } from "sequelize-typescript";
 
 export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTicket> {
     public async findAll(params: any): Promise<SubscriptionTicket[] | any> {
@@ -92,10 +93,20 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 where: whereClause,
                 include: includeOptions
             });
+            const durationCalculation = `
+            CASE
+                WHEN \`SubscriptionTicket\`.\`status\` = 'closed'
+                THEN DATEDIFF(\`SubscriptionTicket\`.\`updatedAt\`, \`SubscriptionTicket\`.\`createdAt\`)
+                ELSE NULL
+            END
+        `;
             const currentPage = Math.floor(pageOffset / pageLimit) + 1;
             const totalPages = Math.ceil(filteredRecords / pageLimit);
             const tickets = await SubscriptionTicket.findAll({
                 where: whereClause,
+                attributes: {
+                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                },
                 order: [[sortBy, sortOrder]],
                 limit: pageLimit,
                 offset: pageOffset,
@@ -111,7 +122,17 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
 
     public async show(id: number | string): Promise<SubscriptionTicket | any> {
         try {
+            const durationCalculation = `
+            CASE
+                WHEN \`SubscriptionTicket\`.\`status\` = 'closed'
+                THEN DATEDIFF(\`SubscriptionTicket\`.\`updatedAt\`, \`SubscriptionTicket\`.\`createdAt\`)
+                ELSE NULL
+            END
+        `;
             const result = await SubscriptionTicket.findByPk(id, {
+                 attributes: {
+                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                },
                 include: [
                     {
                         model: CheckList,

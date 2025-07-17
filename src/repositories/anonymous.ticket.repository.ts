@@ -2,7 +2,7 @@ import { AnonymousTicket } from "../models/anonymous.ticket";
 import { BaseRepository } from "./base.repository";
 import Customer from "../models/customer";
 import Product from "../models/product";
-import { Op } from "sequelize";
+import { Op, Sequelize } from "sequelize";
 import { LIMIT, OFFSET, AnonymousTicketAllowedFields, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
 import User from "../models/user";
@@ -89,10 +89,20 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 where: whereClause,
                 include: includeOptions,
             });
+             const durationCalculation = `
+            CASE
+                WHEN \`AnonymousTicket\`.\`status\` = 'closed'
+                THEN DATEDIFF(\`AnonymousTicket\`.\`updatedAt\`, \`AnonymousTicket\`.\`createdAt\`)
+                ELSE NULL
+            END
+        `;
             const currentPage = Math.floor(pageOffset / pageLimit) + 1;
-            const totalPages = Math.ceil(filteredRecords / pageLimit);;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
             const tickets = await AnonymousTicket.findAll({
                 where: whereClause,
+                 attributes: {
+                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                },
                 order: [[sortBy, sortOrder]],
                 limit: pageLimit,
                 offset: pageOffset,
@@ -134,7 +144,17 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
     public async show(id: number): Promise<AnonymousTicket | any> {
         try {
+            const durationCalculation = `
+            CASE
+                WHEN \`AnonymousTicket\`.\`status\` = 'closed'
+                THEN DATEDIFF(\`AnonymousTicket\`.\`updatedAt\`, \`AnonymousTicket\`.\`createdAt\`)
+                ELSE NULL
+            END
+        `;
             const ticket = await AnonymousTicket.findByPk(id, {
+                attributes: {
+                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                },
                 include: [
                     {
                         model: Customer,
