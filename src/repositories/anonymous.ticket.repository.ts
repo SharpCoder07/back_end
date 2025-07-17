@@ -89,19 +89,27 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 where: whereClause,
                 include: includeOptions,
             });
-             const durationCalculation = `
-            CASE
-                WHEN \`AnonymousTicket\`.\`status\` = 'closed'
-                THEN DATEDIFF(\`AnonymousTicket\`.\`updatedAt\`, \`AnonymousTicket\`.\`createdAt\`)
-                ELSE NULL
-            END
-        `;
+            const durationCalculation = `
+                CASE
+                    WHEN \`AnonymousTicket\`.\`status\` = 'closed'
+                    THEN DATEDIFF(\`AnonymousTicket\`.\`updatedAt\`, \`AnonymousTicket\`.\`createdAt\`)
+                    ELSE NULL
+                END
+            `;
+            const closedAtCase = `
+                CASE
+                    WHEN  \`AnonymousTicket\`.\`status\` = 'closed'
+                    THEN \`AnonymousTicket\`.\`updatedAt\`
+                    ELSE NULL
+                END
+                `;
             const currentPage = Math.floor(pageOffset / pageLimit) + 1;
             const totalPages = Math.ceil(filteredRecords / pageLimit);
             const tickets = await AnonymousTicket.findAll({
                 where: whereClause,
                  attributes: {
-                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                    include: [[Sequelize.literal(durationCalculation), 'duration'],
+                    [Sequelize.literal(closedAtCase), 'closedAt']],
                 },
                 order: [[sortBy, sortOrder]],
                 limit: pageLimit,
@@ -145,15 +153,24 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
     public async show(id: number): Promise<AnonymousTicket | any> {
         try {
             const durationCalculation = `
-            CASE
-                WHEN \`AnonymousTicket\`.\`status\` = 'closed'
-                THEN DATEDIFF(\`AnonymousTicket\`.\`updatedAt\`, \`AnonymousTicket\`.\`createdAt\`)
-                ELSE NULL
-            END
-        `;
+                CASE
+                    WHEN \`AnonymousTicket\`.\`status\` = 'closed'
+                    THEN DATEDIFF(\`AnonymousTicket\`.\`updatedAt\`, \`AnonymousTicket\`.\`createdAt\`)
+                    ELSE NULL
+                END
+            `;
+            const closedAtCase = `
+                CASE
+                    WHEN  \`AnonymousTicket\`.\`status\` = 'closed'
+                    THEN \`AnonymousTicket\`.\`updatedAt\`
+                    ELSE NULL
+                END
+                `;
             const ticket = await AnonymousTicket.findByPk(id, {
                 attributes: {
-                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                    include: [[Sequelize.literal(durationCalculation), 'duration'],
+                    [Sequelize.literal(closedAtCase), 'closedAt']
+                ]
                 },
                 include: [
                     {

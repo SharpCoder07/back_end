@@ -100,12 +100,22 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
                 ELSE NULL
             END
         `;
+            const closedAtCase = `
+            CASE
+                WHEN  \`SubscriptionTicket\`.\`status\` = 'closed'
+                THEN \`SubscriptionTicket\`.\`updatedAt\`
+                ELSE NULL
+            END
+            `;
+
             const currentPage = Math.floor(pageOffset / pageLimit) + 1;
             const totalPages = Math.ceil(filteredRecords / pageLimit);
             const tickets = await SubscriptionTicket.findAll({
                 where: whereClause,
                 attributes: {
-                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                    include: [[Sequelize.literal(durationCalculation), 'duration'],
+                    [Sequelize.literal(closedAtCase), 'closedAt']
+                    ]
                 },
                 order: [[sortBy, sortOrder]],
                 limit: pageLimit,
@@ -123,15 +133,24 @@ export class SubscriptionTicketRepository extends BaseRepository<SubscriptionTic
     public async show(id: number | string): Promise<SubscriptionTicket | any> {
         try {
             const durationCalculation = `
-            CASE
-                WHEN \`SubscriptionTicket\`.\`status\` = 'closed'
-                THEN DATEDIFF(\`SubscriptionTicket\`.\`updatedAt\`, \`SubscriptionTicket\`.\`createdAt\`)
-                ELSE NULL
-            END
-        `;
+                CASE
+                    WHEN \`SubscriptionTicket\`.\`status\` = 'closed'
+                    THEN DATEDIFF(\`SubscriptionTicket\`.\`updatedAt\`, \`SubscriptionTicket\`.\`createdAt\`)
+                    ELSE NULL
+                END
+            `;
+            const closedAtCase = `
+                CASE
+                    WHEN  \`SubscriptionTicket\`.\`status\` = 'closed'
+                    THEN \`SubscriptionTicket\`.\`updatedAt\`
+                    ELSE NULL
+                END
+                `;
             const result = await SubscriptionTicket.findByPk(id, {
                  attributes: {
-                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                    include: [[Sequelize.literal(durationCalculation), 'duration'],
+                    [Sequelize.literal(closedAtCase), 'closedAt']
+                    ]
                 },
                 include: [
                     {

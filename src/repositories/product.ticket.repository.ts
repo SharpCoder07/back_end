@@ -105,12 +105,21 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 ELSE NULL
             END
         `;
+            const closedAtCase = `
+                CASE
+                    WHEN  \`ProductTicket\`.\`status\` = 'closed'
+                    THEN \`ProductTicket\`.\`updatedAt\`
+                    ELSE NULL
+                END
+                `;
             const totalPages = Math.ceil(filteredRecords / pageLimit);
             const currentPage = pageOffset / pageLimit + 1;
             const tickets = await ProductTicket.findAll({
                 where: whereClause,
                 attributes: {
-                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                    include: [[Sequelize.literal(durationCalculation), 'duration'],
+                    [Sequelize.literal(closedAtCase), 'closedAt']
+                ]
                 },
                 order: [[sortBy, sortOrder]],
                 limit: pageLimit,
@@ -138,9 +147,19 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 ELSE NULL
             END
         `;
+
+            const closedAtCase = `
+            CASE
+                WHEN  \`ProductTicket\`.\`status\` = 'closed'
+                THEN \`ProductTicket\`.\`updatedAt\`
+                ELSE NULL
+            END
+            `;
             const productTicket = await ProductTicket.findByPk(id, {
                 attributes: {
-                    include: [[Sequelize.literal(durationCalculation), 'duration']]
+                    include: [[Sequelize.literal(durationCalculation), 'duration'],
+                    [Sequelize.literal(closedAtCase), 'closedAt']
+                    ]
                 },
                 include: [
                     {
