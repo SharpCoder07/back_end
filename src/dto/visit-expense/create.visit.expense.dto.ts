@@ -1,5 +1,4 @@
-import { Transform } from "class-transformer";
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class CreateVisitExpenseDto {
     @IsNotEmpty({ message: 'The type id field is required.' })
@@ -24,6 +23,5 @@ export class CreateVisitExpenseDto {
     bill_image?: string;
 
     @IsOptional()
-    @Transform(({ value }) => value === false ? null : value)
     is_approved!: boolean;
 }

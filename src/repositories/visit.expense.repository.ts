@@ -59,6 +59,7 @@ export class VisitExpenseRepository extends BaseRepository<VisitExpense> {
 
     public async create(data: any): Promise<VisitExpense | any> {
         try {
+            data.is_approved = data.is_approved ? data.is_approved : null;
             return await VisitExpense.create(data);
         } catch (error: any) {
             log.error("Error in creating visit expense", error);
