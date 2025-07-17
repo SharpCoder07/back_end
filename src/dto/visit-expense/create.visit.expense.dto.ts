@@ -15,7 +15,6 @@ export class CreateVisitExpenseDto {
     travelled_by!: string;
 
     @IsNotEmpty({ message: 'The amount field is required.' })
-    @IsString({ message: 'The amount must be a string.' })
     @MaxLength(10, { message: 'The amount must be at most 10 characters long.' })
     amount!: string;
 
