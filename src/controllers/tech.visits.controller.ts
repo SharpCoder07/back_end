@@ -54,7 +54,7 @@ export class TechVisitsController {
             if (!techVisit) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], 'Tech Visit not created');
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, techVisit, 'Tech Visit created successfully');
+            return new SuccessResponse(res, HttpStatusCode.CREATED, techVisit, 'Tech Visit created successfully');
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], 'Something went wrong' + error.message);
         }

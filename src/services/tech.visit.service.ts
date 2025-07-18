@@ -4,10 +4,10 @@ import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
 
 export class TechVisitService {
-        private techVisitRepository: TechVisitRepository
-        private systemLogsService: SystemLogsService
-        private module = 'tech_visit'
-    constructor() { 
+    private techVisitRepository: TechVisitRepository
+    private systemLogsService: SystemLogsService
+    private module = 'tech_visit'
+    constructor() {
         this.systemLogsService = new SystemLogsService();
         this.techVisitRepository = new TechVisitRepository();
     }
@@ -32,17 +32,21 @@ export class TechVisitService {
     public create = async (data: any) => {
         try {
             const result = await this.techVisitRepository.create(data);
-            const logData = {
-                actioned_by: data.user.id,
-                type: this.module,
-                type_id: result.id,
-                action: ACTION.CREATE,
-                data: data || {},
-                ip_address: data.ipAddress,
-                user_agent: data.userAgent,
-                message: 'Tech visit created successfully'
+            if (!result) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: data.user.id,
+                    type: this.module,
+                    type_id: result.id,
+                    action: ACTION.CREATE,
+                    data: data || {},
+                    ip_address: data.ipAddress,
+                    user_agent: data.userAgent,
+                    message: 'Tech visit created successfully'
+                }
+                await this.systemLogsService.create(logData);
             }
-            await this.systemLogsService.create(logData);
             return result;
         } catch (error: any) {
             log.error("Error in SubscriptionTicketService create method", error);

@@ -37,7 +37,7 @@ export default class TechVisit extends Model {
     approved_by!: string;
 
     @AllowNull(true)
-    @Column({ type: DataType.BOOLEAN, field: "is_approved" })
+    @Column({ type: DataType.BOOLEAN, field: "is_approved",  defaultValue: null })
     is_approved!: boolean;
 
     @BelongsTo(() => User, { foreignKey: 'approved_by', as: 'approvedBy'} )

@@ -72,6 +72,7 @@ export class TechVisitRepository extends BaseRepository<TechVisit> {
 
     public async create(data: any) {
         try {
+            data.is_approved = data.is_approved ? data.is_approved : null;
             return await TechVisit.create(data);
         } catch (error: any) {
             log.error("Error in SubscriptionTicketService create method", error);
