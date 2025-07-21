@@ -7,9 +7,10 @@ import Product from '../models/product';
 import { log } from '../config/logger.config';
 import Category from '../models/category';
 import { CustomerRepository } from './customer.repository';
+import { Sequelize } from 'sequelize-typescript';
 
 export class CustomerProductRepository {
-    private customerRepository:CustomerRepository;
+    private customerRepository: CustomerRepository;
     constructor() {
         this.customerRepository = new CustomerRepository();
     }
@@ -42,6 +43,8 @@ export class CustomerProductRepository {
                 whereClause.expiry_date = { [Op.gt]: today }; // Expiry date is in the future
             } else if (products === 'expired') {
                 whereClause.expiry_date = { [Op.lte]: today }; // Expiry date is in the past or today
+            } else if (products === 'incoming') {
+                whereClause.start_date = { [Op.gt]: today }; // Start date is in the future
             }
 
             if (filters) {
@@ -63,7 +66,7 @@ export class CustomerProductRepository {
                     model: Customer,
                     as: 'customer',
                     attributes: ['id', 'company'],
-                    required:  products === 'active' ? false : true // INNER JOIN
+                    required: products === 'active' ? false : true // INNER JOIN
                 },
                 {
                     model: Product,
@@ -74,24 +77,24 @@ export class CustomerProductRepository {
                         {
                             model: Category,
                             as: 'category',
-                            attributes: ['id', 'name'],
+                            attributes: ['id', 'name', 'type'],
                             where: {
                                 status: 'active',
-                                type:  'subscription',
+                                type: 'subscription',
                             },
                             required: products === 'active' ? true : false, // INNER JOIN
                         }
                     ]
                 },
                 {
-                model: CustomerProduct,
-                as: 'children',
-                attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
+                    model: CustomerProduct,
+                    as: 'children',
+                    attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
                 },
                 {
-                model: CustomerProduct,
-                as: 'renewals',
-                attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
+                    model: CustomerProduct,
+                    as: 'renewals',
+                    attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
                 },
             ]
 
@@ -102,16 +105,37 @@ export class CustomerProductRepository {
             });
             const currentPage = Math.floor(pageOffset / pageLimit) + 1;
             const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const daysToGoCalculation = `
+                        CASE
+                            WHEN \`CustomerProduct\`.\`expiry_date\` IS NOT NULL
+                            THEN DATEDIFF(\`CustomerProduct\`.\`expiry_date\`, CURDATE())
+                            ELSE NULL
+                        END
+                    `;
             const customerProducts = await CustomerProduct.findAll({
                 where: whereClause,
-                order: [[sortBy, sortOrder]],
+                attributes: {
+                    include: [
+                        [Sequelize.literal(daysToGoCalculation), 'days_to_go']
+                    ]
+                },
+                order: [
+                    [Sequelize.literal(daysToGoCalculation), 'ASC']
+                ],
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeClause,
-                // logging: true,
+            });
+            // Add safe flag to each record
+            const enrichedProducts = customerProducts.map(cp => {
+            const json = cp.toJSON();
+            return {
+                ...json,
+                can_be_renewed: !json.renewals || json.renewals.length === 0,
+            };
             });
 
-            return { totalRecords, filteredRecords, currentPage, totalPages, customerProducts };
+            return { totalRecords, filteredRecords, currentPage, totalPages, customerProducts: enrichedProducts };
         } catch (error: any) {
             throw new Error(error.message);
         }

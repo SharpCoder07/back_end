@@ -99,7 +99,7 @@ export class TechVisitService {
                     actioned_by: data.user.id,
                     type: this.module,
                     type_id: id,
-                    action: ACTION.APPROVE,
+                    action: data.is_approved ? ACTION.APPROVE : ACTION.REJECT,
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
