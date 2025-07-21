@@ -15,7 +15,7 @@ export class CreateVisitExpenseDto {
     travelled_by!: string;
 
     @IsNotEmpty({ message: 'The amount field is required.' })
-    amount!: string;
+    amount!: number;
 
     @IsOptional()
     @IsString({ message: 'The bill image must be a string.' })

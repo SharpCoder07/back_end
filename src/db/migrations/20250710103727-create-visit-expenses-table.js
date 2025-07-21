@@ -21,7 +21,7 @@ module.exports = {
        },
        amount: {
          allowNull: false,
-         type: Sequelize.INTEGER
+         type: Sequelize.DOUBLE
        },
        bill_image: {
          allowNull: true,
