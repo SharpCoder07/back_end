@@ -186,14 +186,14 @@ export class LeadsController {
      * @param res - The response object to send the result.
      * @returns A success response if the lead is assigned, or an error response if validation fails or the lead is not found.
      */
-    public async fvAssignLeadToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async leadFvAssignTouser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const leadId = parseInt(req.params.id);
             const userId = req.body?.data?.fv_assigned_to;
             if (!userId) {
                 return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The fv_assigned_to field is required");
             }
-            const result = await this.leadService.fvAssignLeadToUser(leadId, req.body.data);
+            const result = await this.leadService.leadFvAssignTouser(leadId, req.body.data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field visit assigned failed");
             }
@@ -213,7 +213,6 @@ export class LeadsController {
         try {
             const id = parseInt(req.params.id);
             const data = req.body.data || {};
-            console.log('Update Lead Data:', data);
             const leadDto = plainToClass(ChangeLeadStatusDto, data);
             const errors = await validate(leadDto);
             if (errors.length > 0) {

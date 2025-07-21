@@ -165,11 +165,11 @@ export class LeadService {
      * @returns The result of the field visit assignment operation.
      * @throws Error if the assignment fails or if an error occurs during the process.
      */ 
-    public async fvAssignLeadToUser(leadId: number, data: any) {
+    public async leadFvAssignTouser(leadId: number, data: any) {
         try {
-            const result = await this.leadRepository.fvAssignLeadToUser(leadId, data);
+            const result = await this.leadRepository.leadFvAssignTouser(leadId, data);
             if (!result) {
-               throw new Error("Lead not field visit assigned in LeadService");
+               throw new Error("Lead can not assigned for field visit in LeadService");
             } else {
                 const logData = {
                     actioned_by: data.user.id,

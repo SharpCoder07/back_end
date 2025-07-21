@@ -102,20 +102,14 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
         try {
             let include: Includeable[] = [{ model: User, as: 'user', attributes: ['id', 'name'] }]
 
-            if (type === 'customer') {
-                include.push({
-                    model: SystemLogs,
-                    as: 'children',
-                    attributes: ['id', 'parent_id', 'parent_type', 'type', 'type_id', 'action', 'createdAt']
-                })
-            }
             const result = await SystemLogs.findAll({
-                where: { type, type_id: id },
+                where: {  [Op.or]: [
+                    { type: type, type_id: id },
+                    { parent_type: type, parent_id: id }
+                ]},
                 include:include,
+                attributes: ['id', 'parent_id', 'parent_type', 'type', 'type_id', 'action', 'createdAt'],
                 order: [['createdAt', 'DESC']],
-                attributes: ['id', 'type', 'type_id', 'action', 'createdAt'],
-                logging: true,
-
             });
             return result;
         } catch (error: Error | any) {

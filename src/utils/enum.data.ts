@@ -1,6 +1,7 @@
 export enum STATUS {
     ACTIVE = 'active',
-    INACTIVE = 'inactive'
+    INACTIVE = 'inactive',
+    BLACKLISTED = 'blacklisted',
 }
 export enum TYPE {
     SUBSCRIPTION = 'subscription',

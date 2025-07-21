@@ -48,15 +48,4 @@ export default class SystemLogs extends Model<SystemLogs> {
 
     @BelongsTo(() => User)
     user!: User;
-
-    // @HasMany(() => SystemLogs, { foreignKey: 'parent_id',  scope: { type: 'customer' }, constraints: false, as: 'children' })
-    // children!: SystemLogs[]
-
-    // @BelongsTo(() => SystemLogs, { foreignKey: 'parent_id', as: 'parent', constraints: false, scope: { parent_type: 'customer' } })
-    // parent!: SystemLogs;
-
-    @HasMany(() => SystemLogs, { foreignKey: 'parent_id', as: 'children',  sourceKey: 'id' })
-    children!: SystemLogs;
-
-
 }

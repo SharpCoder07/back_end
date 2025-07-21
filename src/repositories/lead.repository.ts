@@ -294,7 +294,7 @@ export class LeadRepository extends BaseRepository<Lead> {
      * @returns The updated lead object or false if the lead does not exist.
      * @throws Error if there is an issue during the assignment process.
      */
-    public async fvAssignLeadToUser(leadId: number, data: any) {
+    public async leadFvAssignTouser(leadId: number, data: any) {
         try {
             const lead = await Lead.findByPk(leadId);
             if (!lead) {
