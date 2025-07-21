@@ -16,7 +16,7 @@ export default class VisitExpense extends Model {
     bill_image!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.INTEGER, field: "amount" })
+    @Column({ type: DataType.DOUBLE, field: "amount" })
     amount!: number;
 
     @AllowNull(false)

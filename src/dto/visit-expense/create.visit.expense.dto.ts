@@ -1,4 +1,4 @@
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class CreateVisitExpenseDto {
     @IsNotEmpty({ message: 'The type id field is required.' })
@@ -15,9 +15,7 @@ export class CreateVisitExpenseDto {
     travelled_by!: string;
 
     @IsNotEmpty({ message: 'The amount field is required.' })
-    @IsString({ message: 'The amount must be a string.' })
-    @MaxLength(10, { message: 'The amount must be at most 10 characters long.' })
-    amount!: string;
+    amount!: number;
 
     @IsOptional()
     @IsString({ message: 'The bill image must be a string.' })
