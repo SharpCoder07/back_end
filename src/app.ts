@@ -9,6 +9,7 @@ import cookieParser from 'cookie-parser';
 
 import { metadata } from './middlewares/metadata';
 import { errorHandler } from "./middlewares/error.handler";
+import { startGraphQLServer } from "./graphql/server";
 
 class App{
     public app: express.Application;
@@ -26,6 +27,11 @@ class App{
 
     private init(): void{
         new Routes(this.app);
+        startGraphQLServer(this.app).then(() => {
+            console.log("GraphQL server started successfully");
+        }).catch((error) => {
+            console.error("Error starting GraphQL server:", error);
+        });
         this.start();
     }
 

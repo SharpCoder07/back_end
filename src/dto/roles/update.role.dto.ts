@@ -1,11 +1,10 @@
 import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, MinLength, ValidateNested } from "class-validator";
-import { BaseDto } from "../base.dto";
+import { CreateRoleDto } from "./create.role.dto";
 
-export class UpdateRoleDto extends BaseDto{
+export class UpdateRoleDto extends CreateRoleDto{
     @IsString({message: 'Please enter the valid label'})
     @MaxLength(60, {message: 'Label should not be exceed 60 characters'})
     @MinLength(3, {message: 'Label should not be less than 3 characters'})
-
     @IsOptional()
     label?: string;
 
@@ -18,12 +17,4 @@ export class UpdateRoleDto extends BaseDto{
     @MinLength(3, {message: 'Name should not be less than 3 characters'})
     @IsNotEmpty({ message: 'Please enter the role name' })
     name?: string;
-
-    @IsArray()
-    @IsOptional()
-    @ValidateNested({ each: true })
-    permissions!: { 
-        module_id: number | string; 
-        permission_id: number[] | string[]
-    }[];
 }

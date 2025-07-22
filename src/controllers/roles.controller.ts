@@ -3,7 +3,7 @@ import { SuccessResponse } from "../responses/success.response";
 import { RolesService } from "../services/roles.service";
 import { Request, Response } from 'express';
 import { HttpStatusCode } from "../utils/http.status.code";
-import { plainToClass } from "class-transformer";
+import { plainToClass, plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 import { CreateRoleDto } from "../dto/roles/create.role.dto";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
@@ -40,12 +40,13 @@ export class RolesController {
      * @returns 
      */
     public store = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
-        const errors = await validate(plainToClass(CreateRoleDto, req.body.data || {}));
+        const dto = plainToInstance(CreateRoleDto, req.body.data || {})
+        const errors = await validate(dto);
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
         }
         try{
-            const role = await this.rolesService.store(req.body.data)
+            const role = await this.rolesService.store(dto)
             if(role){
                 return new SuccessResponse(res, HttpStatusCode.CREATED, role, 'Role created.');
             }
