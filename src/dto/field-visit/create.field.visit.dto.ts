@@ -33,7 +33,6 @@ export class CreateFieldVisitDto {
     @IsOptional()
     @Transform(({ value }) => value === '' ? undefined : value)
     @IsString({ message: "Contact person number must be a string" })
-    @Length(10, 10, { message: "Contact person number must be a 10-digit number" })
     contact_person_number!: string;
 
     @IsOptional()
