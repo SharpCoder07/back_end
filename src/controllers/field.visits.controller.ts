@@ -11,6 +11,7 @@ import { UpdateFieldVisitDto } from "../dto/field-visit/update.field.visit.dto";
 import { log } from "../config/logger.config";
 import { AssignDto } from "../dto/field-visit/assign.dto";
 import { FieldVisitAllowedFields } from "../utils/enum.data";
+import { UpdateCoWorkerDto } from "../dto/field-visit/update.co-worker.dto";
 
 export class FieldVisitsController {
     private fieldVisitService: FieldVisitService;
@@ -176,6 +177,27 @@ export class FieldVisitsController {
         } catch (error: any) {
             console.error("Error in getting field visits by customer id", error);
             log.error("Error in getting field visits by customer id", error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
+
+    public assignCoworker = async (req: Request, res: Response) => {
+        try {
+            const id = Number(req.params.id);
+            const data = req.body.data || {};
+            const dto = plainToClass(UpdateCoWorkerDto, { ...data, id: id });
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
+            }
+            const fieldVisit = await this.fieldVisitService.assignCoworker(id, dto);
+            if (!fieldVisit) {
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field Visit not found");
+            }
+            return new SuccessResponse(res, HttpStatusCode.OK, fieldVisit, "Coworker assigned successfully");
+        } catch (error: any) {
+            console.error("Error in assigning coworker to field visit", error);
+            log.error("Error in assigning coworker to field visit", error);
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }

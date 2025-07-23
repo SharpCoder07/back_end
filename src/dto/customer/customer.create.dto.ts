@@ -26,7 +26,6 @@ export class CreateCustomerDto extends BaseDto{
     @IsOptional()
     @IsString()
     @IsNumberString({}, { message: 'Phone number must contain only digits.' })
-    @Length(10, 10, { message: 'The phone number must be a 10-digit number.' })
     phone!: string;
 
     @IsNotEmpty({ message: 'The official email field is required.' })

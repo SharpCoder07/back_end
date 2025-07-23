@@ -17,7 +17,6 @@ export class CreateLeadDto {
 
     @IsOptional()
     @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
-    @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
     phone?: string;
 
     @IsString()

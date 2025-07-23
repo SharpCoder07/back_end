@@ -57,6 +57,10 @@ export default class FieldVisit extends Model {
     assigned_to!: number;
 
     @ForeignKey(() => User)
+    @Column({ type: DataType.INTEGER, allowNull: true, field: "coworker_id" })
+    coworker_id!: number;
+
+    @ForeignKey(() => User)
     @Column({ type: DataType.INTEGER, allowNull: true, field: "assigned_by" })
     assigned_by!: number;
 
@@ -71,6 +75,9 @@ export default class FieldVisit extends Model {
 
     @BelongsTo(() => User, { foreignKey: "assigned_to", as: "assignedTo" })
     assignedTo!: User
+
+    @BelongsTo(() => User, { foreignKey: "coworker_id", as: "coworker" })
+    coworker!: User
 
     @BelongsTo(() => User, { foreignKey: "assigned_by", as: "assignedBy" })
     assignedBy!: User

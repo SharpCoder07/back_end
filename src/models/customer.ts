@@ -28,8 +28,8 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(14), field: "phone" })
     phone!: string;
 
-    @AllowNull(true)
-    @Column({ type: DataType.STRING(155), field: "official_email", unique: true })
+    @AllowNull(false)
+    @Column({ type: DataType.STRING(155), field: "official_email" })
     official_email!: string;
 
     @AllowNull(true)
@@ -89,7 +89,7 @@ export default class Customer extends Model {
     @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "customer_id" })
     shippingaddresses!: ShippingAddress[];    
     
-    @HasMany(() => Employee, { onDelete: "no action", foreignKey: "customer_id" })
+    @HasMany(() => Employee, {as: 'employees', foreignKey: "customer_id",  })
     employees!: Employee[];
 
     @HasMany(() => Subscription, { onDelete: "no action", foreignKey: "customer_id" })

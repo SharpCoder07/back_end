@@ -59,7 +59,6 @@ export class RolesRepository extends BaseRepository<Role>{
             GROUP BY r.id, r.name, r.label, r.parent_id;
             `;
             const roles = await database.query(qry, { type: QueryTypes.SELECT });
-            console.log(JSON.stringify(roles, null, 2)); // This will pretty-print the entire object        
             return  roles;
         }catch(error: any){
             log.error("Error in fetching roles", error);

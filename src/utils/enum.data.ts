@@ -20,7 +20,8 @@ export enum ACTION {
     BULK_UPDATE = 'bulk_update',
     STAGE_CHANGE = 'stage_change',
     APPROVE = 'approved',
-    REJECT = 'rejected'
+    REJECT = 'rejected',
+    COWORKER = 'coworker_assigned',
 }
 export enum DECISION {
     YES = 'yes',
