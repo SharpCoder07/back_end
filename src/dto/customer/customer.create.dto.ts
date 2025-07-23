@@ -31,7 +31,6 @@ export class CreateCustomerDto extends BaseDto{
     @IsNotEmpty({ message: 'The official email field is required.' })
     @IsString()
     @IsEmail()
-    @IsUnique(Customer, 'official_email', 'id', { message: 'The official email must be unique.' })
     @MaxLength(155, { message: 'The official email must be less than 155 characters.' })
     official_email!: string;
 
