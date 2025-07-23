@@ -50,7 +50,7 @@ export class Employee extends Model {
     @BelongsTo(() => Designation, { onDelete: "no action", foreignKey: "designation_id" })
     designation!: Designation;
 
-    @BelongsTo(() => Customer, { onDelete: "no action", foreignKey: "customer_id" })
+    @BelongsTo(() => Customer, { onDelete: "no action", foreignKey: "customer_id", as: "customer" })
     customer!: Customer;
 
     @BeforeCreate
