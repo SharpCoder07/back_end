@@ -52,6 +52,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                     [Op.or]: [
                         { assigned_to: user?.id },
                         { created_by: user?.id },
+                        { coworker_id: user?.id },
                     ],
                 };
             }
