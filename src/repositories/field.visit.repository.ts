@@ -147,6 +147,11 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                 },
                 {
                     model: User,
+                    as: 'coworker',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
                     as: 'updatedBy',
                     attributes: ['id', 'name'],
                 },
