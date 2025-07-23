@@ -4,7 +4,7 @@ import { validate, ValidationError } from "class-validator";
 import { RegisterDto } from "../../dto/auth/register.dto";
 import { UsersService } from "../../services/users.service";
 import { Request, Response } from 'express';
-import { plainToClass } from "class-transformer";
+import { plainToClass, plainToInstance } from "class-transformer";
 import { ValidationErrorResponse } from "../../responses/validation.error.response";
 import { SuccessResponse } from "../../responses/success.response";
 import { ErrorResponse } from "../../responses/error.response";
@@ -113,11 +113,12 @@ export class AuthController {
      */
     public requestPasswordReset = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
-            const errors = await validate(plainToClass(RequestPasswordResetDto, req.body.data || {}));
+            const dto = plainToClass(RequestPasswordResetDto, req.body.data || {});
+            const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const token = await this.authService.requestPasswordReset(req.body.data || {});
+            const token = await this.authService.requestPasswordReset(dto);
             if (token) {
                 return new SuccessResponse(res, HttpStatusCode.OK, token, 'User password reset request successful.');
             }
@@ -141,11 +142,13 @@ export class AuthController {
      */
     public resetPasswordWithToken = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
-            const errors = await validate(plainToClass(ResetPasswordDto, req.body.data || {}));
+            console.log("Requesting password reset with data:", req.body.data);
+            const dto = plainToInstance(ResetPasswordDto, req.body.data || {});
+            const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const user = await this.authService.resetPasswordWithToken(req.body.data || {});
+            const user = await this.authService.resetPasswordWithToken(dto);
             if (user) {
                 return new SuccessResponse(res, HttpStatusCode.OK, user, 'User reset password successful.');
             }

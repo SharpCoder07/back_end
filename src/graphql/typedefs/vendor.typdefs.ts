@@ -58,6 +58,7 @@ export const vendorTypeDefs = gql`
         payment_terms: String
         status: STATUS
     }
+    
     extend type Mutation {
         create(input: VendorInput): Vendor!
         update(id: ID!, input: VendorInput): Vendor!
@@ -65,7 +66,7 @@ export const vendorTypeDefs = gql`
         delete(id: ID!): Vendor!
     }
 
-    extend type Query {
+    extend type Query{
         vendors: [Vendor!]!
         vendor(id: ID!): Vendor
     }

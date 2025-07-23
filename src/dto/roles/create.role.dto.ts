@@ -1,6 +1,15 @@
 import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, MinLength, ValidateNested } from "class-validator";
 import { BaseDto } from "../base.dto";
+import { Type } from "class-transformer";
 
+export class PermissionDto {
+    @IsNumber()
+    module_id?: number;
+
+    @IsArray()
+    @IsNumber({}, { each: true })
+    permission_id?: number[];
+}
 export class CreateRoleDto extends BaseDto{
     @IsString({message: 'Please enter the valid label'})
     @MaxLength(60, {message: 'Label should not be exceed 60 characters'})
@@ -21,9 +30,7 @@ export class CreateRoleDto extends BaseDto{
     @IsArray()
     @IsOptional()
     @ValidateNested({ each: true })
-    permissions?: { 
-        module_id: number | string; 
-        permission_id: number[] | string[]
-    }[];
+    @Type(() => PermissionDto)
+    permissions?: PermissionDto[];
 }
   
