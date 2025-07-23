@@ -52,6 +52,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                     [Op.or]: [
                         { assigned_to: user?.id },
                         { created_by: user?.id },
+                        { coworker_id: user?.id },
                     ],
                 };
             }
@@ -73,6 +74,11 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                 {
                     model: User,
                     as: 'assignedTo',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'coworker',
                     attributes: ['id', 'name'],
                 },
                 {
@@ -137,6 +143,11 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                 {
                     model: User,
                     as: 'assignedBy',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
+                    as: 'coworker',
                     attributes: ['id', 'name'],
                 },
                 {
@@ -237,7 +248,6 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
     public async assign(assignToId: number, data: any): Promise<FieldVisit | any> {
         try {
             const fieldVisitIds = data?.field_visit_ids
-            console.log('fieldVisitIds', fieldVisitIds);
             const actionedBy = data.assigned_by = data?.user?.id;
             const fieldVisits = await FieldVisit.update(
                 { assigned_to: assignToId },
@@ -294,6 +304,24 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
         } catch (error: any) {
             console.error("Error in getting field visit by customer id", error);
             log.error("Error in getting field visit by customer id", error);
+            throw error;
+        }
+    }
+
+    public async assignCoworker(id: number, data: any): Promise<FieldVisit | any> {
+        try {
+            const { coworker_id } = data;
+            const fieldVisit = await FieldVisit.update(
+                { coworker_id },
+                { where: { id } }
+            );
+            if (!fieldVisit) {
+                return false;
+            }
+            return this.get(id);
+        } catch (error: any) {
+            console.error("Error in assigning field visit", error);
+            log.error("Error in assigning field visit", error);
             throw error;
         }
     }

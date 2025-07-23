@@ -6,6 +6,7 @@ import Models from "../models";
 import { hasPermission, hasRolePermission } from '../utils/user.helper';
 import { toPascalCase } from '../utils/aggregate.functions.helper';
 import { UsersService } from '../services/users.service';
+import { Model } from 'sequelize-typescript';
 
 export function checkPermission(moduleName: string, action: string){
     const usersService = new UsersService();
@@ -27,8 +28,9 @@ export function checkPermission(moduleName: string, action: string){
                 return next();
             }
             const modelKey = toPascalCase(moduleName);
-            const Model = (Models as Record<string, any>)[modelKey];
-
+            const modelName = (Models as Record<string, any>)[modelKey];
+            const Model = modelName && modelName !== 'undefined' ? modelName : (Models as Record<string, any>)[modelKey + 's'];
+            console.log("Model Name:", Model);
             if(!Model){
                 return next(new ForbiddenRequestException('Invalid model'));
             }

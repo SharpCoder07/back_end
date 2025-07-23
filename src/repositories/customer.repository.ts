@@ -14,7 +14,7 @@ import CheckList from "../models/checklist";
 import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { log } from "../config/logger.config";
-import { Op } from 'sequelize';
+import { Op, fn, col, where as sequelizeWhere, literal } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
@@ -63,6 +63,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         { employee_count: { [Op.like]: `%${search}%` } },
                         { is_admin_company: { [Op.like]: `%${search}%` } },
                         { '$createdBy.name$': { [Op.like]: `%${search}%` } },
+                        { '$employees.phone$': { [Op.like]: `%${search}%` } },
+                        { '$employees.email$': { [Op.like]: `%${search}%` } },
                     ]
                 }
                 : {};
@@ -85,16 +87,21 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const totalRecords = await Customer.count();
 
             const includeClause = [
-                { model: BillingAddress },
-                { model: ShippingAddress },
-                { model: Employee },
-                { model: Subscription },
+                { model: BillingAddress, required:false },
+                { model: ShippingAddress, required:false },
+                { model: Subscription, required:false },
                 { model: User, as: 'createdBy', attributes: ['id', 'name'], required: !!search },
+                {
+                    model: Employee,
+                    as: 'employees',
+                    attributes: ['id', 'email', 'phone'],
+                    required: false,
+                },
             ];
 
             const filteredRecords = await Customer.count({
-                where: whereClause,
                 include: includeClause,
+                where: whereClause,
                 distinct: true,
             });
 
@@ -103,11 +110,12 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const totalPages = Math.ceil(filteredRecords / perPage);
 
             const customers = await Customer.findAll({
+                include: includeClause,
                 where: whereClause,
+                subQuery: false,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: perPage,
                 offset: pageOffset,
-                include: includeClause,
             });
 
             return {

@@ -15,6 +15,8 @@ fieldVisitRoutes.post('/assign/:id', checkPermission('field_visit', 'assign'), f
 fieldVisitRoutes.post('/change/status/:id', checkPermission('field_visit', 'change_field'), fieldVisitsController.changeStatus);
 fieldVisitRoutes.get('/dynamic/list', checkPermission('field_visit', 'read'), fieldVisitsController.getListByField);
 fieldVisitRoutes.get('/customer/:id', checkPermission('field_visit', 'read'), fieldVisitsController.getByCustomerId);
+fieldVisitRoutes.post('/add/coworker/:id', checkPermission('field_visit', 'assign'), fieldVisitsController.assignCoworker);
+
 
 
 export default fieldVisitRoutes;

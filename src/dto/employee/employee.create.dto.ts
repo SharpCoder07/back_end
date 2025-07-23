@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, MinLength, MaxLength, IsIn, Matches, ValidateIf } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, Matches, ValidateIf, IsEmail } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import { IsUnique } from '../../validators/unique.validator';
 import { Employee }  from '../../models/employee';
@@ -22,16 +22,13 @@ export class CreateEmployeeDto {
 
     @IsNotEmpty({ message: 'The email field is required.' })
     @IsString()
+    @IsEmail()
     @MaxLength(100, { message: 'The email must be less than 100 characters.' })
-    @IsUnique(Employee, 'email', 'id', { message: 'The email has already been taken.' })
     email?: string;
 
     // @IsNotEmpty({message: 'The phone number field is required.'})
     @IsOptional()
-    @MinLength(10, { message: 'The phone number must be at least 10 characters.' })
-    @MaxLength(10, { message: 'The phone number must be less than 10 characters.' })
     @Matches(/^[0-9]+$/, { message: 'The phone number must contain only digits.' })
-    @IsUnique(Employee, 'phone', 'id', { message: 'The phone no has already been taken.' })
     phone?: string;
    
     @ValidateIf((obj) => obj.department_id !== null && obj.department_id !== undefined && obj.department_id !== '')

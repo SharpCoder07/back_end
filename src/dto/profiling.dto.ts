@@ -24,7 +24,6 @@ export class CreateProfilingDto {
 
     @IsOptional()
     @Transform(({ value }) => value === '' ? undefined : value)
-    @Length(10, 10, { message: 'The mobile number must be a 10-digit number.' })
     mobile_no?: string;
 
     @IsString()

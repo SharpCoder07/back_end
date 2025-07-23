@@ -57,7 +57,6 @@ module.exports = {
       phone: {
         type: Sequelize.STRING(14),
         allowNull: false,
-        unique: true,
       },
       is_contact_person: {
         type: Sequelize.BOOLEAN,
