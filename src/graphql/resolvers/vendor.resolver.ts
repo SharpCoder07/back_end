@@ -6,7 +6,7 @@ const vendorService = new VendorService();
 
 export const vendorResolvers = {
     Query: {
-        vendors: async() => await vendorService.getAll(),
+        vendors: async(_: any, args: {limit?: number, offset?: number}) => await vendorService.getAll(),
         vendor: async(_: any, { id }: { id: string }) => await vendorService.getById(id), 
     },
     Mutation: {

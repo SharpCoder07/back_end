@@ -35,6 +35,14 @@ export const vendorTypeDefs = gql`
         updatedAt: String!
         deletedAt: String
     }
+
+    type VendorsPaginated {
+        total: Int!
+        page: Int!
+        limit: Int!        
+        vendors: [Vendor!]!
+    }
+
     input VendorInput {
         company: String!
         company_type: String
@@ -67,7 +75,7 @@ export const vendorTypeDefs = gql`
     }
 
     extend type Query{
-        vendors: [Vendor!]!
+        vendors(limit: Int, offset: Int): VendorsPaginated!
         vendor(id: ID!): Vendor
     }
 `;

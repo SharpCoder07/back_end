@@ -4,6 +4,7 @@ import bodyParser from "body-parser";
 import { expressMiddleware } from "@apollo/server/express4";
 import jwt from "jsonwebtoken";
 import { resolvers, typeDefs } from ".";
+import cors from "cors";
 
 export async function startGraphQLServer(app: Application) {
     const server = new ApolloServer({
@@ -13,7 +14,8 @@ export async function startGraphQLServer(app: Application) {
 
     await server.start();
     app.use(
-        '/graphql', 
+        '/api/v1/graphql', 
+        cors({ origin: true, credentials: true }),
         bodyParser.json(),
         expressMiddleware(server, {
             context: async ({ req, res }) => {
