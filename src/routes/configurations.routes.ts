@@ -14,6 +14,6 @@ configurationRoutes.get("/:id", checkPermission('configuration', 'view'), config
 configurationRoutes.post("/", checkPermission('configuration', 'write'), configurationsController.create.bind(configurationsController));
 configurationRoutes.put("/:id", checkPermission('configuration', 'edit'), configurationsController.update.bind(configurationsController));
 configurationRoutes.delete("/:id", checkPermission('configuration', 'delete'), configurationsController.delete.bind(configurationsController));
-configurationRoutes.get("/", checkPermission('configuration', 'read'), configurationsController.findAll.bind(configurationsController));
+configurationRoutes.get("/", configurationsController.findAll.bind(configurationsController));
 
 export default configurationRoutes

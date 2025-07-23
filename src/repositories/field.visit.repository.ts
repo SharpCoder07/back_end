@@ -242,7 +242,6 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
     public async assign(assignToId: number, data: any): Promise<FieldVisit | any> {
         try {
             const fieldVisitIds = data?.field_visit_ids
-            console.log('fieldVisitIds', fieldVisitIds);
             const actionedBy = data.assigned_by = data?.user?.id;
             const fieldVisits = await FieldVisit.update(
                 { assigned_to: assignToId },
@@ -306,9 +305,6 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
     public async assignCoworker(id: number, data: any): Promise<FieldVisit | any> {
         try {
             const { coworker_id } = data;
-            if (!coworker_id) {
-                throw new Error("Coworker ID is required");
-            }
             const fieldVisit = await FieldVisit.update(
                 { coworker_id },
                 { where: { id } }
@@ -316,7 +312,7 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
             if (!fieldVisit) {
                 return false;
             }
-            return fieldVisit;
+            return this.get(id);
         } catch (error: any) {
             console.error("Error in assigning field visit", error);
             log.error("Error in assigning field visit", error);
