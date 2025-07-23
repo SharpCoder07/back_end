@@ -197,4 +197,30 @@ export class FieldVisitService {
             throw new Error(error.message);
         }
     }
+
+    public assignCoworker = async (id: number, dto: any) => {
+        try {
+            const fieldVisit = await this.fieldVisitRepository.assignCoworker(id, dto);
+            if (!fieldVisit) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: dto.user.id,
+                    type: this.module,
+                    type_id: id,
+                    action: ACTION.COWORKER,
+                    data: dto || {},
+                    ip_address: dto.ipAddress,
+                    user_agent: dto.userAgent,
+                    message: 'Field visit coworker assigned successfully'
+                }
+                await this.logService.create(logData);
+            }
+            return fieldVisit;
+        } catch (error: any) {
+            console.error("Error in assigning coworker to field visit", error);
+            log.error("Error in assigning coworker to field visit", error);
+            throw error;
+        }
+    }
 }

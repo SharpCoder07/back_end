@@ -77,6 +77,11 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
                 },
                 {
                     model: User,
+                    as: 'coworker',
+                    attributes: ['id', 'name'],
+                },
+                {
+                    model: User,
                     as: 'createdBy',
                     attributes: ['id', 'name'],
                 },
@@ -294,6 +299,27 @@ export class FieldVisitRepository extends BaseRepository<FieldVisit> {
         } catch (error: any) {
             console.error("Error in getting field visit by customer id", error);
             log.error("Error in getting field visit by customer id", error);
+            throw error;
+        }
+    }
+
+    public async assignCoworker(id: number, data: any): Promise<FieldVisit | any> {
+        try {
+            const { coworker_id } = data;
+            if (!coworker_id) {
+                throw new Error("Coworker ID is required");
+            }
+            const fieldVisit = await FieldVisit.update(
+                { coworker_id },
+                { where: { id } }
+            );
+            if (!fieldVisit) {
+                return false;
+            }
+            return fieldVisit;
+        } catch (error: any) {
+            console.error("Error in assigning field visit", error);
+            log.error("Error in assigning field visit", error);
             throw error;
         }
     }
