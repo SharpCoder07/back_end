@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
+import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, MaxLength, ValidateNested } from "class-validator";
 import { IsUnique } from "../../validators/unique.validator";
 import User from "../../models/user";
 import { BaseDto } from "../base.dto";
@@ -64,4 +64,30 @@ export class CreateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'Please select the designation' })
     @IsExists(Designation, { message: 'The designation_id id is not valid.' })
     designation_id!: number;
+
+    @IsOptional()
+    @Transform(({ value }) => value ? new Date(value) : null)
+    doj?: Date;
+
+    @IsOptional()
+    @Transform(({ value }) => value ? new Date(value) : null)
+    dob?: Date;
+
+    @IsOptional()
+    @IsString({ message: 'Please enter the valid phone extension' })
+    @MaxLength(16, {
+        message: 'Phone extension must be maximum 16 characters'
+    })
+    phone_ex?: string;
+
+    @IsOptional()
+    @Transform(({ value }) => value ? new Date(value) : null)
+    dol?: Date;
+
+    @IsOptional()
+    @IsString({ message: 'Please enter the valid company phone no' })
+    @MaxLength(16, {
+        message: 'Company phone number must be maximum 16 characters'
+    })
+    company_phone?: string;
 }

@@ -73,7 +73,7 @@ export class UsersRepository extends BaseRepository<User> {
                 where: {
                     id: id,
                 },
-                attributes: ['id', 'name', 'email', 'phone', 'avatar', 'is_verified', 'status', 'is_super_admin', 'company_id', 'department_id', 'designation_id'],
+                attributes: ['id', 'name', 'email', 'phone', 'avatar', 'is_verified', 'status', 'is_super_admin', 'company_id', 'department_id', 'designation_id', 'doj', 'dob', 'dol', 'company_phone', 'phone_ex'],
                 include: [
                     {
                         model: Department,

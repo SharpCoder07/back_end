@@ -75,6 +75,21 @@ export default class User extends Model{
     @Column({type: DataType.INTEGER, allowNull: true, field: "designation_id"})
     designation_id?:number
 
+    @Column({ type: DataType.DATE, allowNull: true, field: "doj", comment: "Date of Joining" })
+    doj?: Date;
+
+    @Column({ type: DataType.DATE, allowNull: true, field: "dob", comment: "Date of Birth" })
+    dob?: Date;
+
+    @Column({ type: DataType.STRING(16), allowNull: true, field: "phone_ex", comment: "Phone Extension" })
+    phone_ex?: string;
+
+    @Column({ type: DataType.DATE, allowNull: true, field: "dol", comment: "Date of Leaving" })
+    dol?: Date;
+
+    @Column({ type: DataType.STRING(16), allowNull: true, field: "company_phone" })
+    company_phone?: string;
+
     @BelongsTo(() => Company, { onDelete: "NO ACTION", foreignKey: "company_id" })
     company!: Company;
 
