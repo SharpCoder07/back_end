@@ -82,7 +82,7 @@ export class CustomerController {
         const id = Number(req.params.id);
         const data = req.body.data || {};
         const dto = plainToClass(UpdateCustomerDto,{...data, id: id});
-        const errors = await validate(data);
+        const errors = await validate(dto);
         if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
         }

@@ -71,6 +71,9 @@ export default class User extends Model{
     @Column({type: DataType.INTEGER, allowNull: true, field: "department_id"})
     department_id?:number
 
+    // @Column({type: DataType.INTEGER, allowNull: true, field: "emp_id"})
+    // emp_id?:number
+
     @ForeignKey(() => Designation)
     @Column({type: DataType.INTEGER, allowNull: true, field: "designation_id"})
     designation_id?:number
@@ -81,8 +84,8 @@ export default class User extends Model{
     @Column({ type: DataType.DATE, allowNull: true, field: "dob", comment: "Date of Birth" })
     dob?: Date;
 
-    @Column({ type: DataType.STRING(16), allowNull: true, field: "phone_ex", comment: "Phone Extension" })
-    phone_ex?: string;
+    @Column({ type: DataType.STRING(16), allowNull: true, field: "ext", comment: "Phone Extension" })
+    ext?: string;
 
     @Column({ type: DataType.DATE, allowNull: true, field: "dol", comment: "Date of Leaving" })
     dol?: Date;

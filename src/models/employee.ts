@@ -12,11 +12,9 @@ export class Employee extends Model {
     @Column({ type: DataType.INTEGER, allowNull: false, field: "customer_id" })
     customer_id?: number
 
-    @Length({ min: 3, max: 60 })
     @Column({ type: DataType.STRING(60), allowNull: false, field: "first_name" })
     first_name?: string
 
-    @Length({ min: 3, max: 60 })
     @Column({ type: DataType.STRING(60), allowNull: true, field: "last_name" })
     last_name?: string
 

@@ -78,7 +78,7 @@ export class CreateUserDto extends BaseDto{
     @MaxLength(16, {
         message: 'Phone extension must be maximum 16 characters'
     })
-    phone_ex?: string;
+    ext?: string;
 
     @IsOptional()
     @Transform(({ value }) => value ? new Date(value) : null)
