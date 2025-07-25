@@ -609,14 +609,24 @@ export class CustomerRepository extends BaseRepository<Customer> {
                             email: row["Email"] || row['email'] || null,
                             phone: row["Contact Person Phone"] || row['contact_person_phone'] || null,
                         }
-                        Employee.update(contactPersonData, {
+                        const existingEmployee = await Employee.findOne({
                             where: {
                                 customer_id: existingCustomer.id,
+                                is_contact_person: 1,
                             }
-                        }).catch((error: any) => {
-                            log.error("Error updating contact person for existing customer", error);
+                        });
+                        if( existingEmployee) {
+                            // Update existing contact person
+                            await existingEmployee.update(contactPersonData).catch((error: any) => {
+                                log.error("Error updating contact person for existing customer", error);
+                            });
+                        } else {
+                            // Create new contact person
+                            contactPersonData.customer_id = existingCustomer.id;
+                            await Employee.create(contactPersonData).catch((error: any) => {
+                                log.error("Error creating contact person for existing customer", error);
+                            });
                         }
-                        );
                     }
                     return null;
                 }
