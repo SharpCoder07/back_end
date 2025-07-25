@@ -4,7 +4,6 @@ import { STATUS } from "../utils/enum.data";
 import Company from './company';
 import { Task } from './task';
 import Role from './role';
-import Permission from './permission';
 import { UserModulePermission } from './user.module.permission';
 import TaskUser from './task.user';
 import { Module } from './module';
@@ -71,27 +70,9 @@ export default class User extends Model{
     @Column({type: DataType.INTEGER, allowNull: true, field: "department_id"})
     department_id?:number
 
-    // @Column({type: DataType.INTEGER, allowNull: true, field: "emp_id"})
-    // emp_id?:number
-
     @ForeignKey(() => Designation)
     @Column({type: DataType.INTEGER, allowNull: true, field: "designation_id"})
     designation_id?:number
-
-    @Column({ type: DataType.DATE, allowNull: true, field: "doj", comment: "Date of Joining" })
-    doj?: Date;
-
-    @Column({ type: DataType.DATE, allowNull: true, field: "dob", comment: "Date of Birth" })
-    dob?: Date;
-
-    @Column({ type: DataType.STRING(16), allowNull: true, field: "ext", comment: "Phone Extension" })
-    ext?: string;
-
-    @Column({ type: DataType.DATE, allowNull: true, field: "dol", comment: "Date of Leaving" })
-    dol?: Date;
-
-    @Column({ type: DataType.STRING(16), allowNull: true, field: "company_phone" })
-    company_phone?: string;
 
     @BelongsTo(() => Company, { onDelete: "NO ACTION", foreignKey: "company_id" })
     company!: Company;

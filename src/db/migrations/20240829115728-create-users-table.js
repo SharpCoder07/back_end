@@ -40,29 +40,7 @@ module.exports = {
           allowNull: false,
           type: Sequelize.STRING(16),
         },
-        company_phone: {
-          allowNull: true,
-          type: Sequelize.INTEGER,
-        },
-        ext: {
-          allowNull: true,
-          type: Sequelize.STRING(16),
-        },
-        doj: {
-          allowNull: true,
-          type: Sequelize.DATE,
-          comment: "Date of Joining"
-        },
-        dob: {
-          allowNull: true,
-          type: Sequelize.DATE,
-          comment: "Date of Birth"
-        },
-        dol: {
-          allowNull: true,
-          type: Sequelize.DATE,
-          comment: "Date of Leaving"
-        },
+
         avatar: {
           allowNull: true,
           type: Sequelize.STRING(200),
