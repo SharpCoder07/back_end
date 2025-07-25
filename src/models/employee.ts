@@ -12,18 +12,18 @@ export class Employee extends Model {
     @Column({ type: DataType.INTEGER, allowNull: false, field: "customer_id" })
     customer_id?: number
 
-    @Length({ min: 3, max: 60 })
+    @Length({ min: 0, max: 60 })
     @Column({ type: DataType.STRING(60), allowNull: false, field: "first_name" })
     first_name?: string
 
-    @Length({ min: 3, max: 60 })
+    @Length({ min: 0, max: 60 })
     @Column({ type: DataType.STRING(60), allowNull: true, field: "last_name" })
     last_name?: string
 
     @Column({ type: DataType.STRING(60), unique: true, field: "email" })
     email?: string
 
-    @Length({ min: 10, max: 16 })
+    @Length({ min: 0, max: 18 })
     @Column({ type: DataType.STRING(16), allowNull: true, field: "phone" })
     phone?: string
 
