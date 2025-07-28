@@ -47,7 +47,7 @@ export class ProfilingService {
     }
     public async update(id: number, data: any) {
         try {
-            const result = await this.repository.update(id, { ...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
+            const result = await this.repository.update(id, {  ...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
             if (!result) {
                 return false;
             } else {

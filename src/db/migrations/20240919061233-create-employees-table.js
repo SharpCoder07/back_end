@@ -55,7 +55,7 @@ module.exports = {
         unique: true,
       },
       phone: {
-        type: Sequelize.STRING(14),
+        type: Sequelize.STRING(18),
         allowNull: false,
       },
       dob: {
