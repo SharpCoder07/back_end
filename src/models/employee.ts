@@ -25,6 +25,9 @@ export class Employee extends Model {
     @Column({ type: DataType.STRING(16), allowNull: true, field: "phone" })
     phone?: string
 
+    @Column({ type: DataType.DATE, allowNull: true, field: "dob" })
+    dob?: Date | null
+
     @Column({ type: DataType.STRING(200), allowNull: true, field: "avatar" })
     avatar?: string
 
