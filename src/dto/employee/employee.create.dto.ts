@@ -10,7 +10,6 @@ import { Transform } from 'class-transformer';
 
 
 export class CreateEmployeeDto {
-    @IsNotEmpty({ message: 'The name field is required.' })
     @IsString()
     @MaxLength(50, { message: 'The name must be less than 50 characters.' })
     first_name?: string;
@@ -20,7 +19,8 @@ export class CreateEmployeeDto {
     @MaxLength(50, { message: 'The name must be less than 50 characters.' })
     last_name?: string;
 
-    @IsNotEmpty({ message: 'The email field is required.' })
+    @IsOptional()
+    @Transform(({ value }) => value ? value.toLowerCase() : undefined)
     @IsString()
     @IsEmail()
     @MaxLength(100, { message: 'The email must be less than 100 characters.' })

@@ -12,15 +12,18 @@ import { ACTION } from "../utils/enum.data";
 import { SystemLogsService } from "./system.logs.services";
 import { log } from "../config/logger.config";
 import Permission from "../models/permission";
+import { ProfileService } from "./profile.service";
 
 export class UsersService {
     private module = 'user';
     private readonly usersRepository: UsersRepository;
     protected logService: SystemLogsService;
+    private profileService: ProfileService;
 
     constructor() {
         this.usersRepository = new UsersRepository();
         this.logService = new SystemLogsService();
+        this.profileService = new ProfileService();
     }
 
     public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<User[] | any> {
@@ -36,27 +39,40 @@ export class UsersService {
 
     public async store(attributes: CreateUserDto): Promise<User | any> {
         try {
+            const { profile, user, ipAddress, userAgent } = attributes;
             const existingUser = await this.getByEmail(attributes.email);
             if (existingUser) {
                 throw new BadRequestException("Email already registered.")
             }
             attributes.password = await bcrypt.hash(attributes.password, config.SALT_ROUND!);
-            const user = await this.usersRepository.store(attributes);
+            const createdUser = await this.usersRepository.store(attributes);
             if (attributes.roles) {
-                await user.$set('roles', attributes.roles)
+                await createdUser.$set('roles', attributes.roles)
             }
             if (attributes.permissions && attributes.permissions.length > 0) {
-                await this.usersRepository.fillUserRoleAndModulePermission(user, attributes);
+                await this.usersRepository.fillUserRoleAndModulePermission(createdUser, attributes);
             }
-            if (user) {
+            if (profile && createdUser) {
+                const userProfile = {
+                    ...profile,
+                    user_id: createdUser.id,
+                    user: {
+                        id: attributes.user?.id,
+                    },
+                    ipAddress: ipAddress,
+                    userAgent: userAgent
+                };
+                await this.profileService.create(userProfile);
+            }
+            if (createdUser) {
                 const logData = {
                     actioned_by: attributes.user?.id || '',
                     type: this.module,
-                    type_id: user.id || null,
+                    type_id: createdUser.id || null,
                     action: ACTION.CREATE,
                     data: attributes || {},
-                    ip_address: attributes.ipAddress,
-                    user_agent: attributes.userAgent,
+                    ip_address: ipAddress,
+                    user_agent: userAgent,
                     message: 'User created successfully'
                 };
                 await this.logService.create(logData);
@@ -92,6 +108,7 @@ export class UsersService {
 
     public async update(id: number | string, attributes: UpdateUserDto): Promise<User | any> {
         try {
+            const { ipAddress, userAgent, profile } = attributes;
             const existingUser = attributes.email && attributes.phone ? await this.usersRepository.getByEmailOrPhoneNeId(id, attributes.email, attributes.phone) : '';
             if (existingUser) {
                 log.error("Error in update user", existingUser);
@@ -111,18 +128,31 @@ export class UsersService {
                 if (attributes.permissions) {
                     await this.usersRepository.fillUserRoleAndModulePermission(user, attributes);
                 }
+                if (profile && affectedRowsCount > 0) {
+                    const userProfile = {
+                        ...profile,
+                        user_id: user.id,
+                        user: {
+                            id: attributes.user?.id,
+                        },
+                        ipAddress: ipAddress,
+                        userAgent: userAgent
+                    };
+                    await this.profileService.updateUserProfile(user.id, userProfile);
+                    console.log("User profile updated successfully:", userProfile);
+                }
                 const logData = {
                     actioned_by: attributes?.user?.id || user?.id || '',
                     type: this.module,
                     type_id: user.id,
                     action: ACTION.UPDATE,
                     data: attributes || {},
-                    ip_address: attributes.ipAddress,
-                    user_agent: attributes.userAgent,
+                    ip_address: ipAddress,
+                    user_agent: userAgent,
                     message: 'User updated successfully'
                 };
                 await this.logService.create(logData);
-                return await this.getById(id);;
+                return await this.getById(id);
             } else {
                 log.error("Error in update user due to some issue!");
                 throw new Error("Error in update user due to some issue!")
@@ -133,7 +163,7 @@ export class UsersService {
         }
     }
 
-    public list = async (data:any): Promise<User[] | any> => {
+    public list = async (data: any): Promise<User[] | any> => {
         try {
             return await this.usersRepository.list(data);
         } catch (error: any) {
@@ -142,7 +172,7 @@ export class UsersService {
         }
     }
 
-    public async changePassword(user_id: number | string , attributes: any): Promise<any> {
+    public async changePassword(user_id: number | string, attributes: any): Promise<any> {
         try {
             const user = await this.getById(attributes.userId || user_id);
             if (!user) {

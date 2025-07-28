@@ -1,4 +1,4 @@
-import { Exclude } from "class-transformer";
+import { Exclude, Type } from "class-transformer";
 import User from "../../models/user";
 import { IsUnique } from "../../validators/unique.validator";
 import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
@@ -8,6 +8,7 @@ import Permission from "../../models/permission";
 import { IsExists } from "../../validators/exists.validator";
 import Department from "../../models/department";
 import Designation from "../../models/designation";
+import { UpdateProductDto } from "../product/product.update.dto";
 
 export class UpdateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'The id field is required.' })
@@ -60,4 +61,8 @@ export class UpdateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'Please select the designation' })
     @IsExists(Designation, { message: 'The designation id is not valid.' })
     designation_id!: number;
+
+    @IsOptional()
+    @Type(() => UpdateProductDto)
+    profile?: UpdateProductDto;
 }

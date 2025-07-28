@@ -22,6 +22,11 @@ module.exports = {
           type: Sequelize.INTEGER,
           references: { model: 'companies', key: 'id' }
         },
+        emp_id: {
+          allowNull: true,
+          type: Sequelize.INTEGER,
+          comment: "Employee ID"
+        },
         name: {
           allowNull: false,
           type: Sequelize.STRING(100)
@@ -34,8 +39,8 @@ module.exports = {
         phone: {
           allowNull: false,
           type: Sequelize.STRING(16),
-          unique: true,
         },
+
         avatar: {
           allowNull: true,
           type: Sequelize.STRING(200),

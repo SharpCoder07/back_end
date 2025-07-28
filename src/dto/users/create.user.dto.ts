@@ -1,16 +1,14 @@
 import 'reflect-metadata';
-import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
+import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, MaxLength, ValidateNested } from "class-validator";
 import { IsUnique } from "../../validators/unique.validator";
 import User from "../../models/user";
 import { BaseDto } from "../base.dto";
-import Role from "../../models/role";
-import Permission from "../../models/permission";
-import { Default } from 'sequelize-typescript';
 import { STATUS } from '../../utils/enum.data';
-import { Expose, Transform } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
 import { IsExists } from '../../validators/exists.validator';
 import Designation from '../../models/designation';
 import Department from '../../models/department';
+import { CreateProfileDto } from '../profile/create.profile.dto';
 
 export class CreateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'Please enter the name' })
@@ -64,4 +62,9 @@ export class CreateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'Please select the designation' })
     @IsExists(Designation, { message: 'The designation_id id is not valid.' })
     designation_id!: number;
+
+    @IsOptional()
+    @Type(() => CreateProfileDto)
+    profile?: CreateProfileDto;
+
 }

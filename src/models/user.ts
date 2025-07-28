@@ -1,16 +1,16 @@
 import 'reflect-metadata';
-import { BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany } from "sequelize-typescript";
+import { BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany, HasOne } from "sequelize-typescript";
 import { STATUS } from "../utils/enum.data";
 import Company from './company';
 import { Task } from './task';
 import Role from './role';
-import Permission from './permission';
 import { UserModulePermission } from './user.module.permission';
 import TaskUser from './task.user';
 import { Module } from './module';
 import { UserRole } from './user.role';
 import Designation from './designation';
 import Department from './department';
+import Profile from './profile';
 
 @Table({tableName: 'users', timestamps: true})
 export default class User extends Model{
@@ -83,6 +83,9 @@ export default class User extends Model{
 
     @BelongsTo(() => Designation, { onDelete: "NO ACTION", foreignKey: "designation_id" })
     designation!: Designation;
+
+    @HasOne(() => Profile, { onDelete: "CASCADE", foreignKey: "user_id", as: "profile" })
+    profile!: Profile;
 
     @BelongsToMany(() => Task, { 
         through: () => TaskUser,

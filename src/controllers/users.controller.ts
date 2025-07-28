@@ -42,11 +42,13 @@ export class UsersController {
      */
     public store = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
-            const errors = await validate(plainToClass(CreateUserDto, req.body.data || {}));
+            const data = req.body.data || {};
+            const dto = plainToClass(CreateUserDto, data);
+            const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const user = await this.usersService.store(req.body.data || {});
+            const user = await this.usersService.store(dto);
             if (user) {
                 return new SuccessResponse(res, HttpStatusCode.CREATED, user, 'User created successfully.');
             } else {

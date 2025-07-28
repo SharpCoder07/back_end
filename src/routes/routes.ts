@@ -38,6 +38,7 @@ import fieldVisitRoutes from "./field.visit.routes";
 import vendorRoutes from "./vendor.routes";
 import techVisitRoutes from "./tech.visit.routes";
 import visitExpenseRoutes from "./visit.expense.routes";
+import profileRoutes from "./profile.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -86,5 +87,6 @@ export default class Routes{
         this.app.use('/api/v1/field-visits', CheckJwt.check, fieldVisitRoutes)
         this.app.use('/api/v1/tech-visits', CheckJwt.check, techVisitRoutes)
         this.app.use('/api/v1/visit-expenses', CheckJwt.check, visitExpenseRoutes)
+        this.app.use('/api/v1/profile', CheckJwt.check, profileRoutes);
     }
 }

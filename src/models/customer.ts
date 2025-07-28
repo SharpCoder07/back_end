@@ -33,6 +33,14 @@ export default class Customer extends Model {
     official_email!: string;
 
     @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: "linkedin_url" })
+    linkedin_url!: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.DATE, field: "anniversary" })
+    anniversary!: Date | null;
+
+    @AllowNull(true)
     @Column({ type: DataType.STRING(100), field: "website" })
     website!: string | null;
 

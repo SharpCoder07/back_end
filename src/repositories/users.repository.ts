@@ -13,6 +13,8 @@ import { SORT_BY, SORT_ORDER, LIMIT, OFFSET } from "../utils/enum.data";
 import Permission from "../models/permission";
 import { Module } from "../models/module";
 import { RoleModulePermission } from "../models/role.module.permission";
+import Profile from "../models/profile";
+
 
 export class UsersRepository extends BaseRepository<User> {
     public async get(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<User[] | any> {
@@ -40,7 +42,7 @@ export class UsersRepository extends BaseRepository<User> {
             const currentPage = offset / limit + 1;
             const users = await User.findAll({
                 where: whereClause,
-                attributes: ['id', 'name', 'email', 'phone', 'status','company_id', 'status', 'is_verified'],
+                attributes: ['id', 'name', 'email', 'phone', 'status', 'company_id', 'status', 'is_verified'],
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: limit || LIMIT,
                 offset: offset || OFFSET,
@@ -69,12 +71,16 @@ export class UsersRepository extends BaseRepository<User> {
 
     public async getById(id: number | string): Promise<User | any> {
         try {
-            return await User.findOne({ 
+            return await User.findOne({
                 where: {
                     id: id,
                 },
                 attributes: ['id', 'name', 'email', 'phone', 'avatar', 'is_verified', 'status', 'is_super_admin', 'company_id', 'department_id', 'designation_id'],
                 include: [
+                    {
+                        model: Profile,
+                        as: 'profile',
+                    },
                     {
                         model: Department,
                         attributes: ['id', 'name']
@@ -91,7 +97,7 @@ export class UsersRepository extends BaseRepository<User> {
                         model: Role,
                         attributes: ['id', 'name', 'label',],
                         as: 'roles',
-                        through: {attributes: []},
+                        through: { attributes: [] },
                         include: [
                             {
                                 model: RoleModulePermission,
@@ -114,26 +120,26 @@ export class UsersRepository extends BaseRepository<User> {
                     {
                         model: Module,
                         attributes: ['id', 'name', 'parent_id'],
-                        through:{ attributes: [] },
+                        through: { attributes: [] },
                         include: [
                             { model: Module, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                            { model: Module, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                            { model: Module, as: 'child', attributes: ['id', 'name', 'parent_id'] },
                             {
                                 model: Permission,
-                                as:"user_permissions",
+                                as: "user_permissions",
                                 attributes: ['id', 'name', 'parent_id'],
                                 through: {
                                     attributes: []
-                                },                                        
+                                },
                                 include: [
                                     { model: Permission, as: 'parent', attributes: ['id', 'name', 'parent_id'] },
-                                    { model: Permission, as: 'child', attributes: ['id', 'name', 'parent_id']},
+                                    { model: Permission, as: 'child', attributes: ['id', 'name', 'parent_id'] },
                                 ]
                             }
                         ]
-                    },                
-                ] 
-            }) 
+                    },
+                ]
+            })
         } catch (error: any) {
             log.error("Error in fetch user by id:", error);
             throw new Error(error);
@@ -230,7 +236,7 @@ export class UsersRepository extends BaseRepository<User> {
         }
     }
 
-    public list = async (data:any): Promise<User[] | any> => {
+    public list = async (data: any): Promise<User[] | any> => {
         try {
             return User.findAll({
                 where: { status: 'active' },

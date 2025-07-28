@@ -58,6 +58,10 @@ module.exports = {
         type: Sequelize.STRING(18),
         allowNull: false,
       },
+      dob: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
       is_contact_person: {
         type: Sequelize.BOOLEAN,
         allowNull: false,

@@ -103,6 +103,14 @@ module.exports = {
         type: Sequelize.STRING(155),
         allowNull: false,
       },
+      linkedin_url: {
+        type: Sequelize.STRING(255),
+        allowNull: true,
+      },
+      anniversary: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
       status: {
         type: Sequelize.ENUM('active', 'inactive', 'blacklisted'),
         allowNull: false,

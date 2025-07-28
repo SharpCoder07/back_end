@@ -13,7 +13,7 @@ import User from "../models/user";
 import CheckList from "../models/checklist";
 import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
-import { log } from "../config/logger.config";
+import { log } from '../config/logger.config';
 import { Op, fn, col, where as sequelizeWhere, literal } from 'sequelize';
 import { applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
@@ -88,9 +88,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const totalRecords = await Customer.count();
 
             const includeClause = [
-                { model: BillingAddress, required:false },
-                { model: ShippingAddress, required:false },
-                { model: Subscription, required:false },
+                { model: BillingAddress, required: false },
+                { model: ShippingAddress, required: false },
+                { model: Subscription, required: false },
                 { model: User, as: 'createdBy', attributes: ['id', 'name'], required: !!search },
                 {
                     model: Employee,
@@ -489,34 +489,75 @@ export class CustomerRepository extends BaseRepository<Customer> {
     public async listCustomerProduct(id: number): Promise<{ id: number; name: string }[] | false> {
 
         try {
-            let whereClause: any = {
-                expiry_date: { [Op.gt]: new Date() },
-            }
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
             const customerProducts = await CustomerProduct.findAll({
-                where: { customer_id: id, ...whereClause },
                 include: [
                     {
                         model: Product,
                         attributes: ['id', 'name'],
                         as: 'product',
+                        include: [
+                            {
+                                model: Category,
+                                as: 'category',
+                                attributes: ['type'],
+                            }
+                        ]
                     },
-
                 ],
-                attributes: ['id'], // Don't need fields from CustomerProduct
+                attributes: ['id', 'product_id', 'createdAt', 'expiry_date'], // Include expiry_date from CustomerProduct
                 raw: true,
                 nest: true,
+                order: [['createdAt', 'DESC']], // Order by the latest created product first
+                where: {
+                    customer_id: id,  // Ensure we are filtering for the correct customer
+                    [Op.and]: [
+                        {
+                            [Op.or]: [
+                                // For subscription products
+                                {
+                                    '$product.category.type$': 'subscription',
+                                    expiry_date: { [Op.gt]: today } // Only active subscriptions with expiry_date
+                                },
+                                // For non-subscription products
+                                {
+                                    '$product.category.type$': { [Op.ne]: 'subscription' },
+                                    // No expiry_date check for non-subscription products
+                                }
+                            ]
+                        }
+                    ]
+                }
             });
+            // If no products found, return false
+            if (customerProducts.length === 0) {
+                console.log("No products found for customer ID", id);
+            }
 
-            // Deduplicate by product ID
-            const uniqueProductsMap = new Map<number, { id: number; product_id: number; name: string }>();
-            customerProducts.forEach((cp) => {
-                const product = cp.product;
-                if (product && !uniqueProductsMap.has(product.id)) {
-                    uniqueProductsMap.set(product.id, { id: cp.id, product_id: product.id, name: product.name });
+            // Deduplicate and get the latest non-subscription product
+            const uniqueProducts = customerProducts.reduce((acc: any, cp: any) => {
+                const productId = cp.product_id;
+
+                // For non-subscription products, we only want the latest purchase
+                if (cp.product.category.type !== 'subscription') {
+                    if (!acc[productId]) {
+                        acc[productId] = cp; // Store the first occurrence (latest purchase due to DESC order)
+                    }
+                } else {
+                    // For subscription products, we always include them (as long as they're active)
+                    acc[productId] = cp; // Since we've filtered active subscriptions above
                 }
 
-            });
-            return Array.from(uniqueProductsMap.values());
+                return acc;
+            }, {});
+
+            // Extract the final list of products
+            const latestProductsList = Object.values(uniqueProducts);
+            return latestProductsList.map((cp: any) => ({
+                id: cp.id,
+                name: cp.product.name,
+            }));
         } catch (error: any) {
             throw new Error(error.message);
         }
