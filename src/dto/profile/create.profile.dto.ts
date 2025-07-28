@@ -1,15 +1,20 @@
 import { Transform } from "class-transformer";
-import { IsDate, IsOptional, IsString } from "class-validator";
+import { IsDate, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class CreateProfileDto {
     @IsOptional()
     @IsString()
-    company_phone?: number;
+    @MaxLength(14, { message: 'Company phone must be less than 14 characters' })
+    company_phone?: string;
+
+    @IsNotEmpty({ message: 'The user id field is required' })
+    user_id!: string;
 
     @IsOptional()
     emp_id?: number;
 
     @IsString()
+    @MaxLength(16, { message: 'Ext must be less than 16 characters' })
     ext?: string;
 
     @IsOptional()

@@ -20,9 +20,9 @@ export class ProfileService {
     public async getByUserId(userId: string): Promise<any> {
         return this.profileRepository.getByUserId(userId);
     }
-    public async create(data: any): Promise<any> {
+    public async create(data: any, transaction?: any): Promise<any> {
         try {
-            const profile = await this.profileRepository.create(data);
+            const profile = await this.profileRepository.create(data, transaction);
             if (!profile) {
                 throw new Error("Profile not created");
             } else {
@@ -90,6 +90,31 @@ export class ProfileService {
             return profile;
         } catch (error: any) {
             log.error("Error deleting profile:", error);
+            throw new Error(error);
+        }
+    }
+
+    public async updateUserProfile(userId: string, profileData: any): Promise<any> {
+        try {
+            const updatedProfile = await this.profileRepository.updateUserProfile(userId, profileData);
+            if (!updatedProfile) {
+                return false;
+            } else {
+                const logData = {
+                    actioned_by: userId,
+                    type: this.module,
+                    type_id: updatedProfile.id,
+                    action: ACTION.UPDATE,
+                    data: profileData || {},
+                    ip_address: profileData.ipAddress,
+                    user_agent: profileData.userAgent,
+                    message: 'User profile updated successfully.'
+                };
+                await this.systemLogsService.create(logData);
+            }
+            return updatedProfile;
+        } catch (error: any) {
+            log.error("Error updating user profile:", error);
             throw new Error(error);
         }
     }

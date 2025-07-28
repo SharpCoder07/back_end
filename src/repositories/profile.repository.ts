@@ -1,6 +1,7 @@
 import Profile from "../models/profile";
 import { BaseRepository } from "./base.repository";
 import { log } from "../config/logger.config";
+import User from "../models/user";
 
 export class ProfileRepository extends BaseRepository<Profile> {
     constructor() {
@@ -15,44 +16,50 @@ export class ProfileRepository extends BaseRepository<Profile> {
         }
     }
     public async show(id: string): Promise<Profile | null> {
-       try {
-           return await Profile.findByPk(id);
-       } catch (error: any) {
+        try {
+            return await Profile.findByPk(id);
+        } catch (error: any) {
             log.error(`Error fetching profile with id ${id}:`, error);
             throw new Error(error);
         }
     }
-    public async getByUserId(userId: string): Promise<Profile | null> {
+    public async getByUserId(userId: string | number): Promise<Profile | null> {
         try {
             return await Profile.findOne({
                 where: { user_id: userId },
+                include: [
+                    {
+                        model: User,
+                        as: "user",
+                        attributes: ['id', 'name', 'email', 'phone'],
+                    }
+                ]
             });
         } catch (error: any) {
             log.error(`Error fetching profile for user with id ${userId}:`, error);
             throw new Error(error);
         }
     }
-    public async create(data: any): Promise<Profile> {
+    public async create(data: any, transaction?: any): Promise<Profile> {
         try {
-            data.user_id = data?.user?.id; // Ensure user_id is set from the request
-            return await Profile.create(data);
+            return await Profile.create(data, { transaction });
         } catch (error: any) {
             log.error("Error creating profile:", error);
-           throw new Error(error);
+            throw new Error(error);
         }
     }
     public async update(id: string, data: any): Promise<Profile | any> {
-       try {
-           const profile = await Profile.findByPk(id);
-           if (!profile) {
-               return false;
-           }
+        try {
+            const profile = await Profile.findByPk(id);
+            if (!profile) {
+                return false;
+            }
             await profile.update(data);
             return this.show(id);
-       } catch (error: any) {
+        } catch (error: any) {
             log.error(`Error updating profile with id ${id}:`, error);
-           throw new Error(error);
-       }
+            throw new Error(error);
+        }
     }
     public async delete(id: string): Promise<Profile | any> {
         try {
@@ -64,6 +71,16 @@ export class ProfileRepository extends BaseRepository<Profile> {
             return false;
         } catch (error: any) {
             log.error(`Error deleting profile with id ${id}:`, error);
+            throw new Error(error);
+        }
+    }
+
+    public async updateUserProfile(userId: string, data: any): Promise<Profile | any> {
+        try {
+            const profile = await Profile.upsert({ user_id: userId, ...data });
+            return profile;
+        } catch (error: any) {
+            log.error(`Error updating user profile with userId ${userId}:`, error);
             throw new Error(error);
         }
     }

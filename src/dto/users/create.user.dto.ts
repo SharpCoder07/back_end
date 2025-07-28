@@ -3,14 +3,12 @@ import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, Max
 import { IsUnique } from "../../validators/unique.validator";
 import User from "../../models/user";
 import { BaseDto } from "../base.dto";
-import Role from "../../models/role";
-import Permission from "../../models/permission";
-import { Default } from 'sequelize-typescript';
 import { STATUS } from '../../utils/enum.data';
-import { Expose, Transform } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
 import { IsExists } from '../../validators/exists.validator';
 import Designation from '../../models/designation';
 import Department from '../../models/department';
+import { CreateProfileDto } from '../profile/create.profile.dto';
 
 export class CreateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'Please enter the name' })
@@ -66,28 +64,7 @@ export class CreateUserDto extends BaseDto{
     designation_id!: number;
 
     @IsOptional()
-    @Transform(({ value }) => value ? new Date(value) : null)
-    doj?: Date;
+    @Type(() => CreateProfileDto)
+    profile?: CreateProfileDto;
 
-    @IsOptional()
-    @Transform(({ value }) => value ? new Date(value) : null)
-    dob?: Date;
-
-    @IsOptional()
-    @IsString({ message: 'Please enter the valid phone extension' })
-    @MaxLength(16, {
-        message: 'Phone extension must be maximum 16 characters'
-    })
-    ext?: string;
-
-    @IsOptional()
-    @Transform(({ value }) => value ? new Date(value) : null)
-    dol?: Date;
-
-    @IsOptional()
-    @IsString({ message: 'Please enter the valid company phone no' })
-    @MaxLength(16, {
-        message: 'Company phone number must be maximum 16 characters'
-    })
-    company_phone?: string;
 }

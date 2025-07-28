@@ -27,6 +27,6 @@ export default class Profile extends Model {
     @Column({ type: DataType.INTEGER, allowNull: true, field: "emp_id" })
     emp_id?: number;
 
-    @BelongsTo(() => User, { onDelete: "CASCADE", foreignKey: "user_id" })
+    @BelongsTo(() => User, { onDelete: "CASCADE", foreignKey: "user_id", as: "user" })
     user!: User;
 }

@@ -22,7 +22,7 @@ module.exports = {
         },
         company_phone: {
           allowNull: true,
-          type: Sequelize.INTEGER,
+          type: Sequelize.STRING(16),
         },
         ext: {
           allowNull: true,
