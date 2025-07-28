@@ -92,7 +92,6 @@ export class LeadsController {
         try {
             const id = Number(req.params.id);
             const data = req.body.data || {};
-            console.log('Update Lead Data:', data);
             const leadDto = plainToClass(UpdateLeadDto, { ...data, id: id });
             const errors = await validate(leadDto);
             if (errors.length > 0) {

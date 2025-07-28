@@ -25,10 +25,10 @@ export default class Customer extends Model {
     gst_no!: string | null;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(14), field: "phone" })
+    @Column({ type: DataType.STRING(18), field: "phone" })
     phone!: string;
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(155), field: "official_email" })
     official_email!: string;
 

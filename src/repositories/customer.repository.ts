@@ -23,6 +23,7 @@ import Category from "../models/category";
 import database from "../config/database";
 import FieldVisit from "../models/field.visit";
 import { Sequelize } from "sequelize-typescript";
+import { skip } from "node:test";
 
 export interface RowData {
     company: string,
@@ -639,7 +640,35 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 const existingCustomer = await Customer.findOne({
                     where: { company: company }
                 });
+                console.log("Existing customer found:", existingCustomer);
                 if (existingCustomer) {
+                    if(row['First Name'] || row['first_name'] || row['Email'] || row['email'] || row['Contact Person Phone'] || row['contact_person_phone']) {
+                        // Update existing customer with contact person details
+                        const contactPersonData: any = {
+                            first_name: row["First Name"] || row['first_name'] || 'N/A',
+                            last_name: row["Last Name"] || row['last_name'] || null,
+                            email: row["Email"] || row['email'] || null,
+                            phone: row["Contact Person Phone"] || row['contact_person_phone'] || null,
+                        }
+                        const existingEmployee = await Employee.findOne({
+                            where: {
+                                customer_id: existingCustomer.id,
+                                is_contact_person: 1,
+                            }
+                        });
+                        if( existingEmployee) {
+                            // Update existing contact person
+                            await existingEmployee.update(contactPersonData).catch((error: any) => {
+                                log.error("Error updating contact person for existing customer", error);
+                            });
+                        } else {
+                            // Create new contact person
+                            contactPersonData.customer_id = existingCustomer.id;
+                            await Employee.create(contactPersonData).catch((error: any) => {
+                                log.error("Error creating contact person for existing customer", error);
+                            });
+                        }
+                    }
                     return null;
                 }
                 return {
@@ -665,10 +694,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
             // Bulk create customers
             const filteredCustomerData = customerData.filter((c) => c !== null);
             const createdCustomers = await Customer.bulkCreate(filteredCustomerData, {
-                updateOnDuplicate: ['official_email'],
                 validate: true,
                 returning: true,
-                ignoreDuplicates: true,
             });
 
             // Create employees for each customer
@@ -689,7 +716,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     customer_id: customer.id || customer.dataValues.id,
                 };
             });
-            console.log("Employees to create:", employeesToCreate);
+            // console.log("Employees to create:", employeesToCreate);
             // Bulk create employees
             if (employeesToCreate.find((employee: any) => employee.customer_id && employee.email && employee.phone)) {
                 await Employee.bulkCreate(employeesToCreate, {

@@ -25,7 +25,8 @@ export class LeadService {
 
     async create(data: any) {
         try {
-            const result = await this.leadRepository.create({ ...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
+            
+            const result = await this.leadRepository.create({ ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null });
             if (!result) {
                throw new Error("Lead not created");
             } else {
@@ -50,8 +51,7 @@ export class LeadService {
 
     async update(id: number, data: any) {
         try {
-            
-            const result = await this.leadRepository.update(id, { ...data, assigned_by: data.user.id, fv_assigned_by: data.user.id });
+            const result = await this.leadRepository.update(id, { ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null  });
             if (!result) {
                 throw new Error("Lead not updated");
             } else {
