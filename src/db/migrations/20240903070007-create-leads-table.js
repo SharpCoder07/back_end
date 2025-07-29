@@ -25,7 +25,7 @@ module.exports = {
         allowNull: false,
       },
       phone: {
-        type: DataTypes.STRING(14),
+        type: DataTypes.STRING(18),
         allowNull: false
       },
       company: {
