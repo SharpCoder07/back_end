@@ -126,7 +126,6 @@ export class CustomerProductRepository {
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeClause,
-                subQuery: false,
             });
             // Add safe flag to each record
             const enrichedProducts = customerProducts.map(cp => {
