@@ -1,4 +1,4 @@
-import { Transform } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import { IsDate, IsOptional, IsString, MaxLength } from "class-validator";
 import { CreateProfileDto } from "./create.profile.dto";
 export class UpdateProfileDto extends CreateProfileDto {
@@ -15,16 +15,28 @@ export class UpdateProfileDto extends CreateProfileDto {
 
     @IsOptional()
     @IsDate()
-    @Transform(({ value }) => value ? new Date(value) : undefined)
+    @Type(() => Date)
+    @Transform(({ value }) => {
+        const date = new Date(value)
+        date instanceof Date && !isNaN(date.getTime()) ? date : null
+    })
     doj?: Date;
 
     @IsOptional()
     @IsDate()
-    @Transform(({ value }) => value ? new Date(value) : undefined)
+    @Type(() => Date)
+    @Transform(({ value }) => {
+        const date = new Date(value)
+        date instanceof Date && !isNaN(date.getTime()) ? date : null
+    })
     dob?: Date;
 
     @IsOptional()
     @IsDate()
-    @Transform(({ value }) => value ? new Date(value) : undefined)
+    @Type(() => Date)
+    @Transform(({ value }) => {
+        const date = new Date(value)
+        date instanceof Date && !isNaN(date.getTime()) ? date : null
+    })
     dol?: Date;
 }

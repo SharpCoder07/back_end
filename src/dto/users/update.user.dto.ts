@@ -9,6 +9,7 @@ import { IsExists } from "../../validators/exists.validator";
 import Department from "../../models/department";
 import Designation from "../../models/designation";
 import { UpdateProductDto } from "../product/product.update.dto";
+import { UpdateProfileDto } from "../profile/update.profile.dto";
 
 export class UpdateUserDto extends BaseDto{
     @IsNotEmpty({ message: 'The id field is required.' })
@@ -63,6 +64,6 @@ export class UpdateUserDto extends BaseDto{
     designation_id!: number;
 
     @IsOptional()
-    @Type(() => UpdateProductDto)
-    profile?: UpdateProductDto;
+    @Type(() => UpdateProfileDto)
+    profile?: UpdateProfileDto;
 }
