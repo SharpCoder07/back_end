@@ -119,6 +119,7 @@ export class CustomerProductRepository {
                         [Sequelize.literal(daysToGoCalculation), 'days_to_go']
                     ]
                 },
+                subQuery: false,
                 order: [
                     [Sequelize.literal(daysToGoCalculation), 'ASC']
                 ],

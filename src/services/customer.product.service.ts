@@ -18,6 +18,7 @@ export class CustomerProductService {
         try {
             return await this.customerProductRepository.getAll(params);
         } catch (error: any) {
+            log.error("Error in CustomerProductService getAll method", error);
             log.error("Error in Customer Product Service getAll method", error);
             throw new Error(error.message);
 
@@ -33,7 +34,7 @@ export class CustomerProductService {
             }
             return result;
         } catch (error: any) {
-            log.error("Error in Customer Product Service getListByField method", error);
+            log.error("Error in CustomerProductService getListByField method", error);
             throw new Error(error.message);
         }
     }
@@ -57,7 +58,7 @@ export class CustomerProductService {
             }
             return result;
         } catch (error: any) {
-            log.error("Error in Customer Product Service delete method", error);
+            log.error("Error in CustomerProductService delete method", error);
             throw new Error(error.message);
         }
     }
@@ -82,7 +83,7 @@ export class CustomerProductService {
                 }
             return result;
         } catch (error: any) {
-            log.error("Error in Customer Product Service changeStage method", error);
+            log.error("Error in CustomerProductService changeStage method", error);
             throw new Error(error.message);
         }
     }
