@@ -98,8 +98,9 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (!lead) {
                 return false;
             }
+             let newCustomer: Customer | null = null;
             if (data.status === 'quotation-shared') {
-                await this.createCustomerFromLead(lead, data);
+                newCustomer = await this.createCustomerFromLead(lead, data);
             }
             await lead.update(data);
             await lead.$set('products', []);
@@ -108,7 +109,11 @@ export class LeadRepository extends BaseRepository<Lead> {
                     through: { quantity: p.quantity },
                 });
             }
-            return this.show(id);
+            const leadData = await this.show(id);
+            if (newCustomer) {
+                leadData.customer_id = newCustomer.id;
+            }
+            return leadData;
         } catch (error: Error | any) {
             log.error("Error in updating leads", error);
             throw new Error(error.message);
@@ -329,56 +334,19 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             const { status } = data;
 
+            let newCustomer: Customer | null = null;
             if (status === 'quotation-shared') {
-                // const existingCustomer = await Customer.findOne({ where: { company: lead.company, official_email: lead.email } });
-
-                // if (!existingCustomer) {
-                //     const newCustomer = await Customer.create({
-                //         company: lead.company,
-                //         official_email: lead.email ?? null,
-                //         phone: lead.phone ?? null,
-                //         website: lead.website ?? null,
-                //         address: lead.address ?? null,
-                //         city: lead.city ?? null,
-                //         state: lead.state ?? null,
-                //         country: lead.country ?? null,
-                //         zipcode: lead.zipcode ?? null,
-                //         source: lead.source ?? null,
-                //         currency: 'INR',
-                //         industry_type: 'other',
-                //         employee_count: lead.employee_count || "0",
-                //         created_by: data.user.id,
-                //     });
-                //     const existsBillingAddress = await this.addressService.addressByCustomerId('billing', newCustomer.id);
-                //     if (!existsBillingAddress) {
-                //         const billingAddressData = {
-                //             address: lead.address || '',
-                //             city: lead.city || '',
-                //             state: lead.state || '',
-                //             country: lead.country || '',
-                //             zipcode: lead.zipcode || '',
-                //             customer_id: newCustomer.id
-                //         };
-                //         const billingAddress = await this.addressService.create('billing', billingAddressData);
-                //         if (!billingAddress) throw new Error("Billing address not created");
-                //     }
-
-                //     await logsService.create({
-                //         actioned_by: user.id,
-                //         type: 'customer',
-                //         type_id: newCustomer.id,
-                //         action: ACTION.CONVERT,
-                //         data: lead.toJSON() || {},
-                //         ip_address: ipAddress,
-                //         user_agent: userAgent,
-                //         message: 'Customer converted from lead successfully.'
-                //     });
-                // }
-                await this.createCustomerFromLead(lead, data);
+                newCustomer = await this.createCustomerFromLead(lead, data);
             }
 
             await lead.update(data);
-            return this.show(id);
+            const leadData = await this.show(id);
+            const result = leadData.toJSON();
+            if (newCustomer) {
+                result.customer_id = newCustomer.id;
+            }
+
+            return result;
         } catch (error: any) {
             log.error("Error in changing lead status", error);
             throw new Error(error.message);
@@ -520,8 +488,9 @@ export class LeadRepository extends BaseRepository<Lead> {
 
         const newCustomer = await Customer.create({
             company: lead.company,
-            official_email: lead.email ?? null,
-            phone: lead.phone ?? null,
+            company_type: lead.company_type || null,
+            official_email: null,
+            phone: null,
             website: lead.website ?? null,
             address: lead.address ?? null,
             city: lead.city ?? null,
