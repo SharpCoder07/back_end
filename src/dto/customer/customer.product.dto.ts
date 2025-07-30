@@ -54,4 +54,10 @@ export class CreateCustomerProductDto {
     @IsOptional()
     @MaxLength(255, { message: 'The reason must be at most 255 characters long' })
     reason!: string
+
+    @IsOptional()
+    @MaxLength(255, { message: 'The payment terms must be at most 255 characters long' })
+    @IsIn(['daily', 'weekly', 'monthly', 'monthly_with_annual_commitment', 'quarterly', '6_months', 'annual', '2_years', '3_years', '5_years'], 
+        { message: 'The payment terms must be one of the following: daily, weekly, monthly, monthly_with_annual_commitment, quarterly, 6_months, annual, 2_years, 3_years, 5_years.' })
+    payment_terms!: string
 }
