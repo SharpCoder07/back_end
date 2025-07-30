@@ -77,7 +77,16 @@ export class ProfileRepository extends BaseRepository<Profile> {
 
     public async updateUserProfile(userId: string, data: any): Promise<Profile | any> {
         try {
-            const profile = await Profile.upsert({ user_id: userId, ...data });
+            console.log("User Data", data)
+            const profile = await Profile.findOne({
+                where: {
+                    user_id: userId
+                }
+            });
+            if (!profile) {
+                return await Profile.create({ user_id: userId, ...data });
+            }
+            await profile.update({ ...data });
             return profile;
         } catch (error: any) {
             log.error(`Error updating user profile with userId ${userId}:`, error);

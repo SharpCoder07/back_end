@@ -104,7 +104,8 @@ export class CreateLeadDto {
             'price-awaited',
             'quotation-shared',
             'won',
-            'open'
+            'open',
+            'enquiry-received',
         ],
         { message: 'The status must be one of the following: Call Done, Follow Up, In Progress, Invalid, Loss, Mail Done, No Action, On Hold, Price Awaited, Quotation Shared, Open, or Won.' }
     )
