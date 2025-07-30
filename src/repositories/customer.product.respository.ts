@@ -166,6 +166,7 @@ export class CustomerProductRepository {
             if (!result) {
                 return false;
             }
+            updateData.reason = data?.reason || '';
             await CustomerProduct.update(updateData, { where: { id } });
             return await this.customerRepository.showProduct(id, false);
         } catch (error: any) {

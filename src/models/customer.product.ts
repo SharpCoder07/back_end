@@ -61,6 +61,10 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.TEXT, field: "description" })
     description!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: "reason" })
+    reason!: string;
+
     @AllowNull(false)
     @Column({ type: DataType.ENUM('active', 'inactive', 'renewed', 'expired'), field: "status", defaultValue: 'active'})
     status!: string;
