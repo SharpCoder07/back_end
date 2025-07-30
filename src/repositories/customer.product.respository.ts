@@ -41,6 +41,7 @@ export class CustomerProductRepository {
             whereClause.parent_id = null;
             if (products === 'active') {
                 whereClause.expiry_date = { [Op.gt]: today }; // Expiry date is in the future
+                whereClause.start_date = { [Op.lte]: today }; // Start date is in the past or today
             } else if (products === 'expired') {
                 whereClause.expiry_date = { [Op.lte]: today }; // Expiry date is in the past or today
             } else if (products === 'incoming') {
