@@ -137,6 +137,10 @@ export class Lead extends Model<Lead> {
   @Column({ type: DataType.STRING(255), field: 'reason', })
   reason!: string;
 
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(255), field: 'linkedin_url', })
+  linkedin_url!: string;
+
   @Column({
     type: DataType.STRING(20),
     field: 'bom',

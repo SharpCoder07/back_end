@@ -147,6 +147,10 @@ module.exports = {
         type: DataTypes.STRING(20),
         allowNull: true
       },
+      linkedin_url: {
+        type: DataTypes.STRING(255),
+        allowNull: true
+      },
       created_by: {
         type: DataTypes.INTEGER,
         allowNull: true,
