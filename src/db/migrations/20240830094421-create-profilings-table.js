@@ -137,6 +137,10 @@ module.exports = {
         onUpdate: 'CASCADE',
         index: true
       },
+      linkedin_url: {
+        type: DataTypes.STRING(255),
+        allowNull: true
+      },
       createdAt: {
         type: Sequelize.DATE,
         allowNull: true,

@@ -150,7 +150,12 @@ export class CreateLeadDto {
     @MaxLength(20, { message: 'The bom must be less than 20 characters.' })
     bom?: string;
 
-    @IsNotEmpty({ message: 'The employee count field is required.' })
+    @IsOptional()
     @IsString()
     employee_count!: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(255, { message: 'The linkedin URL must be less than 255 characters.' })
+    linkedin_url!: string;
 }

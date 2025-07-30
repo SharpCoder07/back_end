@@ -27,9 +27,9 @@ export class CustomerProductRepository {
                     [Op.or]: [
                         { quantity: { [Op.like]: `%${search}%` } },
                         { product_type: { [Op.like]: `%${search}%` } },
-                        { start_date: { [Op.like]: `%${search}%` } },
-                        { expiry_date: { [Op.like]: `%${search}%` } },
                         { invoice_no: { [Op.like]: `%${search}%` } },
+                        Sequelize.literal(`DATE(CustomerProduct.start_date) = '${search}'`),
+                        Sequelize.literal(`DATE(CustomerProduct.expiry_date) = '${search}'`),
                         { status: { [Op.like]: `%${search}%` } },
                         { '$product.name$': { [Op.like]: `%${search}%` } },
                         { '$product.type$': { [Op.like]: `%${search}%` } },

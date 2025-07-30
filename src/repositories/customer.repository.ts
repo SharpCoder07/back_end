@@ -382,6 +382,13 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         model: Product,
                         as: 'product',
                         attributes: ['id', 'name', 'type', 'identification_code'],
+                        include: [
+                            {
+                                model: Category,
+                                as: 'category',
+                                attributes: ['id', 'name', 'type']
+                            }
+                        ]
                     },
                     {
                         model: CustomerProduct,
@@ -642,7 +649,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 });
                 console.log("Existing customer found:", existingCustomer);
                 if (existingCustomer) {
-                    if(row['First Name'] || row['first_name'] || row['Email'] || row['email'] || row['Contact Person Phone'] || row['contact_person_phone']) {
+                    if (row['First Name'] || row['first_name'] || row['Email'] || row['email'] || row['Contact Person Phone'] || row['contact_person_phone']) {
                         // Update existing customer with contact person details
                         const contactPersonData: any = {
                             first_name: row["First Name"] || row['first_name'] || 'N/A',
@@ -656,7 +663,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                 is_contact_person: 1,
                             }
                         });
-                        if( existingEmployee) {
+                        if (existingEmployee) {
                             // Update existing contact person
                             await existingEmployee.update(contactPersonData).catch((error: any) => {
                                 log.error("Error updating contact person for existing customer", error);

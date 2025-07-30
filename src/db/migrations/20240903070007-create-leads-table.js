@@ -26,7 +26,7 @@ module.exports = {
       },
       phone: {
         type: DataTypes.STRING(18),
-        allowNull: false
+        allowNull: true
       },
       company: {
         type: DataTypes.STRING(255),
@@ -145,6 +145,10 @@ module.exports = {
       },
       bom: {
         type: DataTypes.STRING(20),
+        allowNull: true
+      },
+      linkedin_url: {
+        type: DataTypes.STRING(255),
         allowNull: true
       },
       created_by: {

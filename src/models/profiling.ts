@@ -106,6 +106,10 @@ export class Profiling extends Model<Profiling> {
   })
   public status!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: 'linkedin_url', })
+    linkedin_url!: string;
+
   @ForeignKey(() => User)
   @Column({
     type: DataType.INTEGER,

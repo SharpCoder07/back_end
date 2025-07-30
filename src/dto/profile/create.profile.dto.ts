@@ -37,7 +37,7 @@ export class CreateProfileDto {
 
     @IsOptional()
     @IsDate()
-    @Type(() => Date)    
+    @Type(() => Date)
     @Transform(({ value }) => {
         const date = new Date(value)
         date instanceof Date && !isNaN(date.getTime()) ? date : null
