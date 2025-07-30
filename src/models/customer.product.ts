@@ -61,6 +61,14 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.TEXT, field: "description" })
     description!: string;
 
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(255), field: "reason" })
+    reason!: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.ENUM('daily', 'weekly', 'monthly', 'monthly_with_annual_commitment', 'quarterly', '6_months', 'annual', '2_years', '3_years', '5_years'), field: "payment_terms" })
+    payment_terms!: string;
+
     @AllowNull(false)
     @Column({ type: DataType.ENUM('active', 'inactive', 'renewed', 'expired'), field: "status", defaultValue: 'active'})
     status!: string;
