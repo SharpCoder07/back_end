@@ -480,7 +480,6 @@ export class LeadRepository extends BaseRepository<Lead> {
         const existingCustomer = await Customer.findOne({
             where: {
                 company: lead.company,
-                official_email: lead.email
             }
         });
 
