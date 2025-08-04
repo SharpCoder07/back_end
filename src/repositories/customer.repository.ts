@@ -351,6 +351,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 payment_terms,
                 parent_id: product_type === 'addon' ? parent_id : null,
                 renewal_id: product_type === 'renewal' ? renewal_id : null,
+                created_by: data?.user?.id
             }));
             const result = await CustomerProduct.bulkCreate(customerProducts);
             if (renewal_id) {
