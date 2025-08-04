@@ -229,11 +229,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (filters) {
                 applyFilters(filters, whereClause, LeadAllowedFields);
             }
-            // if (filters['start_date'] && filters['end_date']) {
-            //     whereClause.createdAt = {
-            //         [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
-            //     };
-            // }
+
             if (filters && filters['start_date'] && filters['end_date']) {
                 applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
             }
