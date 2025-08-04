@@ -1,4 +1,4 @@
-import { AllowNull, BeforeCreate, BeforeUpdate, BelongsTo, BelongsToMany, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
+import { AllowNull, BeforeCreate, BeforeUpdate, BelongsTo, BelongsToMany, Column, DataType, ForeignKey, HasMany, IsUrl, Model, Table } from "sequelize-typescript";
 import User from "./user";
 import Product from "./product";
 import CallLogs from "./call.logs";
@@ -137,6 +137,7 @@ export class Lead extends Model<Lead> {
   @Column({ type: DataType.STRING(255), field: 'reason', })
   reason!: string;
 
+  @IsUrl
   @AllowNull(true)
   @Column({ type: DataType.STRING(255), field: 'linkedin_url', })
   linkedin_url!: string;
