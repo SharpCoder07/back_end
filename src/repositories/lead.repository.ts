@@ -167,7 +167,7 @@ export class LeadRepository extends BaseRepository<Lead> {
 
     public async findAll(attributes: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
-            const { search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy } = attributes;
+            const { search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy, company } = attributes;
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             const includeClause = [
@@ -190,10 +190,17 @@ export class LeadRepository extends BaseRepository<Lead> {
                     order: [['rescheduled_at', 'DESC']],
                 }
             ]
+            let whereClause: any = {};
 
-            let whereClause: any = search
-                ? {
-                    [Op.or]: [
+        // Add company filter if provided
+        if (company) {
+            whereClause.company = company;
+        }
+
+            if (search) {
+                whereClause = {
+                ...whereClause,
+                [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
                         { email: { [Op.like]: `%${search}%` } },
                         { phone: { [Op.like]: `%${search}%` } },
@@ -216,7 +223,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                         // { '$product.name$': { [Op.like]: `%${search}%` } }
                     ],
                 }
-                : {};
+            }
+
             if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
                 whereClause = {
                     [Op.or]: [
@@ -234,7 +242,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
             }
 
-            const totalRecords = await Lead.count();
+            const totalRecords = await Lead.count(company ? { where: { company } } : {});
             const filteredRecords = await Lead.count({ where: whereClause, include: includeClause });
             const totalPages = Math.ceil(filteredRecords / limit);
             const currentPage = offset / limit + 1;
@@ -254,8 +262,6 @@ export class LeadRepository extends BaseRepository<Lead> {
                 totalPages,
                 currentPage,
                 perPage: limit,
-                hasNextPage: currentPage < totalPages,
-                hasPrevPage: currentPage > 1,
                 leads: groupBy === 'status' ? await this.groupByStatusLeads(leads) : leads,
             };
 
@@ -284,8 +290,9 @@ export class LeadRepository extends BaseRepository<Lead> {
                     userAgent: data.userAgent,
                     message: `has assigned a lead to you`
                 });
+                await lead.update(data);
+                return await this.show(leadId);
             }
-            return await lead.update(data);
         } catch (error: any) {
             log.error("Error in assigning lead to user", error);
             throw new Error(error.message);
@@ -316,7 +323,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 userAgent: data.userAgent,
                 message: `has field visit assigned a lead to you`
             });
-            return await lead.update(data);
+            await lead.update(data);
+            return await this.show(leadId);
         } catch (error: any) {
             log.error("Error in field visit assigning lead to user", error);
             throw new Error(error.message);

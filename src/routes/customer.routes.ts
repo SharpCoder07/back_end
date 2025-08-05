@@ -42,6 +42,7 @@ customerRoutes.get('/dynamic/list', checkPermission('customer', 'read'), custome
 customerRoutes.get('/latest/plan/:id', checkPermission('customer', 'read'), customersController.latestPlan);
 customerRoutes.get('/send-email/:id', checkPermission('customer', 'read'), customersController.sendEmail);
 customerRoutes.post('/change/status/:id', checkPermission('customer', 'change_field'), customersController.changeStatus);
+customerRoutes.get('/:company/leads', checkPermission('customer', 'read'), customersController.getCustomerLeads);
 
 
 export default customerRoutes;
