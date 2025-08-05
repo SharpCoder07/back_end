@@ -11,7 +11,8 @@ export class CreateProfileDto {
     user_id!: string;
 
     @IsOptional()
-    emp_id?: number;
+    @MaxLength(16, { message: 'Employee Id must be less than 16 characters' })
+    emp_id?: string;
 
     @IsString()
     @MaxLength(16, { message: 'Ext must be less than 16 characters' })

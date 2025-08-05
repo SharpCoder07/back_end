@@ -18,7 +18,7 @@ module.exports = {
         },
         emp_id: {
           allowNull: true,
-          type: Sequelize.INTEGER,
+          type: Sequelize.STRING(16),
         },
         company_phone: {
           allowNull: true,
