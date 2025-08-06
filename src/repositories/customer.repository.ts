@@ -458,6 +458,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         attributes: ['id', 'company']
                     },
                     {
+                        model: User,
+                        as: 'createdBy',
+                        attributes: ['id', 'name']
+                    },
+                    {
                         model: CustomerProduct,
                         as: 'renewals',
                         attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'] // only need ID to check existence

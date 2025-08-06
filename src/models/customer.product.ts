@@ -86,6 +86,9 @@ export default class CustomerProduct extends Model {
     @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
     customer!: Customer;
 
+    @BelongsTo(() => User, { foreignKey: 'created_by', as: 'createdBy' })
+    createdBy!: User;
+
     @BelongsTo(() => Product, { foreignKey: 'product_id', as: 'product' })
     product!: Product;
 
