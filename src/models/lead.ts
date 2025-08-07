@@ -1,4 +1,4 @@
-import { AllowNull, BeforeCreate, BeforeUpdate, BelongsTo, BelongsToMany, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
+import { AllowNull, BeforeCreate, BeforeUpdate, BelongsTo, BelongsToMany, Column, DataType, ForeignKey, HasMany, IsUrl, Model, Table } from "sequelize-typescript";
 import User from "./user";
 import Product from "./product";
 import CallLogs from "./call.logs";
@@ -115,7 +115,7 @@ export class Lead extends Model<Lead> {
 
   @AllowNull(false)
   @Column({
-    type: DataType.ENUM('call-done', 'follow-up', 'in-progress', 'invalid', 'loss', 'mail-done', 'no-action', 'on-hold', 'price-awaited', 'quotation-shared', 'won', 'open'),
+    type: DataType.ENUM('call-done', 'follow-up', 'in-progress', 'invalid', 'loss', 'mail-done', 'no-action', 'on-hold', 'price-awaited', 'quotation-shared', 'won', 'open', 'enquiry-received'),
     field: 'status',
     defaultValue: 'in-progress',
   })
@@ -136,6 +136,11 @@ export class Lead extends Model<Lead> {
   @AllowNull(true)
   @Column({ type: DataType.STRING(255), field: 'reason', })
   reason!: string;
+
+  @IsUrl
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(255), field: 'linkedin_url', })
+  linkedin_url!: string;
 
   @Column({
     type: DataType.STRING(20),

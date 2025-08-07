@@ -173,7 +173,7 @@ export class LeadsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Lead not assigned");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, [], "Lead assigned successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead assigned successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
@@ -196,7 +196,7 @@ export class LeadsController {
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field visit assigned failed");
             }
-            return new SuccessResponse(res, HttpStatusCode.OK, [], "Lead field visit assigned successfully");
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Lead field visit assigned successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }

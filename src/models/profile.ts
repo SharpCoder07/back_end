@@ -24,8 +24,8 @@ export default class Profile extends Model {
     @Column({ type: DataType.STRING(16), allowNull: true, field: "company_phone" })
     company_phone?: string;
 
-    @Column({ type: DataType.INTEGER, allowNull: true, field: "emp_id" })
-    emp_id?: number;
+    @Column({ type: DataType.STRING(16), allowNull: true, field: "emp_id" })
+    emp_id?: string;
 
     @BelongsTo(() => User, { onDelete: "CASCADE", foreignKey: "user_id", as: "user" })
     user!: User;

@@ -6,9 +6,11 @@ import Customer from "../models/customer";
 import { BaseService } from "./base.service";
 import { AddressService } from "./address.service";
 import { CustomerProductService } from './customer.product.service';
+import { LeadService } from "./lead.service";
 
 const logsService = new SystemLogsService();
 const addressService = new AddressService();
+const leadService = new LeadService();
 
 export class CustomerService {
     public customerRepository: CustomerRepository;
@@ -16,10 +18,12 @@ export class CustomerService {
     public module = "customer";
     public addressModule = "billing_address";
     public customerProductService: CustomerProductService;
+    public leadService: LeadService;
     constructor() {
         this.customerRepository = new CustomerRepository();
         this.logsService = new SystemLogsService();
         this.customerProductService = new CustomerProductService();
+        this.leadService = new LeadService();
     }
 
     public index(params: any, products = false) {
@@ -331,6 +335,15 @@ export class CustomerService {
             return result;
         } catch (error: Error | any) {
             log.error("Error in CustomerService changeStatus method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public getCustomerLeads = async (params: any) => {
+        try {
+            return await this.leadService.findAll(params);
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService getCustomerLeads method", error);
             throw new Error(error.message);
         }
     }

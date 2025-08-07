@@ -24,7 +24,7 @@ module.exports = {
       },
       phone: {
         type: Sequelize.STRING(18),
-        allowNull: false,
+        allowNull: true,
       },
       official_email: {
         type: Sequelize.STRING(155),
@@ -101,7 +101,7 @@ module.exports = {
       },
       official_email: {
         type: Sequelize.STRING(155),
-        allowNull: false,
+        allowNull: true,
       },
       linkedin_url: {
         type: Sequelize.STRING(255),

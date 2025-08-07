@@ -3,7 +3,8 @@ import { IsDate, IsOptional, IsString, MaxLength } from "class-validator";
 import { CreateProfileDto } from "./create.profile.dto";
 export class UpdateProfileDto extends CreateProfileDto {
     @IsOptional()
-    emp_id?: number;
+    @MaxLength(16, { message: 'Employee Id must be less than 16 characters' })
+    emp_id?: string;
 
     @IsOptional()
     @IsString()

@@ -98,8 +98,9 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (!lead) {
                 return false;
             }
+             let newCustomer: Customer | null = null;
             if (data.status === 'quotation-shared') {
-                await this.createCustomerFromLead(lead, data);
+                newCustomer = await this.createCustomerFromLead(lead, data);
             }
             await lead.update(data);
             await lead.$set('products', []);
@@ -108,7 +109,11 @@ export class LeadRepository extends BaseRepository<Lead> {
                     through: { quantity: p.quantity },
                 });
             }
-            return this.show(id);
+            const leadData = await this.show(id);
+            if (newCustomer) {
+                leadData.customer_id = newCustomer.id;
+            }
+            return leadData;
         } catch (error: Error | any) {
             log.error("Error in updating leads", error);
             throw new Error(error.message);
@@ -162,7 +167,7 @@ export class LeadRepository extends BaseRepository<Lead> {
 
     public async findAll(attributes: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
         try {
-            const { search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy } = attributes;
+            const { search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy, company } = attributes;
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             const includeClause = [
@@ -185,10 +190,17 @@ export class LeadRepository extends BaseRepository<Lead> {
                     order: [['rescheduled_at', 'DESC']],
                 }
             ]
+            let whereClause: any = {};
 
-            let whereClause: any = search
-                ? {
-                    [Op.or]: [
+        // Add company filter if provided
+        if (company) {
+            whereClause.company = company;
+        }
+
+            if (search) {
+                whereClause = {
+                ...whereClause,
+                [Op.or]: [
                         { name: { [Op.like]: `%${search}%` } },
                         { email: { [Op.like]: `%${search}%` } },
                         { phone: { [Op.like]: `%${search}%` } },
@@ -211,7 +223,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { '$products.name$': { [Op.like]: `%${search}%` } }
                     ],
                 }
-                : {};
+            }
+
             if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
                 whereClause = {
                     [Op.or]: [
@@ -224,11 +237,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (filters) {
                 applyFilters(filters, whereClause, LeadAllowedFields);
             }
-            // if (filters['start_date'] && filters['end_date']) {
-            //     whereClause.createdAt = {
-            //         [Op.between]: [new Date(filters['start_date']), new Date(filters['end_date'])],
-            //     };
-            // }
+
             if (filters && filters['start_date'] && filters['end_date']) {
                 applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
             }
@@ -259,9 +268,13 @@ export class LeadRepository extends BaseRepository<Lead> {
                 totalPages,
                 currentPage,
                 perPage: limit,
+<<<<<<< HEAD
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
                 leads: groupBy === 'status' ? await this.groupByStatusLeads(leadsWithAssociations) : leadsWithAssociations,
+=======
+                leads: groupBy === 'status' ? await this.groupByStatusLeads(leads) : leads,
+>>>>>>> d706a0de090dd8534a597ae7685fd1513239e311
             };
 
         } catch (error: any) {
@@ -289,8 +302,9 @@ export class LeadRepository extends BaseRepository<Lead> {
                     userAgent: data.userAgent,
                     message: `has assigned a lead to you`
                 });
+                await lead.update(data);
+                return await this.show(leadId);
             }
-            return await lead.update(data);
         } catch (error: any) {
             log.error("Error in assigning lead to user", error);
             throw new Error(error.message);
@@ -321,7 +335,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 userAgent: data.userAgent,
                 message: `has field visit assigned a lead to you`
             });
-            return await lead.update(data);
+            await lead.update(data);
+            return await this.show(leadId);
         } catch (error: any) {
             log.error("Error in field visit assigning lead to user", error);
             throw new Error(error.message);
@@ -335,56 +350,19 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             const { status } = data;
 
+            let newCustomer: Customer | null = null;
             if (status === 'quotation-shared') {
-                // const existingCustomer = await Customer.findOne({ where: { company: lead.company, official_email: lead.email } });
-
-                // if (!existingCustomer) {
-                //     const newCustomer = await Customer.create({
-                //         company: lead.company,
-                //         official_email: lead.email ?? null,
-                //         phone: lead.phone ?? null,
-                //         website: lead.website ?? null,
-                //         address: lead.address ?? null,
-                //         city: lead.city ?? null,
-                //         state: lead.state ?? null,
-                //         country: lead.country ?? null,
-                //         zipcode: lead.zipcode ?? null,
-                //         source: lead.source ?? null,
-                //         currency: 'INR',
-                //         industry_type: 'other',
-                //         employee_count: lead.employee_count || "0",
-                //         created_by: data.user.id,
-                //     });
-                //     const existsBillingAddress = await this.addressService.addressByCustomerId('billing', newCustomer.id);
-                //     if (!existsBillingAddress) {
-                //         const billingAddressData = {
-                //             address: lead.address || '',
-                //             city: lead.city || '',
-                //             state: lead.state || '',
-                //             country: lead.country || '',
-                //             zipcode: lead.zipcode || '',
-                //             customer_id: newCustomer.id
-                //         };
-                //         const billingAddress = await this.addressService.create('billing', billingAddressData);
-                //         if (!billingAddress) throw new Error("Billing address not created");
-                //     }
-
-                //     await logsService.create({
-                //         actioned_by: user.id,
-                //         type: 'customer',
-                //         type_id: newCustomer.id,
-                //         action: ACTION.CONVERT,
-                //         data: lead.toJSON() || {},
-                //         ip_address: ipAddress,
-                //         user_agent: userAgent,
-                //         message: 'Customer converted from lead successfully.'
-                //     });
-                // }
-                await this.createCustomerFromLead(lead, data);
+                newCustomer = await this.createCustomerFromLead(lead, data);
             }
 
             await lead.update(data);
-            return this.show(id);
+            const leadData = await this.show(id);
+            const result = leadData.toJSON();
+            if (newCustomer) {
+                result.customer_id = newCustomer.id;
+            }
+
+            return result;
         } catch (error: any) {
             log.error("Error in changing lead status", error);
             throw new Error(error.message);
@@ -518,7 +496,6 @@ export class LeadRepository extends BaseRepository<Lead> {
         const existingCustomer = await Customer.findOne({
             where: {
                 company: lead.company,
-                official_email: lead.email
             }
         });
 
@@ -526,8 +503,9 @@ export class LeadRepository extends BaseRepository<Lead> {
 
         const newCustomer = await Customer.create({
             company: lead.company,
-            official_email: lead.email ?? null,
-            phone: lead.phone ?? null,
+            company_type: lead.company_type || null,
+            official_email: null,
+            phone: null,
             website: lead.website ?? null,
             address: lead.address ?? null,
             city: lead.city ?? null,

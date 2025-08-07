@@ -49,6 +49,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 ? {
                     [Op.or]: [
                         { company: { [Op.like]: `%${search}%` } },
+                        { company_type: { [Op.like]: `%${search}%` } },
                         { gst_no: { [Op.like]: `%${search}%` } },
                         { phone: { [Op.like]: `%${search}%` } },
                         { official_email: { [Op.like]: `%${search}%` } },
@@ -70,7 +71,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 }
                 : {};
             if (filters) {
-                applyFilters(filters, whereClause, CustomerAllowedFields);
+                applyFilters(filters, whereClause, CustomerAllowedFields, 'product_id');
+            }
+            if (filters['product_id']) {
+            whereClause['$products.product_id$'] = filters['product_id'];
             }
 
             if (filters['start_date'] && filters['end_date']) {
@@ -86,7 +90,6 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 };
             }
             const totalRecords = await Customer.count();
-
             const includeClause = [
                 { model: BillingAddress, required: false },
                 { model: ShippingAddress, required: false },
@@ -96,6 +99,12 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     model: Employee,
                     as: 'employees',
                     attributes: ['id', 'email', 'phone'],
+                    required: false,
+                },
+                {
+                    model: CustomerProduct,
+                    as: 'products',
+                    attributes: ['id', 'product_id'],
                     required: false,
                 },
             ];
@@ -113,10 +122,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const customers = await Customer.findAll({
                 include: includeClause,
                 where: whereClause,
-                subQuery: false,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: perPage,
                 offset: pageOffset,
+                group: ['Customer.id'],
+                subQuery: false,
             });
 
             return {
@@ -131,6 +141,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             };
 
         } catch (error: Error | any) {
+            log.error("Error in CustomerRepository findAll method", error);
             throw new Error(error.message);
         }
     }
@@ -335,7 +346,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
     }
     public async createProducts(data: any): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description, renewal_id, status, vendor, domain_tenant } = data;
+            const { customer_id, product_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description, renewal_id, status, vendor, domain_tenant, payment_terms } = data;
 
             const customerProducts = product_id.map((productId: number) => ({
                 customer_id,
@@ -348,8 +359,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 description,
                 vendor,
                 domain_tenant,
+                payment_terms,
                 parent_id: product_type === 'addon' ? parent_id : null,
                 renewal_id: product_type === 'renewal' ? renewal_id : null,
+                created_by: data?.user?.id
             }));
             const result = await CustomerProduct.bulkCreate(customerProducts);
             if (renewal_id) {
@@ -382,6 +395,13 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         model: Product,
                         as: 'product',
                         attributes: ['id', 'name', 'type', 'identification_code'],
+                        include: [
+                            {
+                                model: Category,
+                                as: 'category',
+                                attributes: ['id', 'name', 'type']
+                            }
+                        ]
                     },
                     {
                         model: CustomerProduct,
@@ -449,6 +469,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         attributes: ['id', 'company']
                     },
                     {
+                        model: User,
+                        as: 'createdBy',
+                        attributes: ['id', 'name']
+                    },
+                    {
                         model: CustomerProduct,
                         as: 'renewals',
                         attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'] // only need ID to check existence
@@ -466,6 +491,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             };
 
         } catch (error: Error | any) {
+            log.error("Error in customerRepository.showProduct", error);
             throw new Error(error.message);
         }
     }
@@ -642,7 +668,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 });
                 console.log("Existing customer found:", existingCustomer);
                 if (existingCustomer) {
-                    if(row['First Name'] || row['first_name'] || row['Email'] || row['email'] || row['Contact Person Phone'] || row['contact_person_phone']) {
+                    if (row['First Name'] || row['first_name'] || row['Email'] || row['email'] || row['Contact Person Phone'] || row['contact_person_phone']) {
                         // Update existing customer with contact person details
                         const contactPersonData: any = {
                             first_name: row["First Name"] || row['first_name'] || 'N/A',
@@ -656,7 +682,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                                 is_contact_person: 1,
                             }
                         });
-                        if( existingEmployee) {
+                        if (existingEmployee) {
                             // Update existing contact person
                             await existingEmployee.update(contactPersonData).catch((error: any) => {
                                 log.error("Error updating contact person for existing customer", error);

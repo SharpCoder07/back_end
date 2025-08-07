@@ -19,6 +19,7 @@ export class CustomerProductService {
             return await this.customerProductRepository.getAll(params);
         } catch (error: any) {
             log.error("Error in CustomerProductService getAll method", error);
+            log.error("Error in Customer Product Service getAll method", error);
             throw new Error(error.message);
 
         }

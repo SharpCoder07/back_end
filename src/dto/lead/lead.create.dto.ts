@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber, IsEnum, IsArray } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber, IsEnum, IsArray, IsUrl } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
 import User from "../../models/user";
 import { Transform } from "class-transformer";
@@ -150,7 +150,14 @@ export class CreateLeadDto {
     @MaxLength(20, { message: 'The bom must be less than 20 characters.' })
     bom?: string;
 
-    @IsNotEmpty({ message: 'The employee count field is required.' })
+    @IsOptional()
     @IsString()
     employee_count!: string;
+
+    @IsOptional()
+    @IsString()
+    @Transform(({ value }) => value === '' ? undefined : value)
+    @IsUrl()
+    @MaxLength(255, { message: 'The linkedin URL must be less than 255 characters.' })
+    linkedin_url!: string;
 }

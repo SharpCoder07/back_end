@@ -96,6 +96,25 @@ module.exports = {
         type: Sequelize.STRING(255),
         allowNull: true
       },
+      reason: {
+        type: Sequelize.STRING(255),
+        allowNull: true
+      },
+      payment_terms: {
+        type: Sequelize.ENUM('daily', 'weekly', 'monthly', 'monthly_with_annual_commitment', 'quarterly', '6_months', 'annual', '2_years', '3_years', '5_years'),
+        allowNull: true
+      },
+      created_by: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+        index: true
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE

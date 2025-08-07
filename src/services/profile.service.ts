@@ -101,7 +101,7 @@ export class ProfileService {
                 return false;
             } else {
                 const logData = {
-                    actioned_by: userId,
+                    actioned_by: profileData?.user?.id,
                     type: this.module,
                     type_id: updatedProfile.id,
                     action: ACTION.UPDATE,

@@ -16,7 +16,7 @@ export class TechVisitService {
         try {
             return await this.techVisitRepository.getAll(params);
         } catch (error: any) {
-            log.error("Error in SubscriptionTicketService getAll method", error);
+            log.error("Error in Tech Visit Service getAll method", error);
             throw new Error(error.message);
         }
     }
@@ -24,7 +24,7 @@ export class TechVisitService {
         try {
             return await this.techVisitRepository.get(id);
         } catch (error: any) {
-            log.error("Error in SubscriptionTicketService get method", error);
+            log.error("Error in Tech Visit Service get method", error);
             throw new Error(error.message);
         }
     }
@@ -49,7 +49,7 @@ export class TechVisitService {
             }
             return result;
         } catch (error: any) {
-            log.error("Error in SubscriptionTicketService create method", error);
+            log.error("Error in Tech Visit Service create method", error);
             throw new Error(error.message);
         }
     }
@@ -70,7 +70,7 @@ export class TechVisitService {
             await this.systemLogsService.create(logData);
             return result;
         } catch (error: any) {
-            log.error("Error in SubscriptionTicketService update method", error);
+            log.error("Error in Tech Visit Service update method", error);
             throw new Error(error.message);
         }
     }
@@ -79,7 +79,7 @@ export class TechVisitService {
         try {
             return await this.techVisitRepository.delete(id);
         } catch (error: any) {
-            log.error("Error in SubscriptionTicketService delete method", error);
+            log.error("Error in Tech Visit Service delete method", error);
             throw new Error(error.message);
         }
     }
@@ -88,7 +88,7 @@ export class TechVisitService {
         try {
             return await this.techVisitRepository.getByCustomerId(customerId, params);
         } catch (error: any) {
-            log.error("Error in SubscriptionTicketService getByCustomerId method", error);
+            log.error("Error in Tech Visit Service getByCustomerId method", error);
             throw new Error(error.message);
         }
     }
@@ -113,7 +113,7 @@ export class TechVisitService {
             }
             return result;
         } catch (error: any) {
-            log.error("Error in SubscriptionTicketService approval method", error);
+            log.error("Error in Tech Visit Service approval method", error);
             throw new Error(error.message);
         }
     }

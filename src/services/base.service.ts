@@ -32,6 +32,11 @@ export class BaseService {
 
             }
 
+            if (model === Customer && fieldName === 'product_id') {
+                return await this.getCustomerProductsBySearch(searchTerm);
+            }
+
+
             // Map field to proper model/column
             switch (fieldName) {
                 case 'assigned_to':
@@ -105,7 +110,8 @@ export class BaseService {
                 ],
                 group: [fieldName],
                 raw: true,
-                ...(includeOptions.length > 0 ? { include: includeOptions } : {})
+                ...(includeOptions.length > 0 ? { include: includeOptions } : {}),
+                logging:true
             });
             console.log("Filter Result is ", results);
             return results;
@@ -114,5 +120,41 @@ export class BaseService {
             throw new Error(error.message || "Error in fetching records");
         }
     };
+
+    private static getCustomerProductsBySearch = async (searchTerm: string) => {
+        const matchedProducts = await Product.findAll({
+            where: {
+                name: { [Op.like]: `%${searchTerm}%` },
+            },
+            attributes: ['id', 'name'],
+            raw: true,
+        });
+
+        const productIds = matchedProducts.map(p => p.id);
+        if (productIds.length === 0) return [];
+
+        const where: any = {
+            product_id: { [Op.in]: productIds },
+            status: 'active',
+        };
+
+        const customerProducts = await CustomerProduct.findAll({
+            where,
+            include: [
+                {
+                    model: Product,
+                    as: 'product',
+                    attributes: ['name'],
+                }
+            ],
+            attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('product_id')), 'id']],
+            raw: true,
+        });
+
+        return customerProducts.map((cp: any) => ({
+            id: cp.id,
+            name: cp['product.name'] || 'Unknown',
+        }));
+    }
 
 }
