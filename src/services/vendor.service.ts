@@ -31,9 +31,9 @@ export class VendorService {
      * Retrieves all vendors.
      * @returns A promise that resolves to an array of Vendor objects.
      */
-    public async getAll(): Promise<Vendor[]> {
+    public async getAll(args: any): Promise<Vendor[]> {
         try {
-            return await this.vendorRepository.getAll();
+            return await this.vendorRepository.getAll(args.limit, args.offset, args.search, args.filter);
         } catch (error: Error | any) {
             log.error("Error in VendorService getAllVendors method", error);
             throw new Error(error);

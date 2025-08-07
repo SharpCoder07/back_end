@@ -52,7 +52,7 @@ export class CreateVendorDto extends BaseDto{
     @IsString()
     @IsNumberString({}, { message: 'Phone number must contain only digits.' })
     @Length(10, 10, { message: 'The phone number must be a 10-digit number.' })
-    phone!: string;
+    official_phone!: string;
 
     @IsNotEmpty({ message: 'The official email field is required.' })
     @IsString()

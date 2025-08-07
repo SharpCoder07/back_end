@@ -37,8 +37,8 @@ export default class Vendor extends Model {
     cin_no!: string | null;
 
     @AllowNull(true)
-    @Column({ type: DataType.STRING(14), field: "phone" })
-    phone!: string;
+    @Column({ type: DataType.STRING(14), field: "official_phone" })
+    official_phone!: string;
 
     @AllowNull(true)
     @Column({ type: DataType.STRING(155), field: "official_email", unique: true })

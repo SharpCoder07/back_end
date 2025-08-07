@@ -17,7 +17,7 @@ export const vendorTypeDefs = gql`
         msme: String
         gst_no: String!
         cin_no: String
-        phone: String
+        official_phone: String
         official_email: String
         website: String
         employee_count: String
@@ -40,7 +40,7 @@ export const vendorTypeDefs = gql`
         total: Int!
         page: Int!
         limit: Int!        
-        vendors: [Vendor!]!
+        data: [Vendor!]
     }
 
     input VendorInput {
@@ -50,9 +50,9 @@ export const vendorTypeDefs = gql`
         associated_oem: String
         pan_no: String
         msme: String
-        gst_no: String!
+        gst_no: String
         cin_no: String
-        phone: String
+        official_phone: String
         official_email: String
         website: String
         employee_count: String
@@ -66,16 +66,45 @@ export const vendorTypeDefs = gql`
         payment_terms: String
         status: STATUS
     }
-    
+     input VendorFilterInput {
+        company: String!
+        company_type: String
+        business_type: String
+        associated_oem: String
+        pan_no: String
+        msme: String
+        gst_no: String
+        cin_no: String
+        official_phone: String
+        official_email: String
+        website: String
+        employee_count: String
+        currency: String
+        address: String
+        city: String
+        state: String
+        zipcode: String
+        country: String
+        credit_limit: Float
+        payment_terms: String
+        status: STATUS,
+        createdBy: String
+    }   
+
+    input ChangeStatusInput {
+        id: ID!
+        status: STATUS!
+    }
+
     extend type Mutation {
-        create(input: VendorInput): Vendor!
-        update(id: ID!, input: VendorInput): Vendor!
-        changeStatus(id: ID!, status: STATUS!): Vendor!
+        create(data: VendorInput): Vendor!
+        update(id: ID!, data: VendorInput): Vendor!
+        changeStatus(id: ID!, data: ChangeStatusInput!): Vendor!
         delete(id: ID!): Vendor!
     }
 
     extend type Query{
-        vendors(limit: Int, offset: Int): VendorsPaginated!
+        vendors(limit: Int, offset: Int, search: String, filter: VendorFilterInput): VendorsPaginated!
         vendor(id: ID!): Vendor
     }
 `;

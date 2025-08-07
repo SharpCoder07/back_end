@@ -124,3 +124,33 @@ export const SystemLogsAllowedFields = ['type', 'action', 'actioned_by', 'messag
 export const FieldVisitAllowedFields = ['customer_id', 'assigned_to', 'assigned_by','created_by', 'visit_date', 'origin', 'destination', 'status', 'remark', 'customer_id', 'contact_person_name', 'contact_person_number', 'contact_person_email', 'image', 'purpose'];
 export const TechVisitAllowedFields = ['ticket_id', 'remark', 'visited_at', 'destination', 'approved_by', 'type_id', 'type'];
 export const VisitExpenseAllowedFields = ['amount', 'travelled_by', 'is_approved'];
+export const vendorAllowedFields = ['company', 'company_type', 'business_type', 'associated_oem', 'pan_no', 'msme', 'gst_no', 'cin_no', 'official_phone', 'official_email', 'website', 'employee_count', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'credit_limit', 'payment_terms', 'status'];
+
+//Filter Fields
+export const vendorFilterFields = [
+    {field: 'company', type: 'string', label: 'Company', query_type: 'like'},
+    {field: 'company_type', type: 'string', label: 'Company Type', query_type: 'equal'},
+    {field: 'business_type', type: 'string', label: 'Business Type', query_type: 'equal'},
+    {field: 'associated_oem', type: 'string', label: 'Associated OEM', query_type: 'like'},
+    {field: 'pan_no', type: 'string', label: 'PAN No', query_type: 'like'},
+    {field: 'msme', type: 'string', label: 'MSME', query_type: 'like'},
+    {field: 'gst_no', type: 'string', label: 'GST No', query_type: 'like'},
+    {field: 'cin_no', type: 'string', label: 'CIN No', query_type: 'like'},
+    {field: 'official_phone', type: 'string', label: 'Official Phone', query_type: 'like'},
+    {field: 'official_email', type: 'string', label: 'Official Email', query_type: 'like'},
+    {field: 'website', type: 'string', label: 'Website', query_type: 'like'},
+    {field: 'employee_count', type: 'string', label: 'Employee Count', query_type: 'like'},
+    {field: 'currency', type: 'string', label: 'Currency', query_type: 'equal'},
+    {field: 'address', type: 'string', label: 'Address', query_type: 'like'},
+    {field: 'city', type: 'string', label: 'City', query_type: 'like'},
+    {field: 'state', type: 'string', label: 'State', query_type: 'like'},
+    {field: 'zipcode', type: 'string', label: 'Zipcode', query_type: 'like'},
+    {field: 'country', type: 'string', label: 'Country', query_type: 'like'},
+    {field  : 'credit_limit', type: 'number', label: 'Credit Limit', query_type: 'equal'},
+    {field: 'payment_terms', type: 'string', label: 'Payment Terms', query_type: 'like'},
+    {field: 'status', type: 'string', label: 'Status', query_type: 'equal', options: Object.values(STATUS) },
+    {field: 'created_at', type: 'date', label: 'Created At', query_type: 'between'},
+    {field: 'updated_at', type: 'date', label: 'Updated At', query_type: 'between'},
+    {field: 'deleted_at', type: 'date', label: 'Deleted At', query_type: 'between' },
+    {field: 'cretedBy.name', type: 'string', label: 'Created By Name', query_type: 'like', relation: 'createdBy'},
+];

@@ -1,9 +1,14 @@
 import { Op } from "sequelize";
 import Vendor from "../models/vendor";
 import { BaseRepository } from "./base/base.repository";
+import User from "../models/user";
+import { build } from "../utils/query.builder";
 
 export class VendorRepository extends BaseRepository<Vendor> {
 
+    protected relationModels = {
+        createdBy: User,
+    };
     /**
      * @returns A promise that resolves to an array of Vendor objects.
      * Retrieves a list of vendors with basic attributes.
@@ -23,8 +28,9 @@ export class VendorRepository extends BaseRepository<Vendor> {
      * Retrieves all vendors with detailed attributes.
      * @returns A promise that resolves to an array of Vendor objects.
      */
-    public async getAll(): Promise<Vendor[] | any> {
+    public async getAll(limit: number = 10, offset: number = 0, search: string = '', filter: any = {}): Promise<Vendor[] | any> {
         try {
+            build(limit, offset, search, filter, this.relationModels, []);  
             return await Vendor.findAll({
                 order: [["id", "DESC"]],
                 attributes: {

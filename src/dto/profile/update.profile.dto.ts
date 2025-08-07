@@ -19,6 +19,7 @@ export class UpdateProfileDto extends CreateProfileDto {
     @Transform(({ value }) => {
         const date = new Date(value)
         date instanceof Date && !isNaN(date.getTime()) ? date : null
+        return date;
     })
     doj?: Date;
 
@@ -28,6 +29,7 @@ export class UpdateProfileDto extends CreateProfileDto {
     @Transform(({ value }) => {
         const date = new Date(value)
         date instanceof Date && !isNaN(date.getTime()) ? date : null
+        return date;
     })
     dob?: Date;
 
@@ -37,6 +39,7 @@ export class UpdateProfileDto extends CreateProfileDto {
     @Transform(({ value }) => {
         const date = new Date(value)
         date instanceof Date && !isNaN(date.getTime()) ? date : null
+        return date;
     })
     dol?: Date;
 }

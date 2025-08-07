@@ -37,6 +37,6 @@ companyRoutes.get('/:id', checkPermission('plan', 'view'), companiesController.s
 companyRoutes.post('/', checkPermission('plan', 'write'), companiesController.create.bind(companiesController));
 companyRoutes.put('/:id', checkPermission('plan', 'edit'), companiesController.update.bind(companiesController));
 companyRoutes.delete('/:id', checkPermission('plan', 'delete'), companiesController.delete.bind(companiesController));
-companyRoutes.post('/upload', upload.single('file'), checkPermission('plan', 'upload'), companiesController.uploadFile.bind(companiesController));
+companyRoutes.post('/upload', upload.single('file'), checkPermission('plan', 'import'), companiesController.uploadFile.bind(companiesController));
 
 export default companyRoutes;

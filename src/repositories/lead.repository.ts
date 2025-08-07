@@ -174,7 +174,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
 
             ];
-            const callLogsInclude: Includeable[] = [
+            const allIncludeClause: Includeable[] = [
                 ...includeClause,
                 {
                     model: CallLogs,
@@ -208,7 +208,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
                         { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
                         { '$createdBy.name$': { [Op.like]: `%${search}%` } },
-                        // { '$product.name$': { [Op.like]: `%${search}%` } }
+                        { '$products.name$': { [Op.like]: `%${search}%` } }
                     ],
                 }
                 : {};
@@ -233,18 +233,24 @@ export class LeadRepository extends BaseRepository<Lead> {
                 applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
             }
 
-            const totalRecords = await Lead.count();
-            const filteredRecords = await Lead.count({ where: whereClause, include: includeClause });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
-
-            const leads = await Lead.findAll({
+            const pagedLeads = await Lead.findAll({
                 where: whereClause,
                 order: [[sortBy, sortOrder]],
                 limit: pageLimit,
                 offset: pageOffset,
-                include: callLogsInclude,
-                subQuery: false, // 👈 important
+                attributes: ['id'],
+            });
+            const leadIds = pagedLeads.map(l => l.id);
+
+            const totalRecords = await Lead.count();
+            const filteredRecords = await Lead.count({ where: whereClause, include: includeClause, distinct: true });
+            const totalPages = Math.ceil(filteredRecords / limit);
+            const currentPage = offset / limit + 1;
+
+            const leadsWithAssociations = await Lead.findAll({
+                where: { ...whereClause, id: leadIds },
+                include: allIncludeClause,
+                order: [[sortBy, sortOrder]],
             });
 
             return {
@@ -255,7 +261,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 perPage: limit,
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
-                leads: groupBy === 'status' ? await this.groupByStatusLeads(leads) : leads,
+                leads: groupBy === 'status' ? await this.groupByStatusLeads(leadsWithAssociations) : leadsWithAssociations,
             };
 
         } catch (error: any) {

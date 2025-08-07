@@ -43,13 +43,13 @@ module.exports = {
         type: Sequelize.STRING(40),
         allowNull: true,
       },
-      phone: {
+      official_phone: {
         type: Sequelize.STRING(14),
-        allowNull: false,
+        allowNull: true,
       },
       official_email: {
         type: Sequelize.STRING(155),
-        allowNull: false,
+        allowNull: true,
       },
       website: {
         type: Sequelize.STRING(255),
@@ -61,27 +61,27 @@ module.exports = {
       },
       currency: {
         type: Sequelize.STRING(10),
-        allowNull: false,
+        allowNull: true,
       },
       address: {
         type: Sequelize.STRING(255),
-        allowNull: false,
+        allowNull: true,
       },
       city: {
         type: Sequelize.STRING(60),
-        allowNull: false,
+        allowNull: true,
       },
       state: {
         type: Sequelize.STRING(60),
-        allowNull: false,
+        allowNull: true,
       },
       zipcode: {
         type: Sequelize.STRING(10),
-        allowNull: false,
+        allowNull: true,
       },
       country: {
         type: Sequelize.STRING(50),
-        allowNull: false,
+        allowNull: true,
       },
       credit_limit: {
         type: Sequelize.DOUBLE,
