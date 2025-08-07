@@ -49,6 +49,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 ? {
                     [Op.or]: [
                         { company: { [Op.like]: `%${search}%` } },
+                        { company_type: { [Op.like]: `%${search}%` } },
                         { gst_no: { [Op.like]: `%${search}%` } },
                         { phone: { [Op.like]: `%${search}%` } },
                         { official_email: { [Op.like]: `%${search}%` } },
@@ -70,7 +71,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 }
                 : {};
             if (filters) {
-                applyFilters(filters, whereClause, CustomerAllowedFields);
+                applyFilters(filters, whereClause, CustomerAllowedFields, 'product_id');
+            }
+            if (filters['product_id']) {
+            whereClause['$products.product_id$'] = filters['product_id'];
             }
 
             if (filters['start_date'] && filters['end_date']) {
@@ -86,7 +90,6 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 };
             }
             const totalRecords = await Customer.count();
-
             const includeClause = [
                 { model: BillingAddress, required: false },
                 { model: ShippingAddress, required: false },
@@ -96,6 +99,12 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     model: Employee,
                     as: 'employees',
                     attributes: ['id', 'email', 'phone'],
+                    required: false,
+                },
+                {
+                    model: CustomerProduct,
+                    as: 'products',
+                    attributes: ['id', 'product_id'],
                     required: false,
                 },
             ];
@@ -113,10 +122,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
             const customers = await Customer.findAll({
                 include: includeClause,
                 where: whereClause,
-                subQuery: false,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: perPage,
                 offset: pageOffset,
+                group: ['Customer.id'],
+                subQuery: false,
             });
 
             return {
@@ -131,6 +141,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             };
 
         } catch (error: Error | any) {
+            log.error("Error in CustomerRepository findAll method", error);
             throw new Error(error.message);
         }
     }
@@ -480,6 +491,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             };
 
         } catch (error: Error | any) {
+            log.error("Error in customerRepository.showProduct", error);
             throw new Error(error.message);
         }
     }
