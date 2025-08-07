@@ -3,6 +3,7 @@ import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Tab
 import Customer from './customer';
 import Product from './product';
 import CallLogs from './call.logs';
+import User from './user';
 
 @Table({
     tableName: 'customer_product',
@@ -77,8 +78,16 @@ export default class CustomerProduct extends Model {
     @Column({ type: DataType.ENUM('no-action', 'intent-received', 'lost', 'call-not-answered', 'upgrade', 'po-received', 'payment-received'), field: "stage", defaultValue: 'no-action'})
     stage!: string;
 
+    @AllowNull(true)
+    @ForeignKey(() => User)
+    @Column({ type: DataType.INTEGER, field: "created_by" })
+    created_by!: number;
+
     @BelongsTo(() => Customer, { foreignKey: 'customer_id', as: 'customer' })
     customer!: Customer;
+
+    @BelongsTo(() => User, { foreignKey: 'created_by', as: 'createdBy' })
+    createdBy!: User;
 
     @BelongsTo(() => Product, { foreignKey: 'product_id', as: 'product' })
     product!: Product;

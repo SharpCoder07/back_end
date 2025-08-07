@@ -272,4 +272,18 @@ export class CustomerController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
+
+    public getCustomerLeads = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
+        try {
+            const company = req?.params?.company;
+            const params = req?.query || {};
+            params.company = company
+            params.user = req?.user
+            const result = await this.customerService.getCustomerLeads(params as any);
+
+            return new SuccessResponse(res, HttpStatusCode.OK, result, "Customer leads retrieved successfully");
+        } catch (error: Error | any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
+        }
+    }
 }
