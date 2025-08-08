@@ -268,13 +268,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 totalPages,
                 currentPage,
                 perPage: limit,
-<<<<<<< HEAD
-                hasNextPage: currentPage < totalPages,
-                hasPrevPage: currentPage > 1,
                 leads: groupBy === 'status' ? await this.groupByStatusLeads(leadsWithAssociations) : leadsWithAssociations,
-=======
-                leads: groupBy === 'status' ? await this.groupByStatusLeads(leads) : leads,
->>>>>>> d706a0de090dd8534a597ae7685fd1513239e311
             };
 
         } catch (error: any) {

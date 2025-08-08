@@ -81,6 +81,7 @@ export const MODULES = [
     'anonymous_ticket',
     'notification',
     'visit_expense',
+    'customer_category',
 ]
 export const LIMIT = 20
 export const OFFSET = 0
@@ -105,6 +106,7 @@ export const ProfilingAllowedFields = ['name', 'email', 'phone','mobile_no', 'co
 export const CustomerAllowedFields = ['company', 'gst_no', 'phone', 'official_email', 'website', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'specify_other', 'industry_type', 'employee_count', 'created_by', 'status', 'product_id'];
 export const ProductAllowedFields = ["name", "category_id", "type", "quantity", "sku", "identification_code", "display_price", "selling_price", "image", "weight", "description", "in_stock", "tags", "status"];
 export const CategoryAllowedFields = ["name", "description", "status", "type"];
+export const CustomerCategoryAllowedFields = ["name", "status"];
 export const PlanAllowedFields = ["name", "description", "status", "price", "level", "duration", "is_billing_cycle", "no_of_tickets", "label"];
 export const GroupAllowedFields = ['label', 'name', 'status', 'description'];
 export const CheckListAllowedFields = ['name', 'description', 'status', 'group_id', 'created_by'];
