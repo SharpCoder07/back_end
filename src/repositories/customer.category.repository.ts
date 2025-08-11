@@ -106,7 +106,7 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
 
             return await CustomerCategory.findAll({
                 where: whereClause,
-                attributes: ['id', 'name'],
+                attributes: ['id', 'name', 'parent_id'],
                 order: [['name', 'ASC']],
                 include: [
                     {
