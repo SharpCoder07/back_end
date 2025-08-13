@@ -22,11 +22,11 @@ module.exports = {
         allowNull: true,
       },
       phone: {
-        type: Sequelize.STRING(14),
+        type: Sequelize.STRING(18),
         allowNull: true
       },
       mobile_no: {
-        type: Sequelize.STRING(14),
+        type: Sequelize.STRING(18),
         allowNull: true
       },
       address: {
@@ -138,7 +138,7 @@ module.exports = {
         index: true
       },
       linkedin_url: {
-        type: DataTypes.STRING(255),
+        type: Sequelize.STRING(255),
         allowNull: true
       },
       createdAt: {

@@ -126,7 +126,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: perPage,
                 offset: pageOffset,
-                group: ['Customer.id'],
+                group: ['Customer.id', 'billingaddresses.id', 'shippingaddresses.id', 'subscriptions.id', 'createdBy.id', 'employees.id', 'products.id'],
                 subQuery: false,
             });
 

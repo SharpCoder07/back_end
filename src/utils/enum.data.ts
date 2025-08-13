@@ -148,7 +148,7 @@ export const vendorFilterFields = [
     {field: 'state', type: 'string', label: 'State', query_type: 'like'},
     {field: 'zipcode', type: 'string', label: 'Zipcode', query_type: 'like'},
     {field: 'country', type: 'string', label: 'Country', query_type: 'like'},
-    {field  : 'credit_limit', type: 'number', label: 'Credit Limit', query_type: 'equal'},
+    {field: 'credit_limit', type: 'number', label: 'Credit Limit', query_type: 'equal'},
     {field: 'payment_terms', type: 'string', label: 'Payment Terms', query_type: 'like'},
     {field: 'status', type: 'string', label: 'Status', query_type: 'equal', options: Object.values(STATUS) },
     {field: 'created_at', type: 'date', label: 'Created At', query_type: 'between'},
