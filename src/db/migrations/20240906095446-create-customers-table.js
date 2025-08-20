@@ -127,6 +127,10 @@ module.exports = {
         onUpdate: 'CASCADE',
         index: true
       },
+      cust_cat_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+      },
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,

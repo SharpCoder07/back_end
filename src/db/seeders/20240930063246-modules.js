@@ -155,6 +155,12 @@ module.exports = {
         parent_id: null,
         status: 'active',
       },
+      {
+        name: 'customer_category',
+        label: 'Customer Category',
+        parent_id: null,
+        status: 'active',
+      },
     ], {ignoreDuplicates: true});
   },
 
