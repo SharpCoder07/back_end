@@ -4,6 +4,8 @@ import { CustomerCategoryAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } fro
 import { applyFilters } from "../utils/filters.helper";
 import { BaseRepository } from "./base.repository";
 import { Op } from "sequelize";
+import fs from "fs";
+import path from "path";
 
 export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryRepository> {
     public async getAll(attributes?: any): Promise<CustomerCategory[] | any> {
@@ -78,12 +80,36 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
 
     public async update(id: number, data: any): Promise<CustomerCategory | any> {
         try {
-            return await CustomerCategory.update(data, { where: { id: id } });
+            const existingCategory = await CustomerCategory.findByPk(id);
+            if (!existingCategory) throw new Error("Customer category not found");
+
+            const newFile = data.icon;
+
+            if (newFile && existingCategory.icon) {
+                this.deleteFile(existingCategory.icon);
+            }
+
+            if (newFile) data.icon = newFile;
+
+            await existingCategory.update(data);
+            return existingCategory;
         } catch (error: any) {
             log.error("Error in updating customer category:", error);
-            throw new Error(error);
+            throw new Error(error.message || error);
         }
     }
+
+    private deleteFile(filePath: string): void {
+        try {
+            const absolutePath = path.join(__dirname, "../../", filePath);
+            if (fs.existsSync(absolutePath)) {
+                fs.unlinkSync(absolutePath);
+            }
+        } catch (err) {
+            log.warn(`Failed to delete file: ${filePath}`, err);
+        }
+    }
+
 
     public async delete(id: number): Promise<CustomerCategory | any> {
         try {
@@ -94,7 +120,7 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
         }
     }
 
-    public async list (attributes:any) {
+    public async list(attributes: any) {
         try {
             const { search = '' } = attributes;
             const whereClause: any = {
@@ -116,7 +142,7 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
                     }
                 ]
             });
-        } catch (error:any) {
+        } catch (error: any) {
             log.error("Error in fetch list customer category:", error);
             throw new Error(error);
         }

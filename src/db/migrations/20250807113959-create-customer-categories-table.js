@@ -18,6 +18,10 @@ module.exports = {
          allowNull: true,
          type: Sequelize.INTEGER
        },
+       icon: {
+         allowNull: true,
+         type: Sequelize.STRING(255)
+       },
        status: {
          allowNull: false,
          type: Sequelize.ENUM('active', 'inactive'),

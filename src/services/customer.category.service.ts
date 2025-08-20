@@ -40,13 +40,13 @@ export class CustomerCategoryService {
                 return false;
             } else {
                 const logData = {
-                    actioned_by: data.user.id,
+                    actioned_by: data.data.user.id,
                     type: this.module,
                     type_id: result.id,
                     action: ACTION.CREATE,
-                    data: data || {},
-                    ip_address: data.ipAddress,
-                    user_agent: data.userAgent,
+                    data: data.data || {},
+                    ip_address: data?.data?.ipAddress,
+                    user_agent: data?.data?.userAgent,
                     message: 'Customer category created successfully'
                 }
                 await this.logsService.create(logData);
@@ -65,13 +65,13 @@ export class CustomerCategoryService {
                 return false;
             } else {
                 const logData = {
-                    actioned_by: data.user.id,
+                    actioned_by: data?.data.user.id,
                     type: this.module,
                     type_id: id,
                     action: ACTION.UPDATE,
-                    data: data || {},
-                    ip_address: data.ipAddress,
-                    user_agent: data.userAgent,
+                    data: data.data || {},
+                    ip_address: data?.data?.ipAddress,
+                    user_agent: data?.data?.userAgent,
                     message: 'Customer category updated successfully'
                 }
                 await this.logsService.create(logData);
