@@ -47,8 +47,22 @@ export class CustomerCategoriesController {
 
     public create = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
-            const data = req.body.data || {};
-            const dto = plainToClass(CreateCustomerCategoryDto, data);
+            const iconFile = req.file as Express.Multer.File;
+            const dtoData = {
+                ...req.body,
+                user: req.user || {}
+            };
+
+            // Convert to DTO
+            const dto = plainToClass(CreateCustomerCategoryDto, dtoData);
+            if (iconFile?.path) {
+                const normalizedPath = iconFile.path.replace(/\\/g, '/');
+                const relativePath = normalizedPath.includes('uploads')
+                    ? normalizedPath.substring(normalizedPath.indexOf('uploads'))
+                    : normalizedPath;
+
+                dto.icon = relativePath;
+            }
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
@@ -66,9 +80,22 @@ export class CustomerCategoriesController {
 
     public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
+            const iconFile = req.file as Express.Multer.File;
+            console.log('iconFile', iconFile);
             const id = Number(req.params.id);
-            const data = req.body.data || {};
-            const dto = plainToClass(UpdateCustomerCategoryDto, { ...data, id });
+            const dtoData = {
+                ...req.body,
+                user: req.user || {}
+            };
+            const dto = plainToClass(UpdateCustomerCategoryDto, { ...dtoData, id });
+            if (iconFile?.path) {
+                const normalizedPath = iconFile.path.replace(/\\/g, '/');
+                const relativePath = normalizedPath.includes('uploads')
+                    ? normalizedPath.substring(normalizedPath.indexOf('uploads'))
+                    : normalizedPath;
+
+                dto.icon = relativePath;
+            }
             const errors = await validate(dto);
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);

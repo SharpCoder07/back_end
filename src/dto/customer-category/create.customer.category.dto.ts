@@ -9,6 +9,9 @@ export class CreateCustomerCategoryDto {
     name!: string;
 
     @IsOptional()
+    icon?: string;
+
+    @IsOptional()
     @IsExists(CustomerCategory, { message: 'The patent id is not valid.' })
     patent_id?: string;
 }

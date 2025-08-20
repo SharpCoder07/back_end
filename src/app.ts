@@ -6,6 +6,8 @@ import database from './config/database';
 import Routes from './routes/routes';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import path from 'path';
+
 
 import { metadata } from './middlewares/metadata';
 import { errorHandler } from "./middlewares/error.handler";
@@ -75,6 +77,8 @@ class App{
         this.app.use(express.json());
         this.app.use(express.text());
         this.app.use(metadata);
+        this.app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
+
     }
 }
 
