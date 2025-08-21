@@ -82,10 +82,9 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
         try {
             const existingCategory = await CustomerCategory.findByPk(id);
             if (!existingCategory) throw new Error("Customer category not found");
-
             const newFile = data.icon;
 
-            if (newFile && existingCategory.icon) {
+            if (newFile !== null && existingCategory.icon) {
                 this.deleteFile(existingCategory.icon);
             }
 
