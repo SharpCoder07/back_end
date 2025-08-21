@@ -80,7 +80,7 @@ export class CustomerCategoriesController {
 
     public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
-            const iconFile = req.file as Express.Multer.File;
+            const iconFile = req.file as Express.Multer.File || {};
             const id = Number(req.params.id);
             const dtoData = {
                 ...req.body,

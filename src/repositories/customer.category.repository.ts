@@ -80,12 +80,11 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
 
     public async update(id: number, data: any): Promise<CustomerCategory | any> {
         try {
-             console.log('data', data);
             const existingCategory = await CustomerCategory.findByPk(id);
             if (!existingCategory) throw new Error("Customer category not found");
             const newFile = data.icon;
 
-            if (newFile !== null && existingCategory.icon) {
+            if (newFile && existingCategory.icon) {
                 this.deleteFile(existingCategory.icon);
             }
 
@@ -101,7 +100,7 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
 
     private deleteFile(filePath: string): void {
         try {
-            const absolutePath = path.join(__dirname, "../../", filePath);
+           const absolutePath = path.resolve(__dirname, '../../public', filePath.replace(/^uploads[\/\\]/, ''));
             if (fs.existsSync(absolutePath)) {
                 fs.unlinkSync(absolutePath);
             }
@@ -122,12 +121,15 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
 
     public async list(attributes: any) {
         try {
-            const { search = '' } = attributes;
+            const { search = '', type = '' } = attributes;
             const whereClause: any = {
                 status: 'active',
             };
             if (search !== '' && search !== undefined) {
                 whereClause.name = { [Op.like]: `%${search}%` };
+            }
+            if (type !== '' && type !== undefined) {
+                whereClause.type = type;
             }
 
             return await CustomerCategory.findAll({

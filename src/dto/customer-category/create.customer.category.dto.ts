@@ -11,6 +11,11 @@ export class CreateCustomerCategoryDto {
     name!: string;
 
     @IsOptional()
+    @Transform(({ value }) =>
+        value === null || value === undefined || value === '' || value === 'null'
+            ? undefined
+            : value
+    )
     icon?: string;
 
     @IsOptional()
