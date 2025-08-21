@@ -80,6 +80,7 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
 
     public async update(id: number, data: any): Promise<CustomerCategory | any> {
         try {
+             console.log('data', data);
             const existingCategory = await CustomerCategory.findByPk(id);
             if (!existingCategory) throw new Error("Customer category not found");
             const newFile = data.icon;
@@ -91,7 +92,7 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
             if (newFile) data.icon = newFile;
 
             await existingCategory.update(data);
-            return existingCategory;
+            return this.show(id);
         } catch (error: any) {
             log.error("Error in updating customer category:", error);
             throw new Error(error.message || error);
