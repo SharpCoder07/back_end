@@ -176,7 +176,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'], required: true },
                 { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'], required: true },
                 { model: User, as: 'createdBy', attributes: ['id', 'name'], required: true },
-                { model: Product, as: 'products',through: { attributes: [] }, attributes: ['id', 'name', 'quantity'], required: false },
+                { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'], required: false },
 
             ];
             const allIncludeClause: Includeable[] = [
@@ -270,8 +270,6 @@ export class LeadRepository extends BaseRepository<Lead> {
                 totalPages,
                 currentPage,
                 perPage: limit,
-                hasNextPage: currentPage < totalPages,
-                hasPrevPage: currentPage > 1,
                 leads: groupBy === 'status' ? await this.groupByStatusLeads(leadsWithAssociations) : leadsWithAssociations,
             };
 

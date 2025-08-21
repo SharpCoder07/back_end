@@ -24,6 +24,7 @@ import database from "../config/database";
 import FieldVisit from "../models/field.visit";
 import { Sequelize } from "sequelize-typescript";
 import { skip } from "node:test";
+import CustomerCategory from "../models/customer.category";
 
 export interface RowData {
     company: string,
@@ -231,6 +232,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     {
                         model: FieldVisit,
                         as: 'fieldVisits',
+                    },
+                    {
+                        model: CustomerCategory,
+                        as: 'customerCategory',
+                        attributes: ['id', 'name']
                     }
                 ],
             });

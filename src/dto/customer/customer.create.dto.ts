@@ -80,4 +80,7 @@ export class CreateCustomerDto extends BaseDto{
     @IsNotEmpty({ message: 'The employee count field is required.' })
     @IsString()
     employee_count!: string;
+
+    @IsOptional()
+    cust_cat_id?:number
 }

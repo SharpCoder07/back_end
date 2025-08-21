@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, Length, MaxLength, IsDate, IsIn, IsNumber, IsEnum, IsArray, IsUrl } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, MaxLength, IsIn, IsNumber, IsEnum, IsArray, IsUrl } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
 import User from "../../models/user";
 import { Transform } from "class-transformer";
@@ -34,6 +34,7 @@ export class CreateLeadDto {
     @IsString()
     @IsNotEmpty({ message: 'The source field is required.' })
     @MaxLength(100, { message: 'The source must be less than 100 characters.' })
+    @IsEnum(["broadline", "cold-call", "company", "field-sales-calling", "indiamart", "mail", "mailer", "microsoft", "old-client", "other", "pre-sale", "referral", "social-media", "field-visit", "warm-call", "website",], { message: 'The source must be broadline, cold-call, company, field-sales-calling, indiamart, mail, mailer, microsoft, old-client, other, pre-sale, referral, social-media, field-visit, warm-call, website, other.' })
     source?: string;
 
     @IsString()
