@@ -26,5 +26,4 @@ export default class Category extends Model {
     @AllowNull(true)
     @Column({  type: DataType.STRING(200),  field: 'image'})
     image!: string;
-
 }

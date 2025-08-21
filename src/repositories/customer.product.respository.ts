@@ -28,8 +28,6 @@ export class CustomerProductRepository {
                         { quantity: { [Op.like]: `%${search}%` } },
                         { product_type: { [Op.like]: `%${search}%` } },
                         { invoice_no: { [Op.like]: `%${search}%` } },
-                         Sequelize.literal(`DATE_FORMAT(CustomerProduct.start_date, '%Y-%m-%d-%H:%i') LIKE '%${search}%'`),
-                        Sequelize.literal(`DATE_FORMAT(CustomerProduct.expiry_date, '%Y-%m-%d-%H:%i') LIKE '%${search}%'`),
                         { status: { [Op.like]: `%${search}%` } },
                         { '$product.name$': { [Op.like]: `%${search}%` } },
                         { '$product.type$': { [Op.like]: `%${search}%` } },

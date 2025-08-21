@@ -149,8 +149,6 @@ export class TaskRepository extends BaseRepository<Task> {
                     [Op.or]: [
                         { subject: { [Op.like]: `%${search}%` } },
                         { type: { [Op.like]: `%${search}%` } },
-                        Sequelize.literal(`DATE_FORMAT(start_date, '%Y-%m-%d-%H:%i') LIKE '%${search}%'`),
-                        Sequelize.literal(`DATE_FORMAT(due_date, '%Y-%m-%d-%H:%i') LIKE '%${search}%'`),
                         { due_date: { [Op.like]: `%${search}%` } },
                         { priority: { [Op.like]: `%${search}%` } },
                         { status: { [Op.like]: `%${search}%` } },

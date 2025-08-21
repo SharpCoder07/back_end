@@ -208,9 +208,6 @@ export class Lead extends Model<Lead> {
   @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
   createdBy!: User;
 
-  @BelongsTo(() => Product, { as: 'product', foreignKey: 'product_id' })
-  product!: Product;
-
   @HasMany(() => CallLogs, {
     foreignKey: 'type_id',
     scope: { type: 'lead' },
