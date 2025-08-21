@@ -126,7 +126,8 @@ export class CustomerCategoriesController {
 
     public list = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
-            const attributes = req.query || {};
+            const { search = '' , type = ''} = req.query || {};
+            const attributes = { search, type };
             const result = await this.customerCategoryService.list(attributes);
 
             return new SuccessResponse(res, HttpStatusCode.OK, result, "Customer categories list retrieved successfully");
