@@ -74,7 +74,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 applyFilters(filters, whereClause, CustomerAllowedFields, 'product_id');
             }
             if (filters['product_id']) {
-            whereClause['$products.product_id$'] = filters['product_id'];
+                whereClause['$products.product_id$'] = filters['product_id'];
             }
 
             if (filters['start_date'] && filters['end_date']) {

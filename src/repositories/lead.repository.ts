@@ -171,12 +171,12 @@ export class LeadRepository extends BaseRepository<Lead> {
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             const includeClause = [
-                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
-                { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
-                { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
-                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: false },
-                { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
+                { model: User, as: 'assignedTo', attributes: ['id', 'name'], required: true },
+                { model: User, as: 'assignedBy', attributes: ['id', 'name'], required: true },
+                { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'], required: true },
+                { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'], required: true },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: true },
+                { model: Product, as: 'products',through: { attributes: [] }, attributes: ['id', 'name', 'quantity'], required: false },
 
             ];
             const allIncludeClause: Includeable[] = [
@@ -192,10 +192,10 @@ export class LeadRepository extends BaseRepository<Lead> {
             ]
             let whereClause: any = {};
 
-        // Add company filter if provided
-        if (company) {
-            whereClause.company = company;
-        }
+            // Add company filter if provided
+            if (company) {
+                whereClause.company = company;
+            }
 
             if (search) {
                 whereClause = {
@@ -244,10 +244,11 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             const pagedLeads = await Lead.findAll({
                 where: whereClause,
-                order: [[sortBy, sortOrder]],
+                include: includeClause,
                 limit: pageLimit,
                 offset: pageOffset,
                 attributes: ['id'],
+                subQuery: false,
             });
             const leadIds = pagedLeads.map(l => l.id);
 
@@ -260,6 +261,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 where: { ...whereClause, id: leadIds },
                 include: allIncludeClause,
                 order: [[sortBy, sortOrder]],
+                subQuery: false,
             });
 
             return {
