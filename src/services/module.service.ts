@@ -96,4 +96,13 @@ export class ModuleService {
          throw new Error(error.message);
       }
    }
+
+   public async list() {
+      try {
+         return await this.moduleRepository.list();
+      } catch (error: Error | any) {
+         log.error("Error in ModuleService list method", error);
+         throw new Error(error.message);
+      }
+   }
 }

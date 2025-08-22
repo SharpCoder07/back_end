@@ -80,4 +80,20 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             throw new Error(error.message);
         }
     }
+
+    public async list(): Promise<Module[]> {
+        try {
+            return await Module.findAll({
+                where: {
+                    status: 'active',
+                },
+                attributes: ['id', 'name'],
+                group: ['id', 'name'],
+                order: [['name', 'ASC']],
+            });
+        } catch (error: any) {
+            log.error("Error in fetch list module:", error);
+            throw new Error(error);
+        }
+    }
 }
