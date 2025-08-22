@@ -5,10 +5,11 @@ import { checkPermission } from '../middlewares/check.permission';
 const moduleRoutes = Router();
 const modulesController = new ModulesController();
 
-moduleRoutes.get('/', checkPermission('module', 'read'), modulesController.index.bind(modulesController));
-moduleRoutes.get('/:id', checkPermission('module', 'view'), modulesController.show.bind(modulesController));
-moduleRoutes.post('/', checkPermission('module', 'write'), modulesController.create.bind(modulesController));
-moduleRoutes.put('/:id', checkPermission('module', 'edit'), modulesController.update.bind(modulesController));
-moduleRoutes.delete('/:id', checkPermission('module', 'delete'), modulesController.destroy.bind(modulesController));
+moduleRoutes.get('/list', checkPermission('module', 'read'), modulesController.list);
+moduleRoutes.get('/', checkPermission('module', 'read'), modulesController.index);
+moduleRoutes.get('/:id', checkPermission('module', 'view'), modulesController.show);
+moduleRoutes.post('/', checkPermission('module', 'write'), modulesController.create);
+moduleRoutes.put('/:id', checkPermission('module', 'edit'), modulesController.update);
+moduleRoutes.delete('/:id', checkPermission('module', 'delete'), modulesController.destroy);
 
 export default moduleRoutes

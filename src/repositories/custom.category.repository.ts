@@ -1,5 +1,5 @@
 import { log } from "../config/logger.config";
-import CustomerCategory from "../models/customer.category";
+import CustomCategory from "../models/custom.category";
 import { CustomerCategoryAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { applyFilters } from "../utils/filters.helper";
 import { BaseRepository } from "./base.repository";
@@ -7,8 +7,8 @@ import { Op } from "sequelize";
 import fs from "fs";
 import path from "path";
 
-export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryRepository> {
-    public async getAll(attributes?: any): Promise<CustomerCategory[] | any> {
+export class CustomCategoryRepository extends BaseRepository<CustomCategory> {
+    public async getAll(attributes?: any): Promise<CustomCategory[] | any> {
         try {
             const { search = "", limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters } = attributes;
             const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
@@ -27,17 +27,17 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
             }
             const includeClause = [
                 {
-                    model: CustomerCategory,
+                    model: CustomCategory,
                     as: 'parent',
                     attributes: ['id', 'name'],
                     required: false
                 }
             ]
-            const totalRecords = await CustomerCategory.count();
-            const filteredRecords = await CustomerCategory.count({ where: whereClause, include: includeClause });
+            const totalRecords = await CustomCategory.count();
+            const filteredRecords = await CustomCategory.count({ where: whereClause, include: includeClause });
             const totalPages = Math.ceil(filteredRecords / pageLimit);
             const currentPage = pageOffset / pageLimit + 1;
-            const categories = await CustomerCategory.findAll({
+            const categories = await CustomCategory.findAll({
                 where: whereClause,
                 order: [[sortBy, sortOrder]],
                 limit: pageLimit,
@@ -52,12 +52,12 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
         }
     }
 
-    public async show(id: number): Promise<CustomerCategory | any> {
+    public async show(id: number): Promise<CustomCategory | any> {
         try {
-            return await CustomerCategory.findByPk(id, {
+            return await CustomCategory.findByPk(id, {
                 include: [
                     {
-                        model: CustomerCategory,
+                        model: CustomCategory,
                         as: 'parent',
                         attributes: ['id', 'name']
                     }
@@ -69,20 +69,19 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
         }
     }
 
-    public async create(data: any): Promise<CustomerCategory | any> {
+    public async create(data: any): Promise<CustomCategory | any> {
         try {
-            return await CustomerCategory.create(data);
+            return await CustomCategory.create(data);
         } catch (error: any) {
             log.error("Error in creating customer category:", error);
             throw new Error(error);
         }
     }
 
-    public async update(id: number, data: any): Promise<CustomerCategory | any> {
+    public async update(id: number, data: any): Promise<CustomCategory | any> {
         try {
-            const existingCategory = await CustomerCategory.findByPk(id);
+            const existingCategory = await CustomCategory.findByPk(id);
             if (!existingCategory) throw new Error("Customer category not found");
-
             const newFile = data.icon;
 
             if (newFile && existingCategory.icon) {
@@ -92,7 +91,7 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
             if (newFile) data.icon = newFile;
 
             await existingCategory.update(data);
-            return existingCategory;
+            return this.show(id);
         } catch (error: any) {
             log.error("Error in updating customer category:", error);
             throw new Error(error.message || error);
@@ -101,7 +100,7 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
 
     private deleteFile(filePath: string): void {
         try {
-            const absolutePath = path.join(__dirname, "../../", filePath);
+           const absolutePath = path.resolve(__dirname, '../../public', filePath.replace(/^uploads[\/\\]/, ''));
             if (fs.existsSync(absolutePath)) {
                 fs.unlinkSync(absolutePath);
             }
@@ -111,9 +110,9 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
     }
 
 
-    public async delete(id: number): Promise<CustomerCategory | any> {
+    public async delete(id: number): Promise<CustomCategory | any> {
         try {
-            return await CustomerCategory.destroy({ where: { id: id } });
+            return await CustomCategory.destroy({ where: { id: id } });
         } catch (error: any) {
             log.error("Error in deleting customer category:", error);
             throw new Error(error);
@@ -122,21 +121,24 @@ export class CustomerCategoryRepository extends BaseRepository<CustomerCategoryR
 
     public async list(attributes: any) {
         try {
-            const { search = '' } = attributes;
+            const { search = '', type = '' } = attributes;
             const whereClause: any = {
                 status: 'active',
             };
             if (search !== '' && search !== undefined) {
                 whereClause.name = { [Op.like]: `%${search}%` };
             }
+            if (type !== '' && type !== undefined) {
+                whereClause.type = type;
+            }
 
-            return await CustomerCategory.findAll({
+            return await CustomCategory.findAll({
                 where: whereClause,
                 attributes: ['id', 'name', 'parent_id'],
                 order: [['name', 'ASC']],
                 include: [
                     {
-                        model: CustomerCategory,
+                        model: CustomCategory,
                         as: 'parent',
                         attributes: ['id', 'name']
                     }

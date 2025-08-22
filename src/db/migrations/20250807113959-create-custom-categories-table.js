@@ -3,7 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('customer_categories', {
+    await queryInterface.createTable('custom_categories', {
        id: {
          allowNull: false,
          autoIncrement: true,
@@ -21,6 +21,10 @@ module.exports = {
        icon: {
          allowNull: true,
          type: Sequelize.STRING(255)
+       },
+       type: {
+         allowNull: true,
+         type: Sequelize.STRING(60)
        },
        status: {
          allowNull: false,
@@ -44,6 +48,6 @@ module.exports = {
 
   async down (queryInterface, Sequelize) {
    
-    await queryInterface.dropTable('customer_categories');
+    await queryInterface.dropTable('custom_categories');
   }
 };

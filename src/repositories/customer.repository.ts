@@ -24,7 +24,7 @@ import database from "../config/database";
 import FieldVisit from "../models/field.visit";
 import { Sequelize } from "sequelize-typescript";
 import { skip } from "node:test";
-import CustomerCategory from "../models/customer.category";
+import CustomerCategory from "../models/custom.category";
 
 export interface RowData {
     company: string,

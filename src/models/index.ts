@@ -45,7 +45,7 @@ import TechVisit from "./tech.visit";
 import Vendor from "./vendor";
 import VisitExpense from "./visit.expense";
 import Profile from "./profile";
-import CustomerCategory from "./customer.category";
+import CustomerCategory from "./custom.category";
 
 
 const Models = {
