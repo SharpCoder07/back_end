@@ -1,8 +1,8 @@
 import 'reflect-metadata';
 import { AllowNull, BelongsTo, Column, DataType, Model, Table } from "sequelize-typescript";
 
-@Table({ tableName: 'customer_categories', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
-export default class CustomerCategory extends Model {
+@Table({ tableName: 'custom_categories', paranoid: true, defaultScope: { attributes: { exclude: ['createdAt', 'updatedAt', 'deletedAt'] } } })
+export default class CustomCategory extends Model {
     @AllowNull(false)
     @Column({ type: DataType.STRING(100), field: "name" })
     name!: string;
@@ -23,6 +23,6 @@ export default class CustomerCategory extends Model {
     @Column({ type: DataType.ENUM('active', 'inactive'), field: 'status', defaultValue: 'active' })
     status!: string;
 
-    @BelongsTo(() => CustomerCategory, { foreignKey: 'parent_id', as: 'parent' })
-    parent!: CustomerCategory
+    @BelongsTo(() => CustomCategory, { foreignKey: 'parent_id', as: 'parent' })
+    parent!: CustomCategory
 }

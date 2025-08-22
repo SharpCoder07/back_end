@@ -1,23 +1,23 @@
-import { CustomerCategoryRepository } from "../repositories/customer.category.repository";
+import { CustomCategoryRepository } from "../repositories/custom.category.repository";
 import { log } from "../config/logger.config";
 import { ACTION } from "../utils/enum.data";
-import CustomerCategory from "../models/customer.category";
+import CustomerCategory from "../models/custom.category";
 import { SystemLogsService } from "./system.logs.services";
 import { BaseService } from "./base.service";
 
-export class CustomerCategoryService {
-    public customerCategoryRepository: CustomerCategoryRepository
+export class CustomCategoryService {
+    public customCategoryRepository: CustomCategoryRepository
     public logsService: SystemLogsService
     public module = "customer_category";
     constructor() {
-        this.customerCategoryRepository = new CustomerCategoryRepository();
+        this.customCategoryRepository = new CustomCategoryRepository();
         this.logsService = new SystemLogsService();
 
     }
 
     public async getAll(attributes?: any): Promise<CustomerCategory[] | any> {
         try {
-            return await this.customerCategoryRepository.getAll(attributes);
+            return await this.customCategoryRepository.getAll(attributes);
         } catch (error: any) {
             log.error("Error fetching customer categories:", error);
             throw new Error(error);
@@ -26,7 +26,7 @@ export class CustomerCategoryService {
 
     public async show(id: number): Promise<CustomerCategory> {
         try {
-            return await this.customerCategoryRepository.show(id);
+            return await this.customCategoryRepository.show(id);
         } catch (error: any) {
             log.error("Error in fetching customer category:", error);
             throw new Error(error);
@@ -35,7 +35,7 @@ export class CustomerCategoryService {
 
     public async create(data: any) {
         try {
-            const result = await this.customerCategoryRepository.create(data);
+            const result = await this.customCategoryRepository.create(data);
             if (!result) {
                 return false;
             } else {
@@ -60,7 +60,7 @@ export class CustomerCategoryService {
 
     public async update(id: number, data: any) {
         try {
-            const result = await this.customerCategoryRepository.update(id, data);
+            const result = await this.customCategoryRepository.update(id, data);
             if (!result) {
                 return false;
             } else {
@@ -85,7 +85,7 @@ export class CustomerCategoryService {
 
     public async delete(id: number, data: any) {
         try {
-            const result = await this.customerCategoryRepository.delete(id);
+            const result = await this.customCategoryRepository.delete(id);
             if (!result) {
                 return false;
             } else {
@@ -110,7 +110,7 @@ export class CustomerCategoryService {
 
     public async list (attributes: any) {
         try {
-            return await this.customerCategoryRepository.list(attributes);
+            return await this.customCategoryRepository.list(attributes);
         } catch (error:any) {
             log.error("Error in fetch list customer category:", error);
             throw new Error(error);

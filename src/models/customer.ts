@@ -9,7 +9,7 @@ import CustomerProduct from './customer.product';
 import { ProductTicket } from './product.ticket';
 import FieldVisit from './field.visit';
 import { toSentenceCase } from '../utils/sentence.case.format';
-import CustomerCategory from './customer.category';
+import CustomerCategory from './custom.category';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {

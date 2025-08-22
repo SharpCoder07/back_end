@@ -1,6 +1,6 @@
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
-import CustomerCategory from "../../models/customer.category";
+import CustomerCategory from "../../models/custom.category";
 import { Transform } from "class-transformer";
 import { MODULES } from "../../utils/enum.data";
 
