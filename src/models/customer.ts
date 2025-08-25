@@ -85,6 +85,13 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(255), field: "specify_other" })
     specify_other!: string;
 
+    @Column({ type: DataType.JSON, allowNull: true })
+    public tags!: string[] | null;
+
+    public getTags(): string[] | null {
+        return this.tags;
+    }
+
     @AllowNull(true)
     @Column({ type: DataType.ENUM('active','inactive', 'blacklisted'), field: "status", defaultValue: 'active' })
     status!: string;
