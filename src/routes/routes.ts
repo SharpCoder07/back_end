@@ -77,6 +77,7 @@ export default class Routes{
         this.app.use('/api/v1/categories', CheckJwt.check, categoryRoutes)
         this.app.use('/api/v1/products', CheckJwt.check, productRoutes)
         this.app.use('/api/v1/customers', CheckJwt.check, customerRoutes)
+        this.app.use('/api/v1/custom-categories', CheckJwt.check, customCategoryRoutes);
         this.app.use('/api/v1/vendor', CheckJwt.check, vendorRoutes)
         this.app.use('/api/v1/subscription-tickets', CheckJwt.check, subscriptionTicketRoutes)
         this.app.use('/api/v1/product-tickets', CheckJwt.check, productTicketRoutes)
@@ -89,6 +90,5 @@ export default class Routes{
         this.app.use('/api/v1/tech-visits', CheckJwt.check, techVisitRoutes)
         this.app.use('/api/v1/visit-expenses', CheckJwt.check, visitExpenseRoutes)
         this.app.use('/api/v1/profile', CheckJwt.check, profileRoutes);
-        this.app.use('/api/v1/custom-categories', CheckJwt.check, customCategoryRoutes);
     }
 }

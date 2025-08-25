@@ -171,12 +171,12 @@ export class LeadRepository extends BaseRepository<Lead> {
             const pageLimit = parseInt(limit) || LIMIT;
             const pageOffset = parseInt(offset) || OFFSET;
             const includeClause = [
-                { model: User, as: 'assignedTo', attributes: ['id', 'name'], required: true },
-                { model: User, as: 'assignedBy', attributes: ['id', 'name'], required: true },
-                { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'], required: true },
-                { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'], required: true },
-                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: true },
-                { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'], required: false },
+                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
+                { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
+                { model: User, as: 'createdBy', attributes: ['id', 'name']},
+                { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] },
 
             ];
             const allIncludeClause: Includeable[] = [
@@ -196,7 +196,6 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (company) {
                 whereClause.company = company;
             }
-
             if (search) {
                 whereClause = {
                 ...whereClause,
@@ -251,7 +250,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 subQuery: false,
             });
             const leadIds = pagedLeads.map(l => l.id);
-
+            console.log("Paged Leads IDs:", leadIds);
             const totalRecords = await Lead.count();
             const filteredRecords = await Lead.count({ where: whereClause, include: includeClause, distinct: true });
             const totalPages = Math.ceil(filteredRecords / limit);
