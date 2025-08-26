@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
+import { IsArray, IsEmail, IsNotEmpty, IsNumberString, IsOptional, IsString, Length, MaxLength, ValidateNested } from "class-validator";
 import { IsUnique } from "../../validators/unique.validator";
 import  User from "../../models/user";
 import { BaseDto } from "../base.dto";
@@ -25,6 +25,12 @@ export class RegisterDto extends BaseDto{
     @Length(10, 16, {
         message: 'Phone number must be 10 digits minimum'
     })
+    @IsNotEmpty({ message: 'Please enter the country code' })
+    @IsNumberString({}, { message: 'Country code must contain only digits.' })
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
+
+
     @IsUnique(User, 'phone', 'id', { message: 'The phone no has already been taken.' })
     @IsNotEmpty({ message: 'Please enter the phone no' })
     phone!: string;

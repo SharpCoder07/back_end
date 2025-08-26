@@ -5,7 +5,7 @@ import { IsUnique } from "../../validators/unique.validator";
 import Customer from "../../models/customer";
 import { Transform } from "class-transformer";
 
-export class CreateCustomerDto extends BaseDto{
+export class CreateCustomerDto extends BaseDto {
     @IsString()
     @IsNotEmpty({ message: 'The company name field is required.' })
     company!: string;
@@ -22,6 +22,12 @@ export class CreateCustomerDto extends BaseDto{
     @IsValidGST({ message: 'The GST number is not valid.' })
     @MaxLength(15, { message: 'The GST number must be less than 15 characters.' })
     gst_no?: string;
+
+    @IsOptional()
+    @IsString()
+    @IsNumberString({}, { message: 'Country code must contain only digits.' })
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
 
     @IsOptional()
     @IsString()
@@ -69,18 +75,18 @@ export class CreateCustomerDto extends BaseDto{
 
     @IsNotEmpty({ message: 'The industry type field is required.' })
     @IsString()
-    @IsEnum(['agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'], { message: 'The industry type must be one of the predefined values.' })
+    @IsEnum(['agriculture', 'automotive', 'banking', 'construction', 'consulting', 'education', 'energy', 'finance', 'government', 'healthcare', 'hospitality', 'manufacturing', 'media', 'retail', 'research', 'staffing-and-recruiting', 'information-technology', 'transportation', 'other'], { message: 'The industry type must be one of the predefined values.' })
     industry_type!: string;
 
     @IsOptional()
     @IsString()
     @MaxLength(255, { message: 'The specify other field must be less than 255 characters.' })
-    specify_other!:string
+    specify_other!: string
 
     @IsNotEmpty({ message: 'The employee count field is required.' })
     @IsString()
     employee_count!: string;
 
     @IsOptional()
-    cust_cat_id?:number
+    cust_cat_id?: number
 }

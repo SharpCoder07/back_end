@@ -1,7 +1,7 @@
 import { Exclude, Type } from "class-transformer";
 import User from "../../models/user";
 import { IsUnique } from "../../validators/unique.validator";
-import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, ValidateNested } from "class-validator";
+import { IsArray, IsEmail, IsNotEmpty, IsOptional, IsString, Length, MaxLength, ValidateNested } from "class-validator";
 import { BaseDto } from "../base.dto";
 import Role from "../../models/role";
 import Permission from "../../models/permission";
@@ -36,6 +36,10 @@ export class UpdateUserDto extends BaseDto{
     @Length(10, 16, {
         message: 'Phone number must be 10 digits minimum'
     })
+    @IsNotEmpty({ message: 'Please enter the country code' })
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
+
     @IsNotEmpty({ message: 'Please enter the phone no' })
     @IsUnique(User, 'phone', 'id', { message: 'The phone no has already been taken.' })
     phone!: string;

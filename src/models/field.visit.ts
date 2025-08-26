@@ -35,6 +35,9 @@ export default class FieldVisit extends Model {
     @Column({ type: DataType.STRING(50), allowNull: true, field: "contact_person_name" })
     contact_person_name!: string;
 
+    @Column({ type: DataType.STRING(6), allowNull: true, field: "country_code" })
+    country_code?: string;
+
     @Column({ type: DataType.STRING(14), allowNull: true, field: "contact_person_number" })
     contact_person_number!: string;
 

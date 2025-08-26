@@ -24,6 +24,10 @@ module.exports = {
         type: DataTypes.STRING(255),
         allowNull: false,
       },
+      country_code: {
+        type: DataTypes.STRING(6),
+        allowNull: true
+      },
       phone: {
         type: DataTypes.STRING(18),
         allowNull: true

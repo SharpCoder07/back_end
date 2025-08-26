@@ -44,6 +44,10 @@ module.exports = {
         type: Sequelize.STRING(50),
         allowNull: true
       },
+      country_code: {
+        type: Sequelize.STRING(6),
+        allowNull: true
+      },
       contact_person_number: {
         type: Sequelize.STRING(14),
         allowNull: true

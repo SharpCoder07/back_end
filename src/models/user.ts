@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany, HasOne, HasMany } from "sequelize-typescript";
+import { BelongsTo, Column, DataType, Default, ForeignKey, Length, Model, Table, BelongsToMany, HasOne, HasMany, AllowNull } from "sequelize-typescript";
 import { STATUS } from "../utils/enum.data";
 import Company from './company';
 import { Task } from './task';
@@ -34,6 +34,10 @@ export default class User extends Model{
     @Length({ min: 3, max: 100 })
     @Column({type: DataType.STRING(100), unique: true, field: "email"})
     email?:string
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(6), allowNull: true, field: "country_code" })
+    country_code?: string;
 
     @Length({ min: 10, max: 16 })
     @Column({type: DataType.STRING(16), unique: true, allowNull: false, field: "phone"})

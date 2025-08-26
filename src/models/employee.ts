@@ -21,6 +21,10 @@ export class Employee extends Model {
     @Column({ type: DataType.STRING(60), unique: true, field: "email" })
     email?: string
 
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(6), allowNull: true, field: "country_code" })
+    country_code?: string;
+
     @Length({ min: 0, max: 18 })
     @Column({ type: DataType.STRING(16), allowNull: true, field: "phone" })
     phone?: string

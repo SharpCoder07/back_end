@@ -1,5 +1,5 @@
 import { Transform } from "class-transformer";
-import { IsDate, IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString, Length, MaxLength } from "class-validator";
+import { IsDate, IsEmail, IsNotEmpty, IsNumber, IsNumberString, IsOptional, IsString, Length, MaxLength } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
 import Customer from "../../models/customer";
 
@@ -29,6 +29,12 @@ export class CreateFieldVisitDto {
     @IsString({ message: "Contact person name must be a string" })
     @MaxLength(50, { message: "Contact person name must be at most 50 characters long" })
     contact_person_name!: string;
+
+    @IsOptional()
+    @IsString()
+    @IsNumberString({}, { message: 'Country code must contain only digits.' })
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
 
     @IsOptional()
     @Transform(({ value }) => value === '' ? undefined : value)

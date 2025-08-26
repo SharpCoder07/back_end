@@ -31,6 +31,10 @@ export default class Customer extends Model {
     gst_no!: string | null;
 
     @AllowNull(true)
+    @Column({ type: DataType.STRING(6) })
+    country_code?: string;
+
+    @AllowNull(true)
     @Column({ type: DataType.STRING(18), field: "phone" })
     phone!: string;
 

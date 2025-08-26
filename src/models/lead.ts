@@ -47,6 +47,10 @@ export class Lead extends Model<Lead> {
   email!: string;
 
   @AllowNull(true)
+  @Column({ type: DataType.STRING(6) })
+  country_code?: string;
+
+  @AllowNull(true)
   @Column({
     type: DataType.STRING(18),
     field: 'phone',
