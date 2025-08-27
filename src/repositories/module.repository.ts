@@ -14,13 +14,6 @@ export class ModuleRepository extends BaseRepository<Module | any> {
                 group: ['id', 'name', 'label', 'parent_id'],
                 order: [['name', 'ASC']],
             });
-            // let parsedModule: any = [];
-            // modules.forEach((module: any) => {
-            //     parsedModule.push({
-            //         ...module.dataValues,
-            //         child: (module.dataValues.child || []).map((child: any) => child.name),
-            //     })
-            // });
         } catch (error: Error | any) {
             log.error("Error in fetching module", error);
             throw new Error(error.message);
@@ -87,7 +80,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
                 where: {
                     status: 'active',
                 },
-                attributes: ['id', 'name'],
+                attributes: ['id', 'label'],
                 group: ['id', 'name'],
                 order: [['name', 'ASC']],
             });

@@ -19,7 +19,7 @@ interface QueryBuilderOptions {
     relationModels?: RelationModels;
 }
 
-export function build(limit = 10, offset = 0, search = '', filters: any = {}, attributes: any = [], order = [["id", "DESC"]], relationModels: Record<string, typeof Model> = {}) {
+export function build(limit = 20, offset = 0, search = '', filters: any = {}, attributes: any = [], order = [["id", "DESC"]], relationModels: Record<string, typeof Model> = {}) {
     const whereClause: any = {};
     if(search && typeof search !== 'undefined') {
     }
