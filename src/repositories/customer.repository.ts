@@ -108,6 +108,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     attributes: ['id', 'product_id'],
                     required: false,
                 },
+                {
+                    model: CustomCategory,
+                    as: 'customCategory',
+                    attributes: ['id', 'name']
+                }
             ];
 
             const filteredRecords = await Customer.count({

@@ -9,7 +9,7 @@ import CustomerProduct from './customer.product';
 import { ProductTicket } from './product.ticket';
 import FieldVisit from './field.visit';
 import { toSentenceCase } from '../utils/sentence.case.format';
-import CustomerCategory from './custom.category';
+import CustomCategory from './custom.category';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -22,7 +22,7 @@ export default class Customer extends Model {
     company_type!: string;
 
     @AllowNull(true)
-    @ForeignKey(()=> CustomerCategory)
+    @ForeignKey(()=> CustomCategory)
     @Column({ type: DataType.INTEGER, field: 'cust_cat_id'})
     cust_cat_id!: string;
 
@@ -136,8 +136,8 @@ export default class Customer extends Model {
     @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User;
 
-    @BelongsTo(() => CustomerCategory, { as: 'customerCategory', foreignKey: 'cust_cat_id' })
-    customerCategory!: CustomerCategory;
+    @BelongsTo(() => CustomCategory, { as: 'customCategory', foreignKey: 'cust_cat_id' })
+    customCategory!: CustomCategory;
 
 
     @HasMany(() => FieldVisit, { as: 'fieldVisits', foreignKey: 'customer_id' })
