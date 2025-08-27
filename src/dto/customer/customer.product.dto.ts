@@ -1,6 +1,7 @@
 import { IsNotEmpty, IsNumber, MaxLength, IsIn, IsOptional, IsString } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
-import  Customer  from '../../models/customer';
+import Customer from '../../models/customer';
+import { Transform } from 'class-transformer';
 
 export class CreateCustomerProductDto {
     @IsNotEmpty({ message: 'The customer id field is required.' })
@@ -15,8 +16,12 @@ export class CreateCustomerProductDto {
     @IsOptional()
     renewal_id!: string
 
-     @IsOptional()
-     parent_id!: string
+    @Transform(({ value }) => {
+        if (value === "" || value === null) return undefined;
+        return Number(value);
+    })
+    parent_id?: number;
+
 
     @IsNotEmpty({ message: 'The quantity field is required.' })
     quantity!: number
@@ -38,11 +43,11 @@ export class CreateCustomerProductDto {
     @IsNotEmpty({ message: 'The status field is required.' })
     @IsIn(['active', 'inactive', 'renewed', 'expired'], { message: 'The status must be either active, inactive, renewed, expired.' })
     status!: string
-    
+
     @IsString()
     @IsOptional()
     vendor!: string;
-    
+
     @IsString()
     @IsOptional()
     domain_tenant!: string;
@@ -57,7 +62,7 @@ export class CreateCustomerProductDto {
 
     @IsOptional()
     @MaxLength(255, { message: 'The payment terms must be at most 255 characters long' })
-    @IsIn(['daily', 'weekly', 'monthly', 'monthly_with_annual_commitment', 'quarterly', '6_months', 'annual', '2_years', '3_years', '5_years'], 
+    @IsIn(['daily', 'weekly', 'monthly', 'monthly_with_annual_commitment', 'quarterly', '6_months', 'annual', '2_years', '3_years', '5_years'],
         { message: 'The payment terms must be one of the following: daily, weekly, monthly, monthly_with_annual_commitment, quarterly, 6_months, annual, 2_years, 3_years, 5_years.' })
     payment_terms!: string
 }
