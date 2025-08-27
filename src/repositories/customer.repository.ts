@@ -235,7 +235,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     },
                     {
                         model: CustomCategory,
-                        as: 'customerCategory',
+                        as: 'customCategory',
                         attributes: ['id', 'name']
                     }
                 ],
