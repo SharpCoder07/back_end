@@ -38,7 +38,7 @@ export class UpdateUserDto extends BaseDto{
     })
     @IsNotEmpty({ message: 'Please enter the country code' })
     @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
-    country_code!: string;
+    country_code?: string;
 
     @IsNotEmpty({ message: 'Please enter the phone no' })
     @IsUnique(User, 'phone', 'id', { message: 'The phone no has already been taken.' })
