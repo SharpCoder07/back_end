@@ -70,6 +70,10 @@ module.exports = {
         type: Sequelize.STRING(15),
         allowNull: true,
       },
+      cin_number: {
+        type: Sequelize.STRING(25),
+        allowNull: true,
+      },
       currency: {
         type: Sequelize.STRING(10),
         allowNull: false,
