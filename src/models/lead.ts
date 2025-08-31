@@ -128,7 +128,7 @@ export class Lead extends Model<Lead> {
   source!: string;
 
   @Column({
-    type: DataType.STRING(255),
+    type: DataType.TEXT,
     field: 'description',
   })
   description!: string;
@@ -215,6 +215,9 @@ export class Lead extends Model<Lead> {
     constraints: false,
   })
   callLogs!: CallLogs[];
+
+  @HasMany(() => LeadProduct)
+  leadProducts!: LeadProduct[];
 
   @BelongsToMany(() => Product, {
     through: () => LeadProduct,

@@ -1,7 +1,7 @@
 import { BaseRepository } from "./base/base.repository";
 import { Lead } from "../models/lead";
 import * as xlsx from 'xlsx';
-import { Includeable, Op } from "sequelize";
+import { Includeable, literal, Op } from "sequelize";
 import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
@@ -17,6 +17,8 @@ import { exportToExcel } from "../utils/exporter";
 import { Response } from "express";
 import { Sequelize } from "sequelize-typescript";
 import Employee from "../models/employee";
+import sequelize from "sequelize";
+import { inspect } from "util";
 
 export interface RowData {
     name?: string;
@@ -42,6 +44,7 @@ export interface RowData {
 const logsService = new SystemLogsService();
 
 export class LeadRepository extends BaseRepository<Lead> {
+    
     private notificationService: NotificationService;
     private addressService = new AddressService();
     constructor() {
@@ -166,118 +169,179 @@ export class LeadRepository extends BaseRepository<Lead> {
     }
 
     public async findAll(attributes: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
-        try {
-            const { search = '', limit = LIMIT, offset = OFFSET, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters = {}, user, groupBy, company } = attributes;
-            const pageLimit = parseInt(limit) || LIMIT;
-            const pageOffset = parseInt(offset) || OFFSET;
-            const includeClause = [
-                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
-                { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
-                { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
-                { model: User, as: 'createdBy', attributes: ['id', 'name']},
-                { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] },
+    try {
+        const {
+        search = '',
+        limit = LIMIT,
+        offset = OFFSET,
+        sortBy = SORT_BY,
+        sortOrder = SORT_ORDER,
+        filters = {},
+        user,
+        groupBy,
+        company
+        } = attributes;
 
-            ];
-            const allIncludeClause: Includeable[] = [
-                ...includeClause,
-                {
-                    model: CallLogs,
-                    as: 'callLogs',
-                    attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
-                    separate: true,
-                    limit: 1,
-                    order: [['rescheduled_at', 'DESC']],
-                }
-            ]
-            let whereClause: any = {};
+        const pageLimit = parseInt(limit) || LIMIT;
+        const pageOffset = parseInt(offset) || OFFSET;
 
-            // Add company filter if provided
-            if (company) {
-                whereClause.company = company;
-            }
-            if (search) {
-                whereClause = {
-                ...whereClause,
-                [Op.or]: [
-                        { name: { [Op.like]: `%${search}%` } },
-                        { email: { [Op.like]: `%${search}%` } },
-                        { phone: { [Op.like]: `%${search}%` } },
-                        { company: { [Op.like]: `%${search}%` } },
-                        { value: { [Op.like]: `%${search}%` } },
-                        { department: { [Op.like]: `%${search}%` } },
-                        { designation: { [Op.like]: `%${search}%` } },
-                        { website: { [Op.like]: `%${search}%` } },
-                        { address: { [Op.like]: `%${search}%` } },
-                        { zipcode: { [Op.like]: `%${search}%` } },
-                        { city: { [Op.like]: `%${search}%` } },
-                        { state: { [Op.like]: `%${search}%` } },
-                        { country: { [Op.like]: `%${search}%` } },
-                        { tags: { [Op.like]: `%${search}%` } },
-                        { source: { [Op.like]: `%${search}%` } },
-                        { status: { [Op.like]: `%${search}%` } },
-                        { '$assignedTo.name$': { [Op.like]: `%${search}%` } },
-                        { '$assignedBy.name$': { [Op.like]: `%${search}%` } },
-                        { '$createdBy.name$': { [Op.like]: `%${search}%` } },
-                        { '$products.name$': { [Op.like]: `%${search}%` } }
-                    ],
-                }
-            }
+        const includeClause: Includeable[] = [
+        { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+        { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+        { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
+        { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
+        { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+        { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] }
+        ];
 
-            if (!user?.is_super_admin && !hasPermission(user?.modules, 'lead', 'read') && !hasRolePermission(user?.roles, 'lead', 'read')) {
-                whereClause = {
-                    [Op.or]: [
-                        { assigned_to: user?.id },
-                        { fv_assigned_to: user?.id },
-                        { created_by: user?.id },
-                    ],
-                };
-            }
-            if (filters) {
-                applyFilters(filters, whereClause, LeadAllowedFields);
-            }
-
-            if (filters && filters['start_date'] && filters['end_date']) {
-                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
-            }
-
-            const pagedLeads = await Lead.findAll({
-                where: whereClause,
-                include: includeClause,
-                limit: pageLimit,
-                offset: pageOffset,
-                attributes: ['id'],
-                subQuery: false,
-            });
-            const leadIds = pagedLeads.map(l => l.id);
-            console.log("Paged Leads IDs:", leadIds);
-            const totalRecords = await Lead.count();
-            const filteredRecords = await Lead.count({ where: whereClause, include: includeClause, distinct: true });
-            const totalPages = Math.ceil(filteredRecords / limit);
-            const currentPage = offset / limit + 1;
-
-            const leadsWithAssociations = await Lead.findAll({
-                where: { ...whereClause, id: leadIds },
-                include: allIncludeClause,
-                order: [[sortBy, sortOrder]],
-                subQuery: false,
-            });
-
-            return {
-                totalRecords,
-                filteredRecords,
-                totalPages,
-                currentPage,
-                perPage: limit,
-                leads: groupBy === 'status' ? await this.groupByStatusLeads(leadsWithAssociations) : leadsWithAssociations,
-            };
-
-        } catch (error: any) {
-            log.error("Error in fetching leads table", error);
-            throw new Error(error.message);
+        const allIncludeClause: Includeable[] = [
+        ...includeClause,
+        {
+            model: CallLogs,
+            as: 'callLogs',
+            attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
+            separate: true,
+            limit: 1,
+            order: [['rescheduled_at', 'DESC']]
         }
+        ];
+
+        let whereClause: any = {};
+
+        if (company) {
+            whereClause.company = company;
+        }
+
+        const searchFields = [
+        '$Lead.name$', '$Lead.email$', '$Lead.phone$', '$Lead.company$', '$Lead.value$', '$Lead.department$', '$Lead.designation$',
+        '$Lead.website$', '$Lead.address$', '$Lead.zipcode$', '$Lead.city$', '$Lead.state$', '$Lead.country$', '$Lead.tags$',
+        '$Lead.source$', '$Lead.status$', '$assignedTo.name$', '$assignedBy.name$',
+        '$createdBy.name$', '$products.name$'
+        ];
+
+        const searchWhereClause = search
+        ? {
+            [Op.or]: searchFields.map(field => ({
+                [field]: { [Op.like]: `%${search}%` }
+            }))
+            }
+        : {};
+
+        const permissionWhereClause = !user?.is_super_admin &&
+        !hasPermission(user?.modules, 'lead', 'read') &&
+        !hasRolePermission(user?.roles, 'lead', 'read')
+        ? {
+            [Op.or]: [
+                { '$Lead.assigned_to$': user?.id },
+                { '$Lead.fv_assigned_to$': user?.id },
+                { '$Lead.created_by$': user?.id }
+            ]
+            }
+        : {};
+        console.log("Permission Where Clause:", inspect(permissionWhereClause, { depth: null }));
+        const combinedConditions: any[] = [];
+        combinedConditions.push(searchWhereClause);
+
+        combinedConditions.push(permissionWhereClause);
+
+        whereClause[Op.and] = combinedConditions;
+
+        if (filters) {
+            applyFilters(filters, whereClause, LeadAllowedFields);
+        }
+
+        if (filters?.start_date && filters?.end_date) {
+            applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+        }
+
+        const leadIds = await this.getDistinctLeadIdsWithFilters({
+            whereClause,    
+            pageLimit,
+            pageOffset,
+            sequelize: Lead.sequelize
+        });
+        const totalRecords = await Lead.count();
+        const filteredRecords = await Lead.count({ where: whereClause, include:includeClause, distinct: true, col: 'id' });
+        const totalPages = Math.ceil(Number(filteredRecords) / pageLimit);
+        const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+
+        const leadsWithAssociations = await Lead.findAll({
+            where: { id: leadIds },
+            include: allIncludeClause,
+            order: [[sortBy, sortOrder]],
+            subQuery: false
+        });
+
+        return {
+            totalRecords,
+            filteredRecords,
+            totalPages,
+            currentPage,
+            perPage: pageLimit,
+            leads: groupBy === 'status'
+                ? await this.groupByStatusLeads(leadsWithAssociations)
+                : leadsWithAssociations
+        };
+
+    } catch (error: any) {
+        log.error("Error in fetching leads table", error);
+        throw new Error(error.message);
+    }
     }
 
+    /**
+     * Retrieves a list of distinct lead IDs based on the provided filters, pagination, and sorting
+     * parameters. This method constructs a raw SQL query to efficiently fetch the data.
+     * @param whereClause - The filtering conditions to apply to the leads.
+     * @param pageLimit - The maximum number of records to return.
+     * @param pageOffset - The number of records to skip before starting to collect the result set.
+     * @param sequelize - The Sequelize instance to use for executing the query.
+     * @returns A promise that resolves to an array of distinct lead IDs matching the criteria.
+     */
+    public async getDistinctLeadIdsWithFilters({
+            whereClause,
+            pageLimit,
+            pageOffset,
+            sequelize,
+        }: {
+            whereClause: any;
+            pageLimit: number;
+            pageOffset: number;
+            sequelize: any;
+    }): Promise<number[] | string[]> {
+        const queryGenerator = sequelize.getQueryInterface().queryGenerator;
+        let whereSQL = queryGenerator.getWhereConditions(whereClause);
+        const whereBlock =  whereSQL.trim().length > 0 ? `WHERE ${whereSQL}` : '';
+
+        const rawQuery = `
+            SELECT DISTINCT \`Lead\`.id
+            FROM \`leads\` AS \`Lead\`
+            LEFT JOIN \`users\` AS \`assignedTo\` ON \`Lead\`.\`assigned_to\` = \`assignedTo\`.\`id\` 
+            LEFT JOIN \`users\` AS \`assignedBy\` ON \`Lead\`.\`assigned_by\` = \`assignedBy\`.\`id\` 
+            LEFT JOIN \`users\` AS \`fvAssignedTo\` ON \`Lead\`.\`fv_assigned_to\` = \`fvAssignedTo\`.\`id\` 
+            LEFT JOIN \`users\` AS \`fvAssignedBy\` ON \`Lead\`.\`fv_assigned_by\` = \`fvAssignedBy\`.\`id\` 
+            LEFT JOIN \`users\` AS \`createdBy\` ON \`Lead\`.\`created_by\` = \`createdBy\`.\`id\` 
+            LEFT JOIN \`lead_product\` AS \`leadProducts\` ON \`Lead\`.\`id\` = \`leadProducts\`.\`lead_id\` 
+            LEFT JOIN \`products\` AS \`products\` ON \`leadProducts\`.\`product_id\` = \`products\`.\`id\`
+            ${whereBlock} 
+            LIMIT :limit OFFSET :offset
+        `;
+        const results = await sequelize.query(rawQuery, {
+            type: sequelize.QueryTypes.SELECT,
+            replacements: {
+                limit: pageLimit,
+                offset: pageOffset,
+            },
+        });
+        return results.map((r: { id: any; }) => r.id);
+    }
+    /**
+     * Assigns a lead to one or more users.
+     * @param leadId - The ID of the lead to be assigned.
+     * @param data - The data containing user information and assignment details.
+     * @returns The updated lead object or false if the lead does not exist.
+     * @throws Error if there is an issue during the assignment process.
+     */
     public async assignLeadToUser(leadId: number, data: any) {
         try {
             const lead = await Lead.findByPk(leadId);

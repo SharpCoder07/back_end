@@ -136,7 +136,7 @@ module.exports = {
         onUpdate: 'CASCADE'
       },
       description: {
-        type: DataTypes.STRING(255),
+        type: DataTypes.TEXT,
         allowNull: true
       },
       reason: {

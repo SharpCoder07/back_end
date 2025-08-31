@@ -138,7 +138,6 @@ export class CreateLeadDto {
 
     @IsString()
     @IsOptional()
-    @MaxLength(255, { message: 'The description must be less than 255 characters.' })
     description?: string;
 
     @IsString()

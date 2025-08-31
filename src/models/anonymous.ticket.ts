@@ -37,7 +37,7 @@ export class AnonymousTicket extends Model {
     title!: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.STRING(255), field: "description" })
+    @Column({ type: DataType.TEXT, field: "description" })
     description!: string;
 
     @AllowNull(true)

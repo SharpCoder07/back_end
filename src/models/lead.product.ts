@@ -1,4 +1,4 @@
-import { Table, Column, ForeignKey, Model, DataType } from 'sequelize-typescript';
+import { Table, Column, ForeignKey, Model, DataType, BelongsTo } from 'sequelize-typescript';
 import Product from './product';
 import { Lead } from './lead';
 
@@ -19,4 +19,11 @@ export class LeadProduct extends Model {
     field: 'quantity',
   })
   quantity!: number;
+
+  @BelongsTo(() => Lead)
+  lead!: Lead;
+
+  @BelongsTo(() => Product)
+  product!: Product;
+
 }
