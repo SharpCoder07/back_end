@@ -26,6 +26,12 @@ export class UpdateCustomerDto extends BaseDto implements Partial<CreateCustomer
     gst_no?: string;
 
     @IsOptional()
+    @IsString()
+    @IsNumberString({}, { message: 'Country code must contain only digits.' })
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
+
+    @IsOptional()
     @IsNotEmpty({ message: 'The phone number field is required.' })
     @IsNumberString({}, { message: 'Phone number must contain only digits.' })
     phone!: string;
@@ -83,4 +89,8 @@ export class UpdateCustomerDto extends BaseDto implements Partial<CreateCustomer
     @IsNotEmpty({ message: 'The employee count field is required.' })
     @IsString()
     employee_count!: string;
+
+    @IsOptional()
+    @MaxLength(25, { message: 'The Corporate identification number must be less than 25 characters.' })
+    cin_number?: string;
 }

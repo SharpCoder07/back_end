@@ -7,11 +7,16 @@ export class UpdateProfileDto extends CreateProfileDto {
     emp_id?: string;
 
     @IsOptional()
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code?: string;
+
+    @IsOptional()
     @IsString()
     @MaxLength(14, { message: 'Company phone must be less than 14 characters' })
     company_phone?: string;
 
     @IsString()
+    @IsOptional()
     ext?: string;
 
     @IsOptional()

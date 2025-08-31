@@ -22,6 +22,10 @@ module.exports = {
         type: Sequelize.STRING(40),
         allowNull: true,
       },
+      country_code: {
+        type: Sequelize.STRING(6),
+        allowNull: true
+      },
       phone: {
         type: Sequelize.STRING(18),
         allowNull: true,
@@ -64,6 +68,10 @@ module.exports = {
       },
       employee_count: {
         type: Sequelize.STRING(15),
+        allowNull: true,
+      },
+      cin_number: {
+        type: Sequelize.STRING(25),
         allowNull: true,
       },
       currency: {
@@ -115,6 +123,10 @@ module.exports = {
         type: Sequelize.ENUM('active', 'inactive', 'blacklisted'),
         allowNull: false,
         defaultValue: 'active',
+      },
+      tags: {
+        type: Sequelize.STRING(255),
+        allowNull: true,
       },
       created_by: {
         type: Sequelize.INTEGER,

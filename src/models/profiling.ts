@@ -40,6 +40,11 @@ export class Profiling extends Model<Profiling> {
   })
   public email!: string;
 
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(6) })
+  country_code?: string;
+
+  @AllowNull(true)
   @Column({
     type: DataType.STRING(14)
   })

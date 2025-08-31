@@ -17,6 +17,10 @@ export class CreateProfilingDto {
     @Transform(({ value }) => value === '' ? undefined : value)
     email?: string;
 
+    @IsNotEmpty({ message: 'Please enter the country code' })
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
+
     @IsOptional()
     @IsString()
     @MaxLength(10, { message: 'The mobile number must be a 10-digit number.' })

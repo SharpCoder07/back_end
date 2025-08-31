@@ -16,6 +16,11 @@ export class CreateLeadDto {
     email?: string;
 
     @IsOptional()
+    @Transform(({ value }) => value === '' ? undefined : value)
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
+
+    @IsOptional()
     @IsNumberString({}, { message: 'Mobile number must contain only digits.' })
     phone?: string;
 

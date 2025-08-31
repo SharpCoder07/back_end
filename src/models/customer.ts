@@ -9,7 +9,7 @@ import CustomerProduct from './customer.product';
 import { ProductTicket } from './product.ticket';
 import FieldVisit from './field.visit';
 import { toSentenceCase } from '../utils/sentence.case.format';
-import CustomerCategory from './custom.category';
+import CustomCategory from './custom.category';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -22,13 +22,17 @@ export default class Customer extends Model {
     company_type!: string;
 
     @AllowNull(true)
-    @ForeignKey(()=> CustomerCategory)
+    @ForeignKey(()=> CustomCategory)
     @Column({ type: DataType.INTEGER, field: 'cust_cat_id'})
     cust_cat_id!: string;
 
     @AllowNull(true)
     @Column({ type: DataType.STRING(40), field: "gst_no" })
     gst_no!: string | null;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(6) })
+    country_code?: string;
 
     @AllowNull(true)
     @Column({ type: DataType.STRING(18), field: "phone" })
@@ -85,6 +89,13 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(255), field: "specify_other" })
     specify_other!: string;
 
+    @Column({ type: DataType.JSON, allowNull: true })
+    public tags!: string[] | null;
+
+    public getTags(): string[] | null {
+        return this.tags;
+    }
+
     @AllowNull(true)
     @Column({ type: DataType.ENUM('active','inactive', 'blacklisted'), field: "status", defaultValue: 'active' })
     status!: string;
@@ -96,6 +107,10 @@ export default class Customer extends Model {
     @AllowNull(true)
     @Column({ type: DataType.STRING(15), field: "employee_count" })
     employee_count!: string;
+
+    @AllowNull(true)
+    @Column({ type: DataType.STRING(25), field: "cin_number" })
+    cin_number!: string;
 
    @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "customer_id" })
     billingaddresses!: BillingAddress[];
@@ -125,8 +140,8 @@ export default class Customer extends Model {
     @BelongsTo(() => User, { as: 'createdBy', foreignKey: 'created_by' })
     createdBy!: User;
 
-    @BelongsTo(() => CustomerCategory, { as: 'customerCategory', foreignKey: 'cust_cat_id' })
-    customerCategory!: CustomerCategory;
+    @BelongsTo(() => CustomCategory, { as: 'customCategory', foreignKey: 'cust_cat_id' })
+    customCategory!: CustomCategory;
 
 
     @HasMany(() => FieldVisit, { as: 'fieldVisits', foreignKey: 'customer_id' })

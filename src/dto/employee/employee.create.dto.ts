@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, Matches, ValidateIf, IsEmail } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, Matches, ValidateIf, IsEmail, IsNumberString } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
 import { IsUnique } from '../../validators/unique.validator';
 import { Employee }  from '../../models/employee';
@@ -25,6 +25,12 @@ export class CreateEmployeeDto {
     @IsEmail()
     @MaxLength(100, { message: 'The email must be less than 100 characters.' })
     email?: string;
+
+    @IsOptional()
+    @IsString()
+    @IsNumberString({}, { message: 'Country code must contain only digits.' })
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
 
     // @IsNotEmpty({message: 'The phone number field is required.'})
     @IsOptional()

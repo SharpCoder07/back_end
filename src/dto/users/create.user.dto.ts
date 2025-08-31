@@ -31,6 +31,11 @@ export class CreateUserDto extends BaseDto{
     @IsUnique(User, 'phone', 'id', { message: 'The phone no has already been taken.' })
     phone!: string;
 
+    @IsNotEmpty({ message: 'Please enter the country code' })
+    @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
+    country_code!: string;
+
+
     @Length(6, 16, {
         message: 'Password must be minimum 6 characters'
     })

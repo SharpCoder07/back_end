@@ -23,8 +23,7 @@ import Category from "../models/category";
 import database from "../config/database";
 import FieldVisit from "../models/field.visit";
 import { Sequelize } from "sequelize-typescript";
-import { skip } from "node:test";
-import CustomerCategory from "../models/custom.category";
+import CustomCategory from "../models/custom.category";
 
 export interface RowData {
     company: string,
@@ -46,7 +45,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
         const pageLimit = parseInt(limit) || LIMIT;
         const pageOffset = parseInt(offset) || OFFSET;
         try {
-            const whereClause: any = search
+            let whereClause: any = search
                 ? {
                     [Op.or]: [
                         { company: { [Op.like]: `%${search}%` } },
@@ -74,6 +73,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             if (filters) {
                 applyFilters(filters, whereClause, CustomerAllowedFields, 'product_id');
             }
+
             if (filters['product_id']) {
                 whereClause['$products.product_id$'] = filters['product_id'];
             }
@@ -108,6 +108,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     attributes: ['id', 'product_id'],
                     required: false,
                 },
+                {
+                    model: CustomCategory,
+                    as: 'customCategory',
+                    attributes: ['id', 'name']
+                }
             ];
 
             const filteredRecords = await Customer.count({
@@ -234,8 +239,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         as: 'fieldVisits',
                     },
                     {
-                        model: CustomerCategory,
-                        as: 'customerCategory',
+                        model: CustomCategory,
+                        as: 'customCategory',
                         attributes: ['id', 'name']
                     }
                 ],
