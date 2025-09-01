@@ -16,7 +16,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
             });
         } catch (error: Error | any) {
             log.error("Error in fetching module", error);
-            throw new Error(error.message);
+            throw error;
         }
     }
     public async show(id: number): Promise<Module | null> {

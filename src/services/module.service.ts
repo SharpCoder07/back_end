@@ -16,7 +16,7 @@ export class ModuleService {
          return await this.moduleRepository.index();
       } catch (error: Error | any) {
          log.error("Error in ModuleService index method", error);
-         throw new Error(error.message);
+         throw error;
       }
    }
    public async show(id: number | any) {

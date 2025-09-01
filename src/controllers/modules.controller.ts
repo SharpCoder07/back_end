@@ -9,23 +9,24 @@ import { ErrorResponse } from '../responses/error.response';
 import { SuccessResponse } from '../responses/success.response';
 
 export class ModulesController {
-    protected moduleService: ModuleService;
+    public moduleService: ModuleService;
     public constructor() {
         this.moduleService = new ModuleService();
     }
 
-    public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public index = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
+            console.log("Fetching all active modules - Controller");
             const modules = await this.moduleService.index();
             if (!modules) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Modules not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, modules, "Modules retrieved successfully");
         } catch (error: Error | any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, 'Something not found. ' + error.message);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async show(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public show = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
             const id = Number(req.params.id);
             const module = await this.moduleService.show(id);
@@ -37,7 +38,7 @@ export class ModulesController {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error.message);
         }
     }
-    public async create(req: Request, res: Response): Promise<ValidationErrorResponse | SuccessResponse | ErrorResponse> {
+    public create = async (req: Request, res: Response): Promise<ValidationErrorResponse | SuccessResponse | ErrorResponse> => {
         try {
             const data = req.body.data || {};
             const module = plainToClass(ModuleCreateDto, data);
@@ -55,7 +56,7 @@ export class ModulesController {
         }
     }
 
-    public async update(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
+    public update = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> => {
         try {
             const data = req.body.data || {};
             const id = Number(req.params.id);
@@ -74,7 +75,7 @@ export class ModulesController {
         }
     }
 
-    public async destroy(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> {
+    public destroy = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
             const id = Number(req.params.id);
             const deletedModule = await this.moduleService.destroy(id, req.body.data || {});
