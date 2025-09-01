@@ -238,7 +238,6 @@ export class LeadRepository extends BaseRepository<Lead> {
             ]
             }
         : {};
-        console.log("Permission Where Clause:", inspect(permissionWhereClause, { depth: null }));
         const combinedConditions: any[] = [];
         combinedConditions.push(searchWhereClause);
 
@@ -311,7 +310,7 @@ export class LeadRepository extends BaseRepository<Lead> {
     }): Promise<number[] | string[]> {
         const queryGenerator = sequelize.getQueryInterface().queryGenerator;
         let whereSQL = queryGenerator.getWhereConditions(whereClause);
-        const whereBlock =  whereSQL.trim().length > 0 ? `WHERE ${whereSQL}` : '';
+        const whereBlock =  whereSQL.trim().length > 0 ? `(${whereSQL}) AND \`Lead\`.\`deletedAt\` IS NULL` : `\`Lead\`.\`deletedAt\` IS NULL`;;
 
         const rawQuery = `
             SELECT DISTINCT \`Lead\`.id
