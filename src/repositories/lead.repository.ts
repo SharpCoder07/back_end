@@ -310,8 +310,8 @@ export class LeadRepository extends BaseRepository<Lead> {
     }): Promise<number[] | string[]> {
         const queryGenerator = sequelize.getQueryInterface().queryGenerator;
         let whereSQL = queryGenerator.getWhereConditions(whereClause);
-        const whereBlock =  whereSQL.trim().length > 0 ? `(${whereSQL}) AND \`Lead\`.\`deletedAt\` IS NULL` : `\`Lead\`.\`deletedAt\` IS NULL`;;
-
+        whereSQL =  whereSQL.trim().length > 0 ? `(${whereSQL}) AND \`Lead\`.\`deletedAt\` IS NULL` : `\`Lead\`.\`deletedAt\` IS NULL`;;
+        const whereBlock = `WHERE ${whereSQL}`;
         const rawQuery = `
             SELECT DISTINCT \`Lead\`.id
             FROM \`leads\` AS \`Lead\`
