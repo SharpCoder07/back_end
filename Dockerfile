@@ -8,6 +8,7 @@ RUN npm install
 
 COPY . .
 
+COPY ../.env .env
 # RUN npm run build
 
 ENV EXPOSE=3001

@@ -202,7 +202,6 @@ export class LeadRepository extends BaseRepository<Lead> {
             attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
             separate: true,
             limit: 1,
-            order: [['rescheduled_at', 'DESC']]
         }
         ];
 
@@ -250,7 +249,7 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
 
         if (filters?.start_date && filters?.end_date) {
-            applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+            applyDateRangeFilter(filters, 'start_date', 'end_date', '$Lead.createdAt$', whereClause);
         }
 
         const leadIds = await this.getDistinctLeadIdsWithFilters({
