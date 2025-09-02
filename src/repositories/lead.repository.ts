@@ -1,7 +1,7 @@
 import { BaseRepository } from "./base/base.repository";
 import { Lead } from "../models/lead";
 import * as xlsx from 'xlsx';
-import { Includeable, literal, Op } from "sequelize";
+import { Includeable, Op, col } from "sequelize";
 import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
@@ -253,20 +253,31 @@ export class LeadRepository extends BaseRepository<Lead> {
         }
 
         const leadIds = await this.getDistinctLeadIdsWithFilters({
-            whereClause,    
+            whereClause,
             pageLimit,
             pageOffset,
-            sequelize: Lead.sequelize
+            sortBy,
+            sortOrder,
+            sequelize: Lead.sequelize,
         });
         const totalRecords = await Lead.count();
         const filteredRecords = await Lead.count({ where: whereClause, include:includeClause, distinct: true, col: 'id' });
         const totalPages = Math.ceil(Number(filteredRecords) / pageLimit);
         const currentPage = Math.floor(pageOffset / pageLimit) + 1;
 
+        let orderClause;
+
+        if (sortBy.includes('.')) {
+            const [association, field] = sortBy.split('.');
+            orderClause = [[{ model: User, as: association }, field, sortOrder]];
+        } else {
+            orderClause = [[col(`Lead.${sortBy}`), sortOrder]];
+        }
+
         const leadsWithAssociations = await Lead.findAll({
             where: { id: leadIds },
             include: allIncludeClause,
-            order: [[sortBy, sortOrder]],
+            order: orderClause as any,
             subQuery: false
         });
 
@@ -300,11 +311,15 @@ export class LeadRepository extends BaseRepository<Lead> {
             whereClause,
             pageLimit,
             pageOffset,
+            sortBy,
+            sortOrder,
             sequelize,
         }: {
             whereClause: any;
             pageLimit: number;
             pageOffset: number;
+            sortBy: string;
+            sortOrder: string;
             sequelize: any;
     }): Promise<number[] | string[]> {
         const queryGenerator = sequelize.getQueryInterface().queryGenerator;
@@ -312,17 +327,21 @@ export class LeadRepository extends BaseRepository<Lead> {
         whereSQL =  whereSQL.trim().length > 0 ? `(${whereSQL}) AND \`Lead\`.\`deletedAt\` IS NULL` : `\`Lead\`.\`deletedAt\` IS NULL`;;
         const whereBlock = `WHERE ${whereSQL}`;
         const rawQuery = `
-            SELECT DISTINCT \`Lead\`.id
-            FROM \`leads\` AS \`Lead\`
-            LEFT JOIN \`users\` AS \`assignedTo\` ON \`Lead\`.\`assigned_to\` = \`assignedTo\`.\`id\` 
-            LEFT JOIN \`users\` AS \`assignedBy\` ON \`Lead\`.\`assigned_by\` = \`assignedBy\`.\`id\` 
-            LEFT JOIN \`users\` AS \`fvAssignedTo\` ON \`Lead\`.\`fv_assigned_to\` = \`fvAssignedTo\`.\`id\` 
-            LEFT JOIN \`users\` AS \`fvAssignedBy\` ON \`Lead\`.\`fv_assigned_by\` = \`fvAssignedBy\`.\`id\` 
-            LEFT JOIN \`users\` AS \`createdBy\` ON \`Lead\`.\`created_by\` = \`createdBy\`.\`id\` 
-            LEFT JOIN \`lead_product\` AS \`leadProducts\` ON \`Lead\`.\`id\` = \`leadProducts\`.\`lead_id\` 
-            LEFT JOIN \`products\` AS \`products\` ON \`leadProducts\`.\`product_id\` = \`products\`.\`id\`
-            ${whereBlock} 
-            LIMIT :limit OFFSET :offset
+        SELECT \`sub\`.id
+            FROM (
+                SELECT DISTINCT \`Lead\`.id, \`Lead\`.createdAt
+                FROM \`leads\` AS \`Lead\`
+                LEFT JOIN \`users\` AS \`assignedTo\` ON \`Lead\`.\`assigned_to\` = \`assignedTo\`.\`id\` 
+                LEFT JOIN \`users\` AS \`assignedBy\` ON \`Lead\`.\`assigned_by\` = \`assignedBy\`.\`id\` 
+                LEFT JOIN \`users\` AS \`fvAssignedTo\` ON \`Lead\`.\`fv_assigned_to\` = \`fvAssignedTo\`.\`id\` 
+                LEFT JOIN \`users\` AS \`fvAssignedBy\` ON \`Lead\`.\`fv_assigned_by\` = \`fvAssignedBy\`.\`id\` 
+                LEFT JOIN \`users\` AS \`createdBy\` ON \`Lead\`.\`created_by\` = \`createdBy\`.\`id\` 
+                LEFT JOIN \`lead_product\` AS \`leadProducts\` ON \`Lead\`.\`id\` = \`leadProducts\`.\`lead_id\` 
+                LEFT JOIN \`products\` AS \`products\` ON \`leadProducts\`.\`product_id\` = \`products\`.\`id\`
+                ${whereBlock} 
+                ORDER BY \`${sortBy.includes('.') ? sortBy.split('.')[0] : 'Lead'}\`.\`${sortBy.includes('.') ? sortBy.split('.')[1] : sortBy}\` ${sortOrder}
+                LIMIT :limit OFFSET :offset
+        ) AS \`sub\`
         `;
         const results = await sequelize.query(rawQuery, {
             type: sequelize.QueryTypes.SELECT,
