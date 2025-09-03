@@ -10,6 +10,7 @@ import Category from '../models/category';
 import { SubscriptionTicket } from '../models/subscription.ticket';
 import Subscription from '../models/subscription';
 import { Sequelize } from 'sequelize-typescript';
+import CustomCategory from '../models/custom.category';
 
 export class BaseService {
     constructor() { }
@@ -45,6 +46,11 @@ export class BaseService {
                     model = User;
                     fieldName = 'name';
                     whereClause.status = 'active';
+                    break;
+                case 'cust_cat_id':
+                    model = CustomCategory;
+                    fieldName = 'name';
+                    whereClause.type = 'customer';
                     break;
                 case 'product_id':
                     model = Product;

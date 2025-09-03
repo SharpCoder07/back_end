@@ -7,6 +7,7 @@ import { BaseService } from "./base.service";
 import { AddressService } from "./address.service";
 import { CustomerProductService } from './customer.product.service';
 import { LeadService } from "./lead.service";
+import CustomCategory from "../models/custom.category";
 
 const logsService = new SystemLogsService();
 const addressService = new AddressService();
@@ -239,7 +240,7 @@ export class CustomerService {
 
     public getListByField = async (searchTerm: string, field: string) => {
         try {
-            const model = Customer
+            let model: any = Customer
             return await BaseService.getListByField(model, searchTerm, field);
         } catch (error: Error | any) {
             log.error("Error in CustomerService getListByField method", error);

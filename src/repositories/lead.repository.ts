@@ -44,7 +44,7 @@ export interface RowData {
 const logsService = new SystemLogsService();
 
 export class LeadRepository extends BaseRepository<Lead> {
-    
+
     private notificationService: NotificationService;
     private addressService = new AddressService();
     constructor() {
@@ -101,7 +101,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (!lead) {
                 return false;
             }
-             let newCustomer: Customer | null = null;
+            let newCustomer: Customer | null = null;
             if (data.status === 'quotation-shared') {
                 newCustomer = await this.createCustomerFromLead(lead, data);
             }
@@ -169,124 +169,143 @@ export class LeadRepository extends BaseRepository<Lead> {
     }
 
     public async findAll(attributes: any): Promise<{ totalRecords: number; filteredRecords: number; leads: any[] } | any> {
-    try {
-        const {
-        search = '',
-        limit = LIMIT,
-        offset = OFFSET,
-        sortBy = SORT_BY,
-        sortOrder = SORT_ORDER,
-        filters = {},
-        user,
-        groupBy,
-        company
-        } = attributes;
+        try {
+            const {
+                search = '',
+                limit = LIMIT,
+                offset = OFFSET,
+                sortBy = SORT_BY,
+                sortOrder = SORT_ORDER,
+                filters = {},
+                user,
+                groupBy,
+                company
+            } = attributes;
 
-        const pageLimit = parseInt(limit) || LIMIT;
-        const pageOffset = parseInt(offset) || OFFSET;
+            const pageLimit = parseInt(limit) || LIMIT;
+            const pageOffset = parseInt(offset) || OFFSET;
 
-        const includeClause: Includeable[] = [
-        { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
-        { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
-        { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
-        { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
-        { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-        { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] }
-        ];
+            const includeClause: Includeable[] = [
+                { model: User, as: 'assignedTo', attributes: ['id', 'name'] },
+                { model: User, as: 'assignedBy', attributes: ['id', 'name'] },
+                { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
+                { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'] },
+                { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] }
+            ];
 
-        const allIncludeClause: Includeable[] = [
-        ...includeClause,
-        {
-            model: CallLogs,
-            as: 'callLogs',
-            attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
-            separate: true,
-            limit: 1,
-            order: [['rescheduled_at', 'DESC']]
-        }
-        ];
+            const allIncludeClause: Includeable[] = [
+                ...includeClause,
+                {
+                    model: CallLogs,
+                    as: 'callLogs',
+                    attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
+                    separate: true,
+                    limit: 1,
+                    order: [['rescheduled_at', 'DESC']]
+                }
+            ];
 
-        let whereClause: any = {};
+            let whereClause: any = {};
 
-        if (company) {
-            whereClause.company = company;
-        }
-
-        const searchFields = [
-        '$Lead.name$', '$Lead.email$', '$Lead.phone$', '$Lead.company$', '$Lead.value$', '$Lead.department$', '$Lead.designation$',
-        '$Lead.website$', '$Lead.address$', '$Lead.zipcode$', '$Lead.city$', '$Lead.state$', '$Lead.country$', '$Lead.tags$',
-        '$Lead.source$', '$Lead.status$', '$assignedTo.name$', '$assignedBy.name$',
-        '$createdBy.name$', '$products.name$'
-        ];
-
-        const searchWhereClause = search
-        ? {
-            [Op.or]: searchFields.map(field => ({
-                [field]: { [Op.like]: `%${search}%` }
-            }))
+            if (company) {
+                whereClause.company = company;
             }
-        : {};
 
-        const permissionWhereClause = !user?.is_super_admin &&
-        !hasPermission(user?.modules, 'lead', 'read') &&
-        !hasRolePermission(user?.roles, 'lead', 'read')
-        ? {
-            [Op.or]: [
-                { '$Lead.assigned_to$': user?.id },
-                { '$Lead.fv_assigned_to$': user?.id },
-                { '$Lead.created_by$': user?.id }
-            ]
+            const searchFields = [
+                '$Lead.name$', '$Lead.email$', '$Lead.phone$', '$Lead.company$', '$Lead.value$', '$Lead.department$', '$Lead.designation$',
+                '$Lead.website$', '$Lead.address$', '$Lead.zipcode$', '$Lead.city$', '$Lead.state$', '$Lead.country$', '$Lead.tags$',
+                '$Lead.source$', '$Lead.status$', '$assignedTo.name$', '$assignedBy.name$',
+                '$createdBy.name$', '$products.name$'
+            ];
+
+            const searchWhereClause = search
+                ? {
+                    [Op.or]: searchFields.map(field => ({
+                        [field]: { [Op.like]: `%${search}%` }
+                    }))
+                }
+                : {};
+
+            const permissionWhereClause = !user?.is_super_admin &&
+                !hasPermission(user?.modules, 'lead', 'read') &&
+                !hasRolePermission(user?.roles, 'lead', 'read')
+                ? {
+                    [Op.or]: [
+                        { '$Lead.assigned_to$': user?.id },
+                        { '$Lead.fv_assigned_to$': user?.id },
+                        { '$Lead.created_by$': user?.id }
+                    ]
+                }
+                : {};
+            console.log("Permission Where Clause:", inspect(permissionWhereClause, { depth: null }));
+            const combinedConditions: any[] = [];
+            combinedConditions.push(searchWhereClause);
+
+            combinedConditions.push(permissionWhereClause);
+
+            whereClause[Op.and] = combinedConditions;
+
+            if (filters) {
+                applyFilters(filters, whereClause, LeadAllowedFields, 'unassigned');
             }
-        : {};
-        console.log("Permission Where Clause:", inspect(permissionWhereClause, { depth: null }));
-        const combinedConditions: any[] = [];
-        combinedConditions.push(searchWhereClause);
 
-        combinedConditions.push(permissionWhereClause);
+            if (filters?.start_date && filters?.end_date) {
+                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+            }
+            // Only execute if 'unassigned' filter has a value indicating action
+            if (['assign', 'unassign', 'rescheduled'].includes(filters["unassigned"])) {
+                whereClause[Op.or] = [];
 
-        whereClause[Op.and] = combinedConditions;
+                // Handle 'assign' condition (assigned_to is not null)
+                if (filters["unassigned"] === 'assign') {
+                    whereClause[Op.or].push({ '$Lead.assigned_to$': { [Op.ne]: null } });
+                }
 
-        if (filters) {
-            applyFilters(filters, whereClause, LeadAllowedFields);
+                // Handle 'unassign' condition (assigned_to is null)
+                if (filters["unassigned"] === 'unassign') {
+                    whereClause[Op.or].push({ '$Lead.assigned_to$': null });
+                }
+
+                // Handle 'rescheduled' condition (rescheduled_to is not null)
+                if (filters["unassigned"] === 'rescheduled') {
+                    whereClause[Op.or].push({ '$Lead.rescheduled_to$': { [Op.ne]: null } });
+                }
+            }
+
+            const leadIds = await this.getDistinctLeadIdsWithFilters({
+                whereClause,
+                pageLimit,
+                pageOffset,
+                sequelize: Lead.sequelize
+            });
+            const totalRecords = await Lead.count();
+            const filteredRecords = await Lead.count({ where: whereClause, include: includeClause, distinct: true, col: 'id' });
+            const totalPages = Math.ceil(Number(filteredRecords) / pageLimit);
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+
+            const leadsWithAssociations = await Lead.findAll({
+                where: { id: leadIds },
+                include: allIncludeClause,
+                order: [[sortBy, sortOrder]],
+                subQuery: false
+            });
+
+            return {
+                totalRecords,
+                filteredRecords,
+                totalPages,
+                currentPage,
+                perPage: pageLimit,
+                leads: groupBy === 'status'
+                    ? await this.groupByStatusLeads(leadsWithAssociations)
+                    : leadsWithAssociations
+            };
+
+        } catch (error: any) {
+            log.error("Error in fetching leads table", error);
+            throw new Error(error.message);
         }
-
-        if (filters?.start_date && filters?.end_date) {
-            applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
-        }
-
-        const leadIds = await this.getDistinctLeadIdsWithFilters({
-            whereClause,    
-            pageLimit,
-            pageOffset,
-            sequelize: Lead.sequelize
-        });
-        const totalRecords = await Lead.count();
-        const filteredRecords = await Lead.count({ where: whereClause, include:includeClause, distinct: true, col: 'id' });
-        const totalPages = Math.ceil(Number(filteredRecords) / pageLimit);
-        const currentPage = Math.floor(pageOffset / pageLimit) + 1;
-
-        const leadsWithAssociations = await Lead.findAll({
-            where: { id: leadIds },
-            include: allIncludeClause,
-            order: [[sortBy, sortOrder]],
-            subQuery: false
-        });
-
-        return {
-            totalRecords,
-            filteredRecords,
-            totalPages,
-            currentPage,
-            perPage: pageLimit,
-            leads: groupBy === 'status'
-                ? await this.groupByStatusLeads(leadsWithAssociations)
-                : leadsWithAssociations
-        };
-
-    } catch (error: any) {
-        log.error("Error in fetching leads table", error);
-        throw new Error(error.message);
-    }
     }
 
     /**
@@ -299,19 +318,19 @@ export class LeadRepository extends BaseRepository<Lead> {
      * @returns A promise that resolves to an array of distinct lead IDs matching the criteria.
      */
     public async getDistinctLeadIdsWithFilters({
-            whereClause,
-            pageLimit,
-            pageOffset,
-            sequelize,
-        }: {
-            whereClause: any;
-            pageLimit: number;
-            pageOffset: number;
-            sequelize: any;
+        whereClause,
+        pageLimit,
+        pageOffset,
+        sequelize,
+    }: {
+        whereClause: any;
+        pageLimit: number;
+        pageOffset: number;
+        sequelize: any;
     }): Promise<number[] | string[]> {
         const queryGenerator = sequelize.getQueryInterface().queryGenerator;
         let whereSQL = queryGenerator.getWhereConditions(whereClause);
-        const whereBlock =  whereSQL.trim().length > 0 ? `WHERE ${whereSQL}` : '';
+        const whereBlock = whereSQL.trim().length > 0 ? `WHERE ${whereSQL}` : '';
 
         const rawQuery = `
             SELECT DISTINCT \`Lead\`.id

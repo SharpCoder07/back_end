@@ -41,7 +41,7 @@ export interface RowData {
 const planservice = new PlansService();
 export class CustomerRepository extends BaseRepository<Customer> {
     public async findAll(params: any): Promise<Customer[] | any> {
-        const { search, filters = {}, limit, offset, sortBy, sortOrder, groupBy } = params;
+        const { search, filters = {}, limit, offset, sortBy, sortOrder, groupBy, order } = params;
         const pageLimit = parseInt(limit) || LIMIT;
         const pageOffset = parseInt(offset) || OFFSET;
         try {
@@ -91,6 +91,27 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 };
             }
             const totalRecords = await Customer.count();
+            // Handle order status filtering
+            if (order === 'active' || order === 'expired' || order === 'inactive') {
+                const currentDate = new Date();
+
+                if (order === 'active') {
+                    whereClause['$products.expiry_date$'] = {
+                        [Op.gte]: currentDate
+                    };
+                    whereClause['$products.start_date$'] = {
+                        [Op.lte]: currentDate
+                    };
+                } else if (order === 'expired') {
+                    whereClause['$products.expiry_date$'] = {
+                        [Op.lt]: currentDate
+                    };
+                } else if (order === 'inactive') {
+                    whereClause['$products.start_date$'] = {
+                        [Op.gt]: currentDate
+                    };
+                }
+            }
             const includeClause = [
                 { model: BillingAddress, required: false },
                 { model: ShippingAddress, required: false },
