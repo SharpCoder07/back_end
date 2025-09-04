@@ -24,18 +24,15 @@ export class CreateProfileDto {
     ext?: string;
 
     @IsOptional()
-    @IsDate()
-    @Type(() => Date)
     @Transform(({ value }) => {
         const date = new Date(value)
         date instanceof Date && !isNaN(date.getTime()) ? date : null
         return date;
     })
-    doj?: Date;
+    doj?: Date | null;
 
     @IsOptional()
-    @IsDate()
-    @Type(() => Date)
+
     @Transform(({ value }) => {
         const date = new Date(value)
         date instanceof Date && !isNaN(date.getTime()) ? date : null
@@ -44,8 +41,6 @@ export class CreateProfileDto {
     dob?: Date;
 
     @IsOptional()
-    @IsDate()
-    @Type(() => Date)
     @Transform(({ value }) => {
         const date = new Date(value)
         date instanceof Date && !isNaN(date.getTime()) ? date : null

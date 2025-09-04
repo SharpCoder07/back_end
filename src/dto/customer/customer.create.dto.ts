@@ -93,4 +93,8 @@ export class CreateCustomerDto extends BaseDto {
     @IsOptional()
     @MaxLength(25, { message: 'The Corporate identification number must be less than 25 characters.' })
     cin_number?: string;
+
+    @IsOptional()
+    @Transform(({ value }) => (value === '' ? null : value))
+    anniversary?: Date | null;
 }

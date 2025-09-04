@@ -1,11 +1,9 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, IsIn, Matches, ValidateIf, IsEmail, IsNumberString } from 'class-validator';
+import { IsNotEmpty, IsDate, IsOptional, IsString, MaxLength, IsIn, Matches, ValidateIf, IsEmail, IsNumberString } from 'class-validator';
 import { IsExists } from '../../validators/exists.validator';
-import { IsUnique } from '../../validators/unique.validator';
-import { Employee }  from '../../models/employee';
 import  Designation  from '../../models/designation';
 import Department from '../../models/department';
 import Customer from '../../models/customer';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 
 
@@ -27,14 +25,19 @@ export class CreateEmployeeDto {
     email?: string;
 
     @IsOptional()
+    @Transform(({ value }) => (value === '' ? null : value))
+    // @IsDate()
+    // @Type(() => Date)
+    dob?: Date | null;
+
+    @IsOptional()
     @IsString()
     @IsNumberString({}, { message: 'Country code must contain only digits.' })
     @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
     country_code!: string;
 
-    // @IsNotEmpty({message: 'The phone number field is required.'})
     @IsOptional()
-    @Matches(/^[0-9]+$/, { message: 'The phone number must contain only digits.' })
+    // @Matches(/^[0-9]+$/, { message: 'The phone number must contain only digits.' })
     phone?: string;
    
     @ValidateIf((obj) => obj.department_id !== null && obj.department_id !== undefined && obj.department_id !== '')

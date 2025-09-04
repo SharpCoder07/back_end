@@ -80,7 +80,7 @@ export class ModuleRepository extends BaseRepository<Module | any> {
                 where: {
                     status: 'active',
                 },
-                attributes: ['id', 'label'],
+                attributes: ['id', 'label', 'name'],
                 group: ['id', 'name'],
                 order: [['name', 'ASC']],
             });

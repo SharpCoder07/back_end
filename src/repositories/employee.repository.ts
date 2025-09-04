@@ -42,6 +42,7 @@ export class EmployeeRepository extends BaseRepository<Employee> {
     }
     public async create(data: any): Promise<Employee | any> {
         try {
+            console.log("Employee", data);
             const result = await Employee.create(data);
             if (!result) {
                 return false;

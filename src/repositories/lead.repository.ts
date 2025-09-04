@@ -1,7 +1,7 @@
 import { BaseRepository } from "./base/base.repository";
 import { Lead } from "../models/lead";
 import * as xlsx from 'xlsx';
-import { Includeable, literal, Op } from "sequelize";
+import { Includeable, Op, col } from "sequelize";
 import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
@@ -194,17 +194,16 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] }
             ];
 
-            const allIncludeClause: Includeable[] = [
-                ...includeClause,
-                {
-                    model: CallLogs,
-                    as: 'callLogs',
-                    attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
-                    separate: true,
-                    limit: 1,
-                    order: [['rescheduled_at', 'DESC']]
-                }
-            ];
+        const allIncludeClause: Includeable[] = [
+        ...includeClause,
+        {
+            model: CallLogs,
+            as: 'callLogs',
+            attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
+            separate: true,
+            limit: 1,
+        }
+        ];
 
             let whereClause: any = {};
 
