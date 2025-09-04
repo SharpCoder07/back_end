@@ -269,7 +269,7 @@ export class LeadRepository extends BaseRepository<Lead> {
 
                 // Handle 'rescheduled' condition (rescheduled_to is not null)
                 if (filters["unassigned"] === 'rescheduled') {
-                    whereClause[Op.or].push({ '$Lead.rescheduled_to$': { [Op.ne]: null } });
+                    whereClause[Op.or].push({ '$CallLogs.rescheduled_at$': { [Op.ne]: null } });
                 }
             }
 
@@ -304,7 +304,7 @@ export class LeadRepository extends BaseRepository<Lead> {
 
         } catch (error: any) {
             log.error("Error in fetching leads table", error);
-            throw new Error(error.message);
+            throw error;
         }
     }
 
@@ -342,6 +342,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             LEFT JOIN \`users\` AS \`createdBy\` ON \`Lead\`.\`created_by\` = \`createdBy\`.\`id\` 
             LEFT JOIN \`lead_product\` AS \`leadProducts\` ON \`Lead\`.\`id\` = \`leadProducts\`.\`lead_id\` 
             LEFT JOIN \`products\` AS \`products\` ON \`leadProducts\`.\`product_id\` = \`products\`.\`id\`
+            LEFT JOIN \`call_logs\` AS \`callLogs\` ON \`Lead\`.\`id\` = \`callLogs\`.\`type_id\` AND \`callLogs\`.\`type\` = 'lead'
             ${whereBlock} 
             LIMIT :limit OFFSET :offset
         `;
