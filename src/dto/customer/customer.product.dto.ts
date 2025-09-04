@@ -53,7 +53,6 @@ export class CreateCustomerProductDto {
     domain_tenant!: string;
 
     @IsOptional()
-    @MaxLength(255, { message: 'The description must be at most 255 characters long' })
     description!: string
 
     @IsOptional()
