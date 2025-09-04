@@ -129,7 +129,7 @@ export class LeadService {
             return await this.leadRepository.findAll(attributes);
         } catch (error: any) {
             log.error("Error in LeadService findAll method", error);
-            throw new Error(error.message);
+            throw error;
         }
     }
 
