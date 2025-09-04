@@ -46,10 +46,12 @@ import Vendor from "./vendor";
 import VisitExpense from "./visit.expense";
 import Profile from "./profile";
 import CustomerCategory from "./custom.category";
+import { Tags } from "./tags";
+import { EntityTags } from "./entity.tag";
 
 
 const Models = {
-    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket, PasswordReset, Notification, FieldVisit, LeadProduct, TechVisit, Vendor, VisitExpense, Profile, CustomerCategory
+    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket, PasswordReset, Notification, FieldVisit, LeadProduct, TechVisit, Vendor, VisitExpense, Profile, CustomerCategory, Tags, EntityTags
 }
 
 export default Models;

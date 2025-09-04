@@ -41,6 +41,7 @@ import visitExpenseRoutes from "./visit.expense.routes";
 import profileRoutes from "./profile.routes";
 import customCategoryRoutes from "./custom.category.routes";
 import tagsRoutes from "./tags.routes";
+import entityTagRoutes from "./entity.tag.routes";
 
 export default class Routes{
     private app: express.Application;
@@ -92,5 +93,6 @@ export default class Routes{
         this.app.use('/api/v1/visit-expenses', CheckJwt.check, visitExpenseRoutes)
         this.app.use('/api/v1/profile', CheckJwt.check, profileRoutes);
         this.app.use('/api/v1/tags', CheckJwt.check, tagsRoutes);
+        this.app.use('/api/v1/entity-tags', CheckJwt.check, entityTagRoutes);
     }
 }

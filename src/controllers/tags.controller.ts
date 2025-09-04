@@ -1,4 +1,4 @@
-import { TagsService } from "../services/tags.service";
+import { TagService } from "../services/tag.service";
 import { Request, Response } from "express";
 import { validate } from "class-validator";
 import { plainToClass } from "class-transformer";
@@ -10,10 +10,10 @@ import { CreateTagsDto } from "../dto/tags/create.tags.dto";
 import { UpdateTagsDto } from "../dto/tags/update.tags.dto";
 
 export class TagsController {
-    private tagsService: TagsService;
+    private tagsService: TagService;
 
     constructor() {
-        this.tagsService = new TagsService();
+        this.tagsService = new TagService();
     }
 
     public getAll = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
@@ -22,7 +22,7 @@ export class TagsController {
             const tags = await this.tagsService.getAll(attributes as any);
             return new SuccessResponse(res, HttpStatusCode.OK, tags, 'Tags retrieved successfully');
         } catch (error: any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error?.message);
         }
     }
 
@@ -32,7 +32,7 @@ export class TagsController {
             const tag = await this.tagsService.get(id);
             return new SuccessResponse(res, HttpStatusCode.OK, tag, 'Tag retrieved successfully');
         } catch (error: any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error?.message);
         }
     }
 
@@ -47,7 +47,7 @@ export class TagsController {
             const tag = await this.tagsService.create(dto);
             return new SuccessResponse(res, HttpStatusCode.CREATED, tag, 'Tag created successfully');
         } catch (error: any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error?.message);
         }
     }
 
@@ -66,7 +66,7 @@ export class TagsController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, tag, 'Tag updated successfully');
         } catch (error: any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error?.message);
         }
     }
 
@@ -79,7 +79,7 @@ export class TagsController {
             }
             return new SuccessResponse(res, HttpStatusCode.OK, [], 'Tag deleted successfully');
         } catch (error: any) {
-            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error);
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error?.message);
         }
     }
 }

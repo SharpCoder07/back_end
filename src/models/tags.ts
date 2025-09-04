@@ -1,4 +1,4 @@
-import { Table, Column, Model, DataType, ForeignKey, BelongsTo, HasMany, BelongsToMany, AllowNull, Length } from 'sequelize-typescript';
+import { Table, Column, Model, DataType, AllowNull, Length } from 'sequelize-typescript';
 
 @Table({ tableName: 'tags', paranoid: true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } } })
 export class Tags extends Model<Tags> {

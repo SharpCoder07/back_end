@@ -1,7 +1,7 @@
 import { Tags } from "../models/tags";
 import { BaseRepository } from "./base.repository";
 
-export class TagsRepository extends BaseRepository<Tags> {
+export class TagRepository extends BaseRepository<Tags> {
     constructor() {
         super();
     }
