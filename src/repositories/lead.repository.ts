@@ -268,6 +268,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 whereClause,
                 pageLimit,
                 pageOffset,
+                sortBy,
+                sortOrder,
                 sequelize: Lead.sequelize
             });
             const totalRecords = await Lead.count();
@@ -313,11 +315,15 @@ export class LeadRepository extends BaseRepository<Lead> {
         whereClause,
         pageLimit,
         pageOffset,
+        sortBy,
+        sortOrder,
         sequelize,
     }: {
         whereClause: any;
         pageLimit: number;
         pageOffset: number;
+        sortBy: string;
+        sortOrder: string;
         sequelize: any;
     }): Promise<number[] | string[]> {
         const queryGenerator = sequelize.getQueryInterface().queryGenerator;
@@ -327,7 +333,7 @@ export class LeadRepository extends BaseRepository<Lead> {
         const rawQuery = `
             SELECT \`sub\`.id
                 FROM (
-                    SELECT DISTINCT \`Lead\`.id
+                    SELECT DISTINCT \`Lead\`.id, \`Lead\`.createdAt
                     FROM \`leads\` AS \`Lead\`
                     LEFT JOIN \`users\` AS \`assignedTo\` ON \`Lead\`.\`assigned_to\` = \`assignedTo\`.\`id\` 
                     LEFT JOIN \`users\` AS \`assignedBy\` ON \`Lead\`.\`assigned_by\` = \`assignedBy\`.\`id\` 
@@ -338,6 +344,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                     LEFT JOIN \`products\` AS \`products\` ON \`leadProducts\`.\`product_id\` = \`products\`.\`id\`
                     LEFT JOIN \`call_logs\` AS \`callLogs\` ON \`Lead\`.\`id\` = \`callLogs\`.\`type_id\` AND \`callLogs\`.\`type\` = 'lead'
                     ${whereBlock} 
+                    ORDER BY \`${sortBy.includes('.') ? sortBy.split('.')[0] : 'Lead'}\`.\`${sortBy.includes('.') ? sortBy.split('.')[1] : sortBy}\` ${sortOrder}
                     LIMIT :limit OFFSET :offset
                 ) AS \`sub\`
         `;
