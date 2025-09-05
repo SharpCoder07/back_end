@@ -101,7 +101,8 @@ export enum ProductCategoryType {
     REGULAR = 'regular',
 }
 
-export const LeadAllowedFields = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'source', 'status','created_by','assigned_by','assigned_to', 'product_id', 'unassigned', 'tags'];
+export const LeadAllowedFields = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'source', 'status','created_by','assigned_by','assigned_to', 'product_id', 'tags'];
+export const extraLeadFields = ['assignment_status', 'rescheduled_at', 'start_date', 'end_date'];
 export const ProfilingAllowedFields = ['name', 'email', 'phone','mobile_no', 'company', 'city', 'state', 'country', 'address', 'zipcode', 'description', 'source', 'status', 'department', 'designation','created_by','assigned_by','assigned_to', 'product_id', 'unassigned', 'industry_type'];
 export const CustomerAllowedFields = ['company', 'gst_no', 'phone', 'official_email', 'website', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'specify_other', 'industry_type', 'employee_count', 'created_by', 'status', 'product_id', 'tags', 'cust_cat_id'];
 export const ProductAllowedFields = ["name", "category_id", "type", "quantity", "sku", "identification_code", "display_price", "selling_price", "image", "weight", "description", "in_stock", "tags", "status"];
