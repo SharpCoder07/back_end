@@ -34,8 +34,8 @@ export class TagRepository extends BaseRepository<Tags> {
 
             return await Tags.findAll({
                 where: whereClause,
-                order: [["id", "DESC"]],
-                attributes: ["id", "name"]
+                order: [["name", "ASC"]],
+                attributes: ["id", "name"],
             });
         } catch (error: any) {
             console.error('Error in TagRepository.list:', error);
@@ -46,7 +46,7 @@ export class TagRepository extends BaseRepository<Tags> {
     public async create(data: any): Promise<Tags | any> {
         try {
             const tag = await Tags.create(data);
-            return tag;
+            return this.get(tag?.dataValues?.id);
         } catch (error: any) {
             console.error('Error in TagRepository.create:', error);
             throw error;
