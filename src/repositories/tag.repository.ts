@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import { Tags } from "../models/tags";
 import { BaseRepository } from "./base.repository";
 
@@ -10,6 +11,7 @@ export class TagRepository extends BaseRepository<Tags> {
         try {
             return await Tags.findAll({ ...options });
         } catch (error: any) {
+            console.error('Error in TagRepository.getAll:', error);
             throw error;
         }
     }
@@ -18,6 +20,25 @@ export class TagRepository extends BaseRepository<Tags> {
         try {
             return await Tags.findByPk(id, { ...options });
         } catch (error: any) {
+            console.error('Error in TagRepository.get:', error);
+            throw error;
+        }
+    }
+    public async list(search: string): Promise<Tags[]> {
+        try {
+            let whereClause: any = {};
+
+            if (search) {
+                whereClause.name = { [Op.like]: `%${search}%` };
+            }
+
+            return await Tags.findAll({
+                where: whereClause,
+                order: [["id", "DESC"]],
+                attributes: ["id", "name"]
+            });
+        } catch (error: any) {
+            console.error('Error in TagRepository.list:', error);
             throw error;
         }
     }
@@ -27,6 +48,7 @@ export class TagRepository extends BaseRepository<Tags> {
             const tag = await Tags.create(data);
             return tag;
         } catch (error: any) {
+            console.error('Error in TagRepository.create:', error);
             throw error;
         }
     }
@@ -40,6 +62,7 @@ export class TagRepository extends BaseRepository<Tags> {
             await tag.update(data);
             return tag;
         } catch (error: any) {
+            console.error('Error in TagRepository.update:', error);
             throw error;
         }
     }
@@ -53,6 +76,7 @@ export class TagRepository extends BaseRepository<Tags> {
             await tag.destroy();
             return true;
         } catch (error: any) {
+            console.error('Error in TagRepository.delete:', error);
             throw error;
         }
     }

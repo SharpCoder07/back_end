@@ -36,6 +36,16 @@ export class TagsController {
         }
     }
 
+    public list = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
+        try {
+            const { search } = req.query || {};
+            const tags = await this.tagsService.list(search as string);
+            return new SuccessResponse(res, HttpStatusCode.OK, tags, 'Tags retrieved successfully');
+        } catch (error: any) {
+            return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], error?.message);
+        }
+    }
+
     public create = async (req: Request, res: Response): Promise<SuccessResponse | ValidationErrorResponse | ErrorResponse | any> => {
         try {
             const data = req.body.data || {};
