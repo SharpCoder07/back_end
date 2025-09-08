@@ -17,7 +17,6 @@ export function applyDateRangeFilter(
   targetField: string,
   whereClause: Record<string, any>
 ) {
-  console.log("Applying date range filter", filters, fromKey, toKey, targetField, whereClause);
   if (filters?.[fromKey] && filters?.[toKey]) {
     const startDate = new Date(filters[fromKey]);
     const endDate = new Date(filters[toKey]);

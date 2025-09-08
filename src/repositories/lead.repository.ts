@@ -7,7 +7,7 @@ import { log } from "../config/logger.config";
 import User from "../models/user";
 import Customer from "../models/customer";
 import Product from "../models/product";
-import { ACTION, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { ACTION, extraLeadFields, LeadAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { SystemLogsService } from "../services/system.logs.services";
 import { NotificationService } from "../services/notification.service";
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
@@ -194,23 +194,20 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] }
             ];
 
-        const allIncludeClause: Includeable[] = [
-        ...includeClause,
-        {
-            model: CallLogs,
-            as: 'callLogs',
-            attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
-            separate: true,
-            limit: 1,
-        }
-        ];
-
+            const allIncludeClause: Includeable[] = [
+            ...includeClause,
+            {
+                model: CallLogs,
+                as: 'callLogs',
+                attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
+                separate: true,
+                limit: 1,
+            }
+            ];
             let whereClause: any = {};
-
             if (company) {
                 whereClause.company = company;
             }
-
             const searchFields = [
                 '$Lead.name$', '$Lead.email$', '$Lead.phone$', '$Lead.company$', '$Lead.value$', '$Lead.department$', '$Lead.designation$',
                 '$Lead.website$', '$Lead.address$', '$Lead.zipcode$', '$Lead.city$', '$Lead.state$', '$Lead.country$', '$Lead.tags$',
@@ -237,45 +234,42 @@ export class LeadRepository extends BaseRepository<Lead> {
                     ]
                 }
                 : {};
-            console.log("Permission Where Clause:", inspect(permissionWhereClause, { depth: null }));
             const combinedConditions: any[] = [];
             combinedConditions.push(searchWhereClause);
-
             combinedConditions.push(permissionWhereClause);
-
             whereClause[Op.and] = combinedConditions;
 
             if (filters) {
-                applyFilters(filters, whereClause, LeadAllowedFields, 'unassigned');
+                Object.keys(filters).forEach((key: any) => {
+                if (LeadAllowedFields.includes(key)) {
+                    whereClause[`$Lead.${key}$`] = filters[key];
+                }
+                });
             }
 
             if (filters?.start_date && filters?.end_date) {
-                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+                applyDateRangeFilter(filters, 'start_date', 'end_date', '$Lead.createdAt$', whereClause);
             }
-            // Only execute if 'unassigned' filter has a value indicating action
-            if (['assign', 'unassign', 'rescheduled'].includes(filters["unassigned"])) {
+            if (extraLeadFields.includes(filters["assignment_status"])) {
                 whereClause[Op.or] = [];
 
-                // Handle 'assign' condition (assigned_to is not null)
-                if (filters["unassigned"] === 'assign') {
+                if (filters["assignment_status"] === 'assigned') {
                     whereClause[Op.or].push({ '$Lead.assigned_to$': { [Op.ne]: null } });
                 }
 
-                // Handle 'unassign' condition (assigned_to is null)
-                if (filters["unassigned"] === 'unassign') {
+                if (filters["assignment_status"] === 'unassigned') {
                     whereClause[Op.or].push({ '$Lead.assigned_to$': null });
                 }
-
-                // Handle 'rescheduled' condition (rescheduled_to is not null)
-                if (filters["unassigned"] === 'rescheduled') {
-                    whereClause[Op.or].push({ '$CallLogs.rescheduled_at$': { [Op.ne]: null } });
-                }
             }
-
+            if (extraLeadFields.includes(filters["rescheduled_at"]) && filters["rescheduled_at"] === 'yes') {
+                whereClause[Op.or].push({ '$CallLogs.rescheduled_at$': { [Op.ne]: null } });
+            }
             const leadIds = await this.getDistinctLeadIdsWithFilters({
                 whereClause,
                 pageLimit,
                 pageOffset,
+                sortBy,
+                sortOrder,
                 sequelize: Lead.sequelize
             });
             const totalRecords = await Lead.count();
@@ -287,7 +281,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                 where: { id: leadIds },
                 include: allIncludeClause,
                 order: [[sortBy, sortOrder]],
-                subQuery: false
+                subQuery: false,
+                logging: (sql) => log.info(sql)
             });
 
             return {
@@ -320,30 +315,38 @@ export class LeadRepository extends BaseRepository<Lead> {
         whereClause,
         pageLimit,
         pageOffset,
+        sortBy,
+        sortOrder,
         sequelize,
     }: {
         whereClause: any;
         pageLimit: number;
         pageOffset: number;
+        sortBy: string;
+        sortOrder: string;
         sequelize: any;
     }): Promise<number[] | string[]> {
         const queryGenerator = sequelize.getQueryInterface().queryGenerator;
         let whereSQL = queryGenerator.getWhereConditions(whereClause);
-        const whereBlock = whereSQL.trim().length > 0 ? `WHERE ${whereSQL}` : '';
-
+        whereSQL =  whereSQL.trim().length > 0 ? `(${whereSQL}) AND \`Lead\`.\`deletedAt\` IS NULL` : `\`Lead\`.\`deletedAt\` IS NULL`;;
+        const whereBlock = `WHERE ${whereSQL}`;
         const rawQuery = `
-            SELECT DISTINCT \`Lead\`.id
-            FROM \`leads\` AS \`Lead\`
-            LEFT JOIN \`users\` AS \`assignedTo\` ON \`Lead\`.\`assigned_to\` = \`assignedTo\`.\`id\` 
-            LEFT JOIN \`users\` AS \`assignedBy\` ON \`Lead\`.\`assigned_by\` = \`assignedBy\`.\`id\` 
-            LEFT JOIN \`users\` AS \`fvAssignedTo\` ON \`Lead\`.\`fv_assigned_to\` = \`fvAssignedTo\`.\`id\` 
-            LEFT JOIN \`users\` AS \`fvAssignedBy\` ON \`Lead\`.\`fv_assigned_by\` = \`fvAssignedBy\`.\`id\` 
-            LEFT JOIN \`users\` AS \`createdBy\` ON \`Lead\`.\`created_by\` = \`createdBy\`.\`id\` 
-            LEFT JOIN \`lead_product\` AS \`leadProducts\` ON \`Lead\`.\`id\` = \`leadProducts\`.\`lead_id\` 
-            LEFT JOIN \`products\` AS \`products\` ON \`leadProducts\`.\`product_id\` = \`products\`.\`id\`
-            LEFT JOIN \`call_logs\` AS \`callLogs\` ON \`Lead\`.\`id\` = \`callLogs\`.\`type_id\` AND \`callLogs\`.\`type\` = 'lead'
-            ${whereBlock} 
-            LIMIT :limit OFFSET :offset
+            SELECT \`sub\`.id
+                FROM (
+                    SELECT DISTINCT \`Lead\`.id, \`Lead\`.createdAt
+                    FROM \`leads\` AS \`Lead\`
+                    LEFT JOIN \`users\` AS \`assignedTo\` ON \`Lead\`.\`assigned_to\` = \`assignedTo\`.\`id\` 
+                    LEFT JOIN \`users\` AS \`assignedBy\` ON \`Lead\`.\`assigned_by\` = \`assignedBy\`.\`id\` 
+                    LEFT JOIN \`users\` AS \`fvAssignedTo\` ON \`Lead\`.\`fv_assigned_to\` = \`fvAssignedTo\`.\`id\` 
+                    LEFT JOIN \`users\` AS \`fvAssignedBy\` ON \`Lead\`.\`fv_assigned_by\` = \`fvAssignedBy\`.\`id\` 
+                    LEFT JOIN \`users\` AS \`createdBy\` ON \`Lead\`.\`created_by\` = \`createdBy\`.\`id\` 
+                    LEFT JOIN \`lead_product\` AS \`leadProducts\` ON \`Lead\`.\`id\` = \`leadProducts\`.\`lead_id\` 
+                    LEFT JOIN \`products\` AS \`products\` ON \`leadProducts\`.\`product_id\` = \`products\`.\`id\`
+                    LEFT JOIN \`call_logs\` AS \`callLogs\` ON \`Lead\`.\`id\` = \`callLogs\`.\`type_id\` AND \`callLogs\`.\`type\` = 'lead'
+                    ${whereBlock} 
+                    ORDER BY \`${sortBy.includes('.') ? sortBy.split('.')[0] : 'Lead'}\`.\`${sortBy.includes('.') ? sortBy.split('.')[1] : sortBy}\` ${sortOrder}
+                    LIMIT :limit OFFSET :offset
+                ) AS \`sub\`
         `;
         const results = await sequelize.query(rawQuery, {
             type: sequelize.QueryTypes.SELECT,
