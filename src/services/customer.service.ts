@@ -8,10 +8,12 @@ import { AddressService } from "./address.service";
 import { CustomerProductService } from './customer.product.service';
 import { LeadService } from "./lead.service";
 import CustomCategory from "../models/custom.category";
+import { EntityTagService } from "./entity.tag.service";
 
 const logsService = new SystemLogsService();
 const addressService = new AddressService();
 const leadService = new LeadService();
+const entityTagService = new EntityTagService();
 
 export class CustomerService {
     public customerRepository: CustomerRepository;
@@ -48,52 +50,67 @@ export class CustomerService {
     }
     public async create(data: any) {
         try {
+            const { user, ipAddress, userAgent, tags = [] } = data;
+
             // Step 1: Create customer
             const customer = await this.customerRepository.create(data);
             if (!customer) throw new Error("Customer not created");
-            // Step 2: Prepare and create billing address
-            const billingAddressData = {
+
+            // Step 2: Create billing address
+            const billingAddress = await addressService.create('billing', {
                 address: customer.address || '',
                 city: customer.city || '',
                 state: customer.state || '',
                 country: customer.country || '',
                 zipcode: customer.zipcode || '',
                 customer_id: customer.id
-            };
-
-            const billingAddress = await addressService.create('billing', billingAddressData);
+            });
             if (!billingAddress) throw new Error("Billing address not created");
 
-            // Step 3: Log billing address creation
+            // Step 3: Log actions
             await this.logsService.create({
-                actioned_by: data.user?.id,
+                actioned_by: user?.id,
                 type: this.addressModule,
                 type_id: billingAddress.id,
                 action: ACTION.CREATE,
-                data: billingAddressData,
-                ip_address: data.ipAddress,
-                user_agent: data.userAgent,
+                data: billingAddress,
+                ip_address: ipAddress,
+                user_agent: userAgent,
                 message: 'Billing address created successfully',
             });
 
-            // Step 4: Log customer creation
             await this.logsService.create({
-                actioned_by: data.user?.id,
+                actioned_by: user?.id,
                 type: this.module,
                 type_id: customer.id,
                 action: ACTION.CREATE,
                 data,
-                ip_address: data.ipAddress,
-                user_agent: data.userAgent,
+                ip_address: ipAddress,
+                user_agent: userAgent,
                 message: 'Customer created successfully',
             });
 
+            // Step 4: Remove old tags if any
+            await entityTagService.deleteByEntityId(customer.id, this.module, data);
+
+            // Step 5: Create tags if provided
+            if (Array.isArray(tags) && tags.length > 0) {
+                const tagData = tags.map((tagId: number) => ({
+                    entity: this.module,
+                    entity_id: customer.id,
+                    tag_id: tagId
+                }));
+                await entityTagService.bulkCreate(tagData);
+            }
+
             return customer;
+
         } catch (error: any) {
             log.error("Error in CustomerService create method", error);
-            throw new Error(error?.message || "Something went wrong during customer creation");
+            throw new Error(error?.message || "Customer creation failed");
         }
     }
+
 
     public async update(id: number, data: any) {
         try {
@@ -112,6 +129,22 @@ export class CustomerService {
                     message: 'Customer updated successfully'
                 }
                 await this.logsService.create(logData);
+            }
+
+            //Step 5: Delete entity tags if exist
+            await entityTagService.deleteByEntityId(id, this.module, data);
+
+            // Step 5: Handle tags if provided
+            if (data?.tags && Array.isArray(data.tags) && data.tags.length > 0) {
+                const tagData = data.tags.map((tagId: number) => ({
+                    entity_type: 'customer',
+                    entity_id: id,
+                    tag_id: tagId,
+                }));
+                tagData.ipAddress = data.ipAddress;
+                tagData.userAgent = data.userAgent;
+                tagData.user = data.user;
+                await entityTagService.bulkCreate(tagData);
             }
             return result;
         } catch (error: Error | any) {
@@ -198,7 +231,7 @@ export class CustomerService {
             if (!result) {
                 throw new Error("Product not found");
             } else {
-                const {id, customer_id} = result;
+                const { id, customer_id } = result;
                 const logData = {
                     actioned_by: data.user.id,
                     type: 'customer_product',

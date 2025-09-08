@@ -11,6 +11,8 @@ import { SubscriptionTicket } from '../models/subscription.ticket';
 import Subscription from '../models/subscription';
 import { Sequelize } from 'sequelize-typescript';
 import CustomCategory from '../models/custom.category';
+import { Tags } from '../models/tags';
+import { EntityTags } from '../models/entity.tag';
 
 export class BaseService {
     constructor() { }
@@ -35,6 +37,10 @@ export class BaseService {
 
             if (model === Customer && fieldName === 'product_id') {
                 return await this.getCustomerProductsBySearch(searchTerm);
+            }
+
+            if (model === Customer && fieldName === 'tags') {
+                return await this.getCustomerTagsBySearch(searchTerm);
             }
 
 
@@ -160,6 +166,42 @@ export class BaseService {
         return customerProducts.map((cp: any) => ({
             id: cp.id,
             name: cp['product.name'] || 'Unknown',
+        }));
+    }
+
+    private static getCustomerTagsBySearch = async (searchTerm: string) => {
+
+        const matchedTags = await Tags.findAll({
+            where: {
+                name: { [Op.like]: `%${searchTerm}%` },
+            },
+            attributes: ['id', 'name'],
+            raw: true,
+        });
+
+        const tagIds = matchedTags.map(p => p.id);
+        if (tagIds.length === 0) return [];
+
+        const where: any = {
+            tag_id: { [Op.in]: tagIds },
+        };
+
+        const customerTags = await EntityTags.findAll({
+            where,
+            include: [
+                {
+                    model: Tags,
+                    as: 'tags',
+                    attributes: ['name'],
+                }
+            ],
+            attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('tag_id')), 'id']],
+            raw: true,
+        });
+
+        return customerTags.map((cp: any) => ({
+            id: cp.id,
+            name: cp['tags.name'] || 'Unknown',
         }));
     }
 

@@ -15,7 +15,7 @@ import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { log } from '../config/logger.config';
 import { Op, fn, col, where as sequelizeWhere, literal } from 'sequelize';
-import { applyFilters } from "../utils/filters.helper";
+import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
 import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
 import { sendEmail } from "../email/send.email";
@@ -24,6 +24,8 @@ import database from "../config/database";
 import FieldVisit from "../models/field.visit";
 import { Sequelize } from "sequelize-typescript";
 import CustomCategory from "../models/custom.category";
+import { EntityTags } from "../models/entity.tag";
+import { Tags } from "../models/tags";
 
 export interface RowData {
     company: string,
@@ -79,17 +81,17 @@ export class CustomerRepository extends BaseRepository<Customer> {
             }
 
             if (filters['start_date'] && filters['end_date']) {
-                const startDate = new Date(filters['start_date']);
-                const endDate = new Date(filters['end_date']);
-
-                // Ensure full end of the day is included
-                endDate.setHours(23, 59, 59, 999);
-
-                whereClause.createdAt = {
-                    [Op.gte]: startDate,
-                    [Op.lte]: endDate,
+                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+            }
+            if (filters['tags']) {
+                const tagIds = Array.isArray(filters['tags'])
+                    ? filters['tags']
+                    : filters['tags'].split(',').map((id: string) => id.trim());
+                whereClause['$entityTags.tags.id$'] = {
+                    [Op.in]: tagIds
                 };
             }
+
             const totalRecords = await Customer.count();
             // Handle order status filtering
             if (order === 'active' || order === 'expired' || order === 'inactive') {
@@ -112,6 +114,22 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     };
                 }
             }
+
+            const entityTagsInclude = {
+                model: EntityTags,
+                as: 'entityTags',
+                attributes: ['id'],
+                required: filters['tags'] ? true : false, // Important to use true when filtering
+                include: [
+                    {
+                        model: Tags,
+                        as: 'tags',
+                        attributes: ['id', 'name'],
+                        required: filters['tags'] ? true : false
+                    }
+                ]
+            };
+
             const includeClause = [
                 { model: BillingAddress, required: false },
                 { model: ShippingAddress, required: false },
@@ -133,7 +151,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     model: CustomCategory,
                     as: 'customCategory',
                     attributes: ['id', 'name']
-                }
+                },
+                entityTagsInclude
             ];
 
             const filteredRecords = await Customer.count({
@@ -263,7 +282,15 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         model: CustomCategory,
                         as: 'customCategory',
                         attributes: ['id', 'name']
-                    }
+                    },
+                    {
+                        model: EntityTags,
+                        as: 'entityTags',
+                        attributes: ['id'],
+                        include: [
+                            { model: Tags, as: 'tags', attributes: ['id', 'name'] }
+                        ]
+                    },
                 ],
             });
 
@@ -272,6 +299,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             // Convert to plain JSON
             const customerJson = customer.toJSON();
 
+            customerJson.tags = customerJson.entityTags?.map((et: any) => et.tags?.id).filter(Boolean);
             // Safely enrich products
             customerJson.products = customerJson.products?.map((cp: any) => {
                 const hasExpiryDate = cp.expiry_date !== null;
@@ -279,6 +307,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 return {
                     ...cp,
                     can_be_renewed: hasExpiryDate && (!cp.renewals || cp.renewals.length === 0),
+
                 };
             });
 
