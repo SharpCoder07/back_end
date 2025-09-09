@@ -3,6 +3,7 @@ import User from './user';
 import Product from './product';
 import CallLogs from './call.logs';
 import { toSentenceCase } from '../utils/sentence.case.format';
+import { EntityTags } from './entity.tag';
 
 @Table({
   tableName: 'profilings',
@@ -182,6 +183,9 @@ export class Profiling extends Model<Profiling> {
       constraints: false,
     })
     callLogs!: CallLogs[];
+
+    @HasMany(() => EntityTags, { as: 'entityTags', foreignKey: 'entity_id',  scope: { entity_type: 'profiling' }, constraints: false, onDelete: "no action" })
+    entityTags!: EntityTags[];
 
   @BeforeCreate
   static setCreatedBy(instance: Profiling, options: any) {
