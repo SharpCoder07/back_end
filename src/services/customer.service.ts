@@ -93,12 +93,15 @@ export class CustomerService {
             await entityTagService.deleteByEntityId(customer.id, this.module, data);
 
             // Step 5: Create tags if provided
-            if (Array.isArray(tags) && tags.length > 0) {
+            if (data?.tags && Array.isArray(data?.tags) && data?.tags?.length > 0) {
                 const tagData = tags.map((tagId: number) => ({
                     entity_type: this.module,
                     entity_id: customer.id,
                     tag_id: tagId
                 }));
+                tagData.ipAddress = data.ipAddress;
+                tagData.userAgent = data.userAgent;
+                tagData.user = data.user;
                 await entityTagService.bulkCreate(tagData);
             }
 
