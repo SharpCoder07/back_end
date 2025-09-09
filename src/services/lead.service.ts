@@ -5,8 +5,10 @@ import { log } from "../config/logger.config";
 import { BaseService } from "./base.service";
 import { Lead } from "../models/lead";
 import { Response } from "express";
+import { EntityTagService } from "./entity.tag.service";
 
 const logsService = new SystemLogsService();
+const entityTagService = new EntityTagService();
 export class LeadService {
     private module = 'lead';
     private leadRepository: LeadRepository
@@ -25,7 +27,7 @@ export class LeadService {
 
     async create(data: any) {
         try {
-            
+            const { tags = [] } = data;
             const result = await this.leadRepository.create({ ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null });
             if (!result) {
                throw new Error("Lead not created");
@@ -42,6 +44,16 @@ export class LeadService {
                 }
                 await logsService.create(logData);
             }
+             await entityTagService.deleteByEntityId(result.id, this.module, data);
+
+             if (Array.isArray(tags) && tags.length > 0) {
+                const tagData = tags.map((tagId: number) => ({
+                    entity: this.module,
+                    entity_id: result.id,
+                    tag_id: tagId
+                }));
+                await entityTagService.bulkCreate(tagData);
+            }
             return result;
         } catch (error: any) {
             log.error("Error in LeadService create method", error);
@@ -51,6 +63,7 @@ export class LeadService {
 
     async update(id: number, data: any) {
         try {
+            const { tags = [] } = data;
             const result = await this.leadRepository.update(id, { ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null  });
             if (!result) {
                 throw new Error("Lead not updated");
@@ -67,6 +80,19 @@ export class LeadService {
                 }
                 await logsService.create(logData);
             }
+            await entityTagService.deleteByEntityId(id, this.module, data);
+              if (data?.tags && Array.isArray(data.tags) && data.tags.length > 0) {
+                const tagData = data.tags.map((tagId: number) => ({
+                    entity_type: this.module,
+                    entity_id: id,
+                    tag_id: tagId,
+                }));
+                tagData.ipAddress = data.ipAddress;
+                tagData.userAgent = data.userAgent;
+                tagData.user = data.user;
+                await entityTagService.bulkCreate(tagData);
+            }
+
             return result;
         } catch (error: any) {
             log.error("Error in LeadService update method", error);
@@ -92,6 +118,9 @@ export class LeadService {
                 }
                 await logsService.create(logData);
             }
+             await entityTagService.deleteByEntityId(id, this.module, data);
+
+
             return result;
         } catch (error: any) {
             log.error("Error in LeadService delete method", error);

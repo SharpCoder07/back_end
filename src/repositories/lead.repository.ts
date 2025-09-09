@@ -19,6 +19,8 @@ import { Sequelize } from "sequelize-typescript";
 import Employee from "../models/employee";
 import sequelize from "sequelize";
 import { inspect } from "util";
+import { EntityTags } from "../models/entity.tag";
+import { Tags } from "../models/tags";
 
 export interface RowData {
     name?: string;
@@ -64,6 +66,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
                         { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                         { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
+                        { model: EntityTags, as: 'entityTags', attributes: ['id'], include: [{ model: Tags, as: 'tags', attributes: ['id', 'name'] }] },
                     ]
                 });
             if (!result) {

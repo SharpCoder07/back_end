@@ -12,7 +12,6 @@ import { EntityTagService } from "./entity.tag.service";
 
 const logsService = new SystemLogsService();
 const addressService = new AddressService();
-const leadService = new LeadService();
 const entityTagService = new EntityTagService();
 
 export class CustomerService {
@@ -137,7 +136,7 @@ export class CustomerService {
             // Step 5: Handle tags if provided
             if (data?.tags && Array.isArray(data.tags) && data.tags.length > 0) {
                 const tagData = data.tags.map((tagId: number) => ({
-                    entity_type: 'customer',
+                    entity_type: this.module,
                     entity_id: id,
                     tag_id: tagId,
                 }));
