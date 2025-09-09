@@ -13,6 +13,8 @@ import { Sequelize } from 'sequelize-typescript';
 import CustomCategory from '../models/custom.category';
 import { Tags } from '../models/tags';
 import { EntityTags } from '../models/entity.tag';
+import { Lead } from '../models/lead';
+import { Profiling } from '../models/profiling';
 
 export class BaseService {
     constructor() { }
@@ -39,10 +41,25 @@ export class BaseService {
                 return await this.getCustomerProductsBySearch(searchTerm);
             }
 
-            if (model === Customer && fieldName === 'tags') {
-                return await this.getCustomerTagsBySearch(searchTerm);
-            }
+            if (fieldName === 'tags') {
+                let entityType = '';
 
+                switch (model) {
+                    case Customer:
+                        entityType = 'customer';
+                        break;
+                    case Lead:
+                        entityType = 'lead';
+                        break;
+                    case Profiling:
+                        entityType = 'profiling';
+                        break;
+                }
+
+                if (entityType) {
+                    return await this.getTagsBySearch(searchTerm, entityType);
+                }
+            }
 
             // Map field to proper model/column
             switch (fieldName) {
@@ -123,7 +140,7 @@ export class BaseService {
                 group: [fieldName],
                 raw: true,
                 ...(includeOptions.length > 0 ? { include: includeOptions } : {}),
-                logging:true
+                logging: true
             });
             console.log("Filter Result is ", results);
             return results;
@@ -169,8 +186,7 @@ export class BaseService {
         }));
     }
 
-    private static getCustomerTagsBySearch = async (searchTerm: string) => {
-
+    private static getTagsBySearch = async (searchTerm: string, entityType: string) => {
         const matchedTags = await Tags.findAll({
             where: {
                 name: { [Op.like]: `%${searchTerm}%` },
@@ -183,10 +199,11 @@ export class BaseService {
         if (tagIds.length === 0) return [];
 
         const where: any = {
+            entity_type: entityType,
             tag_id: { [Op.in]: tagIds },
         };
 
-        const customerTags = await EntityTags.findAll({
+        const entityTags = await EntityTags.findAll({
             where,
             include: [
                 {
@@ -199,10 +216,9 @@ export class BaseService {
             raw: true,
         });
 
-        return customerTags.map((cp: any) => ({
-            id: cp.id,
-            name: cp['tags.name'] || 'Unknown',
+        return entityTags.map((et: any) => ({
+            id: et.id,
+            name: et['tags.name'] || 'Unknown',
         }));
-    }
-
+    };
 }

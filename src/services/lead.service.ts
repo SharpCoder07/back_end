@@ -46,12 +46,15 @@ export class LeadService {
             }
              await entityTagService.deleteByEntityId(result.id, this.module, data);
 
-             if (Array.isArray(tags) && tags.length > 0) {
+             if (data?.tags && Array.isArray(data?.tags) && data?.tags?.length > 0) {
                 const tagData = tags.map((tagId: number) => ({
-                    entity: this.module,
+                    entity_type: this.module,
                     entity_id: result.id,
                     tag_id: tagId
                 }));
+                tagData.ipAddress = data.ipAddress;
+                tagData.userAgent = data.userAgent;
+                tagData.user = data.user;
                 await entityTagService.bulkCreate(tagData);
             }
             return result;
@@ -63,7 +66,6 @@ export class LeadService {
 
     async update(id: number, data: any) {
         try {
-            const { tags = [] } = data;
             const result = await this.leadRepository.update(id, { ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null  });
             if (!result) {
                 throw new Error("Lead not updated");

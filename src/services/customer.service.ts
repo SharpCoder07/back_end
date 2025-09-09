@@ -95,7 +95,7 @@ export class CustomerService {
             // Step 5: Create tags if provided
             if (Array.isArray(tags) && tags.length > 0) {
                 const tagData = tags.map((tagId: number) => ({
-                    entity: this.module,
+                    entity_type: this.module,
                     entity_id: customer.id,
                     tag_id: tagId
                 }));
@@ -109,7 +109,6 @@ export class CustomerService {
             throw new Error(error?.message || "Customer creation failed");
         }
     }
-
 
     public async update(id: number, data: any) {
         try {
