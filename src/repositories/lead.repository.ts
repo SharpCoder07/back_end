@@ -73,7 +73,10 @@ export class LeadRepository extends BaseRepository<Lead> {
                 return false;
             }
 
-            return result;
+            const leadJson = result.toJSON() as any;
+            leadJson.tags = leadJson.entityTags?.map((et:any) => et.tags.id).filter(Boolean);
+
+            return leadJson;
         } catch (error: Error | any) {
             log.error("Error in fetching leads", error);
             throw new Error(error.message);

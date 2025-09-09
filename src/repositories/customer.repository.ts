@@ -135,6 +135,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 as: 'entityTags',
                 attributes: ['id'],
                 required: !!filters.tags, // only filter if tags are provided
+                separate: true,
                 include: [
                     {
                         model: Tags,
