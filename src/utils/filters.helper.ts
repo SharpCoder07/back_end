@@ -1,9 +1,14 @@
 import { Op } from 'sequelize';
 
-export function applyFilters(filters: any, whereClause: any, allowedFilters: any, filterColumnName?: string): void {
+export function applyFilters(filters: any, whereClause: any, allowedFilters: any, extraFields: string[] = []): void {
   if (filters) {
-    Object.keys(filters).forEach((key: any) => {
-      if (allowedFilters.includes(key) && key !== filterColumnName && filters[key] !== undefined && filters[key] !== '') {
+    Object.keys(filters).forEach((key) => {
+      if (
+        allowedFilters.includes(key) &&
+        !extraFields.includes(key) &&
+        filters[key] !== undefined &&
+        filters[key] !== ''
+      ) {
         whereClause[key] = filters[key];
       }
     });

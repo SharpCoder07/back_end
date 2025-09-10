@@ -18,7 +18,8 @@ import { Response } from "express";
 import { Sequelize } from "sequelize-typescript";
 import Employee from "../models/employee";
 import sequelize from "sequelize";
-import { inspect } from "util";
+import { EntityTags } from "../models/entity.tag";
+import { Tags } from "../models/tags";
 
 export interface RowData {
     name?: string;
@@ -26,7 +27,6 @@ export interface RowData {
     email?: string;
     phone?: string;
     value?: string;
-    tags?: string;
     address?: string;
     city?: string;
     state?: string;
@@ -64,13 +64,17 @@ export class LeadRepository extends BaseRepository<Lead> {
                         { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
                         { model: User, as: 'createdBy', attributes: ['id', 'name'] },
                         { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] },
+                        { model: EntityTags, as: 'entityTags', attributes: ['id'], include: [{ model: Tags, as: 'tags', attributes: ['id', 'name'] }] },
                     ]
                 });
             if (!result) {
                 return false;
             }
 
-            return result;
+            const leadJson = result.toJSON() as any;
+            leadJson.tags = leadJson.entityTags?.map((et: any) => et.tags.id).filter(Boolean);
+
+            return leadJson;
         } catch (error: Error | any) {
             log.error("Error in fetching leads", error);
             throw new Error(error.message);
@@ -147,7 +151,6 @@ export class LeadRepository extends BaseRepository<Lead> {
                     email: row["Email"] || row['email'] || null,
                     phone: row["Phone"] || row['phone'] || null,
                     value: row["Value"] || row['value'] || null,
-                    tags: row["Tags"] || row['tags'] || null,
                     source: row["Source"] || row['source'] || null,
                     address: row["Address"] || row['address'] || null,
                     city: row["City"] || row['city'] || null,
@@ -194,15 +197,41 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] }
             ];
 
+            const entityTagsInclude = {
+                model: EntityTags,
+                as: 'entityTags',
+                attributes: ['id'],
+                required: !!filters.tags, // only filter if tags are provided
+                separate: !filters.tags,
+                include: [
+                    {
+                        model: Tags,
+                        as: 'tags',
+                        attributes: ['id', 'name'],
+                        required: !!filters.tags,
+                        where: filters.tags
+                            ? {
+                                id: {
+                                    [Op.in]: Array.isArray(filters.tags)
+                                        ? filters.tags
+                                        : filters.tags.split(',').map((id: string) => id.trim())
+                                }
+                            }
+                            : undefined
+                    }
+                ]
+            };
+
             const allIncludeClause: Includeable[] = [
-            ...includeClause,
-            {
-                model: CallLogs,
-                as: 'callLogs',
-                attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
-                separate: true,
-                limit: 1,
-            }
+                ...includeClause,
+                entityTagsInclude,
+                {
+                    model: CallLogs,
+                    as: 'callLogs',
+                    attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
+                    separate: true,
+                    limit: 1,
+                }
             ];
             let whereClause: any = {};
             if (company) {
@@ -210,7 +239,7 @@ export class LeadRepository extends BaseRepository<Lead> {
             }
             const searchFields = [
                 '$Lead.name$', '$Lead.email$', '$Lead.phone$', '$Lead.company$', '$Lead.value$', '$Lead.department$', '$Lead.designation$',
-                '$Lead.website$', '$Lead.address$', '$Lead.zipcode$', '$Lead.city$', '$Lead.state$', '$Lead.country$', '$Lead.tags$',
+                '$Lead.website$', '$Lead.address$', '$Lead.zipcode$', '$Lead.city$', '$Lead.state$', '$Lead.country$',
                 '$Lead.source$', '$Lead.status$', '$assignedTo.name$', '$assignedBy.name$',
                 '$createdBy.name$', '$products.name$'
             ];
@@ -241,9 +270,9 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             if (filters) {
                 Object.keys(filters).forEach((key: any) => {
-                if (LeadAllowedFields.includes(key)) {
-                    whereClause[`$Lead.${key}$`] = filters[key];
-                }
+                    if (LeadAllowedFields.includes(key) && !extraLeadFields.includes(key)) {
+                        whereClause[`$Lead.${key}$`] = filters[key];
+                    }
                 });
             }
 
@@ -328,7 +357,7 @@ export class LeadRepository extends BaseRepository<Lead> {
     }): Promise<number[] | string[]> {
         const queryGenerator = sequelize.getQueryInterface().queryGenerator;
         let whereSQL = queryGenerator.getWhereConditions(whereClause);
-        whereSQL =  whereSQL.trim().length > 0 ? `(${whereSQL}) AND \`Lead\`.\`deletedAt\` IS NULL` : `\`Lead\`.\`deletedAt\` IS NULL`;;
+        whereSQL = whereSQL.trim().length > 0 ? `(${whereSQL}) AND \`Lead\`.\`deletedAt\` IS NULL` : `\`Lead\`.\`deletedAt\` IS NULL`;;
         const whereBlock = `WHERE ${whereSQL}`;
         const rawQuery = `
             SELECT \`sub\`.id

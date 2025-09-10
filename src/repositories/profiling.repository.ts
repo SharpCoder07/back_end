@@ -2,17 +2,19 @@ import { Profiling } from "../models/profiling";
 import { BaseRepository } from "./base/base.repository";
 import * as xlsx from 'xlsx';
 import { Includeable, Op } from 'sequelize';
-import { applyFilters } from "../utils/filters.helper";
+import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
 import { log } from "../config/logger.config";
 import User from "../models/user";
 import Product from "../models/product";
-import { LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from '../utils/enum.data';
+import { ExtraProflingFields, LIMIT, OFFSET, ProfilingAllowedFields, SORT_BY, SORT_ORDER } from '../utils/enum.data';
 import { hasPermission, hasRolePermission } from "../utils/user.helper";
 import CallLogs from "../models/call.logs";
 import Customer from "../models/customer";
 import { Sequelize } from "sequelize-typescript";
 import { Lead } from "../models/lead";
 import { LeadService } from "../services/lead.service";
+import { EntityTags } from "../models/entity.tag";
+import { Tags } from "../models/tags";
 
 export interface RowData {
     name?: string;
@@ -70,12 +72,21 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                         as: 'product',
                         attributes: ['id', 'name']
                     },
+                    {
+                        model: EntityTags,
+                        as: 'entityTags',
+                        attributes: ['id'],
+                        include: [{ model: Tags, as: 'tags', attributes: ['id', 'name'] }]
+                    }
                 ]
             });
             if (!result) {
                 return false;
             }
-            return result;
+            const profilingJson = result.toJSON() as any;
+            profilingJson.tags = profilingJson.entityTags?.map((et: any) => et.tags.id).filter(Boolean);
+
+            return profilingJson;
         } catch (error: Error | any) {
             log.error('Fetch Profiling Error:', error);
             throw new Error(error.message);
@@ -230,9 +241,9 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 };
             }
             if (filters) {
-                applyFilters(filters, whereClause, ProfilingAllowedFields);
+                applyFilters(filters, whereClause, ProfilingAllowedFields, ExtraProflingFields);
             }
-            if (filters['start_date'] ) {
+            if (filters['start_date']) {
                 const startDate = new Date(filters['start_date']);
                 const endDate = new Date();
                 // Ensure full end of the day is included
@@ -243,14 +254,14 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 };
             }
             if (filters['start_date'] && filters['end_date']) {
-                const startDate = new Date(filters['start_date']);
-                const endDate = new Date(filters['end_date']);
-                // Ensure full end of the day is included
-                endDate.setHours(23, 59, 59, 999);
-                whereClause.createdAt = {
-                    [Op.gte]: startDate,
-                    [Op.lte]: endDate,
-                };
+                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+            }
+
+            if (filters['assignment_status'] === 'assign') {
+                whereClause.assigned_to = { [Op.ne]: null };
+            }
+            if (filters['assignment_status'] === 'unassign') {
+                whereClause.assigned_to = { [Op.eq]: null };
             }
 
             const includeClause = [
@@ -284,8 +295,31 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     attributes: ['id', 'name']
                 },
             ]
+
+            const entityTagsInclude = {
+                model: EntityTags,
+                as: 'entityTags',
+                attributes: ['id'],
+                include: [
+                    {
+                        model: Tags,
+                        as: 'tags',
+                        attributes: ['id', 'name'],
+                        where: filters.tags
+                            ? {
+                                id: {
+                                    [Op.in]: Array.isArray(filters.tags)
+                                        ? filters.tags
+                                        : filters.tags.split(',').map((id: string) => id.trim())
+                                }
+                            }
+                            : undefined
+                    }
+                ]
+            };
             const callLogsInclude: Includeable[] = [
                 ...includeClause,
+                entityTagsInclude,
                 {
                     model: CallLogs,
                     as: 'callLogs',
@@ -444,7 +478,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
     public async getCompanies(params: any) {
 
         try {
-            const {search = '', limit, offset, sortBy = 'company', sortOrder = SORT_ORDER} = params;
+            const { search = '', limit, offset, sortBy = 'company', sortOrder = SORT_ORDER } = params;
             const whereClause: any = search
                 ? {
                     company: { [Op.like]: `%${search}%` }

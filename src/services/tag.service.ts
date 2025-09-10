@@ -20,6 +20,16 @@ export class TagService {
         try {
             return this.tagsRepository.get(id, { attributes });
         } catch (error: any) {
+            console.error('Error in TagService.get:', error);
+            throw error;
+        }
+    }
+
+    public list = async (search: string) => {
+        try {
+            return this.tagsRepository.list(search);
+        } catch (error: any) {
+            console.error('Error in TagService.list:', error);
             throw error;
         }
     }
@@ -44,7 +54,8 @@ export class TagService {
             }
             return result;
         } catch (error: any) {
-            throw new Error(error.message);
+            console.error('Error in TagService.create:', error);
+            throw error;
         }
     }
     public update = async (id: number, data: any) => {
@@ -67,7 +78,8 @@ export class TagService {
             }
             return result;
         } catch (error: any) {
-            throw new Error(error.message);
+            console.error('Error in TagService.update:', error);
+            throw error;
         }
     }
 
@@ -91,7 +103,8 @@ export class TagService {
             }
             return result;
         } catch (error: any) {
-            throw new Error(error.message);
+            console.error('Error in TagService.delete:', error);
+            throw error;
         }
     }
 }

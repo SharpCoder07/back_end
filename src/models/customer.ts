@@ -10,6 +10,7 @@ import { ProductTicket } from './product.ticket';
 import FieldVisit from './field.visit';
 import { toSentenceCase } from '../utils/sentence.case.format';
 import CustomCategory from './custom.category';
+import { EntityTags } from './entity.tag';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -89,12 +90,12 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(255), field: "specify_other" })
     specify_other!: string;
 
-    @Column({ type: DataType.JSON, allowNull: true })
-    public tags!: string[] | null;
+    // @Column({ type: DataType.JSON, allowNull: true })
+    // public tags!: string[] | null;
 
-    public getTags(): string[] | null {
-        return this.tags;
-    }
+    // public getTags(): string[] | null {
+    //     return this.tags;
+    // }
 
     @AllowNull(true)
     @Column({ type: DataType.ENUM('active','inactive', 'blacklisted'), field: "status", defaultValue: 'active' })
@@ -145,7 +146,10 @@ export default class Customer extends Model {
 
 
     @HasMany(() => FieldVisit, { as: 'fieldVisits', foreignKey: 'customer_id' })
-    fieldVisits!: FieldVisit;
+    fieldVisits!: FieldVisit[];
+
+    @HasMany(() => EntityTags, { as: 'entityTags', foreignKey: 'entity_id',  scope: { entity_type: 'customer' }, constraints: false, onDelete: "no action" })
+    entityTags!: EntityTags[];
 
     @BeforeCreate
     @BeforeUpdate

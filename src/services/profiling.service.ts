@@ -5,6 +5,10 @@ import { ProductService } from "./product.service";
 import { log } from '../config/logger.config';
 import { Profiling } from "../models/profiling";
 import { BaseService } from "./base.service";
+import { EntityTagService } from "./entity.tag.service";
+
+const entityTagService = new EntityTagService();
+
 export class ProfilingService {
     private readonly module = 'profiling';
     protected productService = new ProductService();
@@ -22,7 +26,8 @@ export class ProfilingService {
     }
     public async create(data: any) {
         try {
-            const result = await this.repository.create({ ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null   });
+            const { tags = [] } = data;
+            const result = await this.repository.create({ ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null });
             if (!result) {
                 throw new Error("Profiling not created");
             } else {
@@ -39,6 +44,19 @@ export class ProfilingService {
 
                 await this.logsService.create(logData);
             }
+            await entityTagService.deleteByEntityId(result.id, this.module, data);
+
+            if (data?.tags && Array.isArray(data?.tags) && data?.tags?.length > 0) {
+                const tagData = tags.map((tagId: number) => ({
+                    entity_type: this.module,
+                    entity_id: result.id,
+                    tag_id: tagId
+                }));
+                tagData.ipAddress = data.ipAddress;
+                tagData.userAgent = data.userAgent;
+                tagData.user = data.user;
+                await entityTagService.bulkCreate(tagData);
+            }
             return result;
         } catch (error: any) {
             log.error("Error in ProfilingService create method", error);
@@ -47,7 +65,7 @@ export class ProfilingService {
     }
     public async update(id: number, data: any) {
         try {
-            const result = await this.repository.update(id, {  ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null   });
+            const result = await this.repository.update(id, { ...data, assigned_by: data.assigned_to ? data.user.id : null, fv_assigned_by: data.fv_assigned_to ? data.user.id : null });
             if (!result) {
                 return false;
             } else {
@@ -63,6 +81,18 @@ export class ProfilingService {
                 }
                 await this.logsService.create(logData);
 
+            }
+            await entityTagService.deleteByEntityId(id, this.module, data);
+            if (data?.tags && Array.isArray(data.tags) && data.tags.length > 0) {
+                const tagData = data.tags.map((tagId: number) => ({
+                    entity_type: this.module,
+                    entity_id: id,
+                    tag_id: tagId,
+                }));
+                tagData.ipAddress = data.ipAddress;
+                tagData.userAgent = data.userAgent;
+                tagData.user = data.user;
+                await entityTagService.bulkCreate(tagData);
             }
             return result;
         } catch (error: any) {
