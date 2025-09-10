@@ -40,8 +40,8 @@ export interface RowData {
     address: string,
     zipcode: string,
 }
-const planservice = new PlansService();
 export class CustomerRepository extends BaseRepository<Customer> {
+    private plansService: PlansService = new PlansService();
     public async findAll(params: any): Promise<any> {
         const { search, filters = {}, limit, offset, sortBy, sortOrder, groupBy, order } = params;
         const pageLimit = parseInt(limit) || LIMIT;
@@ -101,72 +101,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             ];
             const now = new Date();
             // --- Include products with filters ---
-            const productInclude: any = {
-                model: CustomerProduct,
-                as: 'products',
-                attributes: ['id', 'product_id', 'start_date', 'expiry_date'],
-                required: false,
-            };
-
-            productInclude.where = {};
-            if (filters.product_id) {
-                 whereClause['$products.product_id$'] = filters['product_id'];
-            }
-
-            if (order && !filters['product_id']) {
-                switch (order) {
-                    case 'all':
-                        productInclude.required = false;
-                        productInclude.separate = true; // keep separate for pagination
-                        break;
-
-                    case 'subscription':
-                        productInclude.required = true;
-                        productInclude.separate = false;
-                        productInclude.where = {
-                            start_date: { [Op.lte]: now },
-                            expiry_date: { [Op.gt]: now }
-                        };
-                        break;
-
-                    case 'perpetual':
-                        productInclude.required = true;
-                        productInclude.separate = false;
-                        productInclude.where = {
-                            start_date: { [Op.is]: null },
-                            expiry_date: { [Op.is]: null }
-                        };
-                        break;
-
-                    case 'active':
-                        productInclude.required = true;
-                        productInclude.separate = false;
-                        productInclude.where = {
-                            [Op.or]: [
-                                { start_date: { [Op.lte]: now }, expiry_date: { [Op.gt]: now } },
-                                { start_date: { [Op.is]: null }, expiry_date: { [Op.is]: null } }
-                            ]
-                        };
-                        break;
-
-                    case 'expired':
-                        productInclude.required = true;
-                        productInclude.separate = false;
-                        productInclude.where = { expiry_date: { [Op.lt]: now } };
-                        break;
-
-                    case 'unpurchased':
-                        productInclude.required = false;
-                        productInclude.separate = false; // fetch separately for pagination
-                        whereClause['$products.id$'] = { [Op.is]: null };
-                        break;
-
-                    default:
-                        productInclude.required = false;
-                        productInclude.separate = true;
-                        break;
-                }
-            }
+            const productInclude = this.buildProductIncludeOrder(order, now, filters, whereClause);
             includeClause.push(productInclude);
 
             // --- Include tags with filters ---
@@ -236,6 +171,75 @@ export class CustomerRepository extends BaseRepository<Customer> {
         }
     }
 
+    private buildProductIncludeOrder(order: string, now: Date, filters: any, whereClause: any): any {
+        const productInclude: any = {
+            model: CustomerProduct,
+            as: 'products',
+            attributes: ['id', 'product_id', 'start_date', 'expiry_date'],
+            required: false,
+        };
+
+        productInclude.where = {};
+        if (filters.product_id) {
+            whereClause['$products.product_id$'] = filters['product_id'];
+        }
+
+        if (order && !filters['product_id']) {
+            switch (order) {
+                case 'all':
+                    productInclude.required = false;
+                    productInclude.separate = true; // keep separate for pagination
+                    break;
+
+                case 'subscription':
+                    productInclude.required = true;
+                    productInclude.separate = false;
+                    productInclude.where = {
+                        start_date: { [Op.lte]: now },
+                        expiry_date: { [Op.gt]: now }
+                    };
+                    break;
+
+                case 'perpetual':
+                    productInclude.required = true;
+                    productInclude.separate = false;
+                    productInclude.where = {
+                        start_date: { [Op.is]: null },
+                        expiry_date: { [Op.is]: null }
+                    };
+                    break;
+
+                case 'active':
+                    productInclude.required = true;
+                    productInclude.separate = false;
+                    productInclude.where = {
+                        [Op.or]: [
+                            { start_date: { [Op.lte]: now }, expiry_date: { [Op.gt]: now } },
+                            { start_date: { [Op.is]: null }, expiry_date: { [Op.is]: null } }
+                        ]
+                    };
+                    break;
+
+                case 'expired':
+                    productInclude.required = true;
+                    productInclude.separate = false;
+                    productInclude.where = { expiry_date: { [Op.lt]: now } };
+                    break;
+
+                case 'unpurchased':
+                    productInclude.required = false;
+                    productInclude.separate = false; // fetch separately for pagination
+                    whereClause['$products.id$'] = { [Op.is]: null };
+                    break;
+
+                default:
+                    productInclude.required = false;
+                    productInclude.separate = true;
+                    break;
+            }
+        }
+        return productInclude;
+    };
 
     public async show(id: number): Promise<Customer | any> {
         try {
@@ -735,7 +739,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             if (!subscription) {
                 return null;
             }
-            const plan = await planservice.show(subscription.plan_id);
+            const plan = await this.plansService.show(subscription.plan_id);
             const result = {
                 ...plan.toJSON(),
                 subscription_id: subscription.id,

@@ -5,15 +5,17 @@ import { log } from "../config/logger.config";
 import { BaseService } from "./base.service";
 import { Lead } from "../models/lead";
 import { Response } from "express";
-import { EntityTagService } from "./entity.tag.service";
+import { EntityTagService } from './entity.tag.service';
 
-const logsService = new SystemLogsService();
-const entityTagService = new EntityTagService();
 export class LeadService {
     private module = 'lead';
     private leadRepository: LeadRepository
+    private logsService: SystemLogsService
+    private entityTagService: EntityTagService
     constructor() {
         this.leadRepository = new LeadRepository();
+        this.entityTagService = new EntityTagService();
+        this.logsService = new SystemLogsService();
     }
 
     async show(id: number) {
@@ -42,9 +44,9 @@ export class LeadService {
                     user_agent: data.userAgent,
                     message: 'Lead created successfully.'
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
-             await entityTagService.deleteByEntityId(result.id, this.module, data);
+             await this.entityTagService.deleteByEntityId(result.id, this.module, data);
 
              if (data?.tags && Array.isArray(data?.tags) && data?.tags?.length > 0) {
                 const tagData = tags.map((tagId: number) => ({
@@ -55,7 +57,7 @@ export class LeadService {
                 tagData.ipAddress = data.ipAddress;
                 tagData.userAgent = data.userAgent;
                 tagData.user = data.user;
-                await entityTagService.bulkCreate(tagData);
+                await this.entityTagService.bulkCreate(tagData);
             }
             return result;
         } catch (error: any) {
@@ -80,9 +82,9 @@ export class LeadService {
                     user_agent: data.userAgent,
                     message: 'Lead updated successfully.'
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
-            await entityTagService.deleteByEntityId(id, this.module, data);
+            await this.entityTagService.deleteByEntityId(id, this.module, data);
               if (data?.tags && Array.isArray(data.tags) && data.tags.length > 0) {
                 const tagData = data.tags.map((tagId: number) => ({
                     entity_type: this.module,
@@ -92,7 +94,7 @@ export class LeadService {
                 tagData.ipAddress = data.ipAddress;
                 tagData.userAgent = data.userAgent;
                 tagData.user = data.user;
-                await entityTagService.bulkCreate(tagData);
+                await this.entityTagService.bulkCreate(tagData);
             }
 
             return result;
@@ -118,9 +120,9 @@ export class LeadService {
                     user_agent: data.userAgent,
                     message: 'Lead deleted successfully.'
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
-             await entityTagService.deleteByEntityId(id, this.module, data);
+             await this.entityTagService.deleteByEntityId(id, this.module, data);
 
 
             return result;
@@ -146,7 +148,7 @@ export class LeadService {
                     user_agent: data.userAgent,
                     message: 'File uploaded successfully.'
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
         }
         return response;
@@ -180,7 +182,7 @@ export class LeadService {
                     user_agent: data.userAgent,
                     message: 'Lead assigned to ' + data.assigned_to + 'by ' + data.assigned_by
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: any) {
@@ -212,7 +214,7 @@ export class LeadService {
                     user_agent: data.userAgent,
                     message: 'Lead field visit assigned to ' + data.fv_assigned_to + 'by ' + data.fv_assigned_by
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: any) {
@@ -236,7 +238,7 @@ export class LeadService {
                     user_agent: data.userAgent,
                     message: 'Lead status changed to ' + data.status
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: any) {
