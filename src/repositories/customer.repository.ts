@@ -99,34 +99,75 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 { model: Employee, as: 'employees', attributes: ['id', 'email', 'phone'], required: false, separate: true },
                 { model: CustomCategory, as: 'customCategory', attributes: ['id', 'name'], required: false },
             ];
-
+            const now = new Date();
             // --- Include products with filters ---
             const productInclude: any = {
                 model: CustomerProduct,
                 as: 'products',
                 attributes: ['id', 'product_id', 'start_date', 'expiry_date'],
                 required: false,
-                separate: true
             };
 
-            if (filters.product_id || ['active', 'expired', 'inactive'].includes(order)) {
-                productInclude.where = {};
-                const now = new Date();
-
-                if (filters.product_id) {
-                    productInclude.where.product_id = filters.product_id;
-                }
-
-                if (order === 'active') {
-                    productInclude.where.start_date = { [Op.lte]: now };
-                    productInclude.where.expiry_date = { [Op.gte]: now };
-                } else if (order === 'expired') {
-                    productInclude.where.expiry_date = { [Op.lt]: now };
-                } else if (order === 'inactive') {
-                    productInclude.where.start_date = { [Op.gt]: now };
-                }
+            productInclude.where = {};
+            if (filters.product_id) {
+                 whereClause['$products.product_id$'] = filters['product_id'];
             }
 
+            if (order && !filters['product_id']) {
+                console.log('order', order);
+                switch (order) {
+                    case 'all':
+                        productInclude.required = false;
+                        productInclude.separate = true; // keep separate for pagination
+                        break;
+
+                    case 'subscription':
+                        productInclude.required = true;
+                        productInclude.separate = false;
+                        productInclude.where = {
+                            start_date: { [Op.lte]: now },
+                            expiry_date: { [Op.gt]: now }
+                        };
+                        break;
+
+                    case 'perpetual':
+                        productInclude.required = true;
+                        productInclude.separate = false;
+                        productInclude.where = {
+                            start_date: { [Op.is]: null },
+                            expiry_date: { [Op.is]: null }
+                        };
+                        break;
+
+                    case 'active':
+                        productInclude.required = true;
+                        productInclude.separate = false;
+                        productInclude.where = {
+                            [Op.or]: [
+                                { start_date: { [Op.lte]: now }, expiry_date: { [Op.gt]: now } },
+                                { start_date: { [Op.is]: null }, expiry_date: { [Op.is]: null } }
+                            ]
+                        };
+                        break;
+
+                    case 'expired':
+                        productInclude.required = true;
+                        productInclude.separate = false;
+                        productInclude.where = { expiry_date: { [Op.lt]: now } };
+                        break;
+
+                    case 'unpurchased':
+                        productInclude.required = false;
+                        productInclude.separate = false; // fetch separately for pagination
+                        whereClause['$products.id$'] = { [Op.is]: null };
+                        break;
+
+                    default:
+                        productInclude.required = false;
+                        productInclude.separate = true;
+                        break;
+                }
+            }
             includeClause.push(productInclude);
 
             // --- Include tags with filters ---
@@ -176,7 +217,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: pageLimit,
                 offset: pageOffset,
-                subQuery: false
+                subQuery: false,
             });
 
             return {
