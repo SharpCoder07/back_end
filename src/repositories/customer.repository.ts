@@ -114,7 +114,6 @@ export class CustomerRepository extends BaseRepository<Customer> {
             }
 
             if (order && !filters['product_id']) {
-                console.log('order', order);
                 switch (order) {
                     case 'all':
                         productInclude.required = false;
