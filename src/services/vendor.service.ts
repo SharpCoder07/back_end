@@ -33,7 +33,7 @@ export class VendorService {
      */
     public async getAll(args: any): Promise<Vendor[]> {
         try {
-            return await this.vendorRepository.getAll(args.limit, args.offset, args.search, args.filter);
+            return await this.vendorRepository.getAll(args.limit, args.offset, args.search, args.filter, args.orderBy, args.sortOrder);
         } catch (error: Error | any) {
             log.error("Error in VendorService getAllVendors method", error);
             throw new Error(error);
@@ -45,18 +45,18 @@ export class VendorService {
      * @param attributes - The attributes of the vendor to create.
      * @returns A promise that resolves to the created Vendor object.
      */
-    public async create(attributes: any, otherAttribs: any): Promise<Vendor> {
+    public async create(attributes: any, contextAttribs: any): Promise<Vendor> {
         try {
             const vendor = await this.vendorRepository.create(attributes);
             if (vendor) {
                 const logData = {
-                    actioned_by: otherAttribs.user?.id || '',
+                    actioned_by: contextAttribs.user?.id || '',
                     type: 'vendor',
                     type_id: vendor.id || null,
                     action: ACTION.CREATE,
                     data: attributes || {},
-                    ip_address: otherAttribs.ipAddress,
-                    user_agent: otherAttribs.userAgent,
+                    ip_address: contextAttribs.ipAddress,
+                    user_agent: contextAttribs.userAgent,
                     message: 'Vendor created successfully'
                 };
                 await this.logService.create(logData);
@@ -89,7 +89,7 @@ export class VendorService {
      * @param attributes - The attributes to update.
      * @returns A promise that resolves to the updated Vendor object or null if not found.
      */
-    public async update(id: number | string, attributes: any, otherAttribs: any): Promise<Vendor | null> {
+    public async update(id: number | string, attributes: any, contextAttribs: any): Promise<Vendor | null> {
         try {
             const existingVendor = await this.vendorRepository.getById(id);
             if (!existingVendor) {
@@ -98,13 +98,13 @@ export class VendorService {
             const updatedVendor = await this.vendorRepository.update(id, attributes);
             if (updatedVendor) {
                 const logData = {
-                    actioned_by: otherAttribs.user?.id || '',
+                    actioned_by: contextAttribs.user?.id || '',
                     type: 'vendor',
                     type_id: existingVendor.id || null,
                     action: ACTION.UPDATE,
                     data: attributes || {},
-                    ip_address: otherAttribs.ipAddress,
-                    user_agent: otherAttribs.userAgent,
+                    ip_address: contextAttribs.ipAddress,
+                    user_agent: contextAttribs.userAgent,
                     message: 'Vendor updated successfully'
                 };
                 await this.logService.create(logData);
@@ -123,7 +123,7 @@ export class VendorService {
      * @param attributes - Additional attributes for logging.
      * @returns A promise that resolves to true if deletion was successful, otherwise false.
      */
-    public async delete(id: number | string, otherAttribs: any): Promise<boolean | any> {
+    public async delete(id: number | string, contextAttribs: any): Promise<boolean | any> {
         try {
             const vendor = await this.vendorRepository.getById(id);
             if (!vendor) {
@@ -132,13 +132,13 @@ export class VendorService {
             const deleted = await this.vendorRepository.delete(id);
             if (deleted) {
                 const logData = {
-                    actioned_by: otherAttribs.user?.id || '',
+                    actioned_by: contextAttribs.user?.id || '',
                     type: 'vendor',
                     type_id: vendor.id || null,
                     action: ACTION.DELETE,
                     data: id || {},
-                    ip_address: otherAttribs.ipAddress,
-                    user_agent: otherAttribs.userAgent,
+                    ip_address: contextAttribs.ipAddress,
+                    user_agent: contextAttribs.userAgent,
                     message: 'Vendor deleted successfully'
                 };
                 await this.logService.create(logData);
@@ -158,7 +158,7 @@ export class VendorService {
      * @param attributes - Additional attributes for logging.
      * @returns A promise that resolves to the updated Vendor object or null if not found.
      */
-    public async changeStatus(id: number | string, attributes: any, otherAttribs: any): Promise<Vendor | null> {
+    public async changeStatus(id: number | string, attributes: any, contextAttribs: any): Promise<Vendor | null> {
         try {
             const vendor = await this.vendorRepository.getById(id);
             if (!vendor) {
@@ -167,13 +167,13 @@ export class VendorService {
             const updatedVendor = await this.vendorRepository.update(id, attributes);
             if (updatedVendor) {
                 const logData = {
-                    actioned_by: otherAttribs.user?.id || '',
+                    actioned_by: contextAttribs.user?.id || '',
                     type: 'vendor',
                     type_id: vendor.id || null,
                     action: ACTION.CHANGE_STATUS,
                     data: attributes || {},
-                    ip_address: otherAttribs.ipAddress,
-                    user_agent: otherAttribs.userAgent,
+                    ip_address: contextAttribs.ipAddress,
+                    user_agent: contextAttribs.userAgent,
                     message: `Vendor status changed to ${attributes.status}`
                 };
                 await this.logService.create(logData);

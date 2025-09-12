@@ -2,11 +2,14 @@ import { gql } from 'graphql-tag';
 
 export const vendorTypeDefs = gql`
     enum STATUS {
-        ACTIVE
-        INACTIVE
-        BLOCKED
+        active
+        inactive
+        blocked
     }
-
+    enum SORT_ORDER {
+        ASC
+        DESC
+    }
     type Vendor {
         id: ID!
         company: String!
@@ -38,8 +41,12 @@ export const vendorTypeDefs = gql`
 
     type VendorsPaginated {
         total: Int!
-        page: Int!
-        limit: Int!        
+        filtered: Int!
+        pages: Int!
+        current: Int!
+        limit: Int!
+        hasNextPage: Boolean!
+        hasPrevPage: Boolean!
         data: [Vendor!]
     }
 
@@ -65,8 +72,37 @@ export const vendorTypeDefs = gql`
         credit_limit: Float
         payment_terms: String
         status: STATUS
+        industry_type: String
+        specify_other: String
     }
-     input VendorFilterInput {
+
+    input VendorUpdateInput {
+        company: String
+        company_type: String
+        business_type: String
+        associated_oem: String
+        pan_no: String
+        msme: String
+        gst_no: String
+        cin_no: String
+        official_phone: String
+        official_email: String
+        website: String
+        employee_count: String
+        currency: String
+        address: String
+        city: String
+        state: String
+        zipcode: String
+        country: String
+        credit_limit: Float
+        payment_terms: String
+        status: STATUS
+        industry_type: String
+        specify_other: String
+    }
+
+    input VendorFilterInput {
         company: String!
         company_type: String
         business_type: String
@@ -92,19 +128,18 @@ export const vendorTypeDefs = gql`
     }   
 
     input ChangeStatusInput {
-        id: ID!
         status: STATUS!
     }
 
     extend type Mutation {
         create(data: VendorInput): Vendor!
-        update(id: ID!, data: VendorInput): Vendor!
+        update(id: ID!, data: VendorUpdateInput): Vendor!
         changeStatus(id: ID!, data: ChangeStatusInput!): Vendor!
-        delete(id: ID!): Vendor!
+        delete(id: ID!): Boolean!
     }
 
     extend type Query{
-        vendors(limit: Int, offset: Int, search: String, filter: VendorFilterInput): VendorsPaginated!
+        vendors(limit: Int, offset: Int, search: String, filter: VendorFilterInput, orderBy: String, sortOrder: SORT_ORDER): VendorsPaginated!
         vendor(id: ID!): Vendor
     }
 `;

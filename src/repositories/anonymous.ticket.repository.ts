@@ -10,12 +10,13 @@ import { log } from "../config/logger.config";
 import Employee from "../models/employee";
 import Designation from "../models/designation";
 import TechVisit from "../models/tech.visit";
+import { hasPermission, hasRolePermission } from "../utils/user.helper";
 
 export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
 
     public async getAll(params: any) {
         try {
-            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, customer_id = '', groupBy } = params || {};
+            const { search = '', limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, customer_id = '', groupBy, user } = params || {};
             const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
             const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
             const whereClause: any = {};
@@ -53,6 +54,21 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
             if (customer_id) {
                 whereClause.customer_id = customer_id;
             }
+            const permissionWhereClause = !user?.is_super_admin &&
+                !hasPermission(user?.modules, 'lead', 'read') &&
+                !hasRolePermission(user?.roles, 'lead', 'read')
+                ? {
+                    [Op.or]: [
+                        { 'assigned_to': user?.id },
+                        { 'fv_assigned_to': user?.id },
+                        { 'created_by': user?.id }
+                    ]
+                }
+                : {};
+            const combinedConditions: any[] = [];
+            combinedConditions.push(permissionWhereClause);
+            whereClause[Op.and] = combinedConditions;
+
             const includeOptions = [
                 {
                     model: Customer,

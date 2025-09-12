@@ -44,8 +44,6 @@ export class UpdateUserDto extends BaseDto {
     @MaxLength(6, { message: 'Country code must be 6 characters maximum' })
     country_code?: string;
 
-
-
     @Exclude()
     password!: string;
 

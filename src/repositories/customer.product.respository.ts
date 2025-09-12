@@ -85,16 +85,6 @@ export class CustomerProductRepository {
                         }
                     ]
                 },
-                {
-                    model: CustomerProduct,
-                    as: 'children',
-                    attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
-                },
-                {
-                    model: CustomerProduct,
-                    as: 'renewals',
-                    attributes: ['id', 'start_date', 'expiry_date', 'product_id', 'quantity', 'invoice_no', 'product_type', 'description', 'parent_id'],
-                },
             ]
 
             const filteredRecords = await CustomerProduct.count({
@@ -125,16 +115,22 @@ export class CustomerProductRepository {
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeClause,
+                logging: (sql) => log.info(sql),
             });
-            // Add safe flag to each record
+            await Promise.all(customerProducts.map(cp => cp.reload({
+                include: [
+                    { model: CustomerProduct, as: 'children' },
+                    { model: CustomerProduct, as: 'renewals' }
+                ]
+            })));            // Add safe flag to each record
             const enrichedProducts = customerProducts.map(cp => {
-            const json = cp.toJSON();
-            return {
-                ...json,
-                can_be_renewed: !json.renewals || json.renewals.length === 0,
-            };
+                const json = cp.toJSON();
+                return {
+                    ...json,
+                    can_be_renewed: !json.renewals || json.renewals.length === 0,
+                };
             });
-
+            console.log(enrichedProducts);
             return { totalRecords, filteredRecords, currentPage, totalPages, customerProducts: enrichedProducts };
         } catch (error: any) {
             throw new Error(error.message);

@@ -19,7 +19,7 @@ module.exports = {
         allowNull: true
       },
       business_type: {
-        type: Sequelize.ENUM('Distributor, Sub-distributer, OEM, Reseller, Aggregator, Other'),
+        type: Sequelize.ENUM('Distributor', 'Sub-distributer', 'OEM', 'Reseller', 'Aggregator', 'Other'),
         allowNull: true,
         defaultValue: null,
       },

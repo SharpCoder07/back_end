@@ -100,6 +100,33 @@ export enum ProductCategoryType {
     SUBSCRIPTION = 'subscription',
     REGULAR = 'regular',
 }
+export const CompanyType = [
+    'llp',
+    'limited',
+    'private-limited',
+    'sole-proprietorship',
+    'other'
+]
+
+export const BusinessType = [
+    'Distributor',
+    'Sub-distributer',
+    'OEM',
+    'Reseller',
+    'Aggregator',
+    'Other'
+]
+
+export const EmployeeCount = [
+    '1-10',
+    '11-50',
+    '51-200',
+    '201-500',
+    '501-1000',
+    '1001-5000',
+    '5001-10000',
+    '10000+'
+]
 
 export const LeadAllowedFields = ['name', 'email', 'phone', 'company', 'value', 'city', 'state', 'country', 'address', 'zipcode', 'department', 'designation', 'website', 'source', 'status','created_by','assigned_by','assigned_to', 'product_id', 'tags'];
 export const extraLeadFields = ['assignment_status', 'rescheduled_at', 'start_date', 'end_date'];
@@ -117,6 +144,7 @@ export const UserAllowedFields = ['name', 'email', 'phone', 'status'];
 export const RoleAllowedFields = ['name', 'label'];
 export const FeedbackAllowedFields = ['feedback', 'rating'];
 export const FeedbackLinkAllowedFields = ['link', 'status'];
+export const VendorAllowedFields = ['company', 'gst_no', 'phone', 'official_email', 'website', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'specify_other', 'industry_type', 'employee_count', 'created_by', 'status', 'product_id', 'tags', 'cust_cat_id'];
 
 // export const SubscriptionAllowedFields = ['customer_id', 'plan_id', 'start_date', 'end_date', 'status', 'description'];
 export const SubscriptionTicketAllowedFields = ['ticket_no', 'checklist_id', 'assigned_to', 'assigned_by', 'status', 'description', 'title', 'priority', 'created_by'];
@@ -127,7 +155,7 @@ export const SystemLogsAllowedFields = ['type', 'action', 'actioned_by', 'messag
 export const FieldVisitAllowedFields = ['customer_id', 'assigned_to', 'assigned_by','created_by', 'visit_date', 'origin', 'destination', 'status', 'remark', 'customer_id', 'contact_person_name', 'contact_person_number', 'contact_person_email', 'image', 'purpose'];
 export const TechVisitAllowedFields = ['ticket_id', 'remark', 'visited_at', 'destination', 'approved_by', 'type_id', 'type'];
 export const VisitExpenseAllowedFields = ['amount', 'travelled_by', 'is_approved'];
-export const vendorAllowedFields = ['company', 'company_type', 'business_type', 'associated_oem', 'pan_no', 'msme', 'gst_no', 'cin_no', 'official_phone', 'official_email', 'website', 'employee_count', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'credit_limit', 'payment_terms', 'status'];
+export const vendorAllowedFields = ['company', 'company_type', 'business_type', 'associated_oem', 'pan_no', 'msme', 'gst_no', 'cin_no', 'official_phone', 'official_email', 'website', 'employee_count', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'credit_limit', 'payment_terms', 'status', 'created_by', 'tags'];
 
 //Filter Fields
 export const vendorFilterFields = [

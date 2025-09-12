@@ -282,7 +282,6 @@ export class LeadRepository extends BaseRepository<Lead> {
                 include: allIncludeClause,
                 order: [[sortBy, sortOrder]],
                 subQuery: false,
-                logging: (sql) => log.info(sql)
             });
 
             return {
@@ -541,7 +540,6 @@ export class LeadRepository extends BaseRepository<Lead> {
                 }
                 : {};
 
-
             const leadCompanies = await Lead.findAll({
                 attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('company')), 'company']],
                 where: whereClause,
@@ -585,8 +583,8 @@ export class LeadRepository extends BaseRepository<Lead> {
         const newCustomer = await Customer.create({
             company: lead.company,
             company_type: lead.company_type || null,
-            official_email: null,
-            phone: null,
+            official_email: lead.email || null,
+            phone: lead.phone || null,
             website: lead.website ?? null,
             address: lead.address ?? null,
             city: lead.city ?? null,
@@ -594,8 +592,8 @@ export class LeadRepository extends BaseRepository<Lead> {
             country: lead.country ?? null,
             zipcode: lead.zipcode ?? null,
             source: lead.source ?? null,
-            currency: 'INR',
-            industry_type: 'other',
+            currency: null,
+            industry_type: null,
             employee_count: lead.employee_count || "0",
             created_by: user.id,
         });

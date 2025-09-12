@@ -23,6 +23,7 @@ export class AnonymousTicketController {
     public index = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | any> => {
         try {
             const params = req.query || {};
+            params.user = req?.user;
             const anonymousTickets = await this.anonymousTicketService.getAll(params as any);
             return new SuccessResponse(res, HttpStatusCode.OK, anonymousTickets, "Anonymous tickets retrieved successfully");
         } catch (error: Error | any) {

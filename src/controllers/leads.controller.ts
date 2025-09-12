@@ -28,7 +28,7 @@ export class LeadsController {
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const attributes = req.query || {};
-                attributes.user = req?.user;
+            attributes.user = req?.user;
             const result = await this.leadService.findAll(attributes);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, 'Leads not found', "");

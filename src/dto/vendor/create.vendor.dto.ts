@@ -3,7 +3,8 @@ import { IsValidGST } from "../../validators/gst.validator";
 import { BaseDto } from "../base.dto";
 import { IsUnique } from "../../validators/unique.validator";
 import Customer from "../../models/customer";
-import { Transform } from "class-transformer";
+import { Expose, Transform } from "class-transformer";
+import { BusinessType, CompanyType, STATUS } from "../../utils/enum.data";
 
 export class CreateVendorDto extends BaseDto{
     @IsString()
@@ -14,22 +15,19 @@ export class CreateVendorDto extends BaseDto{
     @IsOptional()
     @Transform(({ value }) => value === '' ? undefined : value)
     @MaxLength(20, { message: 'The GST number must be less than 20 characters.' })
-    @IsEnum(['llp', 'limited', 'private-limited', 'sole-proprietorship', 'other'], { message: 'The company type must be llp, limited, private-limited, sole-proprietorship.' })
+    @IsEnum(CompanyType, { message: 'The company type must be llp, limited, private-limited, sole-proprietorship.' })
     company_type?: string;
 
     @IsOptional()
     @IsString()
-    @IsEnum(['Distributor', 'Sub-distributer', 'OEM', 'Reseller', 'Aggregator', 'Other'], { message: 'The business type must be one of the predefined values.' })
+    @IsEnum(BusinessType, { message: 'The business type must be one of the predefined values.' })
     business_type?: string;
 
     @IsOptional()
-    @IsString()
     @MaxLength(120, { message: 'The associated OEM must be less than 120 characters.' })
     associated_oem?: string;
 
     @IsOptional()
-    @IsString()
-    @IsNumberString({}, { message: 'PAN number must contain only digits.' })
     pan_no?: string;
 
     @IsOptional()
@@ -37,25 +35,20 @@ export class CreateVendorDto extends BaseDto{
     msme?: string;
 
     @IsOptional()
-    @IsString()
     @IsValidGST({ message: 'The GST number is not valid.' })
     @MaxLength(15, { message: 'The GST number must be less than 15 characters.' })
     gst_no?: string;
 
     @IsOptional()
-    @IsString()
     @IsNumberString({}, { message: 'CIN number must contain only digits.' })
     @MaxLength(21, { message: 'The CIN number must be less than 21 characters.' })
     cin_no?: string;
 
     @IsOptional()
-    @IsString()
-    @IsNumberString({}, { message: 'Phone number must contain only digits.' })
     @Length(10, 10, { message: 'The phone number must be a 10-digit number.' })
     official_phone!: string;
 
     @IsNotEmpty({ message: 'The official email field is required.' })
-    @IsString()
     @IsEmail()
     @IsUnique(Customer, 'official_email', 'id', { message: 'The official email must be unique.' })
     @MaxLength(155, { message: 'The official email must be less than 155 characters.' })
@@ -65,8 +58,7 @@ export class CreateVendorDto extends BaseDto{
     @IsOptional()
     website!: string;
 
-    @IsString()
-    @IsNotEmpty({ message: 'The currency field is required.' })
+    @IsOptional()
     @MaxLength(10, { message: 'The currency must be less than 10 characters.' })
     currency!: string;
 
@@ -86,11 +78,9 @@ export class CreateVendorDto extends BaseDto{
     @IsOptional()
     state!: string;
 
-    @IsString()
     @IsOptional()
     country!: string;
 
-    @IsString()
     @IsOptional()
     source!: string;
 
@@ -100,11 +90,16 @@ export class CreateVendorDto extends BaseDto{
     industry_type!: string;
 
     @IsOptional()
-    @IsString()
     @MaxLength(255, { message: 'The specify other field must be less than 255 characters.' })
     specify_other!:string
 
-    @IsNotEmpty({ message: 'The employee count field is required.' })
+    @IsOptional()
     @IsString()
     employee_count!: string;
+
+    @IsEnum(STATUS)
+    @IsOptional()
+    @Expose()
+    @Transform(({ value }) => value ?? STATUS.INACTIVE)
+    status?: STATUS = STATUS.INACTIVE;
 }

@@ -28,15 +28,58 @@ export class VendorRepository extends BaseRepository<Vendor> {
      * Retrieves all vendors with detailed attributes.
      * @returns A promise that resolves to an array of Vendor objects.
      */
-    public async getAll(limit: number = 10, offset: number = 0, search: string = '', filter: any = {}): Promise<Vendor[] | any> {
+    public async  getAll(limit: number = 20, offset: number = 0, search: string = '', filter: any = {}, orderBy: string = 'createdAt', sortOrder: 'ASC' | 'DESC' = 'DESC'): Promise<Vendor[] | any> {
         try {
-            build(limit, offset, search, filter, this.relationModels, []);  
-            return await Vendor.findAll({
-                order: [["id", "DESC"]],
+            let whereClause: any = search
+                ? {
+                    [Op.or]: [
+                        { company: { [Op.like]: `%${search}%` } },
+                        { company_type: { [Op.like]: `%${search}%` } },
+                        { gst_no: { [Op.like]: `%${search}%` } },
+                        { phone: { [Op.like]: `%${search}%` } },
+                        { official_email: { [Op.like]: `%${search}%` } },
+                        { website: { [Op.like]: `%${search}%` } },
+                        { currency: { [Op.like]: `%${search}%` } },
+                        { address: { [Op.like]: `%${search}%` } },
+                        { city: { [Op.like]: `%${search}%` } },
+                        { state: { [Op.like]: `%${search}%` } },
+                        { zipcode: { [Op.like]: `%${search}%` } },
+                        { country: { [Op.like]: `%${search}%` } },
+                        { industry_type: { [Op.like]: `%${search}%` } },
+                        { employee_count: { [Op.like]: `%${search}%` } },
+                        { '$createdBy.name$': { [Op.like]: `%${search}%` } },
+                    ]
+                }
+                : {};  
+            const includeModels = [
+                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: !!search },
+            ];            
+            const {count, rows} = await Vendor.findAndCountAll({
                 attributes: {
                     exclude: ["updatedAt", "deletedAt"]
-                }
+                },
+                where: { ...whereClause },
+                include: includeModels,
+                order: [[orderBy, sortOrder]],
+                limit,
+                offset,
+                raw: true,
             });
+            const pages = Math.ceil(count / limit);
+            const current = Math.floor(offset / limit) + 1;
+            const hasNextPage = current < pages;
+            const hasPrevPage = current > 1;
+            const totalRecords = await Vendor.count();
+            return {
+                total: totalRecords,
+                filtered: count,
+                pages,
+                current,
+                limit,
+                hasNextPage,
+                hasPrevPage,
+                data: rows
+            };
         } catch (error: Error | any) {
             throw new Error(error.message);
         }
