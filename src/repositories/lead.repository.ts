@@ -229,8 +229,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                     model: CallLogs,
                     as: 'callLogs',
                     attributes: ['id', 'type', 'type_id', 'rescheduled_at'],
-                    separate: true,
-                    limit: 1,
+                    required: filters['rescheduled_at'] ? true : false,
                 }
             ];
             let whereClause: any = {};
@@ -290,7 +289,8 @@ export class LeadRepository extends BaseRepository<Lead> {
                     whereClause[Op.or].push({ '$Lead.assigned_to$': null });
                 }
             }
-            if (extraLeadFields.includes(filters["rescheduled_at"]) && filters["rescheduled_at"] === 'yes') {
+            if (filters["rescheduled_at"] === 'yes' && extraLeadFields.includes("rescheduled_at") ) {
+                whereClause[Op.or] = [];
                 whereClause[Op.or].push({ '$CallLogs.rescheduled_at$': { [Op.ne]: null } });
             }
             const leadIds = await this.getDistinctLeadIdsWithFilters({
@@ -302,7 +302,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 sequelize: Lead.sequelize
             });
             const totalRecords = await Lead.count();
-            const filteredRecords = await Lead.count({ where: whereClause, include: includeClause, distinct: true, col: 'id' });
+            const filteredRecords = await Lead.count({ where: whereClause, include: allIncludeClause, distinct: true, col: 'id' });
             const totalPages = Math.ceil(Number(filteredRecords) / pageLimit);
             const currentPage = Math.floor(pageOffset / pageLimit) + 1;
 
