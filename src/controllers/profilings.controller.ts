@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import { ProfilingService } from "../services/profiling.service";
-import { CreateProfilingDto, UpdateProfilingDto, ProfilingStatusChangeDto, ProfilingImportDto } from "../dto/profiling.dto";
 import { HttpStatusCode } from "../utils/http.status.code";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
@@ -8,6 +7,12 @@ import { ValidationErrorResponse } from "../responses/validation.error.response"
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { ProfilingAllowedFields } from "../utils/enum.data";
+import { AssignProfilingDto } from "../dto/profiling/assign.profiling.dto";
+import { ChangeProfilingStatusDto } from "../dto/profiling/change.status.profiling.dto";
+import { CreateProfilingDto } from "../dto/profiling/create.profiling.dto";
+import { UpdateProfilingDto } from "../dto/profiling/update.profiling.dto";
+import {  ImportProfilingDto } from "../dto/profiling/import.profiling.dto";
+import {  FvAssignProfilingDto } from "../dto/profiling/fv.assign.profiling.dto";
 
 export class ProfilingsController {
    protected profilingService: ProfilingService
@@ -131,7 +136,7 @@ export class ProfilingsController {
    public async uploadFile(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const file = req.file as Express.Multer.File || {};
-         const dto = new ProfilingImportDto();
+         const dto = new ImportProfilingDto();
          dto.file = req.file as Express.Multer.File;
          const errors = await validate(dto);
          if (errors.length > 0) {
@@ -156,9 +161,8 @@ export class ProfilingsController {
       try {
          const id = Number(req.params.id);
          const data = req.body.data || {};
-         const dto = plainToClass(ProfilingStatusChangeDto, { ...data, id: id });
+         const dto = plainToClass(ChangeProfilingStatusDto, { ...data, id: id });
          const errors = await validate(dto);
-
          if (errors.length > 0) {
             return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
@@ -179,14 +183,17 @@ export class ProfilingsController {
     * @param res - Express response object
     * @returns SuccessResponse or ErrorResponse
     */
-   public async assignProfilingToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+   public async assignProfilingToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const id = Number(req.params.id);
-         const userIds = req.body?.data?.assigned_to;
-         if (!userIds) {
-            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The assigned_to field is required");
+         const data = req.body?.data || {};
+         const userIdsDto = plainToClass(AssignProfilingDto, data);
+         const errors = await validate(userIdsDto);
+         if (errors.length > 0) {
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
-         const result = await this.profilingService.assignProfilingToUser(id, req.body.data);
+
+         const result = await this.profilingService.assignProfilingToUser(id, userIdsDto);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not assigned");
          }
@@ -201,14 +208,17 @@ export class ProfilingsController {
     * @param res - Express response object
     * @returns SuccessResponse or ErrorResponse
     */
-   public async fvAssignProfilingToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+   public async fvAssignProfilingToUser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
       try {
          const id = Number(req.params.id);
-         const userIds = req.body?.data?.fv_assigned_to;
-         if (!userIds) {
-            return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The fv_assigned_to field is required");
+         const userIds = req.body?.data || {};
+         const fvDto = plainToClass(FvAssignProfilingDto, userIds);
+         const errors = await validate(fvDto);
+         if (errors.length > 0) {
+            return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
          }
-         const result = await this.profilingService.fvAssignProfilingToUser(id, req.body.data);
+
+         const result = await this.profilingService.fvAssignProfilingToUser(id, fvDto);
          if (!result) {
             return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Profiling not assigned for field visit");
          }
