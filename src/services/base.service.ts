@@ -11,6 +11,10 @@ import { SubscriptionTicket } from '../models/subscription.ticket';
 import Subscription from '../models/subscription';
 import { Sequelize } from 'sequelize-typescript';
 import CustomCategory from '../models/custom.category';
+import { Tags } from '../models/tags';
+import { EntityTags } from '../models/entity.tag';
+import { Lead } from '../models/lead';
+import { Profiling } from '../models/profiling';
 
 export class BaseService {
     constructor() { }
@@ -37,6 +41,25 @@ export class BaseService {
                 return await this.getCustomerProductsBySearch(searchTerm);
             }
 
+            if (fieldName === 'tags') {
+                let entityType = '';
+
+                switch (model) {
+                    case Customer:
+                        entityType = 'customer';
+                        break;
+                    case Lead:
+                        entityType = 'lead';
+                        break;
+                    case Profiling:
+                        entityType = 'profiling';
+                        break;
+                }
+
+                if (entityType) {
+                    return await this.getTagsBySearch(searchTerm, entityType);
+                }
+            }
 
             // Map field to proper model/column
             switch (fieldName) {
@@ -117,7 +140,7 @@ export class BaseService {
                 group: [fieldName],
                 raw: true,
                 ...(includeOptions.length > 0 ? { include: includeOptions } : {}),
-                logging:true
+                logging: true
             });
             console.log("Filter Result is ", results);
             return results;
@@ -163,4 +186,39 @@ export class BaseService {
         }));
     }
 
+    private static getTagsBySearch = async (searchTerm: string, entityType: string) => {
+        const matchedTags = await Tags.findAll({
+            where: {
+                name: { [Op.like]: `%${searchTerm}%` },
+            },
+            attributes: ['id', 'name'],
+            raw: true,
+        });
+
+        const tagIds = matchedTags.map(p => p.id);
+        if (tagIds.length === 0) return [];
+
+        const where: any = {
+            entity_type: entityType,
+            tag_id: { [Op.in]: tagIds },
+        };
+
+        const entityTags = await EntityTags.findAll({
+            where,
+            include: [
+                {
+                    model: Tags,
+                    as: 'tags',
+                    attributes: ['name'],
+                }
+            ],
+            attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('tag_id')), 'id']],
+            raw: true,
+        });
+
+        return entityTags.map((et: any) => ({
+            id: et.id,
+            name: et['tags.name'] || 'Unknown',
+        }));
+    };
 }

@@ -4,6 +4,7 @@ import { EntityTagsController } from "../controllers/entity.tags.controller";
 const entityTagRoutes = Router();
 const entityTagsController = new EntityTagsController();
 
+entityTagRoutes.get('/list', entityTagsController.list);
 entityTagRoutes.get('/', entityTagsController.getAll);
 entityTagRoutes.get('/:id', entityTagsController.get);
 entityTagRoutes.post('/', entityTagsController.create);

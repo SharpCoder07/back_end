@@ -42,10 +42,8 @@ export class CreateLeadDto {
     @IsEnum(["broadline", "cold-call", "company", "field-sales-calling", "indiamart", "mail", "mailer", "microsoft", "old-client", "other", "pre-sale", "referral", "social-media", "field-visit", "warm-call", "website",], { message: 'The source must be broadline, cold-call, company, field-sales-calling, indiamart, mail, mailer, microsoft, old-client, other, pre-sale, referral, social-media, field-visit, warm-call, website, other.' })
     source?: string;
 
-    @IsString()
     @IsOptional()
-    @MaxLength(255, { message: 'The status must be less than 50 characters.' })
-    tags?: string;
+    tags?: number[];
 
     @IsString()
     @IsOptional()

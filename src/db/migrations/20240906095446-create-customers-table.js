@@ -124,10 +124,6 @@ module.exports = {
         allowNull: false,
         defaultValue: 'active',
       },
-      tags: {
-        type: Sequelize.STRING(255),
-        allowNull: true,
-      },
       created_by: {
         type: Sequelize.INTEGER,
         allowNull: true,

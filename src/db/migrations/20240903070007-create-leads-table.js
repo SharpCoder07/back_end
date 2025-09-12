@@ -68,10 +68,6 @@ module.exports = {
         type: DataTypes.STRING(50),
         allowNull: true
       },
-      tags: {
-        type: DataTypes.STRING(255),
-        allowNull: true
-      },
       status: {
         type: DataTypes.ENUM('call-done', 'follow-up', 'in-progress', 'invalid', 'loss', 'mail-done', 'no-action', 'on-hold', 'price-awaited', 'quotation-shared', 'won', 'open'),
         allowNull: false,

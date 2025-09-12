@@ -15,8 +15,8 @@ import CustomerProduct from "../models/customer.product";
 import Product from "../models/product";
 import { log } from '../config/logger.config';
 import { Op, fn, col, where as sequelizeWhere, literal } from 'sequelize';
-import { applyFilters } from "../utils/filters.helper";
-import { CustomerAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
+import { CustomerAllowedFields, CustomerExtraFiterFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
 import { PlansService } from "../services/plans.service";
 import { sendEmail } from "../email/send.email";
 import Category from "../models/category";
@@ -24,6 +24,8 @@ import database from "../config/database";
 import FieldVisit from "../models/field.visit";
 import { Sequelize } from "sequelize-typescript";
 import CustomCategory from "../models/custom.category";
+import { EntityTags } from "../models/entity.tag";
+import { Tags } from "../models/tags";
 
 export interface RowData {
     company: string,
@@ -38,121 +40,117 @@ export interface RowData {
     address: string,
     zipcode: string,
 }
-const planservice = new PlansService();
 export class CustomerRepository extends BaseRepository<Customer> {
-    public async findAll(params: any): Promise<Customer[] | any> {
+    private plansService: PlansService = new PlansService();
+    public async findAll(params: any): Promise<any> {
         const { search, filters = {}, limit, offset, sortBy, sortOrder, groupBy, order } = params;
         const pageLimit = parseInt(limit) || LIMIT;
         const pageOffset = parseInt(offset) || OFFSET;
+
         try {
-            let whereClause: any = search
-                ? {
-                    [Op.or]: [
-                        { company: { [Op.like]: `%${search}%` } },
-                        { company_type: { [Op.like]: `%${search}%` } },
-                        { gst_no: { [Op.like]: `%${search}%` } },
-                        { phone: { [Op.like]: `%${search}%` } },
-                        { official_email: { [Op.like]: `%${search}%` } },
-                        { website: { [Op.like]: `%${search}%` } },
-                        { currency: { [Op.like]: `%${search}%` } },
-                        { address: { [Op.like]: `%${search}%` } },
-                        { city: { [Op.like]: `%${search}%` } },
-                        { state: { [Op.like]: `%${search}%` } },
-                        { zipcode: { [Op.like]: `%${search}%` } },
-                        { country: { [Op.like]: `%${search}%` } },
-                        { specify_other: { [Op.like]: `%${search}%` } },
-                        { industry_type: { [Op.like]: `%${search}%` } },
-                        { employee_count: { [Op.like]: `%${search}%` } },
-                        { is_admin_company: { [Op.like]: `%${search}%` } },
-                        { '$createdBy.name$': { [Op.like]: `%${search}%` } },
-                        { '$employees.phone$': { [Op.like]: `%${search}%` } },
-                        { '$employees.email$': { [Op.like]: `%${search}%` } },
-                    ]
-                }
-                : {};
-            if (filters) {
-                applyFilters(filters, whereClause, CustomerAllowedFields, 'product_id');
+            // --- Build base WHERE clause for Customer ---
+            const whereClause: any = {};
+            if (search) {
+                whereClause[Op.or] = [
+                    { company: { [Op.like]: `%${search}%` } },
+                    { company_type: { [Op.like]: `%${search}%` } },
+                    { gst_no: { [Op.like]: `%${search}%` } },
+                    { phone: { [Op.like]: `%${search}%` } },
+                    { official_email: { [Op.like]: `%${search}%` } },
+                    { website: { [Op.like]: `%${search}%` } },
+                    { currency: { [Op.like]: `%${search}%` } },
+                    { address: { [Op.like]: `%${search}%` } },
+                    { city: { [Op.like]: `%${search}%` } },
+                    { state: { [Op.like]: `%${search}%` } },
+                    { zipcode: { [Op.like]: `%${search}%` } },
+                    { country: { [Op.like]: `%${search}%` } },
+                    { specify_other: { [Op.like]: `%${search}%` } },
+                    { industry_type: { [Op.like]: `%${search}%` } },
+                    { employee_count: { [Op.like]: `%${search}%` } },
+                    { is_admin_company: { [Op.like]: `%${search}%` } },
+                ];
             }
 
-            if (filters['product_id']) {
-                whereClause['$products.product_id$'] = filters['product_id'];
-            }
-
-            if (filters['start_date'] && filters['end_date']) {
-                const startDate = new Date(filters['start_date']);
-                const endDate = new Date(filters['end_date']);
-
-                // Ensure full end of the day is included
-                endDate.setHours(23, 59, 59, 999);
-
-                whereClause.createdAt = {
-                    [Op.gte]: startDate,
-                    [Op.lte]: endDate,
+            if (filters.start_date && filters.end_date) {
+                whereClause['createdAt'] = {
+                    [Op.between]: [filters.start_date, filters.end_date]
                 };
             }
-            const totalRecords = await Customer.count();
-            // Handle order status filtering
-            if (order === 'active' || order === 'expired' || order === 'inactive') {
-                const currentDate = new Date();
 
-                if (order === 'active') {
-                    whereClause['$products.expiry_date$'] = {
-                        [Op.gte]: currentDate
-                    };
-                    whereClause['$products.start_date$'] = {
-                        [Op.lte]: currentDate
-                    };
-                } else if (order === 'expired') {
-                    whereClause['$products.expiry_date$'] = {
-                        [Op.lt]: currentDate
-                    };
-                } else if (order === 'inactive') {
-                    whereClause['$products.start_date$'] = {
-                        [Op.gt]: currentDate
-                    };
-                }
+            if (filters) {
+                applyFilters(filters, whereClause, CustomerAllowedFields, CustomerExtraFiterFields);
             }
-            const includeClause = [
-                { model: BillingAddress, required: false },
-                { model: ShippingAddress, required: false },
-                { model: Subscription, required: false },
-                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: !!search },
-                {
-                    model: Employee,
-                    as: 'employees',
-                    attributes: ['id', 'email', 'phone'],
-                    required: false,
-                },
-                {
-                    model: CustomerProduct,
-                    as: 'products',
-                    attributes: ['id', 'product_id'],
-                    required: false,
-                },
-                {
-                    model: CustomCategory,
-                    as: 'customCategory',
-                    attributes: ['id', 'name']
-                }
-            ];
 
+            if (filters.start_date && filters.end_date) {
+                applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
+            }
+
+            if (filters['tags']) {
+                const tagIds = Array.isArray(filters['tags']) ? filters['tags'] : filters['tags'].split(',').map((id: string) => id.trim());
+                whereClause['$entityTags.tags.id$'] = { [Op.in]: tagIds };
+            }
+
+            // --- Prepare includes ---
+            const includeClause: any = [
+                { model: BillingAddress, required: false, separate: true },
+                { model: ShippingAddress, required: false, separate: true },
+                { model: Subscription, required: false, separate: true },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: !!search },
+                { model: Employee, as: 'employees', attributes: ['id', 'email', 'phone'], required: false, separate: true },
+                { model: CustomCategory, as: 'customCategory', attributes: ['id', 'name'], required: false },
+            ];
+            const now = new Date();
+            // --- Include products with filters ---
+            const productInclude = this.buildProductIncludeOrder(order, now, filters, whereClause);
+            includeClause.push(productInclude);
+
+            // --- Include tags with filters ---
+            const entityTagsInclude = {
+                model: EntityTags,
+                as: 'entityTags',
+                attributes: ['id'],
+                required: !!filters.tags, // only filter if tags are provided
+                separate: !filters.tags,
+                include: [
+                    {
+                        model: Tags,
+                        as: 'tags',
+                        attributes: ['id', 'name'],
+                        required: !!filters.tags,
+                        where: filters.tags
+                            ? {
+                                id: {
+                                    [Op.in]: Array.isArray(filters.tags)
+                                        ? filters.tags
+                                        : filters.tags.split(',').map((id: string) => id.trim())
+                                }
+                            }
+                            : undefined
+                    }
+                ]
+            };
+
+            includeClause.push(entityTagsInclude);
+
+            // --- Counts ---
+            const totalRecords = await Customer.count();
             const filteredRecords = await Customer.count({
                 include: includeClause,
                 where: whereClause,
-                distinct: true,
+                distinct: true
             });
 
-            const perPage = pageLimit;
-            const currentPage = Math.floor((offset || OFFSET) / perPage) + 1;
-            const totalPages = Math.ceil(filteredRecords / perPage);
+            // --- Pagination ---
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
 
+            // --- Fetch customers ---
             const customers = await Customer.findAll({
                 include: includeClause,
                 where: whereClause,
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
-                limit: perPage,
+                limit: pageLimit,
                 offset: pageOffset,
-                group: ['Customer.id', 'billingaddresses.id', 'shippingaddresses.id', 'subscriptions.id', 'createdBy.id', 'employees.id', 'products.id'],
                 subQuery: false,
             });
 
@@ -161,17 +159,87 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 filteredRecords,
                 totalPages,
                 currentPage,
-                perPage,
+                perPage: pageLimit,
                 hasNextPage: currentPage < totalPages,
                 hasPrevPage: currentPage > 1,
-                customers: groupBy === 'status' ? await this.groupByStatus(customers) : customers,
+                customers: groupBy === 'status' ? await this.groupByStatus(customers) : customers
             };
 
-        } catch (error: Error | any) {
+        } catch (error: any) {
             log.error("Error in CustomerRepository findAll method", error);
             throw new Error(error.message);
         }
     }
+
+    private buildProductIncludeOrder(order: string, now: Date, filters: any, whereClause: any): any {
+        const productInclude: any = {
+            model: CustomerProduct,
+            as: 'products',
+            attributes: ['id', 'product_id', 'start_date', 'expiry_date'],
+            required: false,
+        };
+
+        productInclude.where = {};
+        if (filters.product_id) {
+            whereClause['$products.product_id$'] = filters['product_id'];
+        }
+
+        if (order && !filters['product_id']) {
+            switch (order) {
+                case 'all':
+                    productInclude.required = false;
+                    productInclude.separate = true; // keep separate for pagination
+                    break;
+
+                case 'subscription':
+                    productInclude.required = true;
+                    productInclude.separate = false;
+                    productInclude.where = {
+                        start_date: { [Op.lte]: now },
+                        expiry_date: { [Op.gt]: now }
+                    };
+                    break;
+
+                case 'perpetual':
+                    productInclude.required = true;
+                    productInclude.separate = false;
+                    productInclude.where = {
+                        start_date: { [Op.is]: null },
+                        expiry_date: { [Op.is]: null }
+                    };
+                    break;
+
+                case 'active':
+                    productInclude.required = true;
+                    productInclude.separate = false;
+                    productInclude.where = {
+                        [Op.or]: [
+                            { start_date: { [Op.lte]: now }, expiry_date: { [Op.gt]: now } },
+                            { start_date: { [Op.is]: null }, expiry_date: { [Op.is]: null } }
+                        ]
+                    };
+                    break;
+
+                case 'expired':
+                    productInclude.required = true;
+                    productInclude.separate = false;
+                    productInclude.where = { expiry_date: { [Op.lt]: now } };
+                    break;
+
+                case 'unpurchased':
+                    productInclude.required = false;
+                    productInclude.separate = false; // fetch separately for pagination
+                    whereClause['$products.id$'] = { [Op.is]: null };
+                    break;
+
+                default:
+                    productInclude.required = false;
+                    productInclude.separate = true;
+                    break;
+            }
+        }
+        return productInclude;
+    };
 
     public async show(id: number): Promise<Customer | any> {
         try {
@@ -263,7 +331,15 @@ export class CustomerRepository extends BaseRepository<Customer> {
                         model: CustomCategory,
                         as: 'customCategory',
                         attributes: ['id', 'name']
-                    }
+                    },
+                    {
+                        model: EntityTags,
+                        as: 'entityTags',
+                        attributes: ['id'],
+                        include: [
+                            { model: Tags, as: 'tags', attributes: ['id', 'name'] }
+                        ]
+                    },
                 ],
             });
 
@@ -272,6 +348,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             // Convert to plain JSON
             const customerJson = customer.toJSON();
 
+            customerJson.tags = customerJson.entityTags?.map((et: any) => et.tags?.id).filter(Boolean);
             // Safely enrich products
             customerJson.products = customerJson.products?.map((cp: any) => {
                 const hasExpiryDate = cp.expiry_date !== null;
@@ -279,6 +356,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 return {
                     ...cp,
                     can_be_renewed: hasExpiryDate && (!cp.renewals || cp.renewals.length === 0),
+
                 };
             });
 
@@ -661,7 +739,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
             if (!subscription) {
                 return null;
             }
-            const plan = await planservice.show(subscription.plan_id);
+            const plan = await this.plansService.show(subscription.plan_id);
             const result = {
                 ...plan.toJSON(),
                 subscription_id: subscription.id,

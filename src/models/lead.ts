@@ -4,6 +4,7 @@ import Product from "./product";
 import CallLogs from "./call.logs";
 import { LeadProduct } from "./lead.product";
 import { toSentenceCase } from '../utils/sentence.case.format';
+import { EntityTags } from "./entity.tag";
 @Table({
   tableName: 'leads', paranoid: true, defaultScope: { attributes: { exclude: ['updatedAt', 'deletedAt'] } }
 })
@@ -111,12 +112,6 @@ export class Lead extends Model<Lead> {
   })
   value!: string;
 
-  @Column({
-    type: DataType.STRING(60),
-    field: 'tags',
-  })
-  tags!: string;
-
   @AllowNull(false)
   @Column({
     type: DataType.ENUM('call-done', 'follow-up', 'in-progress', 'invalid', 'loss', 'mail-done', 'no-action', 'on-hold', 'price-awaited', 'quotation-shared', 'won', 'open', 'enquiry-received'),
@@ -222,6 +217,9 @@ export class Lead extends Model<Lead> {
 
   @HasMany(() => LeadProduct)
   leadProducts!: LeadProduct[];
+
+  @HasMany(() => EntityTags, { as: 'entityTags', foreignKey: 'entity_id',  scope: { entity_type: 'lead' }, constraints: false, onDelete: "no action" })
+  entityTags!: EntityTags[];
 
   @BelongsToMany(() => Product, {
     through: () => LeadProduct,
