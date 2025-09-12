@@ -278,20 +278,20 @@ export class LeadRepository extends BaseRepository<Lead> {
             if (filters?.start_date && filters?.end_date) {
                 applyDateRangeFilter(filters, 'start_date', 'end_date', '$Lead.createdAt$', whereClause);
             }
-            if (extraLeadFields.includes(filters["assignment_status"])) {
+            if (filters['assignment_status'] && extraLeadFields.includes("assignment_status")) {
                 whereClause[Op.or] = [];
-
                 if (filters["assignment_status"] === 'assigned') {
                     whereClause[Op.or].push({ '$Lead.assigned_to$': { [Op.ne]: null } });
                 }
-
+                console.log("assignment_status filter applied", whereClause);
                 if (filters["assignment_status"] === 'unassigned') {
                     whereClause[Op.or].push({ '$Lead.assigned_to$': null });
                 }
             }
-            if (filters["rescheduled_at"] === 'yes' && extraLeadFields.includes("rescheduled_at") ) {
+            if (filters['rescheduled_at'] && filters["rescheduled_at"] === 'yes' && extraLeadFields.includes("rescheduled_at") ) {
                 whereClause[Op.or] = [];
-                whereClause[Op.or].push({ '$CallLogs.rescheduled_at$': { [Op.ne]: null } });
+                whereClause[Op.or].push({ '$callLogs.rescheduled_at$': { [Op.ne]: null } });
+                console.log("rescheduled_at filter applied", whereClause);    
             }
             const leadIds = await this.getDistinctLeadIdsWithFilters({
                 whereClause,
