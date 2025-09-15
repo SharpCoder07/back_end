@@ -60,7 +60,6 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 ? {
                     [Op.or]: [
                         { 'assigned_to': user?.id },
-                        { 'fv_assigned_to': user?.id },
                         { 'created_by': user?.id }
                     ]
                 }

@@ -20,26 +20,14 @@ export class UpdateProfileDto extends CreateProfileDto {
     ext?: string;
 
     @IsOptional()
-    @Transform(({ value }) => {
-        const date = new Date(value)
-        date instanceof Date && !isNaN(date.getTime()) ? date : null
-        return date;
-    })
-    doj?: Date;
+    @Transform(({ value }) => (value === '' ? null : value))
+    doj?: Date | null;
 
     @IsOptional()
-    @Transform(({ value }) => {
-        const date = new Date(value)
-        date instanceof Date && !isNaN(date.getTime()) ? date : null
-        return date;
-    })
+    @Transform(({ value }) => (value === '' ? null : value))
     dob?: Date;
 
     @IsOptional()
-    @Transform(({ value }) => {
-        const date = new Date(value)
-        date instanceof Date && !isNaN(date.getTime()) ? date : null
-        return date;
-    })
+    @Transform(({ value }) => (value === '' ? null : value))
     dol?: Date;
 }
