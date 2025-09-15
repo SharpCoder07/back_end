@@ -44,8 +44,7 @@ export class CreateCustomerDto extends BaseDto {
     @IsOptional()
     website!: string;
 
-    @IsString()
-    @IsNotEmpty({ message: 'The currency field is required.' })
+    @IsOptional()
     @MaxLength(10, { message: 'The currency must be less than 10 characters.' })
     currency!: string;
 

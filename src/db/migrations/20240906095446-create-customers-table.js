@@ -76,7 +76,7 @@ module.exports = {
       },
       currency: {
         type: Sequelize.STRING(10),
-        allowNull: false,
+        allowNull: true,
       },
       is_admin_company: {
         type: Sequelize.ENUM('yes', 'no'),

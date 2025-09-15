@@ -6,8 +6,8 @@ import { CustomCategoryService } from "../services/custom.category.service";
 import { plainToClass } from "class-transformer";
 import { validate } from "class-validator";
 import { ValidationErrorResponse } from "../responses/validation.error.response";
-import { CreateCustomerCategoryDto } from "../dto/customer-category/create.customer.category.dto";
-import { UpdateCustomerCategoryDto } from "../dto/customer-category/update.customer.category.dto";
+import { CreateCustomCategoryDto } from "../dto/custom-category/create.custom.category.dto";
+import { UpdateCustomCategoryDto } from "../dto/custom-category/update.custom.category.dto";
 import { log } from "../config/logger.config";
 import { CustomerCategoryAllowedFields } from "../utils/enum.data";
 
@@ -54,7 +54,7 @@ export class CustomCategoriesController {
             };
 
             // Convert to DTO
-            const dto = plainToClass(CreateCustomerCategoryDto, dtoData);
+            const dto = plainToClass(CreateCustomCategoryDto, dtoData);
             if (iconFile?.path) {
                 const normalizedPath = iconFile.path.replace(/\\/g, '/');
                 const relativePath = normalizedPath.includes('uploads')
@@ -86,7 +86,7 @@ export class CustomCategoriesController {
                 ...req.body,
                 user: req.user || {}
             };
-            const dto = plainToClass(UpdateCustomerCategoryDto, { ...dtoData, id });
+            const dto = plainToClass(UpdateCustomCategoryDto, { ...dtoData, id });
             if (iconFile?.path) {
                 const normalizedPath = iconFile.path.replace(/\\/g, '/');
                 const relativePath = normalizedPath.includes('uploads')
