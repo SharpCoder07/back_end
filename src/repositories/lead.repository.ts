@@ -466,7 +466,8 @@ export class LeadRepository extends BaseRepository<Lead> {
 
             await lead.update(data);
             const leadData = await this.show(id);
-            const result = leadData.toJSON();
+            console.log("leadData in changeStatus:", leadData);
+            const result = leadData;
             if (newCustomer) {
                 result.customer_id = newCustomer.id;
             }
@@ -570,28 +571,22 @@ export class LeadRepository extends BaseRepository<Lead> {
                 : {};
 
             const leadCompanies = await Lead.findAll({
-                attributes: [[Sequelize.fn('DISTINCT', Sequelize.col('company')), 'company']],
                 where: whereClause,
                 order: [[sortBy, sortOrder]],
                 limit,
                 offset
             });
-
-            let companies = leadCompanies.map((item: any) => ({ company: item.company }));
-
-            // If no companies found in Profiling, fetch from Customer
-            if (!companies || companies.length === 0) {
-                const customers = await Customer.findAll({
-                    attributes: ['company'],
-                    where: whereClause,
-                    order: [[sortBy, sortOrder]],
-                    limit,
-                    offset
-                });
-                companies = customers.map((customer: any) => ({ company: customer.company }));
+            if(leadCompanies && leadCompanies.length > 0){
+                return leadCompanies
             }
-
-            return companies;
+            // If no companies found in Profiling, fetch from Customer
+            const customers = await Customer.findAll({
+                where: whereClause,
+                order: [[sortBy, sortOrder]],
+                limit,
+                offset
+            });
+            return customers;
         } catch (error: any) {
             log.error("Error in getCompanies:", error);
             throw new Error(error.message);

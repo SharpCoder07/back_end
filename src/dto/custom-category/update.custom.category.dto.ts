@@ -1,0 +1,3 @@
+import { CreateCustomCategoryDto } from "./create.custom.category.dto";
+
+export class UpdateCustomCategoryDto extends CreateCustomCategoryDto {}

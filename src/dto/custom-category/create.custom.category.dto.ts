@@ -1,10 +1,10 @@
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
-import CustomerCategory from "../../models/custom.category";
 import { Transform } from "class-transformer";
 import { MODULES } from "../../utils/enum.data";
+import CustomCategory from "../../models/custom.category";
 
-export class CreateCustomerCategoryDto {
+export class CreateCustomCategoryDto {
     @IsNotEmpty({ message: 'The name field is required.' })
     @MaxLength(100, { message: 'The name must be at most 100 characters long.' })
     @IsString()
@@ -24,7 +24,7 @@ export class CreateCustomerCategoryDto {
             ? undefined
             : Number(value)
     )
-    @IsExists(CustomerCategory, { message: 'The parent id is not valid.' })
+    @IsExists(CustomCategory, { message: 'The parent id is not valid.' })
     parent_id?: number;
 
 
