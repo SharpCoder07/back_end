@@ -300,6 +300,8 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 model: EntityTags,
                 as: 'entityTags',
                 attributes: ['id'],
+                required: !!filters.tags, // only filter if tags are provided
+                separate: !filters.tags,
                 include: [
                     {
                         model: Tags,
@@ -331,7 +333,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             ]
             const totalRecords = await Profiling.count();
 
-            const filteredRecords = await Profiling.count({ where: whereClause, include: includeClause });
+            const filteredRecords = await Profiling.count({ where: whereClause, include: callLogsInclude });
             const totalPages = Math.ceil(filteredRecords / limit);
             const currentPage = offset / limit + 1;
 
@@ -341,6 +343,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                 limit: pageLimit,
                 offset: pageOffset,
                 include: callLogsInclude,
+                subQuery: false
             });
             return {
                 totalRecords,
