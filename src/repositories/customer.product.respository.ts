@@ -87,13 +87,6 @@ export class CustomerProductRepository {
                 },
             ]
 
-            const filteredRecords = await CustomerProduct.count({
-                where: whereClause,
-                include: includeClause,
-                distinct: true,
-            });
-            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
-            const totalPages = Math.ceil(filteredRecords / pageLimit);
             const daysToGoCalculation = `
                         CASE
                             WHEN \`CustomerProduct\`.\`expiry_date\` IS NOT NULL
@@ -101,37 +94,55 @@ export class CustomerProductRepository {
                             ELSE NULL
                         END
                     `;
-            const customerProducts = await CustomerProduct.findAll({
+            const filteredRecords = await CustomerProduct.count({
                 where: whereClause,
-                attributes: {
-                    include: [
-                        [Sequelize.literal(daysToGoCalculation), 'days_to_go']
-                    ]
-                },
-                subQuery: false,
-                order: [
-                    [Sequelize.literal(daysToGoCalculation), 'ASC']
-                ],
-                limit: pageLimit,
-                offset: pageOffset,
-                include: includeClause,
+                include: includeClause,   
+                distinct: true, 
                 logging: (sql) => log.info(sql),
             });
-            await Promise.all(customerProducts.map(cp => cp.reload({
-                include: [
+
+            const parentRows = await CustomerProduct.findAll({
+                attributes: ['id', [Sequelize.literal(daysToGoCalculation), 'days_to_go']],
+                where: whereClause,
+                include: includeClause, 
+                order: [[Sequelize.literal(daysToGoCalculation), 'ASC']],
+                limit: pageLimit,
+                offset: pageOffset,
+                subQuery: false, // helps Sequelize build cleaner SQL
+                raw: true,
+                logging: (sql) => log.info(sql),
+            });
+
+            const parentIds = parentRows.map(r => r.id);
+
+            let enrichedProducts: any[] = [];
+            if (parentIds.length > 0) {
+                const products = await CustomerProduct.findAll({
+                    where: { id: parentIds },
+                    attributes: {
+                    include: [[Sequelize.literal(daysToGoCalculation), 'days_to_go']]
+                    },
+                    include: [
+                    ...includeClause,
                     { model: CustomerProduct, as: 'children' },
                     { model: CustomerProduct, as: 'renewals' }
-                ]
-            })));            // Add safe flag to each record
-            const enrichedProducts = customerProducts.map(cp => {
-                const json = cp.toJSON();
-                return {
-                    ...json,
-                    can_be_renewed: !json.renewals || json.renewals.length === 0,
-                };
-            });
-            console.log(enrichedProducts);
-            return { totalRecords, filteredRecords, currentPage, totalPages, customerProducts: enrichedProducts };
+                    ],
+                    logging: (sql) => log.info(sql),
+                });
+
+                const mapById = new Map(products.map(p => [p.id, p]));
+                enrichedProducts = parentIds.map(id => mapById.get(id)).filter(Boolean);
+            }
+            const totalPages = Math.ceil(filteredRecords / pageLimit);
+            const currentPage = Math.floor(pageOffset / pageLimit) + 1;
+
+            return {
+                totalRecords,
+                filteredRecords,
+                currentPage,
+                totalPages,
+                customerProducts: enrichedProducts
+            };
         } catch (error: any) {
             throw new Error(error.message);
         }
