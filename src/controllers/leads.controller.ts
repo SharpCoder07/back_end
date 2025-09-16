@@ -13,6 +13,7 @@ import { ChangeLeadStatusDto} from "../dto/lead/change.lead.status.dto";
 import { LeadAllowedFields } from "../utils/enum.data";
 import { LeadExportDto } from "../dto/lead/lead.export.dto";
 import { LeadAssignDto } from "../dto/lead/lead.assign.dto";
+import { LeadFieldVisitDto } from "../dto/lead/lead.fieldvisit.dto";
 
 export class LeadsController {
     protected leadService: LeadService
@@ -189,14 +190,16 @@ export class LeadsController {
      * @param res - The response object to send the result.
      * @returns A success response if the lead is assigned, or an error response if validation fails or the lead is not found.
      */
-    public async leadFvAssignTouser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async leadFvAssignTouser(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const leadId = parseInt(req.params.id);
-            const userId = req.body?.data?.fv_assigned_to;
-            if (!userId) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The fv_assigned_to field is required");
+            const data = req.body?.data || {};
+            const dto = plainToClass(LeadFieldVisitDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.leadService.leadFvAssignTouser(leadId, req.body.data);
+            const result = await this.leadService.leadFvAssignTouser(leadId, dto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field visit assigned failed");
             }
