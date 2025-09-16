@@ -49,7 +49,7 @@ export class ProductTicket extends Model {
     document?: string;
 
     @AllowNull(false)
-    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'), field: "status",  defaultValue: 'open' })
+    @Column({ type: DataType.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive', 'in-progress', 'escalated-to-oem'), field: "status",  defaultValue: 'open' })
     status!: string;
 
     @AllowNull(false)

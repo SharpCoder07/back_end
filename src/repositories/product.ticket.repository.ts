@@ -12,10 +12,11 @@ import Employee from "../models/employee";
 import Designation from "../models/designation";
 import TechVisit from "../models/tech.visit";
 import { Sequelize } from "sequelize-typescript";
+import { hasPermission, hasRolePermission } from "../utils/user.helper";
 
 export class ProductTicketRepository extends BaseRepository<ProductTicket> {
     public async getAll(params: any): Promise<any> {
-        const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, groupBy } = params;
+        const { search, limit, offset, sortBy = SORT_BY, sortOrder = SORT_ORDER, filters, groupBy, user } = params;
         const pageLimit = Number(limit) > 0 ? Number(limit) : LIMIT;
         const pageOffset = Number(offset) >= 0 ? Number(offset) : OFFSET;
         try {
@@ -53,6 +54,20 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                     [Op.lte]: endDate,
                 };
             }
+
+            const permissionWhereClause = !user?.is_super_admin &&
+                !hasPermission(user?.modules, 'product_ticket', 'read') &&
+                !hasRolePermission(user?.roles, 'product_ticket', 'read')
+                ? {
+                    [Op.or]: [
+                        { 'assigned_to': user?.id },
+                        { 'created_by': user?.id }
+                    ]
+                }
+                : {};
+            const combinedConditions: any[] = [];
+            combinedConditions.push(permissionWhereClause);
+            whereClause[Op.and] = combinedConditions;
             const includeOptions = [
                 {
                     model: Customer,
@@ -125,7 +140,6 @@ export class ProductTicketRepository extends BaseRepository<ProductTicket> {
                 limit: pageLimit,
                 offset: pageOffset,
                 include: includeOptions,
-                logging: true
             });
 
             return {

@@ -58,7 +58,7 @@ module.exports = {
         allowNull: true
       },
       status: {
-        type: Sequelize.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive'),
+        type: Sequelize.ENUM('open', 'closed', 'disputed', 'reopened', 'observation', 'archive', 'in-progress', 'escalated-to-oem'),
         allowNull: false,
         defaultValue: 'open',
       },

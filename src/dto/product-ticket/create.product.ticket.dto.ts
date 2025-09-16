@@ -31,7 +31,7 @@ export class CreateProductTicketDto {
 
     @IsString()
     @IsOptional()
-    @IsIn(['open', 'closed', 'disputed', 'reopened', 'observation', 'archive'], { message: 'The status must be open, closed, disputed or reopened.' })
+    @IsIn(['open', 'closed', 'disputed', 'reopened', 'observation', 'archive', 'in-progress', 'escalated-to-oem'], { message: 'The status must be correct one.' })
     status!: string;
 
     @IsNotEmpty()

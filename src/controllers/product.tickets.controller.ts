@@ -20,6 +20,7 @@ export class ProductTicketsController {
     public async index(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
         try {
             const params = req.query || {};
+            params.user = req?.user;
             const productTickets = await this.productTicketService.getAll(params as any);
             if (!productTickets) {
                 return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "No productTickets");

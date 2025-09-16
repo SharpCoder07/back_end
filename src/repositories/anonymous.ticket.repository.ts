@@ -55,8 +55,8 @@ export class AnonymousTicketRepository extends BaseRepository<AnonymousTicket> {
                 whereClause.customer_id = customer_id;
             }
             const permissionWhereClause = !user?.is_super_admin &&
-                !hasPermission(user?.modules, 'lead', 'read') &&
-                !hasRolePermission(user?.roles, 'lead', 'read')
+                !hasPermission(user?.modules, 'anonymous_ticket', 'read') &&
+                !hasRolePermission(user?.roles, 'anonymous_ticket', 'read')
                 ? {
                     [Op.or]: [
                         { 'assigned_to': user?.id },

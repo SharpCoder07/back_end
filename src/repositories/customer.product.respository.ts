@@ -108,9 +108,8 @@ export class CustomerProductRepository {
                 order: [[Sequelize.literal(daysToGoCalculation), 'ASC']],
                 limit: pageLimit,
                 offset: pageOffset,
-                subQuery: false, // helps Sequelize build cleaner SQL
+                subQuery: false,
                 raw: true,
-                logging: (sql) => log.info(sql),
             });
 
             const parentIds = parentRows.map(r => r.id);
@@ -127,7 +126,6 @@ export class CustomerProductRepository {
                     { model: CustomerProduct, as: 'children' },
                     { model: CustomerProduct, as: 'renewals' }
                     ],
-                    logging: (sql) => log.info(sql),
                 });
 
                 const mapById = new Map(products.map(p => [p.id, p]));
