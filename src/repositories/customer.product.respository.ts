@@ -96,15 +96,15 @@ export class CustomerProductRepository {
                     `;
             const filteredRecords = await CustomerProduct.count({
                 where: whereClause,
-                include: includeClause,   
-                distinct: true, 
+                include: includeClause,
+                distinct: true,
                 logging: (sql) => log.info(sql),
             });
 
             const parentRows = await CustomerProduct.findAll({
                 attributes: ['id', [Sequelize.literal(daysToGoCalculation), 'days_to_go']],
                 where: whereClause,
-                include: includeClause, 
+                include: includeClause,
                 order: [[Sequelize.literal(daysToGoCalculation), 'ASC']],
                 limit: pageLimit,
                 offset: pageOffset,
@@ -120,12 +120,12 @@ export class CustomerProductRepository {
                 const products = await CustomerProduct.findAll({
                     where: { id: parentIds },
                     attributes: {
-                    include: [[Sequelize.literal(daysToGoCalculation), 'days_to_go']]
+                        include: [[Sequelize.literal(daysToGoCalculation), 'days_to_go']]
                     },
                     include: [
-                    ...includeClause,
-                    { model: CustomerProduct, as: 'children' },
-                    { model: CustomerProduct, as: 'renewals' }
+                        ...includeClause,
+                        { model: CustomerProduct, as: 'children' },
+                        { model: CustomerProduct, as: 'renewals' }
                     ],
                     logging: (sql) => log.info(sql),
                 });
