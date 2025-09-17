@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, MaxLength, IsIn, IsNumber, IsEnum, IsArray, IsUrl } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsEmail, MinLength, IsNumberString, MaxLength, IsIn, IsNumber, IsEnum, IsArray, IsUrl, ArrayNotEmpty } from "class-validator";
 import { IsExists } from "../../validators/exists.validator";
 import User from "../../models/user";
 import { Transform } from "class-transformer";
@@ -25,12 +25,12 @@ export class CreateLeadDto {
     phone?: string;
 
     @IsString()
-    @IsOptional()
+    @IsNotEmpty({ message: 'The company name field is required.' })
     @MaxLength(255, { message: 'The company name must be less than 255 characters.' })
     company?: string;
 
     @IsString()
-    @IsOptional()
+    @IsNotEmpty({ message: 'The company type field is required.' })
     @Transform(({ value }) => value === '' ? undefined : value)
     @MaxLength(20, { message: 'The GST number must be less than 20 characters.' })
     @IsEnum(['llp', 'limited', 'private-limited', 'sole-proprietorship', 'other'], { message: 'The company type must be llp, limited, private-limited, sole-proprietorship.' })
@@ -89,7 +89,7 @@ export class CreateLeadDto {
     department?: string;
 
     @IsString()
-    @IsOptional()
+    @IsNotEmpty({ message: 'The designation field is required.' })
     @MaxLength(30, { message: 'The designation must be less than 30 characters.' })
     designation?: string;
 
@@ -136,7 +136,7 @@ export class CreateLeadDto {
     fv_assigned_by!: number;
 
     @IsArray()
-    @IsOptional()
+    @ArrayNotEmpty({ message: 'The products field is required.' })
     products!: [ number | string, number ][];
 
     @IsString()
@@ -153,7 +153,7 @@ export class CreateLeadDto {
     @MaxLength(20, { message: 'The bom must be less than 20 characters.' })
     bom?: string;
 
-    @IsOptional()
+    @IsNotEmpty({ message: 'The employee count field is required.' })
     @IsString()
     employee_count!: string;
 
