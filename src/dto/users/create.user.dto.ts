@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Length, MaxLength, ValidateNested } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsEmail, IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Length, MaxLength, ValidateNested } from "class-validator";
 import { IsUnique } from "../../validators/unique.validator";
 import User from "../../models/user";
 import { BaseDto } from "../base.dto";
@@ -49,7 +49,8 @@ export class CreateUserDto extends BaseDto{
     status?: STATUS = STATUS.INACTIVE;
 
     @IsArray({ message: 'Roles must be an array' })
-    @IsOptional()
+    @ArrayNotEmpty({ message: 'The roles field is required.' })
+    @IsInt({ each: true, message: 'The roles field must be an array of integers.' })
     roles?: number[] | string[];
 
     @IsArray()
