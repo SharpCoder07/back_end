@@ -26,8 +26,8 @@ export default class Product extends Model {
     quantity!: number;
 
     @AllowNull(false)
-    @Length({ max: 50 })
-    @Column({ type: DataType.STRING(50), field: "sku", unique: true })
+    @Length({ max: 255 })
+    @Column({ type: DataType.STRING(255), field: "sku", unique: true })
     sku!: string;
 
     @AllowNull(false)

@@ -30,7 +30,7 @@ module.exports = {
       sku: {
         allowNull: false,
         unique: true,
-        type: Sequelize.STRING(50)
+        type: Sequelize.STRING(255)
       },
       type: {
         allowNull: true,

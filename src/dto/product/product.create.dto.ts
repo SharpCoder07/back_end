@@ -24,7 +24,7 @@ export class CreateProductDto {
     quantity!:number
 
     @IsString()
-    @MaxLength(50, { message: "The sku must be 50 characters long" })
+    @MaxLength(255, { message: "The sku must be 255 characters long" })
     @IsNotEmpty({ message: "The sku field is required" })
     @IsUnique(Product, "sku", 'id', { message: "The sku must be unique"})
     sku!:string
