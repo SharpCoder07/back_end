@@ -38,7 +38,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
 
     public async show(id: number): Promise<SystemLogs | any> {
         try {
-            const result = await SystemLogs.findByPk(id, { include: [{ model: User, as: 'user', attributes: ['id', 'name'] }] });
+            const result = await SystemLogs.findByPk(id, { include: [{ model: User, as: 'actionedBy', attributes: ['id', 'name'] }] });
             return result;
         } catch (error: Error | any) {
             log.error("Error in fetching system logs", error);
@@ -53,7 +53,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
                     [Op.or]: [
                         { data: { [Op.like]: `%${search}%` } },
                         { type: { [Op.like]: `%${search}%` } },
-                        { '$user.name$': { [Op.like]: `%${search}%` } },
+                        { '$actionedBy.name$': { [Op.like]: `%${search}%` } },
                     ],
                 }
                 : {};
@@ -63,7 +63,7 @@ export class SystemLogsRepository extends BaseRepository<SystemLogs> {
             }
             const totalRecords = await SystemLogs.count();
             const includeClause = [
-                { model: User, as: 'user', attributes: ['id', 'name'] }
+                { model: User, as: 'actionedBy', attributes: ['id', 'name'] }
             ]
 
             const filteredRecords = await SystemLogs.count({

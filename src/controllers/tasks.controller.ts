@@ -9,6 +9,8 @@ import { ValidationErrorResponse } from "../responses/validation.error.response"
 import { SuccessResponse } from "../responses/success.response";
 import { ErrorResponse } from "../responses/error.response";
 import { LIMIT, OFFSET, TaskAllowedFields } from "../utils/enum.data";
+import { TaskStatusDto } from "../dto/task/task.status.dto";
+import { TaskPriorityDto } from "../dto/task/task.priority.dto";
 
 export class TasksController {
     protected taskService: TaskService;
@@ -92,16 +94,18 @@ export class TasksController {
         }
     }
 
-    public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async changeStatus(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = req.params.id;
-            const status = req.body.data.status;
-            if (!status) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
+            const data = req.body.data || {};
+            const dto = plainToClass(TaskStatusDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.taskService.changeStatus(id, req.body.data || {});
+            const result = await this.taskService.changeStatus(id, dto);
             if (!result) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Taks not found");
+                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
             return new SuccessResponse(res, HttpStatusCode.OK, [], "Task status changed successfully");
         } catch (error: Error | any) {
@@ -109,14 +113,17 @@ export class TasksController {
         }
     }
 
-    public async changePriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> {
+    public async changePriority(req: Request, res: Response): Promise<SuccessResponse | ErrorResponse | ValidationErrorResponse> {
         try {
             const id = req.params.id;
-            const priority = req.body.data.priority;
-            if (!priority) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The priority field is required");
+            const data = req.body.data || {};
+            const dto = plainToClass(TaskPriorityDto, data);
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const result = await this.taskService.changePriority(id, req.body.data);
+
+            const result = await this.taskService.changePriority(id, dto);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Task not found");
             }
