@@ -1,8 +1,6 @@
-import { IsNotEmpty, IsOptional, IsString, IsNumberString, Length, MaxLength, IsNumber, Min, IsEmail, IsEnum } from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsNumberString, MaxLength, IsEmail, IsEnum } from "class-validator";
 import { IsValidGST } from "../../validators/gst.validator";
 import { BaseDto } from "../base.dto";
-import { IsUnique } from "../../validators/unique.validator";
-import Customer from "../../models/customer";
 import { Transform } from "class-transformer";
 
 export class CreateCustomerDto extends BaseDto {
@@ -11,7 +9,7 @@ export class CreateCustomerDto extends BaseDto {
     company!: string;
 
     @IsString()
-    @IsOptional()
+    @IsNotEmpty({ message: 'The company type field is required.' })
     @Transform(({ value }) => value === '' ? undefined : value)
     @MaxLength(20, { message: 'The GST number must be less than 20 characters.' })
     @IsEnum(['llp', 'limited', 'private-limited', 'sole-proprietorship', 'other'], { message: 'The company type must be llp, limited, private-limited, sole-proprietorship.' })
@@ -44,7 +42,7 @@ export class CreateCustomerDto extends BaseDto {
     @IsOptional()
     website!: string;
 
-    @IsOptional()
+    @IsNotEmpty({ message: 'The currency field is required.' })
     @MaxLength(10, { message: 'The currency must be less than 10 characters.' })
     currency!: string;
 
