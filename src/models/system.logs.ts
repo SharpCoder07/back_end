@@ -46,6 +46,6 @@ export default class SystemLogs extends Model<SystemLogs> {
     @Column({ type: DataType.STRING(255), field: "message" })
     message!: string;
 
-    @BelongsTo(() => User, { foreignKey: 'actioned_by', as: 'actionedBy' })
-    actionedBy!: User;
+    @BelongsTo(() => User)
+    user!: User;
 }
