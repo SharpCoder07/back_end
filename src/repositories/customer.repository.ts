@@ -85,11 +85,6 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 applyDateRangeFilter(filters, 'start_date', 'end_date', 'createdAt', whereClause);
             }
 
-            if (filters['tags']) {
-                const tagIds = Array.isArray(filters['tags']) ? filters['tags'] : filters['tags'].split(',').map((id: string) => id.trim());
-                whereClause['$entityTags.tags.id$'] = { [Op.in]: tagIds };
-            }
-
             // --- Prepare includes ---
             const includeClause: any = [
                 { model: BillingAddress, required: false, separate: true },
@@ -130,6 +125,12 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 ]
             };
 
+            if (filters['tags']) {
+                entityTagsInclude.required = true;
+                const tagIds = Array.isArray(filters['tags']) ? filters['tags'] : filters['tags'].split(',').map((id: string) => id.trim());
+                whereClause['$entityTags.tags.id$'] = { [Op.in]: tagIds };
+            }
+
             includeClause.push(entityTagsInclude);
 
             // --- Counts ---
@@ -151,7 +152,7 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 order: [[sortBy || SORT_BY, sortOrder || SORT_ORDER]],
                 limit: pageLimit,
                 offset: pageOffset,
-                subQuery: false,
+                subQuery: !filters.tags,
             });
 
             return {
@@ -181,7 +182,9 @@ export class CustomerRepository extends BaseRepository<Customer> {
 
         productInclude.where = {};
         if (filters.product_id) {
-            whereClause['$products.product_id$'] = filters['product_id'];
+            // whereClause['$products.product_id$'] = filters['product_id'];
+            productInclude.where = { product_id: filters['product_id'] };
+            productInclude.required = true;
         }
 
         if (order && !filters['product_id']) {
@@ -229,7 +232,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 case 'unpurchased':
                     productInclude.required = false;
                     productInclude.separate = false; // fetch separately for pagination
-                    whereClause['$products.id$'] = { [Op.is]: null };
+                    // whereClause['$products.id$'] = { [Op.is]: null };
+                    productInclude.where = { id: { [Op.is]: null } };
                     break;
 
                 default:
