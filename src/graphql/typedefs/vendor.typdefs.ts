@@ -10,6 +10,10 @@ export const vendorTypeDefs = gql`
         ASC
         DESC
     }
+    type User {
+        id: ID!
+        name: String!
+    }
     type Vendor {
         id: ID!
         company: String!
@@ -18,7 +22,7 @@ export const vendorTypeDefs = gql`
         associated_oem: String
         pan_no: String
         msme: String
-        gst_no: String!
+        gst_no: String
         cin_no: String
         official_phone: String
         official_email: String
@@ -33,9 +37,11 @@ export const vendorTypeDefs = gql`
         credit_limit: Float
         payment_terms: String
         status: STATUS
-        createdBy: String
-        createdAt: String!
-        updatedAt: String!
+        industry_type: String
+        specify_other: String
+        createdBy: User
+        createdAt: String
+        updatedAt: String
         deletedAt: String
     }
 
@@ -103,7 +109,7 @@ export const vendorTypeDefs = gql`
     }
 
     input VendorFilterInput {
-        company: String!
+        company: String
         company_type: String
         business_type: String
         associated_oem: String
