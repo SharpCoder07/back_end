@@ -20,9 +20,7 @@ export class SystemLogsController {
         try {
             const { search = '', limit, offset, sortBy, sortOrder, filters } = req.query || {};
             const systemLogs = await this.systemLogsService.findAll(search as string, limit ? parseInt(limit as string) : 10, offset ? parseInt(offset as string) : 0, sortBy as string, sortOrder as string, filters as any);
-            if (!systemLogs) {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No system logs found");
-            }
+
             return new SuccessResponse(res, HttpStatusCode.OK, systemLogs, "System logs retrieved successfully");
         } catch (error: Error | any) {
             return new ErrorResponse(res, HttpStatusCode.INTERNAL_SERVER_ERROR, [], "Something went wrong");
