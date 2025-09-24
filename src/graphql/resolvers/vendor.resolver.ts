@@ -9,9 +9,7 @@ const vendorService = new VendorService();
 export const vendorResolvers = {
     Query: {
         vendors: async(_: any, args: {limit?: number, offset?: number, search?: string, filter?: any, orderBy?: string, sortOrder?: 'ASC' | 'DESC'}) => {
-            const result = await vendorService.getAll(args)
-            console.log("Vendors fetched:", result);
-            return result ?? []
+            return await vendorService.getAll(args)
         },
         vendor: async(_: any, { id }: { id: string }) => await vendorService.getById(id), 
     },

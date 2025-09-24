@@ -36,7 +36,7 @@ export class VendorRepository extends BaseRepository<Vendor> {
                         { company: { [Op.like]: `%${search}%` } },
                         { company_type: { [Op.like]: `%${search}%` } },
                         { gst_no: { [Op.like]: `%${search}%` } },
-                        { phone: { [Op.like]: `%${search}%` } },
+                        { official_phone: { [Op.like]: `%${search}%` } },
                         { official_email: { [Op.like]: `%${search}%` } },
                         { website: { [Op.like]: `%${search}%` } },
                         { currency: { [Op.like]: `%${search}%` } },
@@ -45,14 +45,13 @@ export class VendorRepository extends BaseRepository<Vendor> {
                         { state: { [Op.like]: `%${search}%` } },
                         { zipcode: { [Op.like]: `%${search}%` } },
                         { country: { [Op.like]: `%${search}%` } },
-                        { industry_type: { [Op.like]: `%${search}%` } },
                         { employee_count: { [Op.like]: `%${search}%` } },
                         { '$createdBy.name$': { [Op.like]: `%${search}%` } },
                     ]
                 }
                 : {};  
             const includeModels = [
-                { model: User, as: 'createdBy', attributes: ['id', 'name'], required: !!search },
+                { model: User, as: 'createdBy', attributes: ['id', 'name'] },
             ];            
             const {count, rows} = await Vendor.findAndCountAll({
                 attributes: {
@@ -64,6 +63,8 @@ export class VendorRepository extends BaseRepository<Vendor> {
                 limit,
                 offset,
                 raw: true,
+                subQuery: false,
+                logging: console.log,
             });
             const pages = Math.ceil(count / limit);
             const current = Math.floor(offset / limit) + 1;
@@ -96,7 +97,8 @@ export class VendorRepository extends BaseRepository<Vendor> {
                 where: { id },
                 attributes: {
                     exclude: ["updatedAt", "deletedAt"]
-                }
+                },
+                include: [{ model: User, as: 'createdBy', attributes: ['id', 'name'], required: false }],
             });
         } catch (error: Error | any) {
             throw new Error(error.message);
