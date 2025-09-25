@@ -82,6 +82,7 @@ export const MODULES = [
     'notification',
     'visit_expense',
     'customer_category',
+    'vendor'
 ]
 export const LIMIT = 20
 export const OFFSET = 0
