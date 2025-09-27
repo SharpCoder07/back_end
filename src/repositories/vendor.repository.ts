@@ -3,6 +3,8 @@ import Vendor from "../models/vendor";
 import { BaseRepository } from "./base/base.repository";
 import User from "../models/user";
 import { build } from "../utils/query.builder";
+import { applyFilters } from "../utils/filters.helper";
+import { VendorAllowedFields } from "../utils/enum.data";
 
 export class VendorRepository extends BaseRepository<Vendor> {
 
@@ -50,6 +52,9 @@ export class VendorRepository extends BaseRepository<Vendor> {
                     ]
                 }
                 : {};  
+            if (filter) {
+                applyFilters(filter, whereClause, VendorAllowedFields);
+            }
             const includeModels = [
                 { model: User, as: 'createdBy', attributes: ['id', 'name'] },
             ];            
@@ -86,6 +91,26 @@ export class VendorRepository extends BaseRepository<Vendor> {
         }
     }
 
+    public async getVendorFieldValues(field: string = 'company', search: string = '', orderBy: string = 'company', sortOrder: 'ASC' | 'DESC' = 'ASC' ): Promise<Vendor[] | any>{
+        try {    
+            if (!Object.keys(Vendor.getAttributes()).includes(field)) {
+                throw new Error(`Invalid field: ${field}`);
+            }
+
+            const result = await Vendor.findAll({
+                attributes: [field], 
+                where:  { [field]: { [Op.like]: `%${search}%` } },
+                order: [[orderBy, sortOrder]],
+                group: [field],
+                raw: true
+            });
+            return result.map((res) => ({
+                value: (res as Record<string, any>)[field],
+            }));
+        } catch (error: Error | any) {
+            throw new Error(error.message);
+        }
+    }
     /**
      * Retrieves a vendor by its ID.
      * @param id - The ID of the vendor to retrieve.

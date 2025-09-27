@@ -55,6 +55,9 @@ export const vendorTypeDefs = gql`
         hasPrevPage: Boolean!
         data: [Vendor!]
     }
+    type VendorFieldValue {
+        value: String
+    }
 
     input VendorInput {
         company: String!
@@ -146,6 +149,7 @@ export const vendorTypeDefs = gql`
 
     extend type Query{
         vendors(limit: Int, offset: Int, search: String, filter: VendorFilterInput, orderBy: String, sortOrder: SORT_ORDER): VendorsPaginated!
+        vendorFieldValues(field: String, search: String, orderBy: String, sortOrder: SORT_ORDER): [VendorFieldValue]!
         vendor(id: ID!): Vendor
     }
 `;

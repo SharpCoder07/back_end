@@ -38,7 +38,16 @@ export class VendorService {
             log.error("Error in VendorService getAllVendors method", error);
             throw new Error(error);
         }
-    }   
+    }
+
+    public async getVendorFieldValues(args: any): Promise<Vendor[]>{
+        try {
+            return await this.vendorRepository.getVendorFieldValues(args.field, args.search, args.orderBy, args.sortOrder);
+        } catch (error: Error | any) {
+            log.error("Error in VendorService getVendorFieldValue method", error);
+            throw new Error(error);
+        }
+    }
 
     /**
      * Creates a new vendor.

@@ -3,15 +3,38 @@ import { VendorService } from "../../services/vendor.service";
 import { CreateVendorDto } from "../../dto/vendor/create.vendor.dto";
 import { validate } from "class-validator";
 import { GraphQLError } from "graphql";
+import { log } from "../../config/logger.config";
 
 const vendorService = new VendorService();
 
 export const vendorResolvers = {
     Query: {
         vendors: async(_: any, args: {limit?: number, offset?: number, search?: string, filter?: any, orderBy?: string, sortOrder?: 'ASC' | 'DESC'}) => {
-            return await vendorService.getAll(args)
+            try {
+                return await vendorService.getAll(args);
+            } catch (error: any) {
+                log.error(`Failed to fetch vendors: ${error.message}`, error)
+                throw new Error(`Failed to fetch vendors: ${error.message}`);
+            }
         },
-        vendor: async(_: any, { id }: { id: string }) => await vendorService.getById(id), 
+
+        vendor: async(_: any, { id }: { id: string }) => {
+            try{
+                return await vendorService.getById(id)
+            }catch (error: any) {
+                log.error(`Failed to fetch vendor: ${error.message}`, error)
+                throw new Error(`Failed to fetch vendor: ${error.message}`);
+            }
+        }, 
+
+        vendorFieldValues: async(_:any, args: {field: string, search: string, orderBy?: string, sortOrder?: 'ASC' | 'DESC'}) => {
+            try{
+                return await vendorService.getVendorFieldValues(args);
+            }catch (error: any) {
+                log.error(`Failed to fetch vendor field value: ${error.message}`, error)
+                throw new Error(`Failed to fetch vendor field value: ${error.message}`);
+            }
+        },
     },
     Mutation: {
         create: async(_: any, args: {data: any}, context: any) => {

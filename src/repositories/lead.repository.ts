@@ -194,7 +194,7 @@ export class LeadRepository extends BaseRepository<Lead> {
                 { model: User, as: 'fvAssignedTo', attributes: ['id', 'name'] },
                 { model: User, as: 'fvAssignedBy', attributes: ['id', 'name'] },
                 { model: User, as: 'createdBy', attributes: ['id', 'name'] },
-                { model: Product, as: 'products', through: { attributes: [] }, attributes: ['id', 'name', 'quantity'] }
+                { model: Product, as: 'products', attributes: ['id', 'name', 'quantity'] }
             ];
 
             const entityTagsInclude = {

@@ -84,7 +84,7 @@ export class CreateVendorDto extends BaseDto{
     @IsOptional()
     source!: string;
 
-    @IsNotEmpty({ message: 'The industry type field is required.' })
+    @IsOptional()
     @IsString()
     @IsEnum(['agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'], { message: 'The industry type must be one of the predefined values.' })
     industry_type!: string;
