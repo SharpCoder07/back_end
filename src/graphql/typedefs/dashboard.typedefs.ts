@@ -10,6 +10,6 @@ export const DashboardTypeDefs = gql`
     }
 
     extend type Query {
-        getDashboardData: Dashboard
+        dashboard: Dashboard
     }
 `;
