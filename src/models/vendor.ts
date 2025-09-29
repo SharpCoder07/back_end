@@ -96,9 +96,6 @@ export default class Vendor extends Model {
     @AllowNull(true)
     @Column({ type: DataType.ENUM('active','inactive', 'blacklisted'), field: "status", defaultValue: 'inactive' })
     status!: string;
-    
-    // @HasMany(() => Employee, { onDelete: "no action", foreignKey: "vendor_id" })
-    // employees!: Employee[];
 
     @BeforeCreate
     static setCreatedBy(instance: Vendor, options: any) {
