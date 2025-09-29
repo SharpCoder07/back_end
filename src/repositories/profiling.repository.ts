@@ -137,8 +137,7 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
             const profilingData = sheetData.map((row: any) => {
                 const name = row['Name'] || row['name'] || '';
                 const email = row['Email'] || row['email'] || '';
-                const mobile_no = row['Mobile No'] || row['mobile_no'] || '';
-                const phone = row['Phone'] || row['phone'] || '';
+                const phone = row['Mobile No'] || row['mobile_no'] || row['Phone'] || row['phone'] || '';
                 const address = row['Address'] || row['address'] || '';
                 const city = row['City'] || row['city'] || '';
                 const state = row['State'] || row['state'] || '';
@@ -156,7 +155,6 @@ export class ProfilingRepository extends BaseRepository<Profiling> {
                     name: String(name).replace(/\s+/g, ' ').trim().substring(0, 100),
                     email: String(email).replace(/\s+/g, ' ').trim().substring(0, 255),
                     phone: String(phone).replace(/[^\d]/g, '').substring(0, 14),
-                    mobile_no: String(mobile_no).replace(/[^\d]/g, '').substring(0, 14),
                     address: String(address).replace(/\s+/g, ' ').trim().substring(0, 255),
                     city: String(city).replace(/\s+/g, ' ').trim().substring(0, 50),
                     state: String(state).replace(/\s+/g, ' ').trim().substring(0, 50),

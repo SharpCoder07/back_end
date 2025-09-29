@@ -28,7 +28,7 @@ export default class Vendor extends Model {
     @Column({ type: DataType.STRING(20), field: "msme" })
     msme!: string | null;
     
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({ type: DataType.STRING(40), field: "gst_no" })
     gst_no!: string | null;
 
