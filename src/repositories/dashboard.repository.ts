@@ -4,7 +4,7 @@ import { Profiling } from "../models/profiling";
 import Vendor from "../models/vendor";
 
 export class DashboardRepository {
-    public async getDashboardData(userId?: string): Promise<any> {
+    public async getDashboardData(filter?: any): Promise<any> {
         try {
             const totalLeads = await Lead.count();
             const totalVendors = await Vendor.count();

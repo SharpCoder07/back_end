@@ -6,9 +6,9 @@ export class DashboardService {
         this.dashboardRepository = new DashboardRepository();
     }
 
-    public getDashboardData(userId?: string) {
+    public getDashboardData(filter?: any) {
         try {
-            return this.dashboardRepository.getDashboardData(userId);
+            return this.dashboardRepository.getDashboardData(filter);
         } catch (error: any) {
             console.error("Error fetching dashboard data:", error);
             throw error;

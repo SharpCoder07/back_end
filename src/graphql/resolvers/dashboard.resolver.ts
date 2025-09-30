@@ -4,8 +4,8 @@ const dashboardService = new DashboardService();
 
 export const DashboardResolvers = {
     Query: {
-        dashboard: async (_: any) => {
-            return await dashboardService.getDashboardData();
+        dashboard: async (_: any, { filter }: { filter: any }) => {
+            return await dashboardService.getDashboardData(filter);
         },
     },
 };

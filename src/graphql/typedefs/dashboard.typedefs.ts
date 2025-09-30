@@ -9,7 +9,14 @@ export const DashboardTypeDefs = gql`
         totalVerifiedData: Int
     }
 
+    input DashboardFilterInput {
+        fromDate: String
+        toDate: String
+        module: String
+        status: String
+    }
+
     extend type Query {
-        dashboard: Dashboard
+        dashboard(filter: DashboardFilterInput): Dashboard
     }
 `;
