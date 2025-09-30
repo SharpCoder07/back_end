@@ -134,6 +134,8 @@ export const vendorTypeDefs = gql`
         payment_terms: String
         status: STATUS,
         createdBy: String
+        start_date: String
+        end_date: String
     }   
 
     input ChangeStatusInput {
