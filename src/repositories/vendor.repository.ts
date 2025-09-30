@@ -3,7 +3,7 @@ import Vendor from "../models/vendor";
 import { BaseRepository } from "./base/base.repository";
 import User from "../models/user";
 import { build } from "../utils/query.builder";
-import { applyFilters } from "../utils/filters.helper";
+import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
 import { VendorAllowedFields } from "../utils/enum.data";
 
 export class VendorRepository extends BaseRepository<Vendor> {
@@ -55,6 +55,9 @@ export class VendorRepository extends BaseRepository<Vendor> {
             if (filter) {
                 applyFilters(filter, whereClause, VendorAllowedFields);
             }
+            if (filter.start_date && filter.end_date) {
+                applyDateRangeFilter(filter, 'start_date', 'end_date', 'createdAt', whereClause);
+            }
             const includeModels = [
                 { model: User, as: 'createdBy', attributes: ['id', 'name'] },
             ];            
@@ -69,7 +72,6 @@ export class VendorRepository extends BaseRepository<Vendor> {
                 offset,
                 raw: true,
                 subQuery: false,
-                logging: console.log,
             });
             const pages = Math.ceil(count / limit);
             const current = Math.floor(offset / limit) + 1;
