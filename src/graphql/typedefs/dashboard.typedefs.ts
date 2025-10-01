@@ -4,14 +4,20 @@ export const DashboardTypeDefs = gql`
 
     type Dashboard {
         totalLeads: Int
+        leadsWon: Int
+        leadsLost: Int
+        newCustomers: Int
+        returningCustomers: Int
         totalVendors: Int
+        activeVendors: Int
+        inactiveVendors: Int
         totalCustomers: Int
         totalVerifiedData: Int
     }
 
     input DashboardFilterInput {
-        fromDate: String
-        toDate: String
+        startDate: String
+        endDate: String
         module: String
         status: String
     }
