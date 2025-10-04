@@ -12,6 +12,7 @@ import { log } from "../config/logger.config";
 import { AssignDto } from "../dto/field-visit/assign.dto";
 import { FieldVisitAllowedFields } from "../utils/enum.data";
 import { UpdateCoWorkerDto } from "../dto/field-visit/update.co-worker.dto";
+import { StatusChangeFieldVisitDto } from "../dto/field-visit/status.change.field.visit.dto";
 
 export class FieldVisitsController {
     private fieldVisitService: FieldVisitService;
@@ -136,11 +137,13 @@ export class FieldVisitsController {
     public changeStatus = async (req: Request, res: Response) => {
         try {
             const id = Number(req.params.id);
-            const status = req.body.data.status;
-            if (!status) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], "The status field is required");
+            const data = req.body.data || {};
+            const dto = plainToClass(StatusChangeFieldVisitDto, { ...data, id: id });
+            const errors = await validate(dto);
+            if (errors.length > 0) {
+                return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-            const fieldVisit = await this.fieldVisitService.changeStatus(id, req.body.data);
+            const fieldVisit = await this.fieldVisitService.changeStatus(id, dto);
             if (!fieldVisit) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "Field Visit not found");
             }
