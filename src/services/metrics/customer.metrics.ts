@@ -29,8 +29,7 @@ export class CustomerMetrics implements MetricsProvider {
         };
     }
 
-    async getWeeklyStatusCounts(whereClause: any = {}) {
-
+    async getWeeklyStatusCounts(whereClause: any) {
         const now = new Date();
         const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
         const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
@@ -40,44 +39,46 @@ export class CustomerMetrics implements MetricsProvider {
             ...whereClause,
         };
 
-        const customers = await Customer.findAll({
+        const products = await CustomerProduct.findAll({
+            attributes: ['customer_id', 'start_date', 'expiry_date'],
             where: finalWhere,
-            include: [{
-                model: CustomerProduct,
-                as: 'products',
-                attributes: ['start_date', 'expiry_date'],
-                required: false,
-            }],
-            attributes: ['id', 'createdAt'],
-            raw: false,
+            raw: true,
         });
 
-        const totalCounts = { subscription: 0, perpetual: 0, active: 0, expired: 0, unpurchased: 0 };
+        const totalCounts = {
+            subscription: 0,
+            perpetual: 0,
+            active: 0,
+            expired: 0,
+            unpurchased: 0,
+        };
 
-        customers.forEach((customer: any) => {
-            let status = 'unpurchased';
+        const customerIdsWithProducts = new Set<number>();
 
-            if (customer.products?.length > 0) {
-                const { start_date, expiry_date } = customer.products[0];
-                const start = start_date ? new Date(start_date) : null;
-                const end = expiry_date ? new Date(expiry_date) : null;
+        products.forEach(p => {
+            customerIdsWithProducts.add(p.customer_id);
 
-                if (!start && !end) status = 'perpetual';
-                else if (start && end) {
-                    if (end < now) status = 'expired';
-                    else if (start <= now && end > now) status = 'active';
-                    else status = 'subscription';
-                }
+            const start = p.start_date ? new Date(p.start_date) : null;
+            const end = p.expiry_date ? new Date(p.expiry_date) : null;
+
+            if (!start && !end) totalCounts.perpetual += 1;
+            else if (start && end) {
+                if (end < now) totalCounts.expired += 1;
+                else if (start <= now && end >= now) totalCounts.active += 1;
+                else if (start > now) totalCounts.subscription += 1;
             }
-
-            totalCounts[status as keyof typeof totalCounts] += 1;
         });
 
-        const pieChartData = [{
+        const allCustomers = await Customer.findAll({ attributes: ['id'], where: finalWhere, raw: true });
+        allCustomers.forEach(c => {
+            if (!customerIdsWithProducts.has(c.id)) {
+                totalCounts.unpurchased += 1;
+            }
+        });
+
+        return [{
             label: Object.keys(totalCounts),
             value: Object.values(totalCounts),
         }];
-
-        return pieChartData;
     }
 }
