@@ -11,13 +11,9 @@ export const DashboardTypeDefs = gql`
         label: String!   # e.g., "Week 1"
         value: Int!      # value for that label
     }
-    type WeeklyStatusCount {
-        week: String!          # e.g., "Week 1"
-        subscription: Int!
-        perpetual: Int!
-        active: Int!
-        expired: Int!
-        unpurchased: Int!
+    type CustomerPieChart {
+        label: [String!]!
+        value: [Int!]!
     }
 
     type Dashboard {
@@ -35,7 +31,7 @@ export const DashboardTypeDefs = gql`
         totalVerifiedData: Int
         weeklyLeadChartData: [ChartDataPoint!]!
         weeklyCustomerChartData: [ChartDataPoint!]!
-        customerPieChartData: [WeeklyStatusCount!]!
+        customerPieChartData: [CustomerPieChart!]!
     }
 
     input DashboardFilterInput {

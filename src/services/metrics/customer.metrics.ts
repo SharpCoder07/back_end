@@ -30,69 +30,54 @@ export class CustomerMetrics implements MetricsProvider {
     }
 
     async getWeeklyStatusCounts(whereClause: any = {}) {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth();
 
-        // Determine first and last day of current month
-        const firstDay = new Date(year, month, 1);
-        const lastDay = new Date(year, month + 1, 0);
+        const now = new Date();
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
         const finalWhere = {
             createdAt: { [Op.between]: [firstDay, lastDay] },
             ...whereClause,
         };
 
-        // Fetch all customers along with their products
         const customers = await Customer.findAll({
             where: finalWhere,
-            attributes: ["id", "createdAt"],
-            include: [
-                {
-                    model: CustomerProduct,
-                    as: "products",
-                    attributes: ["start_date", "expiry_date"],
-                    required: false,
-                },
-            ],
+            include: [{
+                model: CustomerProduct,
+                as: 'products',
+                attributes: ['start_date', 'expiry_date'],
+                required: false,
+            }],
+            attributes: ['id', 'createdAt'],
             raw: false,
         });
 
-        // Initialize weekly buckets
-        const weeklyBuckets: any = [
-            { week: "Week 1", subscription: 0, perpetual: 0, active: 0, expired: 0, unpurchased: 0 },
-            { week: "Week 2", subscription: 0, perpetual: 0, active: 0, expired: 0, unpurchased: 0 },
-            { week: "Week 3", subscription: 0, perpetual: 0, active: 0, expired: 0, unpurchased: 0 },
-            { week: "Week 4", subscription: 0, perpetual: 0, active: 0, expired: 0, unpurchased: 0 },
-        ];
+        const totalCounts = { subscription: 0, perpetual: 0, active: 0, expired: 0, unpurchased: 0 };
 
-        const today = new Date();
+        customers.forEach((customer: any) => {
+            let status = 'unpurchased';
 
-        customers.forEach((c: any) => {
-            const day = new Date(c.createdAt).getDate();
-            const weekIndex = Math.min(Math.floor((day - 1) / 7), 3);
+            if (customer.products?.length > 0) {
+                const { start_date, expiry_date } = customer.products[0];
+                const start = start_date ? new Date(start_date) : null;
+                const end = expiry_date ? new Date(expiry_date) : null;
 
-            // If customer has no products => unpurchased
-            if (!c.products || c.products.length === 0) {
-                weeklyBuckets[weekIndex].unpurchased += 1;
-                return;
+                if (!start && !end) status = 'perpetual';
+                else if (start && end) {
+                    if (end < now) status = 'expired';
+                    else if (start <= now && end > now) status = 'active';
+                    else status = 'subscription';
+                }
             }
 
-            c.products.forEach((p: any) => {
-                let status = "subscription";
-
-                if (!p.start_date && !p.expiry_date) status = "perpetual";
-                else if (p.start_date && p.expiry_date) {
-                    if (p.expiry_date < today) status = "expired";
-                    else if (p.start_date <= today && p.expiry_date > today) status = "active";
-                    else status = "subscription"; // future subscription
-                }
-
-                weeklyBuckets[weekIndex][status] += 1;
-            });
+            totalCounts[status as keyof typeof totalCounts] += 1;
         });
 
-        return weeklyBuckets;
-    }
+        const pieChartData = [{
+            label: Object.keys(totalCounts),
+            value: Object.values(totalCounts),
+        }];
 
+        return pieChartData;
+    }
 }
