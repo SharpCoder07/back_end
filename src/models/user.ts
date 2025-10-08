@@ -13,72 +13,72 @@ import Department from './department';
 import Profile from './profile';
 import { Lead } from './lead';
 
-@Table({tableName: 'users', timestamps: true})
-export default class User extends Model{
+@Table({ tableName: 'users', timestamps: true })
+export default class User extends Model {
     @Column({
         type: DataType.INTEGER,
         primaryKey: true,
         autoIncrement: true,
         allowNull: false,
     })
-    id!: number; 
-    
+    id!: number;
+
     @ForeignKey(() => Company)
-    @Column({type: DataType.INTEGER, allowNull: false, field: "company_id"})
-    company_id?:number
+    @Column({ type: DataType.INTEGER, allowNull: false, field: "company_id" })
+    company_id?: number
 
     @Length({ min: 3, max: 60 })
-    @Column({type: DataType.STRING(60), allowNull: false, field: "name"})
-    name?:string
+    @Column({ type: DataType.STRING(60), allowNull: false, field: "name" })
+    name?: string
 
     @Length({ min: 3, max: 100 })
-    @Column({type: DataType.STRING(100), unique: true, field: "email"})
-    email?:string
+    @Column({ type: DataType.STRING(100), unique: true, field: "email" })
+    email?: string
 
     @AllowNull(true)
     @Column({ type: DataType.STRING(6), allowNull: true, field: "country_code" })
     country_code?: string;
 
     @Length({ min: 10, max: 16 })
-    @Column({type: DataType.STRING(16), unique: true, allowNull: false, field: "phone"})
-    phone?:string
+    @Column({ type: DataType.STRING(16), unique: true, allowNull: false, field: "phone" })
+    phone?: string
 
-    @Column({type: DataType.STRING(200), allowNull: true, field: "avatar"})
-    avatar?:string  
+    @Column({ type: DataType.STRING(200), allowNull: true, field: "avatar" })
+    avatar?: string
 
-    @Column({type: DataType.STRING(100), allowNull: false, field: "password"})
-    password?:string
+    @Column({ type: DataType.STRING(100), allowNull: false, field: "password" })
+    password?: string
 
-    @Column({type: DataType.INTEGER(), allowNull: true, field: "otp"})
-    otp?:string
+    @Column({ type: DataType.INTEGER(), allowNull: true, field: "otp" })
+    otp?: string
 
-    @Column({type: DataType.STRING(100), allowNull: true, field: "remember_token"})
-    remember_token?:string    
+    @Column({ type: DataType.STRING(100), allowNull: true, field: "remember_token" })
+    remember_token?: string
 
     @Default(STATUS.INACTIVE)
-    @Column({type: DataType.ENUM(... Object.values(STATUS)), allowNull: false, field: "status"})
-    status?:STATUS
+    @Column({ type: DataType.ENUM(...Object.values(STATUS)), allowNull: false, field: "status" })
+    status?: STATUS
 
-    @Column({type: DataType.STRING(100), allowNull: true, field: "verification_code"})
-    verification_code?:string
+    @Column({ type: DataType.STRING(100), allowNull: true, field: "verification_code" })
+    verification_code?: string
 
     @Default(false)
-    @Column({type: DataType.BOOLEAN, field: "is_verified"})
+    @Column({ type: DataType.BOOLEAN, field: "is_verified" })
     is_verified?: boolean
 
-    @Column({type: DataType.DATE, allowNull: true, field: "verifiedAt"})
+    @Column({ type: DataType.DATE, allowNull: true, field: "verifiedAt" })
     verifiedAt?: Date
 
-    @Column({type: DataType.BOOLEAN, field: "is_super_admin"})
+    @Column({ type: DataType.BOOLEAN, field: "is_super_admin" })
     is_super_admin?: boolean
 
     @ForeignKey(() => Department)
-    @Column({type: DataType.INTEGER, allowNull: true, field: "department_id"})
-    department_id?:number
+    @Column({ type: DataType.INTEGER, allowNull: true, field: "department_id" })
+    department_id?: number
 
     @ForeignKey(() => Designation)
-    @Column({type: DataType.INTEGER, allowNull: true, field: "designation_id"})
-    designation_id?:number
+    @Column({ type: DataType.INTEGER, allowNull: true, field: "designation_id" })
+    designation_id?: number
 
     @BelongsTo(() => Company, { onDelete: "NO ACTION", foreignKey: "company_id" })
     company!: Company;
@@ -92,35 +92,38 @@ export default class User extends Model{
     @HasOne(() => Profile, { onDelete: "CASCADE", foreignKey: "user_id", as: "profile" })
     profile!: Profile;
 
-    @HasMany(() => Lead, { foreignKey: "assigned_to" })
+    @HasMany(() => Lead, { foreignKey: "assigned_to", as: "assignor" })
     public assignor!: Lead[];
 
-    @HasMany(() => Lead, { foreignKey: "assigned_by" })
+    @HasMany(() => Lead, { foreignKey: "assigned_by", as: "assignee" })
     public assignee!: Lead[];
 
-    @BelongsToMany(() => Task, { 
+    @HasMany(() => Lead, { foreignKey: "created_by", as: "createdBy" })
+    public createdBy!: Lead[];
+
+    @BelongsToMany(() => Task, {
         through: () => TaskUser,
-        foreignKey: 'user_id', 
-        otherKey: 'task_id', 
-        as: 'tasks' 
+        foreignKey: 'user_id',
+        otherKey: 'task_id',
+        as: 'tasks'
     })
     public tasks!: Task[];
 
-    @BelongsToMany(() => Role, { 
+    @BelongsToMany(() => Role, {
         through: () => UserRole,
-        foreignKey: 'user_id', 
-        otherKey: 'role_id', 
-        as: 'roles', 
-        timestamps: false 
+        foreignKey: 'user_id',
+        otherKey: 'role_id',
+        as: 'roles',
+        timestamps: false
     })
     public roles?: Role[];
 
-    @BelongsToMany(() => Module, { 
+    @BelongsToMany(() => Module, {
         through: () => UserModulePermission,
-        foreignKey: 'user_id', 
-        otherKey: 'module_id', 
-        as: 'modules', 
-        timestamps: false 
+        foreignKey: 'user_id',
+        otherKey: 'module_id',
+        as: 'modules',
+        timestamps: false
     })
     public modules!: Module[];
 }
