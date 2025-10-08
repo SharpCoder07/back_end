@@ -8,15 +8,7 @@ export class IndustryTypeRepository extends BaseRepository<IndustryType> {
     constructor() {
         super();
     }
-    // public async getAll(attributes?: any[]): Promise<IndustryType[]> {
-    //     try {
-    //         return await IndustryType.findAll({ attributes });
-    //     } catch (error: any) {
-    //         log.error("Error fetching industryTypes:", error);
-    //         throw new Error(error);
-    //     }
-    // }
-
+    
      public async getAll(search: string, limit: number, offset: number, sortBy: string, sortOrder: string, filters: any): Promise<any> {
             try {
     
