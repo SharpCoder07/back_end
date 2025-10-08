@@ -159,6 +159,8 @@ export const SystemLogsAllowedFields = ['type', 'action', 'actioned_by', 'messag
 export const FieldVisitAllowedFields = ['customer_id', 'assigned_to', 'assigned_by','created_by', 'visit_date', 'origin', 'destination', 'status', 'remark', 'customer_id', 'contact_person_name', 'contact_person_number', 'contact_person_email', 'image', 'purpose'];
 export const TechVisitAllowedFields = ['ticket_id', 'remark', 'visited_at', 'destination', 'approved_by', 'type_id', 'type'];
 export const VisitExpenseAllowedFields = ['amount', 'travelled_by', 'is_approved'];
+export const IndustryTypeFields = ['industry_type', 'status'];
+
 export const vendorAllowedFields = ['company', 'company_type', 'business_type', 'associated_oem', 'pan_no', 'msme', 'gst_no', 'cin_no', 'official_phone', 'official_email', 'website', 'employee_count', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'credit_limit', 'payment_terms', 'status', 'created_by', 'tags'];
 
 //Filter Fields
