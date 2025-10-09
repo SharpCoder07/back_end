@@ -21,6 +21,17 @@ module.exports = {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
       },
+      billing_address_id:
+      {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        references: {
+          model: 'billing_addresses',
+          key: 'id'
+        },
+        onDelete: 'CASCADE',
+        onUpdate: 'CASCADE'
+      },
       product_id:
       {
         type: Sequelize.INTEGER,

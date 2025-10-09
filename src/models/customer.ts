@@ -1,16 +1,16 @@
 import 'reflect-metadata';
-import { AllowNull, Column, DataType, HasMany, Model, Table, ForeignKey, BeforeCreate, BelongsTo, BeforeUpdate } from "sequelize-typescript";
-import User from './user';
-import BillingAddress from './billing.address';
-import ShippingAddress from './shipping.address';
-import Employee from './employee';
-import Subscription from './subscription';
-import CustomerProduct from './customer.product';
-import { ProductTicket } from './product.ticket';
-import FieldVisit from './field.visit';
+import { AllowNull, BeforeCreate, BeforeUpdate, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
 import { toSentenceCase } from '../utils/sentence.case.format';
+import BillingAddress from './billing.address';
 import CustomCategory from './custom.category';
+import CustomerProduct from './customer.product';
+import Employee from './employee';
 import { EntityTags } from './entity.tag';
+import FieldVisit from './field.visit';
+import { ProductTicket } from './product.ticket';
+import ShippingAddress from './shipping.address';
+import Subscription from './subscription';
+import User from './user';
 
 @Table({ tableName: 'customers', paranoid: true, defaultScope: { attributes: { exclude: [ 'updatedAt', 'deletedAt'] } } })
 export default class Customer extends Model {
@@ -113,7 +113,7 @@ export default class Customer extends Model {
     @Column({ type: DataType.STRING(25), field: "cin_number" })
     cin_number!: string;
 
-   @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "customer_id" })
+    @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "customer_id" })
     billingaddresses!: BillingAddress[];
 
     @HasMany(() => ShippingAddress, { onDelete: "no action", foreignKey: "customer_id" })

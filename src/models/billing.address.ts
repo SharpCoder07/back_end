@@ -23,6 +23,10 @@ export default class BillingAddress extends Model{
   @Column({type: DataType.STRING(10), allowNull: false, field: "zipcode"})
   public zipcode!: string;
 
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(40), field: "gst_no" })
+  gst_no?: string | null;
+
   @Default(STATUS.ACTIVE)
   @AllowNull(true)
   @Column({type: DataType.ENUM(... Object.values(STATUS)), field: "status"})

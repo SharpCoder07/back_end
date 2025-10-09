@@ -1,13 +1,13 @@
-import { Request, Response } from "express";
-import { AddressService } from "../services/address.service";
-import { HttpStatusCode } from "../utils/http.status.code";
+import { plainToClass } from "class-transformer";
 import { validate } from 'class-validator';
-import { ValidationErrorResponse } from "../responses/validation.error.response";
-import { SuccessResponse } from "../responses/success.response";
-import { ErrorResponse } from "../responses/error.response";
+import { Request, Response } from "express";
 import { CreateAddressDto } from "../dto/address/create.address.dto";
 import { UpdateAddressDto } from "../dto/address/update.address.dto";
-import { plainToClass } from "class-transformer";
+import { ErrorResponse } from "../responses/error.response";
+import { SuccessResponse } from "../responses/success.response";
+import { ValidationErrorResponse } from "../responses/validation.error.response";
+import { AddressService } from "../services/address.service";
+import { HttpStatusCode } from "../utils/http.status.code";
 
 export class AddressesController {
     protected addressService: AddressService
@@ -72,14 +72,15 @@ export class AddressesController {
         try {
             const { type } = req.params as { type: 'billing' | 'shipping' };
             const data: any = req.body.data || {};
-            if(data.length === 0) {
-                return new ErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, [], 'The data array is required in request body');
-            }
-            const errors = await validate(plainToClass(UpdateAddressDto, data));
+
+            const dto = plainToClass(UpdateAddressDto, data);
+            console.log("dto is  ", dto);
+            const errors = await validate(dto);
+            console.log("errors is  ", errors);
+
             if (errors.length > 0) {
                 return new ValidationErrorResponse(res, HttpStatusCode.UNPROCESSABLE_ENTITY, errors);
             }
-
             const result = await this.addressService.update(type, data);
             if (!result) {
                 return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], `${type} address not found`);
