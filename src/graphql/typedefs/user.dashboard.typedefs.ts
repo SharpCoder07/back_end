@@ -26,8 +26,8 @@ export const UserDashboardTypeDefs = gql`
         profilingsCreatedByYou: Int
         profilingsAssignedToYou: Int
         profilingsAssignedByYou: Int
-        profilingFieldVisitsAssignedToYou: Int
-        profilingFieldVisitsAssignedByYou: Int
+        profilingFvAssignedToYou: Int
+        profilingFvAssignedByYou: Int
         repliesOnProductTicketsByYou: Int
         repliesOnSubTicketsByYou: Int
         repliesOnAnonTicketsByYou: Int

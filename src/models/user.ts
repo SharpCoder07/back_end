@@ -12,6 +12,15 @@ import Designation from './designation';
 import Department from './department';
 import Profile from './profile';
 import { Lead } from './lead';
+import { AnonymousTicket } from './anonymous.ticket';
+import { ProductTicket } from './product.ticket';
+import { SubscriptionTicket } from './subscription.ticket';
+import CallLogs from './call.logs';
+import Customer from './customer';
+import CustomerProduct from './customer.product';
+import FieldVisit from './field.visit';
+import { Profiling } from './profiling';
+import Reply from './reply';
 
 @Table({ tableName: 'users', timestamps: true })
 export default class User extends Model {
@@ -92,14 +101,12 @@ export default class User extends Model {
     @HasOne(() => Profile, { onDelete: "CASCADE", foreignKey: "user_id", as: "profile" })
     profile!: Profile;
 
+    // LEAD RELATIONSHIPS
     @HasMany(() => Lead, { foreignKey: "assigned_to", as: "assignor" })
     public assignor!: Lead[];
 
     @HasMany(() => Lead, { foreignKey: "assigned_by", as: "assignee" })
     public assignee!: Lead[];
-
-    @HasMany(() => Lead, { foreignKey: "created_by", as: "createdBy" })
-    public createdBy!: Lead[];
 
     @BelongsToMany(() => Task, {
         through: () => TaskUser,
