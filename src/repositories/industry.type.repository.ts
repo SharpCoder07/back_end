@@ -95,4 +95,16 @@ export class IndustryTypeRepository extends BaseRepository<IndustryType> {
         }
     }
 
+    public async industryList(): Promise<IndustryType[]> {
+            try {
+                const result = await IndustryType.findAll({
+                    attributes: ['id', 'name'],
+                });
+                return result;
+            } catch (error: Error | any) {
+                log.error("Error in fetching industry types", error);
+                throw new Error(error.message);
+            }
+        }
+
 }

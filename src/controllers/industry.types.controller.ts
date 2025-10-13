@@ -203,4 +203,34 @@ export class IndustryTypesController {
       );
     }
   };
+
+  public industryTypeList = async (
+    req: Request,
+    res: Response
+  ): Promise<SuccessResponse | ErrorResponse> => {
+    try {
+      const result = await this.industryTypeService.listAll();
+      if (!result) {
+        return new ErrorResponse(
+          res,
+          HttpStatusCode.NOT_FOUND,
+          [],
+          "Industry type list not found"
+        );
+      }
+      return new SuccessResponse(
+        res,
+        HttpStatusCode.OK,
+        result,
+        "Industry Type list retrieved successfully"
+      );
+    } catch (error: Error | any) {
+      return new ErrorResponse(
+        res,
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        [],
+        error.message
+      );
+    }
+  };
 }

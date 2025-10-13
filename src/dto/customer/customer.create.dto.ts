@@ -69,16 +69,10 @@ export class CreateCustomerDto extends BaseDto {
     @IsString()
     @IsOptional()
     source!: string;
-
-    @IsNotEmpty({ message: 'The industry type field is required.' })
+    
     @IsString()
-    @IsEnum(['agriculture', 'automotive', 'banking', 'construction', 'consulting', 'education', 'energy', 'finance', 'government', 'healthcare', 'hospitality', 'manufacturing', 'media', 'retail', 'research', 'staffing-and-recruiting', 'information-technology', 'transportation', 'other'], { message: 'The industry type must be one of the predefined values.' })
-    industry_type!: string;
-
     @IsOptional()
-    @IsString()
-    @MaxLength(255, { message: 'The specify other field must be less than 255 characters.' })
-    specify_other!: string
+    industry_type?: string;
 
     @IsNotEmpty({ message: 'The employee count field is required.' })
     @IsString()
