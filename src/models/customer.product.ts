@@ -1,8 +1,8 @@
 import 'reflect-metadata';
-import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table } from "sequelize-typescript";
+import { AllowNull, BelongsTo, Column, DataType, ForeignKey, HasMany, HasOne, Model, Table } from "sequelize-typescript";
+import BillingAddress from './billing.address';
 import Customer from './customer';
 import Product from './product';
-import CallLogs from './call.logs';
 import User from './user';
 
 @Table({
@@ -16,6 +16,11 @@ export default class CustomerProduct extends Model {
     @ForeignKey(() => Customer)
     @Column({ type: DataType.INTEGER, field: "customer_id" })
     customer_id!: number;
+
+    @AllowNull(false)
+    @ForeignKey(() => BillingAddress)
+    @Column({ type: DataType.INTEGER, field: "billing_address_id" })
+    billing_address_id!: number;
 
     @AllowNull(true)
     @ForeignKey(() => Product)
@@ -88,6 +93,8 @@ export default class CustomerProduct extends Model {
 
     @BelongsTo(() => User, { foreignKey: 'created_by', as: 'createdBy' })
     createdBy!: User;
+
+    @HasOne(() => BillingAddress, { foreignKey: 'id', sourceKey: 'billing_address_id', as: 'billing_address' })
 
     @BelongsTo(() => Product, { foreignKey: 'product_id', as: 'product' })
     product!: Product;

@@ -128,11 +128,8 @@ export default class Customer extends Model {
   @Column({ type: DataType.STRING(25), field: "cin_number" })
   cin_number!: string;
 
-  @HasMany(() => BillingAddress, {
-    onDelete: "no action",
-    foreignKey: "customer_id",
-  })
-  billingaddresses!: BillingAddress[];
+    @HasMany(() => BillingAddress, { onDelete: "no action", foreignKey: "customer_id" })
+    billingaddresses!: BillingAddress[];
 
   @HasMany(() => ShippingAddress, {
     onDelete: "no action",

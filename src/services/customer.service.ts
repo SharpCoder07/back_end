@@ -1,14 +1,13 @@
-import { CustomerRepository } from "../repositories/customer.repository";
-import { SystemLogsService } from "./system.logs.services";
-import { ACTION } from "../utils/enum.data";
 import { log } from "../config/logger.config";
 import Customer from "../models/customer";
-import { BaseService } from "./base.service";
+import { CustomerRepository } from "../repositories/customer.repository";
+import { ACTION } from "../utils/enum.data";
 import { AddressService } from "./address.service";
+import { BaseService } from "./base.service";
 import { CustomerProductService } from './customer.product.service';
-import { LeadService } from "./lead.service";
-import CustomCategory from "../models/custom.category";
 import { EntityTagService } from "./entity.tag.service";
+import { LeadService } from "./lead.service";
+import { SystemLogsService } from "./system.logs.services";
 
 const logsService = new SystemLogsService();
 const addressService = new AddressService();
@@ -62,7 +61,8 @@ export class CustomerService {
                 state: customer.state || '',
                 country: customer.country || '',
                 zipcode: customer.zipcode || '',
-                customer_id: customer.id
+                customer_id: customer.id,
+                gst_no: customer.gst_no || ''
             });
             if (!billingAddress) throw new Error("Billing address not created");
 

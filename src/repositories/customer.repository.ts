@@ -1,31 +1,31 @@
-import Customer from "../models/customer";
-import { BaseRepository } from "./base/base.repository";
+import { Op } from 'sequelize';
+import { Sequelize } from "sequelize-typescript";
 import * as xlsx from 'xlsx';
+import database from "../config/database";
+import { log } from '../config/logger.config';
+import { sendEmail } from "../email/send.email";
 import BillingAddress from "../models/billing.address";
-import ShippingAddress from "../models/shipping.address";
-import Employee from "../models/employee";
+import Category from "../models/category";
+import CheckList from "../models/checklist";
+import CustomCategory from "../models/custom.category";
+import Customer from "../models/customer";
+import CustomerProduct from "../models/customer.product";
 import Department from "../models/department";
 import Designation from "../models/designation";
-import Subscription from "../models/subscription";
-import Plan from "../models/plan";
-import { SubscriptionTicket } from '../models/subscription.ticket';
-import User from "../models/user";
-import CheckList from "../models/checklist";
-import CustomerProduct from "../models/customer.product";
-import Product from "../models/product";
-import { log } from '../config/logger.config';
-import { Op, fn, col, where as sequelizeWhere, literal } from 'sequelize';
-import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
-import { CustomerAllowedFields, CustomerExtraFiterFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
-import { PlansService } from "../services/plans.service";
-import { sendEmail } from "../email/send.email";
-import Category from "../models/category";
-import database from "../config/database";
-import FieldVisit from "../models/field.visit";
-import { Sequelize } from "sequelize-typescript";
-import CustomCategory from "../models/custom.category";
+import Employee from "../models/employee";
 import { EntityTags } from "../models/entity.tag";
+import FieldVisit from "../models/field.visit";
+import Plan from "../models/plan";
+import Product from "../models/product";
+import ShippingAddress from "../models/shipping.address";
+import Subscription from "../models/subscription";
+import { SubscriptionTicket } from '../models/subscription.ticket';
 import { Tags } from "../models/tags";
+import User from "../models/user";
+import { PlansService } from "../services/plans.service";
+import { CustomerAllowedFields, CustomerExtraFiterFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from "../utils/enum.data";
+import { applyDateRangeFilter, applyFilters } from "../utils/filters.helper";
+import { BaseRepository } from "./base/base.repository";
 
 export interface RowData {
     company: string,
@@ -460,10 +460,11 @@ export class CustomerRepository extends BaseRepository<Customer> {
     }
     public async createProducts(data: any): Promise<CustomerProduct[] | any> {
         try {
-            const { customer_id, product_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description, renewal_id, status, vendor, domain_tenant, payment_terms } = data;
+            const { customer_id, product_id, billing_address_id, parent_id, quantity, start_date, expiry_date, invoice_no, product_type, description, renewal_id, status, vendor, domain_tenant, payment_terms } = data;
 
             const customerProducts = product_id.map((productId: number) => ({
                 customer_id,
+                billing_address_id,
                 product_id: productId,
                 quantity,
                 start_date,
@@ -476,7 +477,8 @@ export class CustomerRepository extends BaseRepository<Customer> {
                 payment_terms,
                 parent_id: product_type === 'addon' ? parent_id : null,
                 renewal_id: product_type === 'renewal' ? renewal_id : null,
-                created_by: data?.user?.id
+                created_by: data?.user?.id,
+                status: status || 'active',
             }));
             const result = await CustomerProduct.bulkCreate(customerProducts);
             if (renewal_id) {
@@ -580,7 +582,10 @@ export class CustomerRepository extends BaseRepository<Customer> {
                     {
                         model: Customer,
                         as: 'customer',
-                        attributes: ['id', 'company']
+                        attributes: ['id', 'company'],
+                        include: [
+                            { model: BillingAddress, required: false, separate: true },
+                        ]
                     },
                     {
                         model: User,

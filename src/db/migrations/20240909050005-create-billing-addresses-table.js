@@ -11,12 +11,10 @@ module.exports = {
       },
       customer_id: {
         type: Sequelize.INTEGER,
-
         references: {
           model: 'customers',
           key: 'id'
         },
-
         allowNull: false,
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE'
@@ -37,6 +35,10 @@ module.exports = {
       zipcode: {
         type: Sequelize.STRING(8)
       },
+      gst_no: {
+        type: Sequelize.STRING(40),
+        allowNull: true,
+      },   
       status: {
         type: Sequelize.ENUM('active', 'inactive'),
         allowNull: false,
