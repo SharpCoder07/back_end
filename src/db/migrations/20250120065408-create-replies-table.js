@@ -31,8 +31,8 @@ module.exports = {
         onDelete: 'CASCADE'
       },
       reply: {
-        type: Sequelize.STRING(255),
-        allowNull: false
+      type: Sequelize.TEXT('long'),
+      allowNull: false
       },
       createdAt: {
         allowNull: false,

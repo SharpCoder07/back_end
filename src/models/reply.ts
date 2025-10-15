@@ -25,7 +25,7 @@ export default class Reply extends Model {
 
     @AllowNull(true)
     @Default(false)
-    @Column({ type: DataType.STRING(255), field: "reply" })
+    @Column({ type: DataType.TEXT('long'), field: "reply" })
     reply!: string;
 
     @BelongsTo(() => User)
