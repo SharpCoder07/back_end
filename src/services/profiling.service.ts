@@ -6,6 +6,7 @@ import { log } from '../config/logger.config';
 import { Profiling } from "../models/profiling";
 import { BaseService } from "./base.service";
 import { EntityTagService } from "./entity.tag.service";
+import { CountService } from "./count.service";
 
 const entityTagService = new EntityTagService();
 
@@ -14,11 +15,13 @@ export class ProfilingService {
     protected productService = new ProductService();
     protected logsService: SystemLogsService
     protected repository: ProfilingRepository;
+    protected countService: CountService
 
     constructor() {
         this.logsService = new SystemLogsService();
         this.productService = new ProductService();
         this.repository = new ProfilingRepository();
+        this.countService = new CountService(Profiling);
     }
 
     public async show(id: number) {
@@ -259,6 +262,16 @@ export class ProfilingService {
             return await this.repository.getCompanies(params);
         } catch (error: any) {
             log.error("Error in getCompanies:", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public counts = async (params: any) => {
+        try {
+            const statusList = ["verified", "unverified", "convert"];
+            return await this.countService.getCounts({...params, statusList});
+        } catch (error: any) {
+            log.error("Error in counts:", error);
             throw new Error(error.message);
         }
     }

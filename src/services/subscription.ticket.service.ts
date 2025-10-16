@@ -5,15 +5,18 @@ import { generateTicketNumber } from "../utils/generate.ticket.number";
 import { log } from "../config/logger.config";
 import { SubscriptionTicket } from "../models/subscription.ticket";
 import { BaseService } from "./base.service";
+import { CountService } from "./count.service";
 
 const logsService = new SystemLogsService();
 
 export class SubscriptionTicketService {
     private module = 'subscription_ticket';
     private subscriptionTicketRepository: SubscriptionTicketRepository;
+    private countService: CountService;
 
     constructor() {
         this.subscriptionTicketRepository = new SubscriptionTicketRepository();
+        this.countService = new CountService(SubscriptionTicket);
     }
 
     public async index(params: any) {
@@ -210,6 +213,21 @@ export class SubscriptionTicketService {
             return result;
         } catch (error: Error | any) {
             log.error("Error in SubscriptionTicketService updateContactPerson method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async counts (params: any) {
+        try {
+            const statusList = ['open', 'closed', 'in-progress'];
+            const priorityList = ['low', 'medium', 'high'];
+            const count =  await this.countService.getCounts({...params, statusList, priorityList});
+            count['inProgress'] = count['in-progress'];
+            delete count['in-progress'];
+           
+            return count;
+        } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService counts method", error);
             throw new Error(error.message);
         }
     }

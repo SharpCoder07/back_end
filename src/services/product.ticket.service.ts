@@ -5,11 +5,16 @@ import { generateTicketNumber } from "../utils/generate.ticket.number";
 import { log } from "../config/logger.config";
 import { BaseService } from "./base.service";
 import { ProductTicket } from "../models/product.ticket";
+import { CountService } from "./count.service";
 
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
     protected systemLogsService = new SystemLogsService();
     protected module = 'product_ticket';
+    protected countService: CountService;
+    constructor() {
+        this.countService = new CountService(ProductTicket);
+    }
 
     public async getAll(params: any) {
         return await this.productTicketRepository.getAll(params);
@@ -215,6 +220,20 @@ export class ProductTicketService {
             return result;
         } catch (error: any) {
             log.error("Error in ProductTicketService updateContactPerson method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async counts (params: any) {
+        try {
+            const statusList = ['open', 'closed', 'in-progress'];
+            const priorityList = ['low', 'medium', 'high'];
+            const count = await this.countService.getCounts({...params, statusList, priorityList});
+            count['inProgress'] = count['in-progress'];
+            delete count['in-progress'];
+            return count;
+        } catch (error: Error | any) {
+            log.error("Error in ProductTicketService counts method", error);
             throw new Error(error.message);
         }
     }

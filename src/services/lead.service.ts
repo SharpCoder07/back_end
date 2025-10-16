@@ -6,16 +6,19 @@ import { BaseService } from "./base.service";
 import { Lead } from "../models/lead";
 import { Response } from "express";
 import { EntityTagService } from './entity.tag.service';
+import { CountService } from "./count.service";
 
 export class LeadService {
     private module = 'lead';
     private leadRepository: LeadRepository
     private logsService: SystemLogsService
     private entityTagService: EntityTagService
+    private countService: CountService;
     constructor() {
         this.leadRepository = new LeadRepository();
         this.entityTagService = new EntityTagService();
         this.logsService = new SystemLogsService();
+        this.countService = new CountService(Lead);
     }
 
     async show(id: number) {
@@ -279,6 +282,15 @@ export class LeadService {
             return await this.leadRepository.getCompanies(params);
         } catch (error: any) {
             log.error("Error in LeadService getCompanies method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public counts = async(params: any) => {
+        try {
+            return await this.countService.getCounts(params);
+        } catch (error: any) {
+            log.error("Error in LeadService counts method", error);
             throw new Error(error.message);
         }
     }
