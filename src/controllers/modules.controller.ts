@@ -92,11 +92,7 @@ export class ModulesController {
         try {
             const search = req.query.search as string | undefined;
             const modules = await this.moduleService.list(search);
-            if (modules.length > 0) {
-                return new SuccessResponse(res, HttpStatusCode.OK, modules, 'Modules list retrieved successfully');
-            } else {
-                return new ErrorResponse(res, HttpStatusCode.NOT_FOUND, [], "No Module found");
-            }
+            return new SuccessResponse(res, HttpStatusCode.OK, modules, 'Modules list retrieved successfully');
         } catch (error: any) {
             console.log("Error in list user", error)
             return new ErrorResponse(res, error.status || HttpStatusCode.INTERNAL_SERVER_ERROR, [], HttpStatusCode.getMessage(HttpStatusCode.INTERNAL_SERVER_ERROR));
