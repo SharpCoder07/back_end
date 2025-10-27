@@ -90,7 +90,8 @@ export class ModulesController {
 
     public list = async (req: Request, res: Response): Promise<SuccessResponse | ErrorResponse> => {
         try {
-            const modules = await this.moduleService.list();
+            const search = req.query.search as string | undefined;
+            const modules = await this.moduleService.list(search);
             if (modules.length > 0) {
                 return new SuccessResponse(res, HttpStatusCode.OK, modules, 'Modules list retrieved successfully');
             } else {
