@@ -288,7 +288,8 @@ export class LeadService {
 
     public counts = async(params: any) => {
         try {
-            return await this.countService.getCounts(params);
+            const statusList = ['won', 'loss'];
+            return await this.countService.getCounts({ ...params, statusList });
         } catch (error: any) {
             log.error("Error in LeadService counts method", error);
             throw new Error(error.message);

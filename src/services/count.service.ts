@@ -35,10 +35,13 @@ export class CountService {
                 whereClause.createdAt = { [Op.between]: [startDate, endDate] };
             }
 
+            // ✅ Safely apply user role filters only if column exists
+            const rawAttributes = this.model.rawAttributes || {};
+
             // ✅ Role-based filter
-            if (filter?.assignedTo) {
+            if (filter?.assignedTo  && rawAttributes.hasOwnProperty("assigned_to")) {
                 whereClause.assigned_to = userId;
-            } else if (filter?.assignedBy) {
+            } else if (filter?.assignedBy && rawAttributes.hasOwnProperty("assigned_by")) {
                 whereClause.assigned_by = userId;
             } else {
                 whereClause.created_by = userId;
@@ -49,7 +52,7 @@ export class CountService {
             const counts: Record<string, any> = { total: totalCount };
 
             // ✅ Status counts (if provided)
-            if (statusList && statusList.length > 0) {
+            if (statusList && statusList.length > 0 && rawAttributes.hasOwnProperty("status")) {
                 const statusCountsRaw = await this.model.findAll({
                     where: { ...whereClause, status: { [Op.in]: statusList } },
                     attributes: ["status", [fn("COUNT", col("id")), "count"]],
@@ -65,7 +68,7 @@ export class CountService {
             }
 
             // ✅ Priority counts (if provided)
-            if (priorityList && priorityList.length > 0) {
+            if (priorityList && priorityList.length > 0 && rawAttributes.hasOwnProperty("priority")) {
                 const priorityCountsRaw = await this.model.findAll({
                     where: { ...whereClause, priority: { [Op.in]: priorityList } },
                     attributes: ["priority", [fn("COUNT", col("id")), "count"]],
