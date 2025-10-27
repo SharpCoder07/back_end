@@ -115,4 +115,13 @@ export class IndustryTypeService {
       throw new Error(error);
     }
   }
+
+  public async listAll() {
+    try {
+      return await this.industryTypeRepository.industryList();
+    } catch (error: any) {
+      log.error("Error in industry type service industryList method", error);
+      throw new Error(error.message);
+    }
+  }
 }

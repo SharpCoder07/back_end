@@ -92,7 +92,7 @@ export class Profiling extends Model<Profiling> {
   @Column({ type: DataType.STRING(100)})
   public designation?: string;
 
-  @AllowNull(false)
+  @AllowNull(true)
   @Column({ type: DataType.STRING(255), field: "industry_type" })
   industry_type!: string;
 
