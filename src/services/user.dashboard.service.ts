@@ -1,4 +1,3 @@
-import { UserDashboardRepository } from "../repositories/user.dashboard.repository";
 import { LeadService } from "./lead.service";
 import { ProfilingService } from "./profiling.service";
 import { CustomerService } from "./customer.service";
@@ -10,7 +9,6 @@ import { SubscriptionTicketService } from "./subscription.ticket.service";
 import { ReplyService } from "./reply.service";
 
 export class UserDashboardService {
-    private userDashboardRepository: UserDashboardRepository;
     private leadService: LeadService;
     private profilingService = new ProfilingService();
     private customerService = new CustomerService();
@@ -22,7 +20,6 @@ export class UserDashboardService {
     private replyService = new ReplyService();
 
     constructor() {
-        this.userDashboardRepository = new UserDashboardRepository();
         this.leadService = new LeadService();
         this.anonymousTicketService = new AnonymousTicketService();
         this.productTicketService = new ProductTicketService();
