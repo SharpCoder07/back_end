@@ -21,27 +21,34 @@ export class CountService {
             const {
                 userId,
                 filter,
-                statusList,     // optional
-                priorityList,   // optional
+                statusList, // optional
+                priorityList, // optional
             } = params;
 
             let whereClause: any = {};
 
             // ✅ Date filter
-            if (filter?.startDate && filter?.endDate) {
-                const startDate = new Date(filter.startDate);
-                const endDate = new Date(filter.endDate);
-                endDate.setHours(23, 59, 59, 999);
-                whereClause.createdAt = { [Op.between]: [startDate, endDate] };
-            }
+            const now = new Date();
+            const startDate = filter?.startDate
+                ? new Date(filter.startDate)
+                : new Date(now.getFullYear(), now.getMonth(), 1);
+            const endDate = filter?.endDate
+                ? new Date(filter.endDate)
+                : new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+            endDate.setHours(23, 59, 59, 999);
+            whereClause.createdAt = { [Op.between]: [startDate, endDate] };
 
             // ✅ Safely apply user role filters only if column exists
             const rawAttributes = this.model.rawAttributes || {};
 
             // ✅ Role-based filter
-            if (filter?.assignedTo  && rawAttributes.hasOwnProperty("assigned_to")) {
+            if (filter?.assignedTo && rawAttributes.hasOwnProperty("assigned_to")) {
                 whereClause.assigned_to = userId;
-            } else if (filter?.assignedBy && rawAttributes.hasOwnProperty("assigned_by")) {
+            } else if (
+                filter?.assignedBy &&
+                rawAttributes.hasOwnProperty("assigned_by")
+            ) {
                 whereClause.assigned_by = userId;
             } else {
                 whereClause.created_by = userId;
@@ -52,7 +59,11 @@ export class CountService {
             const counts: Record<string, any> = { total: totalCount };
 
             // ✅ Status counts (if provided)
-            if (statusList && statusList.length > 0 && rawAttributes.hasOwnProperty("status")) {
+            if (
+                statusList &&
+                statusList.length > 0 &&
+                rawAttributes.hasOwnProperty("status")
+            ) {
                 const statusCountsRaw = await this.model.findAll({
                     where: { ...whereClause, status: { [Op.in]: statusList } },
                     attributes: ["status", [fn("COUNT", col("id")), "count"]],
@@ -68,7 +79,11 @@ export class CountService {
             }
 
             // ✅ Priority counts (if provided)
-            if (priorityList && priorityList.length > 0 && rawAttributes.hasOwnProperty("priority")) {
+            if (
+                priorityList &&
+                priorityList.length > 0 &&
+                rawAttributes.hasOwnProperty("priority")
+            ) {
                 const priorityCountsRaw = await this.model.findAll({
                     where: { ...whereClause, priority: { [Op.in]: priorityList } },
                     attributes: ["priority", [fn("COUNT", col("id")), "count"]],
