@@ -7,6 +7,7 @@ import { Lead } from "../models/lead";
 import { Response } from "express";
 import { EntityTagService } from './entity.tag.service';
 import { CountService } from "./count.service";
+import { ChartService } from "./chart.service";
 
 export class LeadService {
     private module = 'lead';
@@ -14,11 +15,13 @@ export class LeadService {
     private logsService: SystemLogsService
     private entityTagService: EntityTagService
     private countService: CountService;
+    private chartService: ChartService;
     constructor() {
         this.leadRepository = new LeadRepository();
         this.entityTagService = new EntityTagService();
         this.logsService = new SystemLogsService();
         this.countService = new CountService(Lead);
+        this.chartService = new ChartService(Lead);
     }
 
     async show(id: number) {
@@ -289,7 +292,9 @@ export class LeadService {
     public counts = async(params: any) => {
         try {
             const statusList = ['won', 'loss'];
-            return await this.countService.getCounts({ ...params, statusList });
+            const chartData = await this.chartService.generateChartData({ userId: params.userId, filter: params.filter, statusList });
+            const countData =  await this.countService.getCounts({ ...params, statusList });
+            return { ...countData, chart: chartData };
         } catch (error: any) {
             log.error("Error in LeadService counts method", error);
             throw new Error(error.message);

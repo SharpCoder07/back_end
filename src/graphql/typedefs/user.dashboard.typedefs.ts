@@ -10,10 +10,23 @@ export const UserDashboardTypeDefs = gql`
       createdBy: String
    }
 
+    type LeadChartData {
+      total: [Int]
+      won: [Int]
+      loss: [Int]
+   }
+
+   type leadChart {
+      type: String
+      labels: [String]
+      data: LeadChartData
+    }
+
     type totalLeads {
        total: Int
        won: Int
        loss: Int
+       chart: leadChart
     }
 
     type totalProfilings {
