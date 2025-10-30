@@ -9,6 +9,7 @@ import { CustomerProductService } from './customer.product.service';
 import { LeadService } from "./lead.service";
 import { EntityTagService } from "./entity.tag.service";
 import { CountService } from "./count.service";
+import { ChartService } from "./chart.service";
 
 const logsService = new SystemLogsService();
 const addressService = new AddressService();
@@ -22,12 +23,15 @@ export class CustomerService {
     public customerProductService: CustomerProductService;
     public leadService: LeadService;
     public countService: CountService;
+    public chartService: ChartService;
+
     constructor() {
         this.customerRepository = new CustomerRepository();
         this.logsService = new SystemLogsService();
         this.customerProductService = new CustomerProductService();
         this.leadService = new LeadService();
         this.countService = new CountService(Customer);
+        this.chartService = new ChartService(Customer);
     }
 
     public index(params: any, products = false) {
@@ -388,10 +392,12 @@ export class CustomerService {
     public counts = async (params: any) => {
         try {
             const statusList = ["active", "inactive", "blacklisted"];
-            return await this.countService.getCounts({  ...params, statusList });
+            const chartData = await this.chartService.generateChartData({ userId: params.userId, filter: params.filter, statusList });
+            const countData =  await this.countService.getCounts({  ...params, statusList });
+            return { ...countData, chart: chartData };
         } catch (error: Error | any) {
             log.error("Error in CustomerService counts method", error);
-            throw new Error(error.message);
+            throw error;
         }
     }
 }

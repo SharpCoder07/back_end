@@ -7,6 +7,7 @@ import { Profiling } from "../models/profiling";
 import { BaseService } from "./base.service";
 import { EntityTagService } from "./entity.tag.service";
 import { CountService } from "./count.service";
+import { ChartService } from "./chart.service";
 
 const entityTagService = new EntityTagService();
 
@@ -15,13 +16,15 @@ export class ProfilingService {
     protected productService = new ProductService();
     protected logsService: SystemLogsService
     protected repository: ProfilingRepository;
-    protected countService: CountService
+    protected countService: CountService;
+    protected chartService: ChartService;
 
     constructor() {
         this.logsService = new SystemLogsService();
         this.productService = new ProductService();
         this.repository = new ProfilingRepository();
         this.countService = new CountService(Profiling);
+        this.chartService = new ChartService(Profiling);
     }
 
     public async show(id: number) {
@@ -269,7 +272,9 @@ export class ProfilingService {
     public counts = async (params: any) => {
         try {
             const statusList = ["verified", "unverified", "convert"];
-            return await this.countService.getCounts({...params, statusList});
+            const chartData = await this.chartService.generateChartData({...params, statusList});
+            const countData = await this.countService.getCounts({...params, statusList});
+             return { ...countData, chart: chartData };
         } catch (error: any) {
             log.error("Error in counts:", error);
             throw new Error(error.message);
