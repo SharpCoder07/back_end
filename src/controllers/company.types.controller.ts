@@ -204,4 +204,37 @@ export class CompanyTypesController {
       );
     }
   };
+
+  public companyTypeList = async (
+    req: Request,
+    res: Response
+  ): Promise<SuccessResponse | ErrorResponse> => {
+    try {
+      const result = await this.companyTypeService.listAll();
+      if (!result) {
+        return new ErrorResponse(
+          res,
+          HttpStatusCode.NOT_FOUND,
+          [],
+          "Company type list not found"
+        );
+      }
+      return new SuccessResponse(
+        res,
+        HttpStatusCode.OK,
+        result,
+        "Company Type list retrieved successfully"
+      );
+    } catch (error: Error | any) {
+      return new ErrorResponse(
+        res,
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        [],
+        error.message
+      );
+    }
+  };
+
+
+
 }

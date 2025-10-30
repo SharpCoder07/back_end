@@ -94,4 +94,16 @@ export class CompanyTypeRepository extends BaseRepository<CompanyType> {
         }
     }
 
+    public async companyTypeList(): Promise<CompanyType[]> {
+                try {
+                    const result = await CompanyType.findAll({
+                        attributes: ['id', 'name'],
+                    });
+                    return result;
+                } catch (error: Error | any) {
+                    log.error("Error in fetching company types", error);
+                    throw new Error(error.message);
+                }
+            }
+
 }

@@ -101,5 +101,14 @@ export class CompanyTypeService {
         }
     }
 
+    public async listAll() {
+    try {
+      return await this.companyTypeRepository.companyTypeList();
+    } catch (error: any) {
+      log.error("Error in company type service companyList method", error);
+      throw new Error(error.message);
+    }
+  }
+
     
 }
