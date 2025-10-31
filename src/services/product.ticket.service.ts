@@ -6,14 +6,17 @@ import { log } from "../config/logger.config";
 import { BaseService } from "./base.service";
 import { ProductTicket } from "../models/product.ticket";
 import { CountService } from "./count.service";
+import { ChartService } from "./chart.service";
 
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
     protected systemLogsService = new SystemLogsService();
     protected module = 'product_ticket';
     protected countService: CountService;
+    protected chartService: ChartService;
     constructor() {
         this.countService = new CountService(ProductTicket);
+        this.chartService = new ChartService(ProductTicket);
     }
 
     public async getAll(params: any) {
@@ -228,10 +231,11 @@ export class ProductTicketService {
         try {
             const statusList = ['open', 'closed', 'in-progress'];
             const priorityList = ['low', 'medium', 'high'];
+            const chartData = await this.chartService.generateChartData({ ...params , statusList });
             const count = await this.countService.getCounts({...params, statusList, priorityList});
             count['inProgress'] = count['in-progress'];
             delete count['in-progress'];
-            return count;
+            return { ...count, weekChart: chartData, monthChart: chartData };
         } catch (error: Error | any) {
             log.error("Error in ProductTicketService counts method", error);
             throw new Error(error.message);

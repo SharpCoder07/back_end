@@ -8,6 +8,10 @@ export const UserDashboardTypeDefs = gql`
       assignedTo: String
       assignedBy: String
       createdBy: String
+      year: Int
+      month: Int
+      chartFrame: String
+      module: String
    }
 
    type LeadChartData {
@@ -26,7 +30,8 @@ export const UserDashboardTypeDefs = gql`
        total: Int
        won: Int
        loss: Int
-       chart: leadChart
+       weekChart: leadChart
+       monthChart: leadChart
     }
 
    type ProfilingChartData {
@@ -46,7 +51,8 @@ export const UserDashboardTypeDefs = gql`
        verified: Int
        unverified: Int
        convert: Int
-       chart: profilingChart
+       weekChart: profilingChart
+       monthChart: profilingChart
     }
 
     type totalFieldVisits {
@@ -74,7 +80,8 @@ export const UserDashboardTypeDefs = gql`
        active: Int
        inactive: Int
        blacklisted: Int
-       chart: customerChart
+       weekChart: customerChart
+       monthChart: customerChart
     }
 
     type anonTickets {

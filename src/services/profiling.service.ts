@@ -274,7 +274,7 @@ export class ProfilingService {
             const statusList = ["verified", "unverified", "convert"];
             const chartData = await this.chartService.generateChartData({...params, statusList});
             const countData = await this.countService.getCounts({...params, statusList});
-             return { ...countData, chart: chartData };
+             return { ...countData, weekChart: chartData, monthChart: chartData };
         } catch (error: any) {
             log.error("Error in counts:", error);
             throw new Error(error.message);

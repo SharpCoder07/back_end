@@ -6,16 +6,19 @@ import { BaseService } from "./base.service";
 import { generateTicketNumber } from "../utils/generate.ticket.number";
 import { AnonymousTicket } from "../models/anonymous.ticket";
 import { CountService } from "./count.service";
+import { ChartService } from "./chart.service";
 
 export class AnonymousTicketService {
     private anonymousTicketRepository: AnonymousTicketRepository;
     private systemLogsService: SystemLogsService;
     public module = "anonymous_ticket";
     public countService: CountService;
+    public chartService: ChartService;
     constructor() {
         this.anonymousTicketRepository = new AnonymousTicketRepository();
         this.systemLogsService = new SystemLogsService();
         this.countService = new CountService(AnonymousTicket);
+        this.chartService = new ChartService(AnonymousTicket);
     }
 
     public async getAll(params: any) {
@@ -234,6 +237,8 @@ export class AnonymousTicketService {
         try {
             const statusList = ["open", "closed", "in-progress"];
             const priorityList = ["low", "medium", "high"];
+            const weeklyChart = await this.chartService.generateChartData({ ...params , statusList });
+            const monthlyChart = await this.chartService.generateChartData({ ...params , statusList, type: "month" });
             const count = await this.countService.getCounts({
                 ...params,
                 statusList,
@@ -243,7 +248,7 @@ export class AnonymousTicketService {
                 count["inProgress"] = count["in-progress"];
                 delete count["in-progress"];
             }
-            return count;
+           return { ...count, weekChart: weeklyChart, monthChart: monthlyChart };
         } catch (error: Error | any) {
             log.error("Error in AnonymousTicketService counts method", error);
             throw new Error(error.message);

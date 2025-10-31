@@ -394,7 +394,7 @@ export class CustomerService {
             const statusList = ["active", "inactive", "blacklisted"];
             const chartData = await this.chartService.generateChartData({ userId: params.userId, filter: params.filter, statusList });
             const countData =  await this.countService.getCounts({  ...params, statusList });
-            return { ...countData, chart: chartData };
+            return { ...countData, weekChart: chartData, monthChart: chartData };
         } catch (error: Error | any) {
             log.error("Error in CustomerService counts method", error);
             throw error;
