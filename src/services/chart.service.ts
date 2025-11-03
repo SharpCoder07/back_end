@@ -5,7 +5,7 @@ export interface CountParams {
   userId: number;
   filter?: any;
   statusList?: string[];
-  type: "week" | "month";
+  type: "week" | "month" | "day";
 }
 
 export class ChartService {
@@ -19,24 +19,19 @@ export class ChartService {
 
   private getMonthName(month: number): string {
     const monthNames = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ];
     return monthNames[month - 1] || `Month ${month}`;
   }
 
+  private getDayName(dayIndex: number): string {
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return dayNames[dayIndex] || `Day ${dayIndex}`;
+  }
+
   /**
-   * Compute start & end date based on filters
+   * Compute start & end date based on filters and chart frame
    */
   private getDateRange(filter: any): {
     startDate: Date;
@@ -45,29 +40,39 @@ export class ChartService {
   } {
     const now = new Date();
 
-    // 🧠 Fallback to current year & month
     const year = filter?.year ? parseInt(filter.year) : now.getFullYear();
     const month = filter?.month ? parseInt(filter.month) - 1 : now.getMonth();
 
-    // 🧭 Auto-detect frame if not specified
     let chartFrame = filter?.chartFrame;
     if (!chartFrame) {
-      chartFrame = filter?.month ? "weekly" : "monthly";
+      if (filter?.day) chartFrame = "daily";
+      else if (filter?.month) chartFrame = "weekly";
+      else chartFrame = "monthly";
     }
 
     let startDate: Date;
     let endDate: Date;
 
-    if (chartFrame === "weekly") {
-      // Specific month of a year
+    if (chartFrame === "daily") {
+      // Current week (Mon–Sun)
+      const current = new Date();
+      const dayOfWeek = current.getDay(); // 0 = Sunday
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+
+      startDate = new Date(current);
+      startDate.setDate(current.getDate() + diffToMonday);
+      startDate.setHours(0, 0, 0, 0);
+
+      endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + 6);
+      endDate.setHours(23, 59, 59, 999);
+    } else if (chartFrame === "weekly") {
       startDate = new Date(year, month, 1);
       endDate = new Date(year, month + 1, 0, 23, 59, 59);
     } else if (chartFrame === "monthly") {
-      // Entire year
       startDate = new Date(year, 0, 1);
       endDate = new Date(year, 11, 31, 23, 59, 59);
     } else {
-      // 🛡 Future support: fallback to current month
       startDate = new Date(now.getFullYear(), now.getMonth(), 1);
       endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
     }
@@ -78,19 +83,13 @@ export class ChartService {
   /**
    * Generate readable labels for chart
    */
-  private generateLabels(
-    startDate: Date,
-    endDate: Date,
-    chartFrame: string
-  ): string[] {
+  private generateLabels(startDate: Date, endDate: Date, chartFrame: string): string[] {
     const labels: string[] = [];
 
     if (chartFrame === "monthly") {
       let current = new Date(startDate);
       while (current <= endDate) {
-        labels.push(
-          `${this.getMonthName(current.getMonth() + 1)} ${current.getFullYear()}`
-        );
+        labels.push(`${this.getMonthName(current.getMonth() + 1)} ${current.getFullYear()}`);
         current.setMonth(current.getMonth() + 1);
       }
     } else if (chartFrame === "weekly") {
@@ -98,6 +97,12 @@ export class ChartService {
         (endDate.getTime() - startDate.getTime()) / (7 * 24 * 60 * 60 * 1000)
       );
       for (let i = 1; i <= weekCount; i++) labels.push(`Week ${i}`);
+    } else if (chartFrame === "daily") {
+      for (let i = 0; i < 7; i++) {
+        const day = new Date(startDate);
+        day.setDate(startDate.getDate() + i);
+        labels.push(this.getDayName(day.getDay()));
+      }
     } else {
       labels.push("No data");
     }
@@ -111,40 +116,36 @@ export class ChartService {
     try {
       const { userId, statusList = [], filter = {} } = params;
 
-      // 1️⃣ Get date range & chart frame
       const { startDate, endDate, chartFrame } = this.getDateRange(filter);
-
-      // 2️⃣ Generate labels
       const labels = this.generateLabels(startDate, endDate, chartFrame);
 
-      // 3️⃣ Define groupBy clause dynamically
-      const groupBy =
-        chartFrame === "weekly"
-          ? fn("YEARWEEK", col("createdAt"), 1)
-          : fn(
-              "CONCAT",
-              fn("YEAR", col("createdAt")),
-              literal("'-'"),
-              fn("LPAD", fn("MONTH", col("createdAt")), 2, "0")
-            );
+      // Dynamic grouping key
+      let groupBy;
+      if (chartFrame === "daily") {
+        groupBy = fn("DATE", col("createdAt"));
+      } else if (chartFrame === "weekly") {
+        groupBy = fn("YEARWEEK", col("createdAt"), 1);
+      } else {
+        groupBy = fn(
+          "CONCAT",
+          fn("YEAR", col("createdAt")),
+          literal("'-'"),
+          fn("LPAD", fn("MONTH", col("createdAt")), 2, "0")
+        );
+      }
 
       const attributes: any[] = [
-        [groupBy, chartFrame === "weekly" ? "week" : "yearMonth"],
+        [groupBy, chartFrame === "daily" ? "day" : chartFrame === "weekly" ? "week" : "yearMonth"],
         [fn("COUNT", col("id")), "total"],
       ];
 
-      // Add status-specific aggregates
       statusList.forEach((status: string) => {
         attributes.push([
-          fn(
-            "SUM",
-            literal(`CASE WHEN status = '${status}' THEN 1 ELSE 0 END`)
-          ),
+          fn("SUM", literal(`CASE WHEN status = '${status}' THEN 1 ELSE 0 END`)),
           status,
         ]);
       });
 
-      // 4️⃣ Query the database
       const dbData = await this.model.findAll({
         where: {
           createdAt: { [Op.between]: [startDate, endDate] },
@@ -156,15 +157,11 @@ export class ChartService {
         raw: true,
       });
 
-      // 5️⃣ Build base data object
       const data: Record<string, number[]> = {
         total: Array(labels.length).fill(0),
       };
-      statusList.forEach(
-        (status: string) => (data[status] = Array(labels.length).fill(0))
-      );
+      statusList.forEach((status: string) => (data[status] = Array(labels.length).fill(0)));
 
-      // 6️⃣ Map DB results → chart labels
       dbData.forEach((item) => {
         let index = -1;
 
@@ -174,7 +171,10 @@ export class ChartService {
           const expectedLabel = `${this.getMonthName(parseInt(m))} ${y}`;
           index = labels.indexOf(expectedLabel);
         } else if (chartFrame === "weekly") {
-          index = dbData.indexOf(item); // simplified mapping for week order
+          index = dbData.indexOf(item);
+        } else if (chartFrame === "daily") {
+          const dateLabel = this.getDayName(new Date(item.day).getDay());
+          index = labels.indexOf(dateLabel);
         }
 
         if (index >= 0 && index < labels.length) {
@@ -185,7 +185,6 @@ export class ChartService {
         }
       });
 
-      // 7️⃣ Return structured result
       return {
         type: `${chartFrame}WiseData`,
         labels,

@@ -10,6 +10,7 @@ export const UserDashboardTypeDefs = gql`
       createdBy: String
       year: Int
       month: Int
+      day: Int
       chartFrame: String
       module: String
    }
