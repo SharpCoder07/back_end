@@ -11,8 +11,18 @@ export class CompanyTypeService {
         this.companyTypeRepository = new CompanyTypeRepository();
         this.systemLogsService = new SystemLogsService();
     }
-    public async getAll(attributes?: any[]): Promise<any[]> {
-        return this.companyTypeRepository.getAll(attributes);
+    public async getAll(search: string,
+    limit: number,
+    offset: number,
+    sortBy: string,
+    sortOrder: string,
+    filters: any): Promise<any[]> {
+        return this.companyTypeRepository.getAll(search,
+        limit,
+        offset,
+        sortBy,
+        sortOrder,
+        filters);
     }
     public async show(id: string): Promise<any> {
         return this.companyTypeRepository.show(id);
@@ -90,6 +100,15 @@ export class CompanyTypeService {
             throw new Error(error);
         }
     }
+
+    public async listAll() {
+    try {
+      return await this.companyTypeRepository.companyTypeList();
+    } catch (error: any) {
+      log.error("Error in company type service companyList method", error);
+      throw new Error(error.message);
+    }
+  }
 
     
 }

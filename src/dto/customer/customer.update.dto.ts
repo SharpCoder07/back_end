@@ -46,10 +46,9 @@ export class UpdateCustomerDto extends BaseDto implements Partial<CreateCustomer
     @IsOptional()
     website!: string;
 
-    @IsNotEmpty({ message: 'The industry type field is required.' })
     @IsString()
-    @IsEnum(['agriculture','automotive','banking','construction','consulting','education','energy','finance','government','healthcare','hospitality','manufacturing','media','retail','research','staffing-and-recruiting','information-technology','transportation','other'], { message: 'The industry type must be one of the predefined values.' })
-    industry_type!: string;
+    @IsOptional()
+    industry_type?: string;
 
     @IsString()
     @IsOptional()
@@ -80,11 +79,6 @@ export class UpdateCustomerDto extends BaseDto implements Partial<CreateCustomer
     @IsString()
     @IsOptional()
     source!: string;
-
-    @IsOptional()
-    @IsString()
-    @MaxLength(255, { message: 'The specify other field must be less than 255 characters.' })
-    specify_other!:string
 
     @IsNotEmpty({ message: 'The employee count field is required.' })
     @IsString()

@@ -19,6 +19,6 @@ export class CreateReplyDto {
 
     @IsNotEmpty({ message: 'The reply field is required.' })
     @IsString()
-    @MaxLength(255, { message: 'The reply must be at most 255 characters long.' })
+    @MaxLength(1000, { message: 'The reply must be at most 255 characters long.' })
     reply!: string
 }

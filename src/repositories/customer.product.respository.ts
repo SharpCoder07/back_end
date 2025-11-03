@@ -1,13 +1,14 @@
-import CustomerProduct from '../models/customer.product';
-import { CustomerProductAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from '../utils/enum.data';
-import { Op, where } from 'sequelize';
-import { applyFilters } from '../utils/filters.helper';
-import Customer from '../models/customer';
-import Product from '../models/product';
-import { log } from '../config/logger.config';
-import Category from '../models/category';
-import { CustomerRepository } from './customer.repository';
+import { Op } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
+import { log } from '../config/logger.config';
+import BillingAddress from '../models/billing.address';
+import Category from '../models/category';
+import Customer from '../models/customer';
+import CustomerProduct from '../models/customer.product';
+import Product from '../models/product';
+import { CustomerProductAllowedFields, LIMIT, OFFSET, SORT_BY, SORT_ORDER } from '../utils/enum.data';
+import { applyFilters } from '../utils/filters.helper';
+import { CustomerRepository } from './customer.repository';
 
 export class CustomerProductRepository {
     private customerRepository: CustomerRepository;
@@ -65,7 +66,10 @@ export class CustomerProductRepository {
                     model: Customer,
                     as: 'customer',
                     attributes: ['id', 'company'],
-                    required: products === 'active' ? false : true // INNER JOIN
+                    required: products === 'active' ? false : true,
+                    include: [
+                        { model: BillingAddress, required: false, separate: true },
+                    ]
                 },
                 {
                     model: Product,

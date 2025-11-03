@@ -1,13 +1,19 @@
-import { IsNotEmpty, IsNumber, MaxLength, IsIn, IsOptional, IsString } from 'class-validator';
-import { IsExists } from '../../validators/exists.validator';
-import Customer from '../../models/customer';
 import { Transform } from 'class-transformer';
+import { IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
+import BillingAddress from '../../models/billing.address';
+import Customer from '../../models/customer';
+import { IsExists } from '../../validators/exists.validator';
 
 export class CreateCustomerProductDto {
     @IsNotEmpty({ message: 'The customer id field is required.' })
     @IsNumber({}, { message: 'The customer id must be a number.' })
     @IsExists(Customer, { message: 'The customer id is not valid.' })
     customer_id!: number
+
+    @IsNotEmpty({ message: 'The BillingAddress id field is required.' })
+    @IsNumber({}, { message: 'The BillingAddress id must be a number.' })
+    @IsExists(BillingAddress, { message: 'The BillingAddress id is not valid.' })
+    billing_address_id!: number
 
     @IsNotEmpty({ message: 'The product id field is required.' })
     // @IsExists(Product, { message: 'The product id is not valid.' })
@@ -21,7 +27,6 @@ export class CreateCustomerProductDto {
         return Number(value);
     })
     parent_id?: number;
-
 
     @IsNotEmpty({ message: 'The quantity field is required.' })
     quantity!: number
