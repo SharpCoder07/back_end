@@ -11,7 +11,7 @@ import { ChartService } from "./chart.service";
 export class ProductTicketService {
     protected productTicketRepository = new ProductTicketRepository();
     protected systemLogsService = new SystemLogsService();
-    protected module = 'product_ticket';
+    protected module = "product_ticket";
     protected countService: CountService;
     protected chartService: ChartService;
     constructor() {
@@ -45,12 +45,12 @@ export class ProductTicketService {
                 data: data || {},
                 ip_address: data.ipAddress,
                 user_agent: data.userAgent,
-                message: 'Product ticket created successfully'
+                message: "Product ticket created successfully",
             };
             await this.systemLogsService.create(logData);
             return result;
         } catch (error: any) {
-            console.error('Error creating product ticket:', error);
+            console.error("Error creating product ticket:", error);
             log.error("Error in ProductTicketService create method", error);
             throw new Error(`Failed to create ticket: ${error.message}`);
         }
@@ -70,8 +70,8 @@ export class ProductTicketService {
                     data: data || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Product ticket updated successfully'
-                }
+                    message: "Product ticket updated successfully",
+                };
                 await this.systemLogsService.create(logData);
             }
             return result;
@@ -94,8 +94,8 @@ export class ProductTicketService {
                     data: {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Product ticket deleted successfully'
-                }
+                    message: "Product ticket deleted successfully",
+                };
                 await this.systemLogsService.create(logData);
             }
             return result;
@@ -111,7 +111,11 @@ export class ProductTicketService {
 
     public async changeStatusOrPriority(id: number, data: any, field: string) {
         try {
-            const result = await this.productTicketRepository.changeStatusOrPriority(id, data, field);
+            const result = await this.productTicketRepository.changeStatusOrPriority(
+                id,
+                data,
+                field
+            );
             if (!result) {
                 return false;
             } else {
@@ -120,16 +124,19 @@ export class ProductTicketService {
                     type: this.module,
                     type_id: id,
                     action: ACTION.UPDATE,
-                    data: "Product ticket id: " + id + field + + data.status || {},
+                    data: "Product ticket id: " + id + field + +data.status || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Product ticket status changed to ' + data.status
-                }
+                    message: "Product ticket status changed to " + data.status,
+                };
                 await this.systemLogsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
-            log.error("Error in ProductTicketService changeStatusOrPriority method", error);
+            log.error(
+                "Error in ProductTicketService changeStatusOrPriority method",
+                error
+            );
             throw new Error(error.message);
         }
     }
@@ -145,11 +152,13 @@ export class ProductTicketService {
                     type: this.module,
                     type_id: id,
                     action: ACTION.ASSIGN,
-                    data: "Product ticket id: " + id + "Assigned to: " + data.assigned_to || {},
+                    data:
+                        "Product ticket id: " + id + "Assigned to: " + data.assigned_to ||
+                        {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Product ticket assigned successfully'
-                }
+                    message: "Product ticket assigned successfully",
+                };
                 await this.systemLogsService.create(logData);
             }
             return result;
@@ -174,24 +183,40 @@ export class ProductTicketService {
                     type: this.module,
                     type_id: id,
                     action: ACTION.UPDATE,
-                    data: "Product ticket id: " + id + "Reference ticket: " + data.reference_ticket || {},
+                    data:
+                        "Product ticket id: " +
+                        id +
+                        "Reference ticket: " +
+                        data.reference_ticket || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Product ticket reference ticket updated successfully'
-                }
+                    message: "Product ticket reference ticket updated successfully",
+                };
                 await this.systemLogsService.create(logData);
             }
             return result;
         } catch (error: any) {
-            log.error("Error in ProductTicketService updateReferenceTicket method", error);
+            log.error(
+                "Error in ProductTicketService updateReferenceTicket method",
+                error
+            );
             throw new Error(error.message);
         }
-    }
+    };
 
-    public async getListByField(field: string, nameField: string, id: number = 0) {
+    public async getListByField(
+        field: string,
+        nameField: string,
+        id: number = 0
+    ) {
         try {
             const model = ProductTicket;
-            const result = await BaseService.getListByField(model, field, nameField, id);
+            const result = await BaseService.getListByField(
+                model,
+                field,
+                nameField,
+                id
+            );
             if (!result) {
                 return false;
             }
@@ -213,28 +238,55 @@ export class ProductTicketService {
                     type: this.module,
                     type_id: id,
                     action: ACTION.UPDATE,
-                    data: "Product ticket id: " + id + "Contact person: " + data.contact_person || {},
+                    data:
+                        "Product ticket id: " +
+                        id +
+                        "Contact person: " +
+                        data.contact_person || {},
                     ip_address: data.ipAddress,
                     user_agent: data.userAgent,
-                    message: 'Product ticket contact person updated successfully'
-                }
+                    message: "Product ticket contact person updated successfully",
+                };
                 await this.systemLogsService.create(logData);
             }
             return result;
         } catch (error: any) {
-            log.error("Error in ProductTicketService updateContactPerson method", error);
+            log.error(
+                "Error in ProductTicketService updateContactPerson method",
+                error
+            );
             throw new Error(error.message);
         }
-    }
+    };
 
-    public async counts (params: any) {
+    public async counts(params: any) {
         try {
-            const statusList = ['open', 'closed', 'in-progress'];
-            const priorityList = ['low', 'medium', 'high'];
-            const chartData = await this.chartService.generateChartData({ ...params , statusList });
-            const count = await this.countService.getCounts({...params, statusList, priorityList});
-            count['inProgress'] = count['in-progress'];
-            delete count['in-progress'];
+            const statusList = ["open", "closed", "in-progress"];
+            const priorityList = ["low", "medium", "high"];
+            const chartData = await this.chartService.generateChartData({
+                ...params,
+                statusList,
+            });
+            const count = await this.countService.getCounts({
+                ...params,
+                statusList,
+                priorityList,
+            });
+            if (count["in-progress"] !== undefined) {
+                count["inProgress"] = count["in-progress"];
+                delete count["in-progress"];
+            }
+
+            if (chartData["in-progress"] !== undefined) {
+                chartData["inProgress"] = chartData["in-progress"];
+                delete chartData["in-progress"];
+            }
+
+            return {
+                ...count,
+                weekChart: chartData,
+                monthChart: chartData,
+            };
             return { ...count, weekChart: chartData, monthChart: chartData };
         } catch (error: Error | any) {
             log.error("Error in ProductTicketService counts method", error);

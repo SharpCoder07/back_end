@@ -85,12 +85,32 @@ export const UserDashboardTypeDefs = gql`
        monthChart: customerChart
     }
 
+    type ticketChartData {
+      total: [Int]
+      open: [Int]
+      closed: [Int]
+      inProgress: [Int]
+    }
+    type anonTicketsChart {
+      type: String
+      labels: [String]
+      data: ticketChartData
+    }
+
     type anonTickets {
        total: Int
        open: Int
        closed: Int
        inProgress: Int
        priority: priority
+       weekChart: anonTicketsChart
+       monthChart: anonTicketsChart
+    }
+
+    type subTicketsChart {
+      type: String
+      labels: [String]
+      data: ticketChartData
     }
 
     type subTickets {
@@ -99,6 +119,14 @@ export const UserDashboardTypeDefs = gql`
        closed: Int
        inProgress: Int
        priority: priority
+       weekChart: subTicketsChart
+       monthChart: subTicketsChart
+    }
+
+    type prodTicketsChart {
+      type: String
+      labels: [String]
+      data: ticketChartData
     }
 
     type prodTickets {
@@ -107,6 +135,8 @@ export const UserDashboardTypeDefs = gql`
        closed: Int
        inProgress: Int
        priority: priority
+       weekChart: prodTicketsChart
+       monthChart: prodTicketsChart
     }
 
     type priority {
