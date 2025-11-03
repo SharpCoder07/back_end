@@ -9,7 +9,7 @@ import { LeadService } from "./lead.service";
 import { EntityTagService } from "./entity.tag.service";
 import { CountService } from "./count.service";
 import { ChartService } from "./chart.service";
-
+import { SystemLogsService } from "./system.logs.services";
 const addressService = new AddressService();
 const entityTagService = new EntityTagService();
 
