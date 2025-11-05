@@ -59,8 +59,6 @@ export class UserDashboardService {
             // await this.replyService.counts(params),
         ]);
 
-        console.log('leadsRaw', leadsRaw);
-
         return {
             // Leads
             leads: leadsRaw,

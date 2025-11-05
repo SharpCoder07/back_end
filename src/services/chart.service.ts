@@ -246,7 +246,7 @@ export class ChartService {
         : new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
       endDate.setHours(23, 59, 59, 999);
-console.log("startDate", startDate, "endDate", endDate);
+
       whereClause.createdAt = { [Op.between]: [startDate, endDate] };
       whereClause[userField] = userId;
       const attributes: any[] = [[fn("COUNT", col("id")), "total"]];

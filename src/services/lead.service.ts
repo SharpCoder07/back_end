@@ -1,6 +1,6 @@
 import { LeadRepository } from "../repositories/lead.repository";
 import { SystemLogsService } from "../services/system.logs.services";
-import { ACTION } from "../utils/enum.data";
+import { ACTION, leadStatus } from "../utils/enum.data";
 import { log } from "../config/logger.config";
 import { BaseService } from "./base.service";
 import { Lead } from "../models/lead";
@@ -294,7 +294,7 @@ export class LeadService {
             const statusList = ['won', 'loss'];
             const chartData = await this.chartService.generateChartData({ userId: params.userId, filter: params.filter, statusList });
             const countData =  await this.countService.getCounts({ ...params, statusList });
-            const pieChart = await this.chartService.generatePieChartData({ userId: params.userId, filter: params.filter, statusList });
+            const pieChart = await this.chartService.generatePieChartData({ userId: params.userId, filter: params.filter, statusList:leadStatus });
             return { ...countData, monthChart: chartData, pieChart: pieChart };
         } catch (error: any) {
             log.error("Error in LeadService counts method", error);

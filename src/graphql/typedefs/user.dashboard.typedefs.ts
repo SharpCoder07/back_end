@@ -30,7 +30,7 @@ export const UserDashboardTypeDefs = gql`
     type pieChart {
        type: String
        labels: [String]
-       data: LeadChartData
+       data: [Int!]!
     }
 
     type totalLeads {
