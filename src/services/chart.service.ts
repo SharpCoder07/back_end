@@ -19,8 +19,18 @@ export class ChartService {
 
   private getMonthName(month: number): string {
     const monthNames = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
     ];
     return monthNames[month - 1] || `Month ${month}`;
   }
@@ -83,13 +93,19 @@ export class ChartService {
   /**
    * Generate readable labels for chart
    */
-  private generateLabels(startDate: Date, endDate: Date, chartFrame: string): string[] {
+  private generateLabels(
+    startDate: Date,
+    endDate: Date,
+    chartFrame: string
+  ): string[] {
     const labels: string[] = [];
 
     if (chartFrame === "monthly") {
       let current = new Date(startDate);
       while (current <= endDate) {
-        labels.push(`${this.getMonthName(current.getMonth() + 1)} ${current.getFullYear()}`);
+        labels.push(
+          `${this.getMonthName(current.getMonth() + 1)} ${current.getFullYear()}`
+        );
         current.setMonth(current.getMonth() + 1);
       }
     } else if (chartFrame === "weekly") {
@@ -114,8 +130,7 @@ export class ChartService {
 
   public async generateChartData(params: any): Promise<any> {
     try {
-      const { userId, statusList = [], filter = {} } = params;
-
+      const { userId, statusList = [], filter = {}, userField = "created_by" } = params;
       const { startDate, endDate, chartFrame } = this.getDateRange(filter);
       const labels = this.generateLabels(startDate, endDate, chartFrame);
 
@@ -135,13 +150,23 @@ export class ChartService {
       }
 
       const attributes: any[] = [
-        [groupBy, chartFrame === "daily" ? "day" : chartFrame === "weekly" ? "week" : "yearMonth"],
+        [
+          groupBy,
+          chartFrame === "daily"
+            ? "day"
+            : chartFrame === "weekly"
+              ? "week"
+              : "yearMonth",
+        ],
         [fn("COUNT", col("id")), "total"],
       ];
 
       statusList.forEach((status: string) => {
         attributes.push([
-          fn("SUM", literal(`CASE WHEN status = '${status}' THEN 1 ELSE 0 END`)),
+          fn(
+            "SUM",
+            literal(`CASE WHEN status = '${status}' THEN 1 ELSE 0 END`)
+          ),
           status,
         ]);
       });
@@ -149,7 +174,7 @@ export class ChartService {
       const dbData = await this.model.findAll({
         where: {
           createdAt: { [Op.between]: [startDate, endDate] },
-          created_by: userId,
+          [userField]: userId,
         },
         attributes,
         group: [groupBy],
@@ -160,7 +185,9 @@ export class ChartService {
       const data: Record<string, number[]> = {
         total: Array(labels.length).fill(0),
       };
-      statusList.forEach((status: string) => (data[status] = Array(labels.length).fill(0)));
+      statusList.forEach(
+        (status: string) => (data[status] = Array(labels.length).fill(0))
+      );
 
       dbData.forEach((item) => {
         let index = -1;
@@ -198,6 +225,59 @@ export class ChartService {
       };
     } catch (error) {
       console.error("ChartService Error:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * 🍩 Generate Pie Chart Data (e.g., total by status)
+   * Works across all modules dynamically.
+   */
+  public async generatePieChartData(params: any): Promise<any> {
+    try {
+      const { userId, statusList = [], filter = {}, userField = "created_by" } = params;
+      let whereClause: any = {};
+      const now = new Date();
+      const startDate = filter?.startDate
+        ? new Date(filter.startDate)
+        : new Date(now.getFullYear(), now.getMonth(), 1);
+      const endDate = filter?.endDate
+        ? new Date(filter.endDate)
+        : new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+      endDate.setHours(23, 59, 59, 999);
+console.log("startDate", startDate, "endDate", endDate);
+      whereClause.createdAt = { [Op.between]: [startDate, endDate] };
+      whereClause[userField] = userId;
+      const attributes: any[] = [[fn("COUNT", col("id")), "total"]];
+
+      statusList.forEach((status: string) => {
+        attributes.push([
+          fn(
+            "SUM",
+            literal(`CASE WHEN status = '${status}' THEN 1 ELSE 0 END`)
+          ),
+          status,
+        ]);
+      });
+
+      const result = await this.model.findOne({
+        where: whereClause,
+        attributes,
+        raw: true,
+      });
+
+      const labels = [...statusList];
+      const data = statusList.map((status: string) =>
+        Number(result?.[status] || 0)
+      );
+      return {
+        type: "pie",
+        labels,
+        data,
+      };
+    } catch (error) {
+      console.error("ChartService Pie Error:", error);
       throw error;
     }
   }

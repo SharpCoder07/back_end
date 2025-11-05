@@ -43,8 +43,8 @@ export class UserDashboardService {
             prodTicketsRaw,
             subTicketsRaw,
             fieldVisits,
+            callsCount,
             // ordersCount,
-            // callsCount,
             // repliesCount
         ] = await Promise.all([
             await this.leadService.counts(params),
@@ -54,7 +54,12 @@ export class UserDashboardService {
             await this.productTicketService.counts(params),
             await this.subscriptionTicketService.counts(params),
             await this.fieldVisitService.counts(params),
+            await this.callLogsService.counts(params),
+            // await this.orderService.counts(params),
+            // await this.replyService.counts(params),
         ]);
+
+        console.log('leadsRaw', leadsRaw);
 
         return {
             // Leads
@@ -65,7 +70,7 @@ export class UserDashboardService {
             prodTickets: prodTicketsRaw,
             subTickets: subTicketsRaw,
             fieldVisits: fieldVisits,
-            // callsCount: callsCount,
+            callsCount: callsCount,
             // ordersCount: ordersCount,
             // repliesCount: repliesCount
         };

@@ -7,6 +7,7 @@ export interface CountParams {
     filter?: any;
     statusList?: string[];
     priorityList?: string[];
+    userField?: string;
 }
 
 export class CountService {
@@ -18,12 +19,7 @@ export class CountService {
 
     public async getCounts(params: CountParams) {
         try {
-            const {
-                userId,
-                filter,
-                statusList, // optional
-                priorityList, // optional
-            } = params;
+            const { userId, filter, statusList, priorityList, userField = "created_by" } = params;
 
             let whereClause: any = {};
 
@@ -51,7 +47,7 @@ export class CountService {
             ) {
                 whereClause.assigned_by = userId;
             } else {
-                whereClause.created_by = userId;
+                whereClause[userField] = userId;
             }
 
             // ✅ Total count

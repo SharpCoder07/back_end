@@ -294,7 +294,8 @@ export class LeadService {
             const statusList = ['won', 'loss'];
             const chartData = await this.chartService.generateChartData({ userId: params.userId, filter: params.filter, statusList });
             const countData =  await this.countService.getCounts({ ...params, statusList });
-            return { ...countData, weekChart: chartData, monthChart: chartData };
+            const pieChart = await this.chartService.generatePieChartData({ userId: params.userId, filter: params.filter, statusList });
+            return { ...countData, monthChart: chartData, pieChart: pieChart };
         } catch (error: any) {
             log.error("Error in LeadService counts method", error);
             throw new Error(error.message);

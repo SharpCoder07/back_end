@@ -27,12 +27,19 @@ export const UserDashboardTypeDefs = gql`
       data: LeadChartData
     }
 
+    type pieChart {
+       type: String
+       labels: [String]
+       data: LeadChartData
+    }
+
     type totalLeads {
        total: Int
        won: Int
        loss: Int
        weekChart: leadChart
        monthChart: leadChart
+       pieChart: pieChart
     }
 
    type ProfilingChartData {
