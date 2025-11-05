@@ -59,8 +59,8 @@ export const UserDashboardTypeDefs = gql`
        verified: Int
        unverified: Int
        convert: Int
-       weekChart: profilingChart
        monthChart: profilingChart
+       pieChart: pieChart
     }
 
     type totalFieldVisits {

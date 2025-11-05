@@ -1,6 +1,6 @@
 import { ProfilingRepository } from "../repositories/profiling.repository";
 import { SystemLogsService } from "../services/system.logs.services";
-import { ACTION } from "../utils/enum.data";
+import { ACTION, profilingStatus } from "../utils/enum.data";
 import { ProductService } from "./product.service";
 import { log } from '../config/logger.config';
 import { Profiling } from "../models/profiling";
@@ -274,7 +274,8 @@ export class ProfilingService {
             const statusList = ["verified", "unverified", "convert"];
             const chartData = await this.chartService.generateChartData({...params, statusList});
             const countData = await this.countService.getCounts({...params, statusList});
-             return { ...countData, weekChart: chartData, monthChart: chartData };
+             const pieChart = await this.chartService.generatePieChartData({ userId: params.userId, filter: params.filter, statusList:profilingStatus });
+             return { ...countData, pieChart, monthChart: chartData };
         } catch (error: any) {
             log.error("Error in counts:", error);
             throw new Error(error.message);
