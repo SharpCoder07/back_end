@@ -1,7 +1,7 @@
 import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import { CustomerRepository } from "../repositories/customer.repository";
-import { ACTION } from "../utils/enum.data";
+import { ACTION, customerStatus } from "../utils/enum.data";
 import { AddressService } from "./address.service";
 import { BaseService } from "./base.service";
 import { CustomerProductService } from './customer.product.service';
@@ -390,10 +390,11 @@ export class CustomerService {
 
     public counts = async (params: any) => {
         try {
-            const statusList = ["active", "inactive", "blacklisted"];
+            const statusList = customerStatus;
             const chartData = await this.chartService.generateChartData({ userId: params.userId, filter: params.filter, statusList });
+            const pieChart = await this.chartService.generatePieChartData({ userId: params.userId, filter: params.filter, statusList });
             const countData =  await this.countService.getCounts({  ...params, statusList });
-            return { ...countData, weekChart: chartData, monthChart: chartData };
+            return { ...countData, pieChart, monthChart: chartData };
         } catch (error: Error | any) {
             log.error("Error in CustomerService counts method", error);
             throw error;

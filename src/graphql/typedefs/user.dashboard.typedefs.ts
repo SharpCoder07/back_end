@@ -88,7 +88,7 @@ export const UserDashboardTypeDefs = gql`
        active: Int
        inactive: Int
        blacklisted: Int
-       weekChart: customerChart
+       pieChart: pieChart
        monthChart: customerChart
     }
 
