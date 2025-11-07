@@ -193,3 +193,8 @@ export const vendorFilterFields = [
     {field: 'deleted_at', type: 'date', label: 'Deleted At', query_type: 'between' },
     {field: 'cretedBy.name', type: 'string', label: 'Created By Name', query_type: 'like', relation: 'createdBy'},
 ];
+
+//Staus
+export const leadStatus = ['call-done', 'follow-up', 'in-progress', 'invalid', 'loss', 'mail-done', 'no-action', 'on-hold', 'price-awaited', 'quotation-shared', 'won', 'open', 'enquiry-received'];
+export const profilingStatus = ['pending', 'verified', 'convert', 'unverified'];
+export const customerStatus = ['active', 'inactive', 'blacklisted'];

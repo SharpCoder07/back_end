@@ -97,9 +97,9 @@ export class ModuleService {
       }
    }
 
-   public async list() {
+   public async list(attributes?: string) {
       try {
-         return await this.moduleRepository.list();
+         return await this.moduleRepository.list(attributes);
       } catch (error: Error | any) {
          log.error("Error in ModuleService list method", error);
          throw new Error(error.message);

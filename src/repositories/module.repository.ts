@@ -74,12 +74,17 @@ export class ModuleRepository extends BaseRepository<Module | any> {
         }
     }
 
-    public async list(): Promise<Module[]> {
+    public async list(attributes?: string): Promise<Module[]> {
         try {
+            let whereClause: any = {
+                status: 'active',
+            };
+
+            if (attributes) {
+                whereClause.name = { [Op.like]: `%${attributes}%` };
+            }
             return await Module.findAll({
-                where: {
-                    status: 'active',
-                },
+                where: whereClause,
                 attributes: ['id', 'label', 'name'],
                 group: ['id', 'name'],
                 order: [['name', 'ASC']],

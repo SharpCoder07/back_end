@@ -1,15 +1,15 @@
 import { log } from "../config/logger.config";
 import Customer from "../models/customer";
 import { CustomerRepository } from "../repositories/customer.repository";
-import { ACTION } from "../utils/enum.data";
+import { ACTION, customerStatus } from "../utils/enum.data";
 import { AddressService } from "./address.service";
 import { BaseService } from "./base.service";
 import { CustomerProductService } from './customer.product.service';
-import { EntityTagService } from "./entity.tag.service";
 import { LeadService } from "./lead.service";
+import { EntityTagService } from "./entity.tag.service";
+import { CountService } from "./count.service";
+import { ChartService } from "./chart.service";
 import { SystemLogsService } from "./system.logs.services";
-
-const logsService = new SystemLogsService();
 const addressService = new AddressService();
 const entityTagService = new EntityTagService();
 
@@ -20,11 +20,16 @@ export class CustomerService {
     public addressModule = "billing_address";
     public customerProductService: CustomerProductService;
     public leadService: LeadService;
+    public countService: CountService;
+    public chartService: ChartService;
+
     constructor() {
         this.customerRepository = new CustomerRepository();
         this.logsService = new SystemLogsService();
         this.customerProductService = new CustomerProductService();
         this.leadService = new LeadService();
+        this.countService = new CountService(Customer);
+        this.chartService = new ChartService(Customer);
     }
 
     public index(params: any, products = false) {
@@ -169,7 +174,7 @@ export class CustomerService {
                     user_agent: data.userAgent,
                     message: 'Customer deleted successfully'
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
@@ -208,7 +213,7 @@ export class CustomerService {
                         message: 'Product created successfully'
                     };
 
-                    await logsService.create(logData);
+                    await this.logsService.create(logData);
                 }
             }
             return result;
@@ -245,7 +250,7 @@ export class CustomerService {
                     user_agent: data.userAgent,
                     message: 'Product updated successfully'
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
@@ -311,7 +316,7 @@ export class CustomerService {
                         user_agent: data.userAgent,
                         message: 'Customer imported successfully'
                     }
-                    await logsService.create(logData);
+                    await this.logsService.create(logData);
                 }
             }
             return results;
@@ -340,7 +345,7 @@ export class CustomerService {
                     user_agent: data.userAgent,
                     message: 'Email sent successfully'
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
@@ -365,7 +370,7 @@ export class CustomerService {
                     user_agent: data.userAgent,
                     message: 'Customer status changed successfully'
                 }
-                await logsService.create(logData);
+                await this.logsService.create(logData);
             }
             return result;
         } catch (error: Error | any) {
@@ -380,6 +385,19 @@ export class CustomerService {
         } catch (error: Error | any) {
             log.error("Error in CustomerService getCustomerLeads method", error);
             throw new Error(error.message);
+        }
+    }
+
+    public counts = async (params: any) => {
+        try {
+            const statusList = customerStatus;
+            const chartData = await this.chartService.generateChartData({ userId: params.userId, filter: params.filter, statusList });
+            const pieChart = await this.chartService.generatePieChartData({ userId: params.userId, filter: params.filter, statusList });
+            const countData =  await this.countService.getCounts({  ...params, statusList });
+            return { ...countData, pieChart, monthChart: chartData };
+        } catch (error: Error | any) {
+            log.error("Error in CustomerService counts method", error);
+            throw error;
         }
     }
 }
