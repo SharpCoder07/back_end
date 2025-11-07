@@ -5,15 +5,21 @@ import { generateTicketNumber } from "../utils/generate.ticket.number";
 import { log } from "../config/logger.config";
 import { SubscriptionTicket } from "../models/subscription.ticket";
 import { BaseService } from "./base.service";
+import { CountService } from "./count.service";
+import { ChartService } from "./chart.service";
 
 const logsService = new SystemLogsService();
 
 export class SubscriptionTicketService {
     private module = 'subscription_ticket';
     private subscriptionTicketRepository: SubscriptionTicketRepository;
+    private countService: CountService;
+    private chartService: ChartService;
 
     constructor() {
         this.subscriptionTicketRepository = new SubscriptionTicketRepository();
+        this.countService = new CountService(SubscriptionTicket);
+        this.chartService = new ChartService(SubscriptionTicket);
     }
 
     public async index(params: any) {
@@ -210,6 +216,34 @@ export class SubscriptionTicketService {
             return result;
         } catch (error: Error | any) {
             log.error("Error in SubscriptionTicketService updateContactPerson method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public async counts (params: any) {
+        try {
+            const statusList = ['open', 'closed', 'in-progress'];
+            const priorityList = ['low', 'medium', 'high'];
+
+            const count =  await this.countService.getCounts({...params, statusList, priorityList});
+            count['inProgress'] = count['in-progress'];
+            delete count['in-progress'];
+
+            const chartData = await this.chartService.generateChartData({ ...params , statusList });
+            const monthlyChartData = await this.chartService.generateChartData({ ...params , statusList, type: "month" });
+            if ("in-progress" in chartData) {
+                chartData["inProgress"] = chartData["in-progress"];
+                delete chartData["in-progress"];
+            }
+
+            if ("in-progress" in monthlyChartData) {
+                monthlyChartData["inProgress"] = monthlyChartData["in-progress"];
+                delete monthlyChartData["in-progress"];
+            }
+
+            return { ...count, weekChart: chartData, monthChart: monthlyChartData };
+        } catch (error: Error | any) {
+            log.error("Error in SubscriptionTicketService counts method", error);
             throw new Error(error.message);
         }
     }

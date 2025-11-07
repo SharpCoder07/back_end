@@ -1,21 +1,27 @@
 import { LeadRepository } from "../repositories/lead.repository";
 import { SystemLogsService } from "../services/system.logs.services";
-import { ACTION } from "../utils/enum.data";
+import { ACTION, leadStatus } from "../utils/enum.data";
 import { log } from "../config/logger.config";
 import { BaseService } from "./base.service";
 import { Lead } from "../models/lead";
 import { Response } from "express";
 import { EntityTagService } from './entity.tag.service';
+import { CountService } from "./count.service";
+import { ChartService } from "./chart.service";
 
 export class LeadService {
     private module = 'lead';
     private leadRepository: LeadRepository
     private logsService: SystemLogsService
     private entityTagService: EntityTagService
+    private countService: CountService;
+    private chartService: ChartService;
     constructor() {
         this.leadRepository = new LeadRepository();
         this.entityTagService = new EntityTagService();
         this.logsService = new SystemLogsService();
+        this.countService = new CountService(Lead);
+        this.chartService = new ChartService(Lead);
     }
 
     async show(id: number) {
@@ -279,6 +285,19 @@ export class LeadService {
             return await this.leadRepository.getCompanies(params);
         } catch (error: any) {
             log.error("Error in LeadService getCompanies method", error);
+            throw new Error(error.message);
+        }
+    }
+
+    public counts = async(params: any) => {
+        try {
+            const statusList = ['won', 'loss'];
+            const chartData = await this.chartService.generateChartData({ userId: params.userId, filter: params.filter, statusList });
+            const countData =  await this.countService.getCounts({ ...params, statusList });
+            const pieChart = await this.chartService.generatePieChartData({ userId: params.userId, filter: params.filter, statusList:leadStatus });
+            return { ...countData, monthChart: chartData, pieChart: pieChart };
+        } catch (error: any) {
+            log.error("Error in LeadService counts method", error);
             throw new Error(error.message);
         }
     }

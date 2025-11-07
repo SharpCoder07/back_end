@@ -4,14 +4,17 @@ import { log } from "../config/logger.config";
 import { SystemLogsService } from "./system.logs.services";
 import { BaseService } from "./base.service";
 import FieldVisit from "../models/field.visit";
+import { CountService } from "./count.service";
 
 export class FieldVisitService {
     private fieldVisitRepository: FieldVisitRepository;
     private logService: SystemLogsService;
     private module = "field_visit";
+    private countService: CountService;
     constructor() {
         this.fieldVisitRepository = new FieldVisitRepository();
         this.logService = new SystemLogsService();
+        this.countService = new CountService(FieldVisit);
     }
 
     async findAll(attributes: any) {
@@ -99,7 +102,7 @@ export class FieldVisitService {
         }
     }
 
-    async delete(id: string | number, data:any) {
+    async delete(id: string | number, data: any) {
         try {
             const fieldVisit = await this.fieldVisitRepository.delete(id);
             if (!fieldVisit) {
@@ -142,8 +145,8 @@ export class FieldVisitService {
                     message: 'Field visit assigned successfully'
                 }
                 await this.logService.create(logData);
-                }
-                return fieldVisit;
+            }
+            return fieldVisit;
         } catch (error: any) {
             console.error("Error in assigning field visit", error);
             log.error("Error in assigning field visit", error);
@@ -168,8 +171,8 @@ export class FieldVisitService {
                     message: 'Field visit status changed successfully'
                 }
                 await this.logService.create(logData);
-                }
-                return fieldVisit;
+            }
+            return fieldVisit;
         } catch (error: any) {
             console.error("Error in changing field visit status", error);
             log.error("Error in changing field visit status", error);
@@ -221,6 +224,15 @@ export class FieldVisitService {
             console.error("Error in assigning coworker to field visit", error);
             log.error("Error in assigning coworker to field visit", error);
             throw error;
+        }
+    }
+
+    public counts = async (params: any) => {
+        try {
+            return await this.countService.getCounts(params);
+        } catch (error: any) {
+            log.error("Error in FieldVisitService counts method", error);
+            throw new Error(error.message);
         }
     }
 }

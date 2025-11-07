@@ -36,10 +36,6 @@ export class DashboardRepository {
             where.createdAt = { [Op.between]: [startDate, endDate] };
         }
 
-        if (filter?.module && filter?.status) {
-            where.status = filter.status;
-        }
-
         return where;
     }
 
