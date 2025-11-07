@@ -83,7 +83,8 @@ export const MODULES = [
     'visit_expense',
     'customer_category',
     'vendor',
-    'industry-type'
+    'industry-type',
+    'source'
 ]
 export const LIMIT = 20
 export const OFFSET = 0
@@ -161,6 +162,7 @@ export const TechVisitAllowedFields = ['ticket_id', 'remark', 'visited_at', 'des
 export const VisitExpenseAllowedFields = ['amount', 'travelled_by', 'is_approved'];
 export const IndustryTypeFields = ['industry_type', 'status'];
 export const CompanyTypeFields = ['name', 'status'];
+export const SourceFields = ['name', 'status'];
 export const vendorAllowedFields = ['company', 'company_type', 'business_type', 'associated_oem', 'pan_no', 'msme', 'gst_no', 'cin_no', 'official_phone', 'official_email', 'website', 'employee_count', 'currency', 'address', 'city', 'state', 'zipcode', 'country', 'credit_limit', 'payment_terms', 'status', 'created_by', 'tags'];
 
 //Filter Fields

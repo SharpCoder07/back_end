@@ -50,11 +50,11 @@ import { Tags } from "./tags";
 import { EntityTags } from "./entity.tag";
 import IndustryType from "./industry.type";
 import CompanyType from "./company.type";
-
+import Source from "./source";
 
 
 const Models = {
-    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket, PasswordReset, Notification, FieldVisit, LeadProduct, TechVisit, Vendor, VisitExpense, Profile, CustomerCategory, Tags, EntityTags, IndustryType , CompanyType
+    User, Country, State, City, SystemLogs, Role, CallLogs, Group, CheckList, Plan, PlanCheckList, Subscription, Company, Employee, BillingAddress, ShippingAddress, Category, Product, Customer, Task, TaskUser, Department, Designation, Lead, Module, Profiling, Configurations, Permission, SubscriptionTicket, CustomerProduct, ProductTicket, Reply, RoleModulePermission, UserModulePermission, UserRole, Feedback, FeedbackLink, Gatepass, AnonymousTicket, PasswordReset, Notification, FieldVisit, LeadProduct, TechVisit, Vendor, VisitExpense, Profile, CustomerCategory, Tags, EntityTags, IndustryType , CompanyType , Source
 }
 
 export default Models;
